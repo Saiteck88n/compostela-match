@@ -35,15 +35,16 @@ export function BottomNav({
             key={t.key}
             onClick={() => setTab(t.key)}
             className="flex-1 flex flex-col items-center gap-1 py-2.5 rounded-2xl transition-all"
-            style={{ background: active ? C.gold : "transparent" }}
+            style={{ background: active ? C.sky : "transparent" }}
           >
-            <Icon size={17} color={active ? "#fff" : C.textDim} />
+            {/* Pestaña activa = señal del Camino: amarillo sobre azul. */}
+            <Icon size={17} color={active ? C.gold : C.textDim} />
             <span
               style={{
                 ...fontBody,
                 fontSize: 11,
                 fontWeight: 700,
-                color: active ? "#fff" : C.textDim,
+                color: active ? C.gold : C.textDim,
               }}
             >
               {t.label}

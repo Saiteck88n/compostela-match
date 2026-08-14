@@ -10,9 +10,10 @@ import {
   compatGrupo,
   compatPersona,
   formatFecha,
+  rutaPorId,
 } from "@/lib/data";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Grupo, Persona, Profile } from "@/lib/types";
+import type { Grupo, PerfilUsuario, Persona } from "@/lib/types";
 
 type DeckMode = "personas" | "grupos";
 type Card = Persona | Grupo;
@@ -27,7 +28,7 @@ const MODOS: { k: DeckMode; l: string; i: LucideIcon }[] = [
   { k: "grupos", l: "Grupos", i: Users },
 ];
 
-export function DescubreTab({ profile }: { profile: Profile }) {
+export function DescubreTab({ profile }: { profile: PerfilUsuario }) {
   const [modo, setModo] = useState<DeckMode>("personas");
   const [deckP, setDeckP] = useState<Persona[]>(PERSONAS);
   const [deckG, setDeckG] = useState<Grupo[]>(GRUPOS_DEMO);
@@ -175,9 +176,20 @@ export function DescubreTab({ profile }: { profile: Profile }) {
                             }}
                           >
                             {item.modo === "pie" ? "A pie" : "Bicicleta"} ·{" "}
-                            {RITMO_LABEL[item.ritmo]} · etapa {item.etapa}
+                            {RITMO_LABEL[item.ritmo]}
                           </span>
                         </div>
+                        <p
+                          style={{
+                            ...fontBody,
+                            fontSize: 12,
+                            color: C.sky,
+                            fontWeight: 800,
+                            marginTop: 2,
+                          }}
+                        >
+                          {rutaPorId(item.rutaId).nombre}
+                        </p>
                       </div>
                     </div>
                     <p
@@ -219,6 +231,11 @@ export function DescubreTab({ profile }: { profile: Profile }) {
                     >
                       {item.nombre}
                     </h3>
+                    <p
+                      style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}
+                    >
+                      {rutaPorId(item.rutaId).nombre}
+                    </p>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
                       <span
                         className="flex items-center gap-1"
@@ -319,7 +336,7 @@ export function DescubreTab({ profile }: { profile: Profile }) {
             className="flex items-center justify-center rounded-full"
             style={{ width: 58, height: 58, background: C.gold }}
           >
-            <Heart color="#fff" fill="#fff" />
+            <Heart color={C.onGold} fill={C.onGold} />
           </button>
         </div>
       )}

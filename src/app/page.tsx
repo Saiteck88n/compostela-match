@@ -1,26 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { DescubreTab } from "@/components/DescubreTab";
 import { GruposTab } from "@/components/GruposTab";
+import { Onboarding } from "@/components/Onboarding";
 import { PerfilTab } from "@/components/PerfilTab";
 import { RutaTab } from "@/components/RutaTab";
+import {
+  guardarPerfil,
+  leerPerfil,
+  leerPerfilServidor,
+  suscribirPerfil,
+} from "@/lib/perfil";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Profile, TabKey } from "@/lib/types";
+import type { PerfilUsuario, TabKey } from "@/lib/types";
 
-const PERFIL_INICIAL: Profile = {
-  viaje: "solo",
-  modo: "pie",
-  ritmo: "moderado",
-  paradas: ["comer", "fotos"],
-  dias: 20,
-  etapa: 3,
-};
-
-export default function Home() {
+/** La app con perfil ya creado. Se monta con el perfil garantizado. */
+function App({ perfilInicial }: { perfilInicial: PerfilUsuario }) {
   const [tab, setTab] = useState<TabKey>("perfil");
-  const [profile, setProfile] = useState<Profile>(PERFIL_INICIAL);
+  const [profile, setProfile] = useState<PerfilUsuario>(perfilInicial);
+
+  // Cualquier cambio del perfil se guarda solo, sin botón de "guardar".
+  useEffect(() => {
+    guardarPerfil(profile);
+  }, [profile]);
 
   return (
     <div style={{ ...fontBody, background: C.bg, minHeight: "100vh" }}>
@@ -51,10 +55,30 @@ export default function Home() {
             goRuta={() => setTab("ruta")}
           />
         )}
-        {tab === "ruta" && <RutaTab profile={profile} />}
+        {tab === "ruta" && <RutaTab profile={profile} setProfile={setProfile} />}
         {tab === "descubre" && <DescubreTab profile={profile} />}
         {tab === "grupos" && <GruposTab profile={profile} />}
       </div>
     </div>
   );
+}
+
+export default function Home() {
+  // undefined = todavía no sabemos (servidor e hidratación); null = usuario nuevo.
+  const perfil = useSyncExternalStore(
+    suscribirPerfil,
+    leerPerfil,
+    leerPerfilServidor,
+  );
+
+  if (perfil === undefined) {
+    return <div style={{ background: C.bg, minHeight: "100vh" }} />;
+  }
+
+  if (perfil === null) {
+    return <Onboarding />;
+  }
+
+  // Al rehacer el perfil hay que remontar la app con el nuevo.
+  return <App key={perfil.usuario} perfilInicial={perfil} />;
 }

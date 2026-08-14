@@ -3,9 +3,9 @@
 import { Bike, Calendar, Footprints, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import { Chip, ModoIcon } from "@/components/ui";
-import { RITMO_LABEL, RITMOS, formatFecha } from "@/lib/data";
-import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Grupo, Modo, Profile, Ritmo } from "@/lib/types";
+import { RITMO_LABEL, RITMOS, formatFecha, rutaPorId } from "@/lib/data";
+import { AVATARES, C, fontBody, fontDisplay } from "@/lib/tokens";
+import type { Grupo, Modo, PerfilUsuario, Ritmo } from "@/lib/types";
 
 type NuevoGrupo = {
   nombre: string;
@@ -33,7 +33,7 @@ const inputStyle = {
   border: `1px solid ${C.line}`,
 };
 
-export function GruposTab({ profile }: { profile: Profile }) {
+export function GruposTab({ profile }: { profile: PerfilUsuario }) {
   const [misGrupos, setMisGrupos] = useState<Grupo[]>([]);
   const [creando, setCreando] = useState(false);
   const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_VACIO);
@@ -49,8 +49,10 @@ export function GruposTab({ profile }: { profile: Profile }) {
       fecha: nuevo.fecha,
       plazasTotal: nuevo.plazas,
       plazasOcupadas: 1, // el organizador ya ocupa una plaza
+      // El grupo hereda la ruta del organizador: no se mezclan rutas.
+      rutaId: profile.rutaId,
       etapa: profile.etapa,
-      miembros: [C.gold],
+      miembros: [AVATARES[0]],
     };
     setMisGrupos((g) => [grupo, ...g]);
     setNuevo(NUEVO_VACIO);
@@ -159,7 +161,7 @@ export function GruposTab({ profile }: { profile: Profile }) {
           <button
             onClick={crear}
             className="w-full py-3 rounded-xl"
-            style={{ background: C.gold, color: "#fff", ...fontBody, fontWeight: 800 }}
+            style={{ background: C.gold, color: C.onGold, ...fontBody, fontWeight: 800 }}
           >
             Publicar grupo
           </button>
@@ -202,6 +204,9 @@ export function GruposTab({ profile }: { profile: Profile }) {
               </span>
             </div>
             <div className="flex items-center gap-3 mt-1 flex-wrap">
+              <span style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}>
+                {rutaPorId(g.rutaId).nombre}
+              </span>
               <span
                 className="flex items-center gap-1"
                 style={{ ...fontBody, fontSize: 12, color: C.textDim, fontWeight: 700 }}

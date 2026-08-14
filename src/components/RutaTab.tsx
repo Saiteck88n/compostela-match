@@ -1,22 +1,58 @@
 "use client";
 
-import { Bed, ChevronDown, Star, Utensils, Wine, type LucideIcon } from "lucide-react";
-import { useState } from "react";
+import {
+  Bed,
+  ChevronDown,
+  Route,
+  Star,
+  Utensils,
+  Wine,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   RECOMENDACIONES,
   RITMO_KMDIA,
-  STAGES,
-  TOTAL_KM,
+  RUTAS,
   diasEstimados,
+  etapasDeRuta,
+  rutaPorId,
 } from "@/lib/data";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Profile, Reco, RecoCategoria } from "@/lib/types";
+import type { PerfilUsuario, Reco, RecoCategoria } from "@/lib/types";
 
 const CATS: { k: RecoCategoria; l: string; i: LucideIcon }[] = [
   { k: "alojamiento", l: "Dormir", i: Bed },
   { k: "restaurantes", l: "Comer", i: Utensils },
   { k: "ocio", l: "Ocio", i: Wine },
 ];
+
+const selectStyle = {
+  background: C.card,
+  ...fontBody,
+  fontSize: 14.5,
+  fontWeight: 700,
+  color: C.text,
+  border: `1.5px solid ${C.line}`,
+};
+
+/** Dato suelto de la ruta (km, etapas, días…). */
+function Dato({ children }: { children: string }) {
+  return (
+    <span
+      className="px-2.5 py-1 rounded-full"
+      style={{
+        background: C.skySoft,
+        ...fontBody,
+        fontSize: 11.5,
+        fontWeight: 800,
+        color: C.skyDark,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
 
 function RecoItem({
   nombre,
@@ -84,7 +120,7 @@ function StageRecomendaciones({ stageId }: { stageId: number }) {
                 ...fontBody,
                 fontSize: 12,
                 fontWeight: 800,
-                color: active ? "#fff" : C.textDim,
+                color: active ? C.onGold : C.textDim,
               }}
             >
               <Icon size={13} /> {c.l}
@@ -117,36 +153,111 @@ function StageRecomendaciones({ stageId }: { stageId: number }) {
   );
 }
 
-export function RutaTab({ profile }: { profile: Profile }) {
-  const dias = diasEstimados(profile.ritmo);
+export function RutaTab({
+  profile,
+  setProfile,
+}: {
+  profile: PerfilUsuario;
+  setProfile: Dispatch<SetStateAction<PerfilUsuario>>;
+}) {
   const [abierta, setAbierta] = useState<number | null>(null);
+
+  const ruta = rutaPorId(profile.rutaId);
+  const etapas = etapasDeRuta(ruta.id);
+  const dias = diasEstimados(profile.ritmo, ruta.km);
+
+  // Solo mostramos las etapas desde el punto donde arranca el usuario.
+  const desdeOrden = etapas.find((s) => s.id === profile.etapa)?.orden ?? 0;
+  const visibles = etapas.filter((s) => s.orden >= desdeOrden);
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-5">
-        <div>
-          <p style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}>
-            CAMINO FRANCÉS
-          </p>
-          <h2 style={{ ...fontDisplay, fontSize: 21, color: C.text }}>
-            Etapas destacadas
-          </h2>
-        </div>
-        <p
-          style={{
-            ...fontBody,
-            fontSize: 12,
-            color: C.textDim,
-            textAlign: "right",
-            fontWeight: 700,
-          }}
-        >
-          {TOTAL_KM} km · {dias} días
+      <div className="mb-5">
+        <p style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}>
+          TU RUTA
         </p>
+        <select
+          value={ruta.id}
+          onChange={(e) => {
+            const nueva = e.target.value;
+            // Cambiar de ruta invalida la etapa de inicio anterior.
+            const primera = etapasDeRuta(nueva)[0];
+            setProfile((p) => ({
+              ...p,
+              rutaId: nueva,
+              etapa: primera ? primera.id : 1,
+            }));
+            setAbierta(null);
+          }}
+          className="w-full px-4 py-3 rounded-xl outline-none mt-2"
+          style={selectStyle}
+        >
+          {RUTAS.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nombre}
+            </option>
+          ))}
+        </select>
+
+        <p style={{ ...fontBody, fontSize: 13, color: C.textDim, marginTop: 8 }}>
+          {ruta.descripcion}
+        </p>
+        <div className="flex gap-2 flex-wrap mt-3">
+          <Dato>{`~${ruta.km} km`}</Dato>
+          <Dato>{`≈ ${ruta.etapas} etapas`}</Dato>
+          <Dato>{`${dias} días a tu ritmo`}</Dato>
+          {ruta.cuota !== undefined && (
+            <Dato>{`${ruta.cuota}% de los peregrinos`}</Dato>
+          )}
+        </div>
       </div>
 
-      <div className="space-y-4">
-        {STAGES.map((s) => {
+      {etapas.length === 0 ? (
+        <div
+          className="rounded-3xl p-6 flex flex-col items-center text-center gap-2"
+          style={{ background: C.card, border: `1.5px dashed ${C.line}` }}
+        >
+          <Route color={C.sky} />
+          <p style={{ ...fontBody, fontSize: 13.5, fontWeight: 800, color: C.text }}>
+            Etapas en preparación
+          </p>
+          <p style={{ ...fontBody, fontSize: 12.5, color: C.textDim }}>
+            Todavía no hemos cargado las etapas del {ruta.nombre}. Preferimos no
+            mostrarte kilómetros y pueblos sin verificar. Empieza en{" "}
+            <b>{ruta.desde}</b>.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mb-5">
+            <p style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}>
+              DESDE DÓNDE EMPIEZAS
+            </p>
+            <select
+              value={profile.etapa}
+              onChange={(e) => {
+                setProfile((p) => ({ ...p, etapa: Number(e.target.value) }));
+                setAbierta(null);
+              }}
+              className="w-full px-4 py-3 rounded-xl outline-none mt-2"
+              style={selectStyle}
+            >
+              {etapas.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.from}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <h2 style={{ ...fontDisplay, fontSize: 19, color: C.text, marginBottom: 12 }}>
+            {visibles.length === etapas.length
+              ? "Etapas destacadas"
+              : `Etapas desde ${etapas.find((s) => s.id === profile.etapa)?.from}`}
+          </h2>
+
+          <div className="space-y-4">
+            {visibles.map((s) => {
           // Marcamos en dorado las etapas que encajan con el ritmo del usuario.
           const fits = s.km <= RITMO_KMDIA[profile.ritmo] + 10;
           const open = abierta === s.id;
@@ -210,11 +321,13 @@ export function RutaTab({ profile }: { profile: Profile }) {
                 />
               </button>
 
-              {open && <StageRecomendaciones stageId={s.id} />}
-            </div>
-          );
-        })}
-      </div>
+                  {open && <StageRecomendaciones stageId={s.id} />}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }

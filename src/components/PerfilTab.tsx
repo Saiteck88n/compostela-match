@@ -7,16 +7,22 @@ import {
   Church,
   Coffee,
   Footprints,
-  UserRound,
-  Users,
+  MapPin,
   Utensils,
   type LucideIcon,
 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { Chip } from "@/components/ui";
-import { RITMO_KMDIA, RITMO_LABEL, RITMOS, diasEstimados } from "@/lib/data";
-import { C, fontBody } from "@/lib/tokens";
-import type { Parada, Profile } from "@/lib/types";
+import { RITMO_KMDIA, RITMO_LABEL, RITMOS, diasEstimados, formatFecha } from "@/lib/data";
+import {
+  BUSCAS,
+  GENERO_LABEL,
+  IDIOMA_LABEL,
+  MOTIVO_LABEL,
+  borrarPerfil,
+} from "@/lib/perfil";
+import { C, fontBody, fontDisplay } from "@/lib/tokens";
+import type { Parada, PerfilUsuario } from "@/lib/types";
 
 const PARADAS: { k: Parada; l: string; i: LucideIcon }[] = [
   { k: "comer", l: "Comer", i: Utensils },
@@ -41,42 +47,99 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
+/** Etiqueta informativa, no pulsable. */
+function Etiqueta({ children }: { children: string }) {
+  return (
+    <span
+      className="px-2.5 py-1 rounded-full"
+      style={{
+        background: C.cardSoft,
+        ...fontBody,
+        fontSize: 11.5,
+        fontWeight: 700,
+        color: C.textDim,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function PerfilTab({
   profile,
   setProfile,
   goRuta,
 }: {
-  profile: Profile;
-  setProfile: Dispatch<SetStateAction<Profile>>;
+  profile: PerfilUsuario;
+  setProfile: Dispatch<SetStateAction<PerfilUsuario>>;
   goRuta: () => void;
 }) {
   const dias = diasEstimados(profile.ritmo);
 
   return (
     <div className="space-y-7">
-      <div>
-        <SectionLabel>¿CÓMO QUIERES IR?</SectionLabel>
-        <div className="flex gap-3 mt-3">
-          <Chip
-            icon={UserRound}
-            active={profile.viaje === "solo"}
-            onClick={() => setProfile((p) => ({ ...p, viaje: "solo" }))}
+      {/* Cabecera con lo que rellenaste en la bienvenida. */}
+      <div
+        className="rounded-3xl p-4"
+        style={{ background: C.card, border: `1.5px solid ${C.line}` }}
+      >
+        <div className="flex items-center gap-4">
+          <span
+            className="rounded-full shrink-0 overflow-hidden"
+            style={{ width: 68, height: 68, border: `2px solid ${C.gold}` }}
           >
-            Solo/a
-          </Chip>
-          <Chip
-            icon={Users}
-            active={profile.viaje === "grupo"}
-            onClick={() => setProfile((p) => ({ ...p, viaje: "grupo" }))}
-          >
-            En grupo
-          </Chip>
+            {/* Data URL guardada en el navegador: next/image no aplica. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={profile.foto}
+              alt={`Foto de ${profile.usuario}`}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </span>
+          <div className="min-w-0">
+            <h2 style={{ ...fontDisplay, fontSize: 20, color: C.text }}>
+              {profile.usuario}, {profile.edad}
+            </h2>
+            <p style={{ ...fontBody, fontSize: 12.5, color: C.textDim, marginTop: 1 }}>
+              {GENERO_LABEL[profile.genero]}
+              {profile.origen && ` · ${profile.origen}`}
+            </p>
+            {profile.fechaInicio && (
+              <p
+                className="flex items-center gap-1"
+                style={{ ...fontBody, fontSize: 12.5, color: C.textDim, marginTop: 2 }}
+              >
+                <MapPin size={12} /> Sale el {formatFecha(profile.fechaInicio)}
+              </p>
+            )}
+          </div>
         </div>
-        {profile.viaje === "grupo" && (
-          <p style={{ ...fontBody, fontSize: 13, color: C.textDim, marginTop: 8 }}>
-            Puedes crear tu grupo o unirte a uno desde la pestaña <b>Grupos</b>.
-          </p>
-        )}
+
+        <p style={{ ...fontBody, fontSize: 13.5, color: C.text, marginTop: 12, lineHeight: 1.5 }}>
+          {profile.descripcion}
+        </p>
+
+        <div className="flex gap-2 flex-wrap mt-3">
+          <Etiqueta>{MOTIVO_LABEL[profile.motivo]}</Etiqueta>
+          {profile.idiomas.map((i) => (
+            <Etiqueta key={i}>{IDIOMA_LABEL[i]}</Etiqueta>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <SectionLabel>¿QUÉ BUSCAS?</SectionLabel>
+        <div className="flex gap-3 mt-3 flex-wrap">
+          {BUSCAS.map((b) => (
+            <Chip
+              key={b.k}
+              active={profile.busca === b.k}
+              onClick={() => setProfile((p) => ({ ...p, busca: b.k }))}
+            >
+              {b.l}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       <div>
@@ -175,6 +238,14 @@ export function PerfilTab({
         style={{ background: C.text, color: C.card, ...fontBody, fontWeight: 800 }}
       >
         Ver mi ruta <ChevronRight size={16} />
+      </button>
+
+      <button
+        onClick={borrarPerfil}
+        className="w-full py-2"
+        style={{ ...fontBody, fontSize: 12.5, color: C.textDim, fontWeight: 700 }}
+      >
+        Rehacer mi perfil desde cero
       </button>
     </div>
   );

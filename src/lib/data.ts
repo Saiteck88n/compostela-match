@@ -1,11 +1,12 @@
 import { Camera, Church, Coffee, MapPin, Utensils } from "lucide-react";
-import { C } from "./tokens";
+import { AVATARES } from "./tokens";
 import type {
   Grupo,
+  PerfilCompatible,
   Persona,
-  Profile,
   Recomendaciones,
   Ritmo,
+  Ruta,
   Stage,
 } from "./types";
 
@@ -13,6 +14,106 @@ import type {
  * Datos de ejemplo. En la fase 3 esto se sustituye por consultas a la base de
  * datos; la forma de los objetos se mantiene igual para no tocar la interfaz.
  */
+
+/**
+ * Rutas del Camino. Kilómetros y número de etapas son las cifras de referencia
+ * más publicadas (aproximadas: varían según variante y fuente). Las cuotas de
+ * peregrinos son de la Oficina del Peregrino, 2025.
+ *
+ * Solo el Camino Francés tiene etapas cargadas en STAGES. El resto se muestran
+ * con sus datos generales y las etapas quedan pendientes de recopilar: preferimos
+ * decir "en preparación" antes que inventarnos etapas y kilómetros.
+ */
+export const RUTAS: Ruta[] = [
+  {
+    id: "frances",
+    nombre: "Camino Francés",
+    desde: "Saint-Jean-Pied-de-Port",
+    km: 764,
+    etapas: 33,
+    cuota: 45.7,
+    descripcion: "El clásico. El más señalizado, el más social y el que más albergues tiene.",
+  },
+  {
+    id: "portugues",
+    nombre: "Camino Portugués Central",
+    desde: "Lisboa (o Porto)",
+    km: 620,
+    etapas: 25,
+    cuota: 19,
+    descripcion: "En pleno auge. Llano, cómodo y con pueblos cada pocos kilómetros.",
+  },
+  {
+    id: "portugues-costa",
+    nombre: "Camino Portugués de la Costa",
+    desde: "Porto",
+    km: 260,
+    etapas: 12,
+    cuota: 16.9,
+    descripcion: "Junto al Atlántico casi todo el tiempo. La ruta que más crece.",
+  },
+  {
+    id: "ingles",
+    nombre: "Camino Inglés",
+    desde: "Ferrol",
+    km: 122,
+    etapas: 6,
+    cuota: 5.7,
+    descripcion: "Corto y gallego de principio a fin. Válido para la Compostela.",
+  },
+  {
+    id: "primitivo",
+    nombre: "Camino Primitivo",
+    desde: "Oviedo",
+    km: 321,
+    etapas: 14,
+    cuota: 4.1,
+    descripcion: "El más antiguo y el más duro: montaña asturiana casi sin descanso.",
+  },
+  {
+    id: "norte",
+    nombre: "Camino del Norte",
+    desde: "Irún",
+    km: 825,
+    etapas: 34,
+    descripcion: "Por la cornisa cantábrica. Exigente, verde y con mar constante.",
+  },
+  {
+    id: "plata",
+    nombre: "Vía de la Plata",
+    desde: "Sevilla",
+    km: 1000,
+    etapas: 38,
+    descripcion: "La más larga. Soledad, dehesa y calor: para peregrinos veteranos.",
+  },
+  {
+    id: "invierno",
+    nombre: "Camino de Invierno",
+    desde: "Ponferrada",
+    km: 263,
+    etapas: 10,
+    descripcion: "La alternativa histórica a O Cebreiro cuando la nieve lo cerraba.",
+  },
+  {
+    id: "finisterre",
+    nombre: "Camino de Finisterre y Muxía",
+    desde: "Santiago de Compostela",
+    km: 119,
+    etapas: 5,
+    descripcion: "El único que empieza en Santiago. Termina en el fin del mundo.",
+  },
+];
+
+export const RUTA_POR_DEFECTO = "frances";
+
+export function rutaPorId(id: string): Ruta {
+  return RUTAS.find((r) => r.id === id) ?? RUTAS[0];
+}
+
+/** Etapas cargadas de una ruta, en orden. Vacío si aún no están recopiladas. */
+export function etapasDeRuta(rutaId: string): Stage[] {
+  return STAGES.filter((s) => s.rutaId === rutaId).sort((a, b) => a.orden - b.orden);
+}
 
 export const TOTAL_KM = 780;
 
@@ -30,15 +131,16 @@ export const RITMO_LABEL: Record<Ritmo, string> = {
 
 export const RITMOS: Ritmo[] = ["tranquilo", "moderado", "rapido"];
 
+/** Etapas destacadas. Por ahora solo del Camino Francés (8 de sus 33). */
 export const STAGES: Stage[] = [
-  { id: 1, from: "Saint-Jean-Pied-de-Port", to: "Roncesvalles", km: 25, terrain: "Pirineos", pois: [{ n: "Puerta de Santiago", i: Church }, { n: "Colegiata de Roncesvalles", i: Church }] },
-  { id: 2, from: "Pamplona", to: "Puente la Reina", km: 24, terrain: "Llano", pois: [{ n: "Alto del Perdón", i: Camera }, { n: "Puente medieval", i: Camera }] },
-  { id: 3, from: "Logroño", to: "Nájera", km: 29, terrain: "Viñedos", pois: [{ n: "Bodegas de La Rioja", i: Utensils }, { n: "Sta. María la Real", i: Church }] },
-  { id: 4, from: "Burgos", to: "Hornillos del Camino", km: 21, terrain: "Meseta", pois: [{ n: "Iglesia San Román", i: Church }, { n: "Café de trail", i: Coffee }] },
-  { id: 5, from: "León", to: "Astorga", km: 49, terrain: "Meseta larga", pois: [{ n: "Palacio de Gaudí", i: Camera }, { n: "Catedral de Astorga", i: Church }] },
-  { id: 6, from: "Ponferrada", to: "Villafranca del Bierzo", km: 24, terrain: "Bierzo", pois: [{ n: "Puerta del Perdón", i: Church }, { n: "Bodegas del Bierzo", i: Utensils }] },
-  { id: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: Church }, { n: "Mirador del embalse", i: Camera }] },
-  { id: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: MapPin }, { n: "Queso de Arzúa", i: Utensils }] },
+  { id: 1, rutaId: "frances", orden: 1, from: "Saint-Jean-Pied-de-Port", to: "Roncesvalles", km: 25, terrain: "Pirineos", pois: [{ n: "Puerta de Santiago", i: Church }, { n: "Colegiata de Roncesvalles", i: Church }] },
+  { id: 2, rutaId: "frances", orden: 2, from: "Pamplona", to: "Puente la Reina", km: 24, terrain: "Llano", pois: [{ n: "Alto del Perdón", i: Camera }, { n: "Puente medieval", i: Camera }] },
+  { id: 3, rutaId: "frances", orden: 3, from: "Logroño", to: "Nájera", km: 29, terrain: "Viñedos", pois: [{ n: "Bodegas de La Rioja", i: Utensils }, { n: "Sta. María la Real", i: Church }] },
+  { id: 4, rutaId: "frances", orden: 4, from: "Burgos", to: "Hornillos del Camino", km: 21, terrain: "Meseta", pois: [{ n: "Iglesia San Román", i: Church }, { n: "Café de trail", i: Coffee }] },
+  { id: 5, rutaId: "frances", orden: 5, from: "León", to: "Astorga", km: 49, terrain: "Meseta larga", pois: [{ n: "Palacio de Gaudí", i: Camera }, { n: "Catedral de Astorga", i: Church }] },
+  { id: 6, rutaId: "frances", orden: 6, from: "Ponferrada", to: "Villafranca del Bierzo", km: 24, terrain: "Bierzo", pois: [{ n: "Puerta del Perdón", i: Church }, { n: "Bodegas del Bierzo", i: Utensils }] },
+  { id: 7, rutaId: "frances", orden: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: Church }, { n: "Mirador del embalse", i: Camera }] },
+  { id: 8, rutaId: "frances", orden: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: MapPin }, { n: "Queso de Arzúa", i: Utensils }] },
 ];
 
 /** Recomendaciones ilustrativas por localidad de fin de etapa. */
@@ -158,37 +260,44 @@ export const RECOMENDACIONES: Record<number, Recomendaciones> = {
 };
 
 export const PERSONAS: Persona[] = [
-  { id: 1, nombre: "Elena", edad: 29, modo: "pie", ritmo: "moderado", etapa: 3, bio: "Prefiero parar en cada bodega del camino.", color: C.coral },
-  { id: 2, nombre: "Marco", edad: 34, modo: "bici", ritmo: "rapido", etapa: 4, bio: "En bici, con ganas de compañía para las cuestas.", color: C.sky },
-  { id: 3, nombre: "Sofía", edad: 25, modo: "pie", ritmo: "tranquilo", etapa: 7, bio: "Foto en cada mirador, café en cada pueblo.", color: C.gold },
-  { id: 4, nombre: "Diego", edad: 41, modo: "pie", ritmo: "moderado", etapa: 6, bio: "Segunda vez en el Camino, primera vez sin prisa.", color: C.coral },
-  { id: 5, nombre: "Laura", edad: 31, modo: "bici", ritmo: "moderado", etapa: 5, bio: "Buscando grupo para las etapas de la Meseta.", color: C.sky },
+  { id: 1, nombre: "Elena", edad: 29, modo: "pie", ritmo: "moderado", rutaId: "frances", etapa: 3, bio: "Prefiero parar en cada bodega del camino.", color: AVATARES[1] },
+  { id: 2, nombre: "Marco", edad: 34, modo: "bici", ritmo: "rapido", rutaId: "frances", etapa: 4, bio: "En bici, con ganas de compañía para las cuestas.", color: AVATARES[0] },
+  { id: 3, nombre: "Sofía", edad: 25, modo: "pie", ritmo: "tranquilo", rutaId: "frances", etapa: 7, bio: "Foto en cada mirador, café en cada pueblo.", color: AVATARES[2] },
+  { id: 4, nombre: "Diego", edad: 41, modo: "pie", ritmo: "moderado", rutaId: "portugues-costa", etapa: 1, bio: "Segunda vez en el Camino, primera vez sin prisa.", color: AVATARES[3] },
+  { id: 5, nombre: "Laura", edad: 31, modo: "bici", ritmo: "moderado", rutaId: "frances", etapa: 5, bio: "Buscando grupo para las etapas de la Meseta.", color: AVATARES[4] },
 ];
 
 export const GRUPOS_DEMO: Grupo[] = [
-  { id: 101, nombre: "Los Buen Ritmo", modo: "pie", ritmo: "moderado", etapa: 3, fecha: "2026-09-12", plazasTotal: 5, plazasOcupadas: 3, descripcion: "Grupo mixto, nos gusta parar en cada bar de vinos.", miembros: [C.coral, C.gold, C.sky] },
-  { id: 102, nombre: "Bike Pilgrims", modo: "bici", ritmo: "rapido", etapa: 4, fecha: "2026-10-03", plazasTotal: 4, plazasOcupadas: 2, descripcion: "Etapas largas en bici, ritmo alto y buen ánimo.", miembros: [C.sky, C.coral] },
-  { id: 103, nombre: "Paso a Paso", modo: "pie", ritmo: "tranquilo", etapa: 7, fecha: "2026-09-20", plazasTotal: 6, plazasOcupadas: 4, descripcion: "Fotos, historia y sin prisa por llegar.", miembros: [C.gold, C.sky, C.coral, C.gold] },
-  { id: 104, nombre: "Ruedas Meseta", modo: "bici", ritmo: "moderado", etapa: 5, fecha: "2026-09-08", plazasTotal: 3, plazasOcupadas: 1, descripcion: "Cruzando la Meseta en bici, buscamos 2 más.", miembros: [C.sky] },
+  { id: 101, nombre: "Los Buen Ritmo", modo: "pie", ritmo: "moderado", rutaId: "frances", etapa: 3, fecha: "2026-09-12", plazasTotal: 5, plazasOcupadas: 3, descripcion: "Grupo mixto, nos gusta parar en cada bar de vinos.", miembros: [AVATARES[1], AVATARES[4], AVATARES[0]] },
+  { id: 102, nombre: "Bike Pilgrims", modo: "bici", ritmo: "rapido", rutaId: "frances", etapa: 4, fecha: "2026-10-03", plazasTotal: 4, plazasOcupadas: 2, descripcion: "Etapas largas en bici, ritmo alto y buen ánimo.", miembros: [AVATARES[0], AVATARES[1]] },
+  { id: 103, nombre: "Paso a Paso", modo: "pie", ritmo: "tranquilo", rutaId: "primitivo", etapa: 1, fecha: "2026-09-20", plazasTotal: 6, plazasOcupadas: 4, descripcion: "Fotos, historia y sin prisa por llegar.", miembros: [AVATARES[4], AVATARES[0], AVATARES[1], AVATARES[2]] },
+  { id: 104, nombre: "Ruedas Meseta", modo: "bici", ritmo: "moderado", rutaId: "frances", etapa: 5, fecha: "2026-09-08", plazasTotal: 3, plazasOcupadas: 1, descripcion: "Cruzando la Meseta en bici, buscamos 2 más.", miembros: [AVATARES[0]] },
 ];
 
 /**
  * Compatibilidad. Los pesos están aquí a propósito: cuando haya backend, esta
  * misma fórmula se mueve al servidor y se hace configurable.
  */
-export function compatPersona(profile: Profile, p: Persona): number {
-  let s = 45;
+export function compatPersona(profile: PerfilCompatible, p: Persona): number {
+  let s = 20;
+  // La ruta pesa más que nada: en rutas distintas no os vais a cruzar nunca.
+  if (profile.rutaId === p.rutaId) {
+    s += 30;
+    if (Math.abs(profile.etapa - p.etapa) <= 1) s += 14;
+  }
   if (profile.modo === p.modo) s += 20;
-  if (profile.ritmo === p.ritmo) s += 20;
-  if (Math.abs(profile.etapa - p.etapa) <= 1) s += 15;
+  if (profile.ritmo === p.ritmo) s += 18;
   return Math.min(s, 99);
 }
 
-export function compatGrupo(profile: Profile, g: Grupo): number {
-  let s = 40;
-  if (profile.modo === g.modo) s += 22;
-  if (profile.ritmo === g.ritmo) s += 22;
-  if (Math.abs(profile.etapa - g.etapa) <= 1) s += 16;
+export function compatGrupo(profile: PerfilCompatible, g: Grupo): number {
+  let s = 18;
+  if (profile.rutaId === g.rutaId) {
+    s += 30;
+    if (Math.abs(profile.etapa - g.etapa) <= 1) s += 15;
+  }
+  if (profile.modo === g.modo) s += 20;
+  if (profile.ritmo === g.ritmo) s += 18;
   return Math.min(s, 99);
 }
 
@@ -209,7 +318,7 @@ export function formatFecha(iso: string): string {
   }).format(d);
 }
 
-/** Días que tardaría el usuario en completar el Camino a su ritmo. */
-export function diasEstimados(ritmo: Ritmo): number {
-  return Math.ceil(TOTAL_KM / RITMO_KMDIA[ritmo]);
+/** Días que tardaría el usuario en completar una ruta a su ritmo. */
+export function diasEstimados(ritmo: Ritmo, km: number = TOTAL_KM): number {
+  return Math.ceil(km / RITMO_KMDIA[ritmo]);
 }
