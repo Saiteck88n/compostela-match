@@ -49,6 +49,9 @@ select lives_ok($$
           '00000000-0000-0000-0000-00000000000a/perfil.jpg')
 $$, 'Ana crea su perfil');
 
+insert into consentimientos (usuario_id, tipo, version, aceptado)
+values ('00000000-0000-0000-0000-00000000000a', 'terminos', '1', true);
+
 select is((select creado_en::date from perfiles where id = '00000000-0000-0000-0000-00000000000a'), current_date,
   'la fecha de alta la pone la base de datos');
 
@@ -115,7 +118,7 @@ delete from perfiles where id = '00000000-0000-0000-0000-00000000000a';
 -- ---------------------------------------------------------------------------
 -- Descubrir: solo para quien participa y solo datos públicos
 -- ---------------------------------------------------------------------------
-select is((select count(*) from descubrir_perfiles('frances'))::int, 0,
+select is((select count(*) from descubrir_perfiles())::int, 0,
   'sin aceptar los términos no se puede descubrir a nadie');
 
 select throws_ok($$
@@ -126,23 +129,25 @@ $$, '42501', null, 'no se puede inventar la fecha de un consentimiento');
 insert into consentimientos (usuario_id, tipo, version, aceptado)
 values ('00000000-0000-0000-0000-00000000000b', 'terminos', '1', true);
 
-select is((select count(*) from descubrir_perfiles('frances'))::int, 1,
+select is((select count(*) from descubrir_perfiles())::int, 1,
   'Bea descubre a Ana y no se descubre a sí misma');
 
-select is((select semana_inicio from descubrir_perfiles('frances')), '2027-09-13'::date,
+select is((select semana_inicio from descubrir_perfiles()), '2027-09-13'::date,
   'Descubrir muestra la semana de salida, no el día exacto');
 
-select is((select usuario from descubrir_perfiles('frances')), 'ana_camino',
+select is((select usuario from descubrir_perfiles()), 'ana_camino',
   'Descubrir devuelve el nombre de usuario');
 
-select ok(pg_get_function_result('public.descubrir_perfiles(text, int)'::regprocedure) !~ '(origen|motivo|fecha_inicio|alojamiento)',
-  'Descubrir no expone origen, motivo, fecha exacta ni alojamiento');
+select ok(pg_get_function_result('public.descubrir_perfiles(int)'::regprocedure) !~ '(origen|motivo|fecha_inicio|alojamiento|etapa| edad )',
+  'Descubrir no expone origen, motivo, fecha exacta, alojamiento, etapa ni edad exacta');
 
-select is((select count(*) from descubrir_perfiles('primitivo'))::int, 0,
-  'Descubrir filtra por ruta');
+update perfiles set ruta_id = 'primitivo' where id = '00000000-0000-0000-0000-00000000000b';
+select is((select count(*) from descubrir_perfiles())::int, 0,
+  'Descubrir solo muestra gente de tu misma ruta');
+update perfiles set ruta_id = 'frances' where id = '00000000-0000-0000-0000-00000000000b';
 
 update perfiles set visible = false where id = '00000000-0000-0000-0000-00000000000b';
-select is((select count(*) from descubrir_perfiles('frances'))::int, 0,
+select is((select count(*) from descubrir_perfiles())::int, 0,
   'con el perfil propio oculto no se puede mirar a los demás');
 update perfiles set visible = true where id = '00000000-0000-0000-0000-00000000000b';
 
@@ -207,7 +212,7 @@ update perfiles set visible = false where id = '00000000-0000-0000-0000-00000000
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
-select is((select count(*) from descubrir_perfiles(null))::int, 0,
+select is((select count(*) from descubrir_perfiles())::int, 0,
   'un perfil oculto no aparece en Descubrir');
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000a');
@@ -215,7 +220,7 @@ update perfiles set visible = true, fecha_inicio = current_date - 60, dias = 20
   where id = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
-select is((select count(*) from descubrir_perfiles(null))::int, 0,
+select is((select count(*) from descubrir_perfiles())::int, 0,
   'un viaje ya terminado no aparece en Descubrir');
 
 -- ---------------------------------------------------------------------------
@@ -226,7 +231,7 @@ select pg_temp.sin_sesion();
 select throws_ok($$ select * from perfiles $$, '42501', null,
   'sin sesión no se puede leer la tabla de perfiles');
 
-select throws_ok($$ select * from descubrir_perfiles(null) $$, '42501', null,
+select throws_ok($$ select * from descubrir_perfiles() $$, '42501', null,
   'sin sesión no se puede usar Descubrir');
 
 select throws_ok($$ select exportar_mis_datos() $$, '42501', null,

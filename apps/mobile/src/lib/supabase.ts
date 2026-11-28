@@ -30,6 +30,9 @@ export const supabase: SupabaseClient | null =
 
 export const hayServidor = supabase !== null;
 
+/** Dirección pública de Supabase (para completar rutas relativas). */
+export const urlServidor = url ?? "";
+
 // Refrescar el token solo con la app en primer plano (recomendación de
 // Supabase para React Native: evita peticiones en segundo plano).
 if (supabase && Platform.OS !== "web") {

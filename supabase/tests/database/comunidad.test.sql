@@ -59,14 +59,14 @@ $$, '42501', null, 'nadie puede quitarse una ocultación por moderación');
 -- ---------------------------------------------------------------------------
 -- Bloqueos
 -- ---------------------------------------------------------------------------
-select is((select count(*) from descubrir_perfiles(null))::int, 3, 'Ana ve a Bea, Carla y Dani');
+select is((select count(*) from descubrir_perfiles())::int, 3, 'Ana ve a Bea, Carla y Dani');
 
 select lives_ok($$
   insert into bloqueos (bloqueador_id, bloqueado_id)
   values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1')
 $$, 'Ana bloquea a Bea');
 
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000b1')::int, 0,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000b1')::int, 0,
   'Ana ya no ve a Bea');
 
 select throws_ok($$
@@ -81,7 +81,7 @@ $$, '23514', null, 'nadie se bloquea a sí mismo');
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000b1');
 
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000a1')::int, 0,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000a1')::int, 0,
   'el bloqueo funciona en los dos sentidos: Bea tampoco ve a Ana');
 
 select is_empty($$ select 1 from bloqueos $$, 'Bea no puede ver quién la ha bloqueado');
@@ -89,7 +89,7 @@ select is_empty($$ select 1 from bloqueos $$, 'Bea no puede ver quién la ha blo
 select pg_temp.como('00000000-0000-0000-0000-0000000000a1');
 
 delete from bloqueos where bloqueado_id = '00000000-0000-0000-0000-0000000000b1';
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000b1')::int, 1,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000b1')::int, 1,
   'al desbloquear vuelve a aparecer');
 
 -- ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ select throws_ok($$
   update denuncias set estado = 'descartada'
 $$, '42501', null, 'el denunciante no puede cambiar el estado');
 
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000d1')::int, 1,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000d1')::int, 1,
   'una sola denuncia de spam no oculta a nadie');
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000b1');
@@ -129,7 +129,7 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000c1');
 insert into denuncias (denunciante_id, denunciado_id, motivo)
 values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1', 'acoso');
 
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000d1')::int, 0,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000d1')::int, 0,
   'tres personas distintas denunciando: el perfil se oculta de forma preventiva');
 
 select lives_ok($$
@@ -137,7 +137,7 @@ select lives_ok($$
   values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', 'menor', 'Dice que tiene 15')
 $$, 'Carla denuncia a Bea como posible menor');
 
-select is((select count(*) from descubrir_perfiles(null) where id = '00000000-0000-0000-0000-0000000000b1')::int, 0,
+select is((select count(*) from descubrir_perfiles() where id = '00000000-0000-0000-0000-0000000000b1')::int, 0,
   'una denuncia de posible menor oculta el perfil al instante');
 
 select is((select count(*) from denuncias)::int, 2, 'cada uno solo ve sus propias denuncias');
