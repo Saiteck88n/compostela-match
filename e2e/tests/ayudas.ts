@@ -55,9 +55,8 @@ export async function completarBienvenida(
 
   // Paso 2: ruta y fecha.
   await expect(page.getByText("Cómo caminas", { exact: true })).toBeVisible();
-  await expect(page.getByText("Falta la fecha de inicio.")).toBeVisible();
   if (opciones.ruta) await page.getByRole("radio", { name: opciones.ruta }).click();
-  await page.getByLabel("Elegir fecha").fill(fechaDentroDe(30));
+  await page.getByLabel("Fecha de salida").fill(fechaDentroDe(30));
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
 

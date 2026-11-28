@@ -144,11 +144,10 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Alba elige a Bruno: conexión mutua.
   await a.locator('a[role="tab"][href="/descubre"]').click();
   await expect(a.getByText(nombreB, { exact: true })).toBeVisible({ timeout: 20_000 });
-  const aviso = a.waitForEvent("dialog");
   await a.getByRole("button", { name: "Caminar juntos" }).click();
-  const dialogo = await aviso;
-  expect(dialogo.message()).toContain("¡Vais a caminar juntos!");
-  await dialogo.accept();
+  // La conexión se celebra con su propia pantalla.
+  await expect(a.getByText("¡Vais a caminar juntos!")).toBeVisible();
+  await a.getByRole("button", { name: "Seguir descubriendo" }).click();
   await expect(a.getByLabel("1 conexión")).toBeVisible();
 
   // Entre conexiones sí se ve la edad exacta.
@@ -160,6 +159,9 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   const mensaje = "¡Hola! ¿Salimos juntos desde Ferrol?";
   await a.getByLabel("1 conexión").click();
   await a.getByRole("button", { name: /^Escribir/ }).click();
+  // Con el chat vacío se proponen ideas para empezar; una idea rellena el mensaje.
+  await a.getByRole("button", { name: /¿Es tu primer Camino\?/ }).click();
+  await expect(a.getByLabel("Mensaje")).toHaveValue(/primer Camino/);
   await a.getByLabel("Mensaje").fill(mensaje);
   await a.getByRole("button", { name: "Enviar" }).click();
   await expect(a.getByText(mensaje)).toBeVisible();

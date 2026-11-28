@@ -1,4 +1,4 @@
-import { C, MAX_MENSAJE, type MotivoDenuncia } from "@compostela/core";
+import { C, MAX_MENSAJE, rompehielos, type MotivoDenuncia } from "@compostela/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -15,8 +15,10 @@ import {
   nombreConexion,
   type Mensaje,
 } from "@/lib/chat-remoto";
+import { misConexiones } from "@/lib/descubrir-remoto";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
+import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
 /** Cada cuánto se buscan mensajes nuevos con la conversación abierta. */
@@ -36,14 +38,23 @@ export default function Chat() {
   const [enviando, setEnviando] = useState(false);
   const [aDenunciar, setADenunciar] = useState<Mensaje | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const { perfil } = usePerfilSeguro();
+  /** Ideas para el primer mensaje, según lo que tenéis en común. */
+  const [ideas, setIdeas] = useState<string[]>([]);
 
   useEffect(() => {
     let vivo = true;
     nombreConexion(sb, id).then((n) => vivo && setNombre(n ?? ""));
+    misConexiones(sb)
+      .then((cs) => {
+        const c = cs.find((x) => x.id === id);
+        if (vivo && c) setIdeas(rompehielos(c, { fechaInicio: perfil.fechaInicio, modo: perfil.modo }));
+      })
+      .catch(() => {});
     return () => {
       vivo = false;
     };
-  }, [sb, id]);
+  }, [sb, id, perfil.fechaInicio, perfil.modo]);
 
   // Carga inicial y refresco periódico mientras la pantalla está abierta.
   // Solo se marca "leído" si la pantalla se está viendo de verdad.
@@ -127,9 +138,24 @@ export default function Chat() {
           keyExtractor={(m) => String(m.id)}
           contentContainerStyle={{ padding: 16, gap: 8 }}
           ListEmptyComponent={
-            <Text style={[t.ayuda, { textAlign: "center", transform: [{ scaleY: -1 }] }]}>
-              Saluda y proponed dónde empezar a caminar. La primera vez, quedad en un sitio público.
-            </Text>
+            // La lista está invertida: se le da la vuelta para que se lea bien.
+            <View style={{ gap: 10, transform: [{ scaleY: -1 }] }}>
+              <Text style={[t.ayuda, { textAlign: "center" }]}>
+                Saluda y proponed dónde empezar a caminar. La primera vez, quedad en un sitio público.
+              </Text>
+              {ideas.length > 0 && <Text style={[t.etiqueta, { textAlign: "center", marginTop: 6 }]}>IDEAS PARA EMPEZAR</Text>}
+              {ideas.map((idea) => (
+                <Pressable
+                  key={idea}
+                  onPress={() => setTexto(idea)}
+                  accessibilityRole="button"
+                  accessibilityHint="Escribe esta idea en el mensaje para que la edites o la envíes"
+                  style={{ alignSelf: "center", maxWidth: "90%", backgroundColor: C.goldSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}
+                >
+                  <Text style={{ fontFamily: F.body, fontSize: 14, color: C.text }}>{idea}</Text>
+                </Pressable>
+              ))}
+            </View>
           }
           renderItem={({ item }) => (
             <Pressable

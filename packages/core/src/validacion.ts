@@ -38,7 +38,7 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
     }
     if (p.idiomas.length === 0) faltas.push("al menos un idioma");
   }
-  if (paso === 1 && !p.fechaInicio) faltas.push("la fecha de inicio");
+  // La fecha de salida es opcional: se puede entrar solo a mirar.
   if (paso === 2 && p.descripcion.trim().length < MIN_DESCRIPCION) {
     faltas.push("una descripción algo más larga");
   }

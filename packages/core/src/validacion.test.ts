@@ -87,7 +87,7 @@ describe("faltasPaso", () => {
   it("cada paso pide lo suyo", () => {
     expect(faltasPaso(0, { ...completo, fechaNacimiento: "2015-01-01" })[0]).toMatch(/mayores de 18/);
     expect(faltasPaso(0, { ...completo, idiomas: [] })).toEqual(["al menos un idioma"]);
-    expect(faltasPaso(1, { ...completo, fechaInicio: "" })).toEqual(["la fecha de inicio"]);
+    expect(faltasPaso(1, { ...completo, fechaInicio: "" })).toEqual([]);
     expect(faltasPaso(2, { ...completo, descripcion: "corta" })).toHaveLength(1);
     expect(faltasPaso(3, { ...completo, paradas: [] })).toHaveLength(1);
   });

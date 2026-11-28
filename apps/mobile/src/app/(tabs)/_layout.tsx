@@ -3,6 +3,7 @@ import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { MapPin, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react-native";
 import { F } from "@/lib/estilo";
+import { useAvisos } from "@/lib/avisos";
 import { usePerfil } from "@/lib/perfil-store";
 
 const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
@@ -13,7 +14,9 @@ const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
 ];
 
 export default function TabsLayout() {
-  const { perfil } = usePerfil();
+  const { perfil, modo } = usePerfil();
+  const avisos = useAvisos(modo === "servidor" && !!perfil);
+  const insignia: Record<string, number> = { descubre: avisos.chat, grupos: avisos.grupos };
   // Sin perfil (borrado, sesión cerrada…) el punto de entrada decide adónde ir.
   if (!perfil) return <Redirect href="/" />;
 
@@ -37,6 +40,8 @@ export default function TabsLayout() {
           options={{
             title,
             tabBarIcon: ({ color, size }) => <Icon color={color} size={size - 4} />,
+            tabBarBadge: insignia[name] ? (insignia[name] > 9 ? "9+" : insignia[name]) : undefined,
+            tabBarBadgeStyle: { backgroundColor: C.coral, color: "#fff", fontFamily: F.heavy, fontSize: 10 },
           }}
         />
       ))}

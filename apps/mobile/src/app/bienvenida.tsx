@@ -41,6 +41,7 @@ import { Bike, Camera, ChevronLeft, ChevronRight, Footprints, Image as ImageIcon
 import { useState } from "react";
 import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
 import { CampoDias, CampoFecha } from "@/components/campos";
+import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
 import {
   Boton,
@@ -324,7 +325,7 @@ export default function Bienvenida() {
             </Pregunta>
 
             <Pregunta titulo="Cuándo empiezas">
-              <CampoFecha valor={p.fechaInicio} onCambio={(v) => set("fechaInicio", v)} />
+              <FechaSalida valor={p.fechaInicio} onCambio={(v) => set("fechaInicio", v)} />
             </Pregunta>
 
             <Pregunta titulo="Días disponibles">
