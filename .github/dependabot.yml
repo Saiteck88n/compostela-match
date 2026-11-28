@@ -8,6 +8,29 @@ updates:
     groups:
       menores:
         update-types: [minor, patch]
+    # Las versiones de estos paquetes las fija el SDK de Expo. Se actualizan
+    # todas juntas al cambiar de SDK (`npx expo install --fix`), nunca sueltas.
+    # Las alertas de seguridad de Dependabot siguen llegando igualmente.
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@react-native-async-storage/*"
+      - dependency-name: "@react-native-community/*"
+      - dependency-name: "@types/react"
+      # Los tipos de Node siguen la versión de Node que usamos (22), no la última.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Saltos de versión mayor de herramientas base: se hacen a mano, probando
+      # que Next.js y Expo los soportan.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

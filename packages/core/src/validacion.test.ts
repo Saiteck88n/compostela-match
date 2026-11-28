@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import {
+  EDAD_MINIMA,
+  GENEROS,
+  IDIOMAS,
+  MOTIVOS,
+  PARADAS,
+  PARADAS_LABEL,
+  PERFIL_VACIO,
+} from "./catalogos";
+import type { PerfilUsuario } from "./types";
+import {
+  DIAS_MAX,
+  DIAS_MIN,
+  MAX_USUARIO,
+  NUEVO_GRUPO_VACIO,
+  PASOS,
+  edadValida,
+  faltasPaso,
+  grupoValido,
+  hoyISO,
+  normalizarPerfil,
+  perfilCompleto,
+} from "./validacion";
+
+const completo: PerfilUsuario = {
+  ...PERFIL_VACIO,
+  usuario: "ana_camino",
+  foto: "data:image/jpeg;base64,xx",
+  fechaInicio: "2026-09-12",
+  descripcion: "Salgo temprano y me gusta parar a comer.",
+  paradas: ["comer"],
+};
+
+describe("reglas del perfil", () => {
+  it("la edad mínima es 18 y el perfil vacío la respeta", () => {
+    expect(EDAD_MINIMA).toBe(18);
+    expect(edadValida(PERFIL_VACIO.edad)).toBe(true);
+  });
+
+  it("rechaza menores, decimales y valores absurdos", () => {
+    expect(edadValida(17)).toBe(false);
+    expect(edadValida(18)).toBe(true);
+    expect(edadValida(18.5)).toBe(false);
+    expect(edadValida(100)).toBe(false);
+    expect(edadValida(Number.NaN)).toBe(false);
+  });
+
+  it("los catálogos no tienen claves repetidas", () => {
+    for (const cat of [GENEROS, IDIOMAS, MOTIVOS]) {
+      const ks = cat.map((c) => c.k);
+      expect(new Set(ks).size).toBe(ks.length);
+    }
+  });
+
+  it("toda parada tiene etiqueta", () => {
+    for (const p of PARADAS) expect(PARADAS_LABEL[p]).toBeTruthy();
+  });
+});
+
+describe("faltasPaso", () => {
+  it("un perfil completo no tiene faltas en ningún paso", () => {
+    PASOS.forEach((_, i) => expect(faltasPaso(i, completo)).toEqual([]));
+    expect(perfilCompleto(completo)).toBe(true);
+  });
+
+  it("el perfil vacío no pasa del primer paso", () => {
+    const f = faltasPaso(0, PERFIL_VACIO);
+    expect(f).toContain("una foto");
+    expect(f).toContain("un nombre de usuario");
+    expect(perfilCompleto(PERFIL_VACIO)).toBe(false);
+  });
+
+  it("cada paso pide lo suyo", () => {
+    expect(faltasPaso(0, { ...completo, edad: 16 })).toEqual(["una edad válida"]);
+    expect(faltasPaso(0, { ...completo, idiomas: [] })).toEqual(["al menos un idioma"]);
+    expect(faltasPaso(1, { ...completo, fechaInicio: "" })).toEqual(["la fecha de inicio"]);
+    expect(faltasPaso(2, { ...completo, descripcion: "corta" })).toHaveLength(1);
+    expect(faltasPaso(3, { ...completo, paradas: [] })).toHaveLength(1);
+  });
+
+  it("los espacios no cuentan como nombre", () => {
+    expect(faltasPaso(0, { ...completo, usuario: "    " })).toContain("un nombre de usuario");
+  });
+});
+
+describe("normalizarPerfil", () => {
+  it("recorta espacios, longitudes y días fuera de rango", () => {
+    const n = normalizarPerfil({
+      ...completo,
+      usuario: `  ${"x".repeat(40)}  `,
+      origen: "  Lugo ",
+      dias: 200,
+    });
+    expect(n.usuario).toHaveLength(MAX_USUARIO);
+    expect(n.origen).toBe("Lugo");
+    expect(n.dias).toBe(DIAS_MAX);
+    expect(normalizarPerfil({ ...completo, dias: 0 }).dias).toBe(DIAS_MIN);
+  });
+});
+
+describe("grupos", () => {
+  it("exige nombre y plazas dentro de rango", () => {
+    expect(grupoValido(NUEVO_GRUPO_VACIO)).toBe(false);
+    expect(grupoValido({ ...NUEVO_GRUPO_VACIO, nombre: "Meseta" })).toBe(true);
+    expect(grupoValido({ ...NUEVO_GRUPO_VACIO, nombre: "Meseta", plazas: 1 })).toBe(false);
+    expect(grupoValido({ ...NUEVO_GRUPO_VACIO, nombre: "Meseta", plazas: 11 })).toBe(false);
+  });
+});
+
+describe("hoyISO", () => {
+  it("usa la fecha local con ceros a la izquierda", () => {
+    expect(hoyISO(new Date(2026, 0, 5))).toBe("2026-01-05");
+  });
+});

@@ -1,0 +1,96 @@
+import { EDAD_MAXIMA, EDAD_MINIMA, MAX_DESCRIPCION } from "./catalogos";
+import type { Modo, PerfilUsuario, Ritmo } from "./types";
+
+/**
+ * Reglas de validación compartidas por web y móvil. Cuando haya backend, el
+ * servidor aplicará las mismas reglas (además de las de la base de datos): el
+ * cliente nunca es la única barrera.
+ */
+
+export const MIN_USUARIO = 3;
+export const MAX_USUARIO = 24;
+export const MIN_DESCRIPCION = 20;
+export const MAX_ORIGEN = 40;
+export const DIAS_MIN = 5;
+export const DIAS_MAX = 45;
+
+export const PASOS = ["Quién eres", "Cómo caminas", "Cómo eres", "Qué buscas"] as const;
+
+/** Qué le falta al perfil para poder pasar del paso `paso` del asistente. */
+export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
+  const faltas: string[] = [];
+  if (paso === 0) {
+    if (!p.foto) faltas.push("una foto");
+    if (p.usuario.trim().length < MIN_USUARIO) faltas.push("un nombre de usuario");
+    if (!edadValida(p.edad)) faltas.push("una edad válida");
+    if (p.idiomas.length === 0) faltas.push("al menos un idioma");
+  }
+  if (paso === 1 && !p.fechaInicio) faltas.push("la fecha de inicio");
+  if (paso === 2 && p.descripcion.trim().length < MIN_DESCRIPCION) {
+    faltas.push("una descripción algo más larga");
+  }
+  if (paso === 3 && p.paradas.length === 0) faltas.push("alguna parada favorita");
+  return faltas;
+}
+
+/** Un perfil está completo cuando ningún paso tiene faltas. */
+export function perfilCompleto(p: PerfilUsuario): boolean {
+  return PASOS.every((_, i) => faltasPaso(i, p).length === 0);
+}
+
+export function edadValida(edad: number): boolean {
+  return Number.isInteger(edad) && edad >= EDAD_MINIMA && edad <= EDAD_MAXIMA;
+}
+
+/** Limpia el perfil antes de guardarlo: recorta espacios y longitudes. */
+export function normalizarPerfil(p: PerfilUsuario): PerfilUsuario {
+  return {
+    ...p,
+    usuario: p.usuario.trim().slice(0, MAX_USUARIO),
+    descripcion: p.descripcion.trim().slice(0, MAX_DESCRIPCION),
+    origen: p.origen.trim().slice(0, MAX_ORIGEN),
+    dias: Math.min(DIAS_MAX, Math.max(DIAS_MIN, Math.round(p.dias))),
+  };
+}
+
+// ---------- Grupos ----------
+
+export const PLAZAS_MIN = 2;
+export const PLAZAS_MAX = 10;
+
+export type NuevoGrupo = {
+  nombre: string;
+  descripcion: string;
+  modo: Modo;
+  ritmo: Ritmo;
+  plazas: number;
+  fecha: string;
+};
+
+export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
+  nombre: "",
+  descripcion: "",
+  modo: "pie",
+  ritmo: "moderado",
+  plazas: 4,
+  fecha: "",
+};
+
+export function grupoValido(g: NuevoGrupo): boolean {
+  return (
+    g.nombre.trim().length > 0 &&
+    Number.isInteger(g.plazas) &&
+    g.plazas >= PLAZAS_MIN &&
+    g.plazas <= PLAZAS_MAX
+  );
+}
+
+// ---------- Fechas ----------
+
+/** Fecha local de hoy en ISO ("2026-09-12"), el formato que guardamos. */
+export function hoyISO(ahora: Date = new Date()): string {
+  const y = ahora.getFullYear();
+  const m = String(ahora.getMonth() + 1).padStart(2, "0");
+  const d = String(ahora.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}

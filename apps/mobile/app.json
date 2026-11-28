@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Compostela Match",
+    "slug": "compostela-match",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "compostelamatch",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F2F5FB",
+    "ios": {
+      "bundleIdentifier": "app.compostelamatch",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Para elegir tu foto de perfil. Solo se usa la foto que tú elijas.",
+        "NSCameraUsageDescription": "Para hacerte una foto de perfil si lo prefieres a elegir una de la galería.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.compostelamatch",
+      "adaptiveIcon": {
+        "backgroundColor": "#003399",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para elegir tu foto de perfil. Solo se usa la foto que tú elijas.",
+          "cameraPermission": "Para hacerte una foto de perfil si lo prefieres a elegir una de la galería.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F2F5FB",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-status-bar",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

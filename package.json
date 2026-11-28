@@ -2,29 +2,19 @@
   "name": "compostela-match",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
-  },
-  "dependencies": {
-    "lucide-react": "^1.31.0",
-    "next": "^16.4.6",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^22.20.7",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "^16.4.6",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vitest": "^5.1.2"
+    "dev:web": "npm run dev -w @compostela/web",
+    "dev:mobile": "npm run start -w @compostela/mobile",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build:web": "npm run build -w @compostela/web"
   }
 }

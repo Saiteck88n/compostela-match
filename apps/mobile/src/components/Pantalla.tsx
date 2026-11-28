@@ -1,0 +1,61 @@
+import { C } from "@compostela/core";
+import type { ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { F } from "@/lib/estilo";
+
+/** Contenedor común: zona segura, scroll, teclado y cabecera de marca. */
+export function Pantalla({
+  children,
+  pie,
+  conCabecera = true,
+}: {
+  children: ReactNode;
+  /** Contenido fijo abajo (botones del asistente). */
+  pie?: ReactNode;
+  conCabecera?: boolean;
+}) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {conCabecera && <Cabecera />}
+          {children}
+        </ScrollView>
+        {pie && (
+          <View
+            style={{
+              paddingHorizontal: 24,
+              paddingTop: 12,
+              paddingBottom: 16,
+              borderTopWidth: 1,
+              borderTopColor: C.line,
+              backgroundColor: C.bg,
+            }}
+          >
+            {pie}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+export function Cabecera() {
+  return (
+    <View style={{ alignItems: "center", marginBottom: 20 }}>
+      <Text style={{ fontFamily: F.heavy, fontSize: 12, letterSpacing: 2, color: C.sky }}>
+        EL CAMINO SE COMPARTE
+      </Text>
+      <Text style={{ fontFamily: F.display, fontSize: 28, color: C.text, marginTop: 4 }}>
+        Compostela Match
+      </Text>
+    </View>
+  );
+}

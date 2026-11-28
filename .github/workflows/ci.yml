@@ -13,30 +13,56 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Las Actions van fijadas a un commit concreto (no a una etiqueta movible) para
+# que nadie pueda cambiar el código que ejecuta nuestro CI. Dependabot las
+# actualiza.
+
 jobs:
-  checks:
-    name: Lint, tipos, tests y build
+  web:
+    name: Web y núcleo (lint, tipos, tests, build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run test -w @compostela/core
+      - run: npm run typecheck -w @compostela/core
+      - run: npm run lint -w @compostela/web
+      - run: npm run typecheck -w @compostela/web
+      - run: npm run test -w @compostela/web
+      - run: npm run build -w @compostela/web
+
+  mobile:
+    name: Móvil (lint, tipos, tests, doctor, bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -w @compostela/mobile
+      - run: npm run typecheck -w @compostela/mobile
+      - run: npm run test -w @compostela/mobile
+      # Versiones de dependencias compatibles con el SDK y configuración válida.
+      - run: npm run doctor -w @compostela/mobile
+      # Compila el JavaScript de Android e iOS: detecta imports rotos sin
+      # necesidad de un build nativo completo.
+      - run: npm run bundle:check -w @compostela/mobile
 
   audit:
     name: Dependencias vulnerables
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       # Falla con vulnerabilidades altas o críticas en lo que llega a producción.
@@ -47,9 +73,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
