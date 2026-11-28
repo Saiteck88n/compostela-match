@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(50);
+select plan(56);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a4', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -146,12 +146,44 @@ select throws_ok(format('select denunciar_mensaje_grupo(%s, %L)', current_settin
   'nadie denuncia su propio mensaje');
 
 -- ---------------------------------------------------------------------------
+-- Bloqueo dentro del grupo: ni se ven los mensajes ni se leen vía denuncias
+-- ---------------------------------------------------------------------------
+select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
+insert into bloqueos (bloqueador_id, bloqueado_id)
+values ('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000b4');
+select is((select count(*) from conversacion_grupo(current_setting('prueba.g')::bigint))::int, 0,
+  'Ana, que ha bloqueado a Bea, ya no ve sus mensajes en el grupo');
+select throws_ok(format('select denunciar_mensaje_grupo(%s, %L)', current_setting('prueba.m'), 'otro'), '42501', null,
+  'ni puede usar una denuncia para leerlos');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
+select is((select ocupadas from mis_grupos()), 1,
+  'Bea no deduce por el contador que Ana la ha bloqueado');
+
+-- Moderación: quien está oculto no escribe ni lee
+reset role;
+update perfiles set oculto_por_moderacion = true where id = '00000000-0000-0000-0000-0000000000b4';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
+select throws_ok(format('select enviar_mensaje_grupo(%s, %L)', current_setting('prueba.g'), 'hola'), '42501', null,
+  'una persona moderada no escribe en el grupo');
+select is((select miembros from mis_grupos()), '[]'::jsonb, 'ni ve quién está dentro');
+reset role;
+update perfiles set oculto_por_moderacion = false where id = '00000000-0000-0000-0000-0000000000b4';
+
+-- ---------------------------------------------------------------------------
 -- Salir: si se va quien organiza, organiza el siguiente
 -- ---------------------------------------------------------------------------
 select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
 select lives_ok(format('select salir_grupo(%s)', current_setting('prueba.g')), 'Ana sale de su grupo');
 select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
 select ok((select soy_creador from mis_grupos() where id = current_setting('prueba.g')::bigint), 'y ahora organiza Bea');
+
+-- Borrar la cuenta sin nadie más en el grupo lo cierra
+select pg_temp.como('00000000-0000-0000-0000-0000000000d4');
+select set_config('prueba.g2', crear_grupo('Norte', '', 'pie', 'moderado', null, 3)::text, true);
+reset role;
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000d4';
+select ok(not exists (select 1 from grupos where id = current_setting('prueba.g2')::bigint),
+  'al borrar la cuenta, un grupo sin más miembros se cierra');
 
 -- ---------------------------------------------------------------------------
 -- Retención y sin sesión

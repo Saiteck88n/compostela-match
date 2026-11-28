@@ -52,6 +52,12 @@ create index grupo_mensajes_grupo on public.grupo_mensajes (grupo_id, id desc);
 create index grupo_mensajes_ritmo on public.grupo_mensajes (de_id, creado_en);
 create index grupo_mensajes_antiguedad on public.grupo_mensajes (creado_en);
 
+-- Contador de grupos creados hoy (como cambios_viaje): borrar un grupo no lo
+-- descuenta.
+alter table public.perfiles
+  add column grupos_creados smallint not null default 0,
+  add column grupos_creados_dia date;
+
 alter table public.grupos enable row level security;
 alter table public.grupo_miembros enable row level security;
 alter table public.grupo_mensajes enable row level security;
@@ -140,6 +146,16 @@ as $$
 $$;
 revoke all on function public.puede_chatear_grupo(bigint, uuid) from public, anon, authenticated;
 
+-- Candado por grupo: plazas, altas y traspasos no se pisan entre sí.
+create or replace function public.bloquear_grupo(p_grupo bigint)
+returns void
+language sql
+set search_path = ''
+as $$
+  select pg_advisory_xact_lock(hashtext('grupo:' || p_grupo::text));
+$$;
+revoke all on function public.bloquear_grupo(bigint) from public, anon, authenticated;
+
 -- Si se va quien organiza, organiza el miembro más antiguo; si no queda
 -- nadie, el grupo se cierra.
 create or replace function public.traspasar_grupo(p_grupo bigint, saliente uuid)
@@ -151,10 +167,12 @@ as $$
 declare
   siguiente uuid;
 begin
+  perform public.bloquear_grupo(p_grupo);  -- reentrante: salir_grupo ya lo tiene
+  -- Prefiere a quien puede gestionar el grupo (no oculto ni moderado).
   select m.usuario_id into siguiente
   from public.grupo_miembros m
   where m.grupo_id = p_grupo and m.estado = 'miembro' and m.usuario_id <> saliente
-  order by m.creado_en, m.usuario_id
+  order by public.puede_participar(m.usuario_id) desc, m.creado_en, m.usuario_id
   limit 1;
   if siguiente is null then
     delete from public.grupos where id = p_grupo;
@@ -187,15 +205,6 @@ create trigger perfiles_traspasan_grupos
   before delete on public.perfiles
   for each row execute function public.al_borrar_perfil_grupos();
 
--- Candado por grupo: plazas, altas y traspasos no se pisan entre sí.
-create or replace function public.bloquear_grupo(p_grupo bigint)
-returns void
-language sql
-set search_path = ''
-as $$
-  select pg_advisory_xact_lock(hashtext('grupo:' || p_grupo::text));
-$$;
-revoke all on function public.bloquear_grupo(bigint) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Crear
@@ -210,7 +219,7 @@ set search_path = ''
 as $$
 declare
   yo uuid := (select auth.uid());
-  nombre text := public.limpiar_mensaje(p_nombre);
+  nombre text := regexp_replace(public.limpiar_mensaje(p_nombre), '\s+', ' ', 'g');
   descripcion text := public.limpiar_mensaje(p_descripcion);
   mio public.perfiles;
   nuevo bigint;
@@ -229,11 +238,15 @@ begin
   if (select count(*) from public.grupos g where g.creador_id = yo and public.grupo_vigente(g)) >= 3 then
     raise exception 'Ya organizas 3 grupos. Cierra alguno antes de crear otro.' using errcode = 'P0001';
   end if;
-  if (select count(*) from public.grupos g where g.creador_id = yo and g.creado_en > now() - interval '24 hours') >= 5 then
+  select * into mio from public.perfiles where id = yo;
+  if mio.grupos_creados_dia is not distinct from current_date and mio.grupos_creados >= 5 then
     raise exception 'Has creado muchos grupos hoy. Vuelve a intentarlo mañana.' using errcode = 'P0001';
   end if;
+  update public.perfiles
+  set grupos_creados = case when grupos_creados_dia is distinct from current_date then 1 else grupos_creados + 1 end,
+      grupos_creados_dia = current_date
+  where id = yo;
 
-  select * into mio from public.perfiles where id = yo;
   -- El grupo hereda la ruta y la duración del viaje de quien lo crea.
   insert into public.grupos (creador_id, nombre, descripcion, modo, ritmo, ruta_id, fecha_inicio, dias, plazas)
   values (yo, nombre, descripcion, p_modo, p_ritmo, mio.ruta_id, p_fecha, mio.dias, p_plazas)
@@ -314,6 +327,7 @@ begin
   if not public.puede_participar(yo) then
     raise exception 'Completa tu perfil y hazlo visible para unirte a grupos' using errcode = 'insufficient_privilege';
   end if;
+  perform pg_advisory_xact_lock(hashtext('solicitudes:' || yo::text));
   perform public.bloquear_grupo(p_grupo);
   select * into g from public.grupos where id = p_grupo;
   select estado into actual from public.grupo_miembros where grupo_id = p_grupo and usuario_id = yo;
@@ -368,6 +382,9 @@ as $$
     and g.creador_id = (select auth.uid())
     and public.puede_participar(g.creador_id)
     and public.puede_ver(g.creador_id, p.id)
+    -- Con un bloqueo con alguien de dentro, la solicitud no se ve (como si
+    -- se hubiera retirado): no revela bloqueos entre terceros.
+    and not public.bloqueo_en_grupo(g.id, p.id)
   order by m.creado_en;
 $$;
 revoke all on function public.solicitudes_grupo(bigint) from public, anon;
@@ -446,7 +463,8 @@ declare
   yo uuid := (select auth.uid());
 begin
   perform public.bloquear_grupo(p_grupo);
-  if p_usuario = yo or not exists (select 1 from public.grupos where id = p_grupo and creador_id = yo)
+  if p_usuario = yo or not public.puede_participar(yo)
+     or not exists (select 1 from public.grupos where id = p_grupo and creador_id = yo)
      or not public.es_miembro(p_grupo, p_usuario) then
     raise exception 'No puedes hacer eso' using errcode = 'insufficient_privilege';
   end if;
@@ -486,20 +504,27 @@ as $$
   select g.id, g.nombre, g.descripcion, g.modo, g.ritmo, g.ruta_id,
     case when yo.estado = 'miembro' then g.fecha_inicio else date_trunc('week', g.fecha_inicio)::date end,
     g.plazas::int,
-    (select count(*) from public.grupo_miembros m where m.grupo_id = g.id and m.estado = 'miembro')::int,
+    -- Se cuentan las mismas personas que se listan: el contador no delata a
+    -- quien te ha bloqueado o está moderado.
+    (select count(*) from public.grupo_miembros m join public.perfiles p on p.id = m.usuario_id
+     where m.grupo_id = g.id and m.estado = 'miembro'
+       and (p.id = yo.usuario_id or (p.visible and not p.oculto_por_moderacion
+                                     and not public.hay_bloqueo(yo.usuario_id, p.id))))::int,
     yo.estado,
     g.creador_id = yo.usuario_id,
     public.grupo_vigente(g),
     case when g.creador_id = yo.usuario_id then
       (select count(*) from public.grupo_miembros m
-       where m.grupo_id = g.id and m.estado = 'pendiente' and public.puede_ver(yo.usuario_id, m.usuario_id))::int
+       where m.grupo_id = g.id and m.estado = 'pendiente' and public.puede_ver(yo.usuario_id, m.usuario_id)
+         and not public.bloqueo_en_grupo(g.id, m.usuario_id))::int
     else 0 end,
     case when yo.estado = 'miembro' then
       (select count(*) from public.grupo_mensajes x
        where x.grupo_id = g.id and x.id > yo.leido_hasta and x.de_id <> yo.usuario_id
-         and not public.hay_bloqueo(yo.usuario_id, x.de_id))::int
+         and not public.hay_bloqueo(yo.usuario_id, x.de_id)
+         and not exists (select 1 from public.perfiles p where p.id = x.de_id and p.oculto_por_moderacion))::int
     else 0 end,
-    case when yo.estado = 'miembro' then coalesce((
+    case when yo.estado = 'miembro' and public.puede_participar(yo.usuario_id) then coalesce((
       select jsonb_agg(jsonb_build_object('id', p.id, 'usuario', p.usuario, 'organiza', p.id = g.creador_id)
                        order by (p.id = g.creador_id) desc, m.creado_en)
       from public.grupo_miembros m
@@ -610,7 +635,11 @@ begin
     raise exception 'Sin sesión' using errcode = 'insufficient_privilege';
   end if;
   select * into m from public.grupo_mensajes where id = p_mensaje;
-  if m.id is null or m.de_id = yo or not public.es_miembro(m.grupo_id, yo) then
+  -- Solo se denuncia lo que se puede ver en el chat (mismas reglas que
+  -- conversacion_grupo): nada de leer mensajes ocultos a través de denuncias.
+  if m.id is null or m.de_id = yo or not public.puede_chatear_grupo(m.grupo_id, yo)
+     or public.hay_bloqueo(yo, m.de_id)
+     or exists (select 1 from public.perfiles p where p.id = m.de_id and p.oculto_por_moderacion) then
     raise exception 'No puedes denunciar ese mensaje' using errcode = 'insufficient_privilege';
   end if;
 
