@@ -1,0 +1,77 @@
+import {
+  MAX_DETALLE_DENUNCIA,
+  type Conexion,
+  type MotivoDenuncia,
+  type TarjetaDescubrir,
+} from "@compostela/core";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Descubrir con datos reales. Toda la lógica de quién ve a quién (visibilidad,
+ * bloqueos, moderación, edad por tramos) está en la base de datos; aquí solo
+ * se llama a sus funciones.
+ */
+
+export class ErrorDescubrir extends Error {}
+
+const ERRORES: Record<string, string> = {
+  "42501": "Ese perfil ya no está disponible.",
+  "23505": "Ya habías denunciado a esta persona. Lo estamos revisando.",
+  P0001: "Has enviado muchas denuncias hoy. Si es urgente, llama al 112.",
+};
+
+function fallo(codigo: string | undefined, porDefecto: string): never {
+  throw new ErrorDescubrir((codigo && ERRORES[codigo]) || porDefecto);
+}
+
+export async function cargarDescubrir(sb: SupabaseClient): Promise<TarjetaDescubrir[]> {
+  const { data, error } = await sb.rpc("descubrir_perfiles", { p_limite: 30 });
+  if (error) fallo(error.code, "No se ha podido cargar Descubre. Comprueba tu conexión.");
+  return (data ?? []) as TarjetaDescubrir[];
+}
+
+/** URLs firmadas (10 minutos) de las fotos que se pueden ver, por id. */
+export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  const { data, error } = await sb.functions.invoke<{ fotos: Record<string, string> }>("fotos", {
+    body: { ids },
+  });
+  // Sin fotos la app sigue funcionando (se muestra la inicial).
+  if (error || !data) return {};
+  return data.fotos ?? {};
+}
+
+/** Devuelve true si con esta decisión hay conexión mutua. */
+export async function decidir(sb: SupabaseClient, otro: string, tipo: "juntos" | "pasar"): Promise<boolean> {
+  const { data, error } = await sb.rpc("decidir", { p_otro: otro, p_tipo: tipo });
+  if (error) fallo(error.code, "No se ha podido guardar. Inténtalo de nuevo.");
+  return data === true;
+}
+
+export async function misConexiones(sb: SupabaseClient): Promise<Conexion[]> {
+  const { data, error } = await sb.rpc("mis_conexiones");
+  if (error) fallo(error.code, "No se han podido cargar tus conexiones.");
+  return (data ?? []) as Conexion[];
+}
+
+export async function bloquear(sb: SupabaseClient, yo: string, otro: string) {
+  const { error } = await sb.from("bloqueos").insert({ bloqueador_id: yo, bloqueado_id: otro });
+  // Ya bloqueado: el resultado es el mismo.
+  if (error && error.code !== "23505") fallo(error.code, "No se ha podido bloquear. Inténtalo de nuevo.");
+}
+
+export async function denunciar(
+  sb: SupabaseClient,
+  yo: string,
+  otro: string,
+  motivo: MotivoDenuncia,
+  detalle: string,
+) {
+  const { error } = await sb.from("denuncias").insert({
+    denunciante_id: yo,
+    denunciado_id: otro,
+    motivo,
+    detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
+  });
+  if (error) fallo(error.code, "No se ha podido enviar la denuncia. Inténtalo de nuevo.");
+}

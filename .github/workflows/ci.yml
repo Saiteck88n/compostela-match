@@ -99,7 +99,7 @@ jobs:
           version: 3.4.0
       # Supabase completo para la app (API, Auth, Storage) + Mailpit, el buzón
       # donde llegan los códigos de acceso. Nada sale a internet.
-      - run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: supabase start -x realtime,imgproxy,postgres-meta,studio,logflare,vector,supavisor
       - name: Pasar la URL y la clave publicable local a las pruebas
         run: |
           supabase status -o json > estado.json

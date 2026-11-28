@@ -110,3 +110,83 @@ test("el nombre de usuario no se puede repetir", async ({ browser }) => {
   ).rejects.toThrow();
   await expect(b.getByText("Ese nombre de usuario ya está cogido. Prueba con otro.")).toBeVisible();
 });
+
+test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ browser }) => {
+  const nombreA = `alba_${Date.now() % 1_000_000}`;
+  const nombreB = `bruno_${Date.now() % 1_000_000}`;
+
+  // Alba y Bruno se registran: misma ruta, mismas fechas y mismo idioma.
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("alba"));
+  // Ruta propia de esta prueba: nadie más del CI se cruza con ellos.
+  await completarBienvenida(a, { usuario: nombreA, legal: true, ruta: /Camino Inglés/ });
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("bruno"));
+  await completarBienvenida(b, { usuario: nombreB, legal: true, ruta: /Camino Inglés/ });
+
+  // Bruno ve a Alba en Descubre con las razones de compatibilidad.
+  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(b.getByText(/Coincidís \d+ días/)).toBeVisible();
+  await expect(b.getByText(/Habláis español/)).toBeVisible();
+  // A desconocidos solo se les muestra el tramo de edad.
+  await expect(b.getByText("26-35 años")).toBeVisible();
+  // La foto llega firmada por la Edge Function, con caducidad corta.
+  await expect(b.getByRole("img", { name: `Foto de ${nombreA}` })).toHaveAttribute(
+    "src",
+    /\/storage\/v1\/object\/sign\/fotos\//,
+  );
+  await b.getByRole("button", { name: "Caminar juntos" }).click();
+
+  // Alba elige a Bruno: conexión mutua.
+  await a.locator('a[role="tab"][href="/descubre"]').click();
+  await expect(a.getByText(nombreB, { exact: true })).toBeVisible({ timeout: 20_000 });
+  const aviso = a.waitForEvent("dialog");
+  await a.getByRole("button", { name: "Caminar juntos" }).click();
+  const dialogo = await aviso;
+  expect(dialogo.message()).toContain("¡Vais a caminar juntos!");
+  await dialogo.accept();
+  await expect(a.getByLabel("1 conexión")).toBeVisible();
+
+  // Entre conexiones sí se ve la edad exacta.
+  await a.getByLabel("1 conexión").click();
+  await expect(a.getByText(`${nombreB}, 30`)).toBeVisible();
+  await a.getByRole("button", { name: "Cerrar" }).click();
+
+  // Quien ya has decidido no se repite: a Bruno no le queda nadie más.
+  await b.reload();
+  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await expect(b.getByText(/No hay más peregrinos de tu ruta/)).toBeVisible({ timeout: 20_000 });
+  await a.close();
+  await b.close();
+});
+
+test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }) => {
+  const nombreA = `carmen_${Date.now() % 1_000_000}`;
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("carmen"));
+  await completarBienvenida(a, { usuario: nombreA, legal: true, ruta: /Camino Primitivo/ });
+
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("diego"));
+  await completarBienvenida(b, { usuario: `diego_${Date.now() % 1_000_000}`, legal: true, ruta: /Camino Primitivo/ });
+  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
+
+  await b.getByRole("button", { name: "Denunciar" }).click();
+  await expect(b.getByRole("button", { name: "Enviar denuncia" })).toBeDisabled();
+  await b.getByRole("radio", { name: /Publicidad o estafa/ }).click();
+  await b.getByLabel("Detalle de la denuncia").fill("Me ha ofrecido un tour de pago.");
+  const aviso = b.waitForEvent("dialog");
+  await b.getByRole("button", { name: "Enviar denuncia" }).click();
+  const dialogo = await aviso;
+  expect(dialogo.message()).toContain("Denuncia enviada");
+  await dialogo.accept();
+
+  // Denunciar también bloquea: Carmen no vuelve a aparecer.
+  await b.reload();
+  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await expect(b.getByText(nombreA, { exact: true })).toHaveCount(0, { timeout: 20_000 });
+  await a.close();
+  await b.close();
+});

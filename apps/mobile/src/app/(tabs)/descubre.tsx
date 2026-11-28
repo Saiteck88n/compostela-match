@@ -17,7 +17,8 @@ import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { Pantalla } from "@/components/Pantalla";
 import { AvatarStack, ModoIcon, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
-import { usePerfilSeguro } from "@/lib/perfil-store";
+import { DescubreServidor } from "@/components/DescubreServidor";
+import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 
 type DeckMode = "personas" | "grupos";
 type Card = Persona | Grupo;
@@ -106,7 +107,13 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
   );
 }
 
+/** Descubre: perfiles reales con servidor; datos de ejemplo en modo local. */
 export default function DescubreTab() {
+  const { modo } = usePerfil();
+  return modo === "servidor" ? <DescubreServidor /> : <DescubreDemo />;
+}
+
+function DescubreDemo() {
   const { perfil } = usePerfilSeguro();
   const [modo, setModo] = useState<DeckMode>("personas");
   const [deckP, setDeckP] = useState<Persona[]>(PERSONAS);

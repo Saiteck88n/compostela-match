@@ -1,0 +1,299 @@
+import {
+  C,
+  RITMO_LABEL,
+  formatFecha,
+  razonesCompatibilidad,
+  rutaPorId,
+  type Conexion,
+  type MotivoDenuncia,
+  type TarjetaDescubrir,
+} from "@compostela/core";
+import { Calendar, Flag, Handshake, RefreshCw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { avisar, confirmar } from "@/lib/dialogos";
+import {
+  ErrorDescubrir,
+  bloquear,
+  cargarDescubrir,
+  decidir,
+  denunciar,
+  fotosDe,
+  misConexiones,
+} from "@/lib/descubrir-remoto";
+import { F, t } from "@/lib/estilo";
+import { usePerfilSeguro } from "@/lib/perfil-store";
+import { supabase } from "@/lib/supabase";
+import { Denunciar } from "./Denunciar";
+import { Pantalla } from "./Pantalla";
+import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
+
+const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : "Algo ha fallado. Inténtalo de nuevo.");
+
+/** Descubre con perfiles reales del servidor. */
+export function DescubreServidor() {
+  const { perfil, sesion } = usePerfilSeguro();
+  const sb = supabase!;
+  const yo = sesion?.user.id ?? "";
+  const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
+  const [fotos, setFotos] = useState<Record<string, string>>({});
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [denunciando, setDenunciando] = useState(false);
+  const [conexiones, setConexiones] = useState<Conexion[]>([]);
+  const [verConexiones, setVerConexiones] = useState(false);
+
+  // Trae tarjetas, conexiones y fotos. `recarga` vuelve a lanzarlo.
+  const [recarga, setRecarga] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    Promise.all([cargarDescubrir(sb), misConexiones(sb)])
+      .then(async ([tarjetas, conex]) => {
+        const f = await fotosDe(sb, tarjetas.slice(0, 10).map((x) => x.id));
+        if (!vivo) return;
+        setMazo(tarjetas);
+        setConexiones(conex);
+        setFotos(f);
+        setError("");
+      })
+      .catch((e) => vivo && setError(msg(e)))
+      .finally(() => vivo && setCargando(false));
+    return () => {
+      vivo = false;
+    };
+  }, [sb, recarga]);
+
+  function cargar() {
+    setCargando(true);
+    setRecarga((n) => n + 1);
+  }
+
+  const actual = mazo[0];
+
+  function siguiente() {
+    setMazo((m) => m.slice(1));
+  }
+
+  async function elegir(tipo: "juntos" | "pasar") {
+    if (!actual || ocupado) return;
+    setOcupado(true);
+    try {
+      const mutua = await decidir(sb, actual.id, tipo);
+      if (mutua) {
+        avisar(
+          "¡Vais a caminar juntos!",
+          `${actual.usuario} también quiere. Ya podéis ver vuestras fechas y etapas en Conexiones.`,
+        );
+        setConexiones(await misConexiones(sb));
+      }
+      siguiente();
+    } catch (e) {
+      avisar("No se ha podido guardar", msg(e));
+      if (e instanceof ErrorDescubrir) siguiente();
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function bloquearActual() {
+    if (!actual) return;
+    confirmar({
+      titulo: `Bloquear a ${actual.usuario}`,
+      texto: "Dejaréis de veros los dos. No se lo notificaremos.",
+      boton: "Bloquear",
+      alAceptar: async () => {
+        try {
+          await bloquear(sb, yo, actual.id);
+          siguiente();
+        } catch (e) {
+          avisar("No se ha podido bloquear", msg(e));
+        }
+      },
+    });
+  }
+
+  async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
+    if (!actual) return null;
+    try {
+      await denunciar(sb, yo, actual.id, motivo, detalle);
+      if (tambienBloquear) await bloquear(sb, yo, actual.id);
+      setDenunciando(false);
+      siguiente();
+      avisar("Denuncia enviada", "Gracias. La revisaremos lo antes posible.");
+      return null;
+    } catch (e) {
+      return msg(e);
+    }
+  }
+
+  const razones = actual ? razonesCompatibilidad(actual, perfil) : [];
+
+  return (
+    <Pantalla>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+        <View>
+          <Text style={t.etiqueta}>DESCUBRE</Text>
+          <Text style={t.titulo}>Gente de tu ruta</Text>
+        </View>
+        <Pressable
+          onPress={() => setVerConexiones(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${conexiones.length} ${conexiones.length === 1 ? "conexión" : "conexiones"}`}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 8, borderRadius: 12, backgroundColor: C.skySoft }}
+        >
+          <Handshake size={16} color={C.sky} />
+          <Text style={{ fontFamily: F.heavy, color: C.skyDark }}>{conexiones.length}</Text>
+        </Pressable>
+      </View>
+
+      {cargando ? (
+        <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
+      ) : error ? (
+        <View style={[s.tarjeta, { alignItems: "center", gap: 12 }]}>
+          <Text style={[t.ayuda, { textAlign: "center" }]}>{error}</Text>
+          <Boton icon={RefreshCw} onPress={cargar}>
+            Reintentar
+          </Boton>
+        </View>
+      ) : !actual ? (
+        <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
+          <Sparkles color={C.gold} />
+          <Text style={[t.cuerpo, { textAlign: "center" }]}>
+            No hay más peregrinos de tu ruta por ahora.
+          </Text>
+          <Text style={[t.ayuda, { textAlign: "center" }]}>
+            Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.
+          </Text>
+          <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
+            Buscar de nuevo
+          </Boton>
+        </View>
+      ) : (
+        <>
+          <View style={[s.tarjeta, { padding: 20, gap: 14 }]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+              {fotos[actual.id] ? (
+                <Image
+                  source={{ uri: fotos[actual.id] }}
+                  accessibilityLabel={`Foto de ${actual.usuario}`}
+                  style={{ width: 72, height: 72, borderRadius: 36 }}
+                />
+              ) : (
+                <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.sky, alignItems: "center", justifyContent: "center" }}>
+                  <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 26 }}>
+                    {actual.usuario[0]?.toUpperCase()}
+                  </Text>
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
+                <Text style={t.dim}>{actual.edad_tramo} años</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
+                  <ModoIcon modo={actual.modo} color={C.textDim} />
+                  <Text style={t.dim}>
+                    {actual.modo === "pie" ? "A pie" : "Bicicleta"} · {RITMO_LABEL[actual.ritmo]}
+                  </Text>
+                </View>
+                <Text style={[t.etiqueta, { letterSpacing: 0, marginTop: 2 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
+              </View>
+            </View>
+
+            {actual.semana_inicio ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Calendar size={13} color={C.textDim} />
+                <Text style={t.dim}>Sale la semana del {formatFecha(actual.semana_inicio)}</Text>
+              </View>
+            ) : null}
+
+            <Fila>
+              {razones.map((r) => (
+                <Etiqueta key={r} fondo={r.startsWith("Sin") ? C.coralSoft : C.goldSoft} color={r.startsWith("Sin") ? C.coral : C.goldDark}>
+                  {r}
+                </Etiqueta>
+              ))}
+            </Fila>
+
+            {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
+
+            <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
+              <Boton variante="texto" icon={ShieldOff} onPress={bloquearActual}>
+                Bloquear
+              </Boton>
+              <Boton variante="texto" icon={Flag} onPress={() => setDenunciando(true)}>
+                Denunciar
+              </Boton>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 24, marginTop: 20 }}>
+            <Pressable
+              onPress={() => elegir("pasar")}
+              disabled={ocupado}
+              accessibilityRole="button"
+              accessibilityLabel="Pasar"
+              style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.coralSoft, alignItems: "center", justifyContent: "center" }}
+            >
+              <X color={C.coral} />
+            </Pressable>
+            <Pressable
+              onPress={() => elegir("juntos")}
+              disabled={ocupado}
+              accessibilityRole="button"
+              accessibilityLabel="Caminar juntos"
+              style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}
+            >
+              <Handshake color={C.onGold} />
+            </Pressable>
+          </View>
+
+          <Denunciar
+            usuario={actual.usuario}
+            visible={denunciando}
+            onCerrar={() => setDenunciando(false)}
+            onEnviar={enviarDenuncia}
+          />
+        </>
+      )}
+
+      <Modal visible={verConexiones} animationType="slide" onRequestClose={() => setVerConexiones(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+          <View style={s.modalCabecera}>
+            <Text style={t.titulo}>Tus conexiones</Text>
+            <Boton variante="texto" onPress={() => setVerConexiones(false)}>
+              Cerrar
+            </Boton>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+            {conexiones.length === 0 ? (
+              <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>
+                Cuando alguien a quien le has dado «Caminar juntos» también te elija, aparecerá aquí.
+              </Text>
+            ) : (
+              conexiones.map((c) => (
+                <View key={c.id} style={s.tarjeta}>
+                  <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>
+                    {c.usuario}, {c.edad}
+                  </Text>
+                  <Text style={t.dim}>
+                    {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? "a pie" : "en bici"} · {RITMO_LABEL[c.ritmo].toLowerCase()}
+                  </Text>
+                  {c.fecha_inicio ? (
+                    <Text style={[t.ayuda, { marginTop: 4 }]}>
+                      Sale el {formatFecha(c.fecha_inicio)} · {c.dias} días
+                    </Text>
+                  ) : null}
+                  {c.descripcion ? <Text style={[t.cuerpo, { marginTop: 8 }]}>{c.descripcion}</Text> : null}
+                </View>
+              ))
+            )}
+            <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center" }]}>
+              Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.
+            </Text>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+    </Pantalla>
+  );
+}

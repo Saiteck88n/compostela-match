@@ -37,7 +37,10 @@ const boton = (page: Page, nombre: string | RegExp) => page.getByRole("button", 
  * Completa el asistente de bienvenida de principio a fin.
  * `legal`: marcar la casilla de términos (solo existe en modo servidor).
  */
-export async function completarBienvenida(page: Page, opciones: { usuario: string; legal: boolean }) {
+export async function completarBienvenida(
+  page: Page,
+  opciones: { usuario: string; legal: boolean; ruta?: RegExp },
+) {
   await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
 
   // Paso 1: foto, nombre, idiomas.
@@ -53,6 +56,7 @@ export async function completarBienvenida(page: Page, opciones: { usuario: strin
   // Paso 2: ruta y fecha.
   await expect(page.getByText("Cómo caminas", { exact: true })).toBeVisible();
   await expect(page.getByText("Falta la fecha de inicio.")).toBeVisible();
+  if (opciones.ruta) await page.getByRole("radio", { name: opciones.ruta }).click();
   await page.getByLabel("Elegir fecha").fill(fechaDentroDe(30));
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
