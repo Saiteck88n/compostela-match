@@ -1,0 +1,69 @@
+// Edge Function "fotos": URLs firmadas y de vida corta para las fotos de otros
+// peregrinos.
+//
+// Por qué existe: nadie puede leer ni firmar fotos ajenas directamente en
+// Storage (ver migración 20261128150000). Esta función:
+//   1. Pregunta a la base de datos, CON LOS PERMISOS DE QUIEN LLAMA, qué fotos
+//      puede ver (fotos_visibles: perfiles visibles, sin bloqueos, etc.).
+//   2. Solo para esas, firma URLs que caducan en 10 minutos.
+// La clave de servicio la inyecta Supabase en el servidor; nunca sale de aquí.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const VIDA_URL = 10 * 60;
+const MAX_IDS = 50;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const cabeceras = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const responder = (cuerpo: unknown, estado = 200) =>
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cabeceras });
+  if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
+
+  const autorizacion = req.headers.get("Authorization");
+  if (!autorizacion) return responder({ error: "Sin sesión" }, 401);
+
+  let ids: string[];
+  try {
+    const cuerpo = await req.json();
+    ids = Array.isArray(cuerpo?.ids) ? cuerpo.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x)) : [];
+  } catch {
+    return responder({ error: "Petición no válida" }, 400);
+  }
+  if (ids.length === 0) return responder({ fotos: {} });
+  ids = [...new Set(ids)].slice(0, MAX_IDS);
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  // Cliente con la sesión de quien llama: la RLS y fotos_visibles deciden.
+  const comoUsuario = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: autorizacion } },
+    auth: { persistSession: false },
+  });
+  const { data: visibles, error } = await comoUsuario.rpc("fotos_visibles", { p_ids: ids });
+  if (error) return responder({ error: "No autorizado" }, 403);
+  if (!visibles?.length) return responder({ fotos: {} });
+
+  // Solo ahora, y solo para lo permitido, se firma con la clave de servicio.
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+  const filas = visibles as { id: string; foto_path: string }[];
+  const { data: firmadas, error: errorFirma } = await admin.storage
+    .from("fotos")
+    .createSignedUrls(filas.map((f) => f.foto_path), VIDA_URL);
+  if (errorFirma || !firmadas) return responder({ error: "No se han podido preparar las fotos" }, 500);
+
+  const fotos: Record<string, string> = {};
+  filas.forEach((f, i) => {
+    const firmada = firmadas[i];
+    if (firmada?.signedUrl && !firmada.error) fotos[f.id] = firmada.signedUrl;
+  });
+  return responder({ fotos, caducan_en: VIDA_URL });
+});
