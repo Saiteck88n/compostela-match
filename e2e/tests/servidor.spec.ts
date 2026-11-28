@@ -232,7 +232,12 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await completarBienvenida(b, { usuario: pide, legal: true, ruta: /Camino de Invierno/ });
   await irA(b, "grupos");
   await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await b.getByRole("button", { name: "Pedir plaza" }).click();
+  // Solo el botón de este grupo (un reintento deja otro grupo en la ruta).
+  await b
+    .getByText(grupo, { exact: true })
+    .locator('xpath=ancestor::div[.//*[@role="button" and normalize-space()="Pedir plaza"]][1]')
+    .getByRole("button", { name: "Pedir plaza" })
+    .click();
   await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
 
   // Carmen ve la solicitud y la acepta.
@@ -242,7 +247,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
-  await a.getByRole("button", { name: "Cerrar" }).click();
+  await a.getByRole("button", { name: "Cerrar" }).filter({ visible: true }).click();
   await expect(a.getByText("2/4 plazas")).toBeVisible({ timeout: 20_000 });
 
   // Dani ya es miembro y escribe en el chat del grupo.
