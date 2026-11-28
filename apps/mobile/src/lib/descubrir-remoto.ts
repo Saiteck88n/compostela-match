@@ -5,6 +5,7 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { urlServidor } from "./supabase";
 
 /**
  * Descubrir con datos reales. Toda la lógica de quién ve a quién (visibilidad,
@@ -42,7 +43,14 @@ export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record
     console.warn("fotos: no disponibles", error?.name ?? "sin datos");
     return {};
   }
-  return data.fotos ?? {};
+  // La función devuelve rutas firmadas; les ponemos delante la URL pública.
+  const fotos: Record<string, string> = {};
+  for (const [id, ruta] of Object.entries(data.fotos ?? {})) {
+    if (typeof ruta === "string" && ruta.startsWith("/storage/v1/object/sign/fotos/")) {
+      fotos[id] = `${urlServidor}${ruta}`;
+    }
+  }
+  return fotos;
 }
 
 /** Devuelve true si con esta decisión hay conexión mutua. */

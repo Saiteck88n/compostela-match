@@ -115,10 +115,15 @@ Deno.serve(async (req) => {
     return responder({ error: "No se han podido preparar las fotos" }, 500);
   }
 
+  // Solo devolvemos la ruta firmada (/storage/v1/object/sign/...?token=...):
+  // dentro del servidor la URL base es interna y el navegador no la alcanza.
+  // La app le antepone la dirección pública de Supabase que ya conoce.
   const fotos: Record<string, string> = {};
   filas.forEach((f, i) => {
     const firmada = firmadas[i];
-    if (firmada?.signedUrl && !firmada.error) fotos[f.id] = firmada.signedUrl;
+    if (!firmada?.signedUrl || firmada.error) return;
+    const u = new URL(firmada.signedUrl);
+    fotos[f.id] = u.pathname + u.search;
   });
   return responder({ fotos, caducan_en: VIDA_URL });
 });
