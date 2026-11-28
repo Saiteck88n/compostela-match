@@ -108,6 +108,9 @@ jobs:
           echo "E2E_MAILPIT_URL=$(jq -r '.MAILPIT_URL // .INBUCKET_URL // "http://127.0.0.1:54324"' estado.json)" >> "$GITHUB_ENV"
           rm estado.json
       - run: npm run test:e2e
+      - name: Registros de las Edge Functions (si algo falla)
+        if: failure()
+        run: docker logs supabase_edge_runtime_compostela-match 2>&1 | tail -80 || true
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
