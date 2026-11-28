@@ -87,3 +87,72 @@ export const MAX_DETALLE_DENUNCIA = 500;
 
 /** Longitud máxima de un mensaje del chat (la misma que en la base de datos). */
 export const MAX_MENSAJE = 1000;
+
+// ---------- Grupos con datos reales ----------
+
+/** Un grupo de mi ruta con plazas libres, tal y como lo da `descubrir_grupos()`. */
+export type GrupoDescubrir = {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  modo: Modo;
+  ritmo: Ritmo;
+  ruta_id: string;
+  /** Lunes de la semana de salida (nunca el día exacto a quien no es miembro). */
+  semana_inicio: string | null;
+  plazas: number;
+  ocupadas: number;
+  semanas_coincidencia: number;
+  puntuacion: number;
+};
+
+export type MiembroGrupo = { id: string; usuario: string; organiza: boolean };
+
+/** Un grupo en el que estoy o he pedido plaza (`mis_grupos()`). */
+export type MiGrupo = {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  modo: Modo;
+  ritmo: Ritmo;
+  ruta_id: string;
+  /** Exacta si soy miembro; el lunes de esa semana si está pendiente. */
+  fecha_inicio: string | null;
+  plazas: number;
+  ocupadas: number;
+  estado: "pendiente" | "miembro";
+  soy_creador: boolean;
+  vigente: boolean;
+  /** Solicitudes por responder (solo si organizo). */
+  solicitudes: number;
+  sin_leer: number;
+  /** Solo se rellena si soy miembro. */
+  miembros: MiembroGrupo[];
+};
+
+/** Una petición de plaza, para quien organiza. */
+export type SolicitudGrupo = {
+  usuario_id: string;
+  usuario: string;
+  edad_tramo: string;
+  descripcion: string;
+  idiomas: Idioma[];
+  modo: Modo;
+  ritmo: Ritmo;
+  semanas_coincidencia: number;
+  creado_en: string;
+};
+
+export type MensajeGrupo = {
+  id: number;
+  mio: boolean;
+  autor_id: string;
+  autor: string;
+  texto: string;
+  creado_en: string;
+};
+
+/** "3/5 plazas" o "Completo". */
+export function textoPlazas(ocupadas: number, plazas: number): string {
+  return ocupadas >= plazas ? "Completo" : `${ocupadas}/${plazas} plazas`;
+}

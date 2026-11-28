@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOTIVOS_DENUNCIA, razonesCompatibilidad } from "./comunidad";
+import { MOTIVOS_DENUNCIA, razonesCompatibilidad, textoPlazas } from "./comunidad";
 
 const yo = { ritmo: "moderado" as const, modo: "pie" as const };
 
@@ -31,5 +31,12 @@ describe("motivos de denuncia", () => {
     expect(MOTIVOS_DENUNCIA.map((m) => m.k).sort()).toEqual(
       ["acoso", "contenido_sexual", "menor", "otro", "peligro", "spam", "suplantacion"],
     );
+  });
+});
+
+describe("textoPlazas", () => {
+  it("cuenta plazas o dice que está completo", () => {
+    expect(textoPlazas(2, 5)).toBe("2/5 plazas");
+    expect(textoPlazas(5, 5)).toBe("Completo");
   });
 });
