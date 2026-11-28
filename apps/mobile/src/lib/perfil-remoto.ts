@@ -10,6 +10,7 @@ import {
   type TipoConsentimiento,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { randomUUID } from "expo-crypto";
 
 /**
  * Operaciones del perfil contra Supabase. Todas pasan por las políticas RLS:
@@ -19,7 +20,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export class ErrorPerfil extends Error {}
 
 const BUCKET = "fotos";
-/** Las URLs firmadas caducan: nadie puede reutilizar un enlace a una foto. */
+/** Las URLs firmadas de la foto propia caducan en una hora. */
 const VIDA_URL_FOTO = 60 * 60;
 
 function bytesDesdeDataUrl(dataUrl: string): Uint8Array {
@@ -75,38 +76,46 @@ export async function guardarPerfilRemoto(
     await registrarConsentimiento(sb, uid, "datos_sensibles", true);
   }
 
-  let fotoPath: string | null = null;
+  // Foto nueva: nombre aleatorio (un enlace a la antigua nunca sirve la nueva).
+  let fotoNueva: string | null = null;
   if (p.foto.startsWith("data:")) {
-    fotoPath = rutaFotoPerfil(uid);
+    fotoNueva = rutaFotoPerfil(uid, randomUUID());
     const { error } = await sb.storage
       .from(BUCKET)
-      .upload(fotoPath, bytesDesdeDataUrl(p.foto), { contentType: "image/jpeg", upsert: true });
+      .upload(fotoNueva, bytesDesdeDataUrl(p.foto), { contentType: "image/jpeg", upsert: false });
     if (error) throw new ErrorPerfil("No se ha podido subir la foto. Inténtalo de nuevo.");
-  } else if (p.foto) {
-    fotoPath = rutaFotoPerfil(uid);
   }
 
   // Nada de upsert: la base de datos no deja actualizar la columna `id` (ni
   // siquiera con su mismo valor), así que primero intentamos actualizar y, si
-  // aún no hay perfil, lo creamos.
-  const fila = perfilAFila(p, fotoPath);
-  const actualizado = await sb
-    .from("perfiles")
-    .update(fila)
-    .eq("id", uid)
-    .select("*")
-    .maybeSingle<PerfilFila>();
-  if (actualizado.error) throw new ErrorPerfil(mensajeErrorPerfil(actualizado.error.code));
+  // aún no hay perfil, lo creamos. Sin foto nueva, la ruta guardada no se toca.
+  const { foto_path: _sinFoto, ...sinFoto } = perfilAFila(p, fotoNueva);
+  const cambios = fotoNueva ? { ...sinFoto, foto_path: fotoNueva } : sinFoto;
 
-  let guardada = actualizado.data;
-  if (!guardada) {
-    const creado = await sb
-      .from("perfiles")
-      .insert({ id: uid, ...fila })
-      .select("*")
-      .single<PerfilFila>();
-    if (creado.error) throw new ErrorPerfil(mensajeErrorPerfil(creado.error.code));
-    guardada = creado.data;
+  const anterior = await sb.from("perfiles").select("foto_path").eq("id", uid).maybeSingle<{ foto_path: string | null }>();
+  if (anterior.error) throw new ErrorPerfil(mensajeErrorPerfil(anterior.error.code));
+
+  let guardada: PerfilFila;
+  if (anterior.data) {
+    const r = await sb.from("perfiles").update(cambios).eq("id", uid).select("*").single<PerfilFila>();
+    if (r.error) {
+      if (fotoNueva) await sb.storage.from(BUCKET).remove([fotoNueva]);
+      throw new ErrorPerfil(mensajeErrorPerfil(r.error.code));
+    }
+    guardada = r.data;
+  } else {
+    const r = await sb.from("perfiles").insert({ id: uid, ...cambios }).select("*").single<PerfilFila>();
+    if (r.error) {
+      if (fotoNueva) await sb.storage.from(BUCKET).remove([fotoNueva]);
+      throw new ErrorPerfil(mensajeErrorPerfil(r.error.code));
+    }
+    guardada = r.data;
+  }
+
+  // Con la foto nueva ya guardada, la antigua sobra: se borra.
+  const vieja = anterior.data?.foto_path;
+  if (fotoNueva && vieja && vieja !== fotoNueva) {
+    await sb.storage.from(BUCKET).remove([vieja]);
   }
   return filaAPerfil(guardada, await urlFoto(sb, guardada.foto_path));
 }
@@ -117,13 +126,22 @@ export async function retirarConsentimientoSensible(sb: SupabaseClient, uid: str
 }
 
 /**
- * Derecho de supresión: borra la foto y la cuenta (perfil y consentimientos
- * caen en cascada en la base de datos) y cierra la sesión.
+ * Derecho de supresión: borra todas las fotos y la cuenta (perfil y
+ * consentimientos caen en cascada en la base de datos) y cierra la sesión.
+ * Si no se pueden borrar las fotos, no se borra la cuenta: no deben quedar
+ * fotos huérfanas que la persona ya no podría eliminar.
  */
 export async function borrarCuenta(sb: SupabaseClient, uid: string) {
-  await sb.storage.from(BUCKET).remove([rutaFotoPerfil(uid)]);
+  const fallo = new ErrorPerfil("No se ha podido borrar la cuenta. Comprueba tu conexión e inténtalo de nuevo.");
+  const lista = await sb.storage.from(BUCKET).list(uid, { limit: 100 });
+  if (lista.error) throw fallo;
+  const rutas = (lista.data ?? []).map((f) => `${uid}/${f.name}`);
+  if (rutas.length > 0) {
+    const { error } = await sb.storage.from(BUCKET).remove(rutas);
+    if (error) throw fallo;
+  }
   const { error } = await sb.rpc("borrar_mi_cuenta");
-  if (error) throw new ErrorPerfil("No se ha podido borrar la cuenta. Inténtalo de nuevo.");
+  if (error) throw fallo;
   await sb.auth.signOut({ scope: "local" });
 }
 

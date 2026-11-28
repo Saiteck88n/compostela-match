@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as aesjs from "aes-js";
+import { gcm } from "@noble/ciphers/aes.js";
+import { bytesToHex, bytesToUtf8, hexToBytes, utf8ToBytes } from "@noble/ciphers/utils.js";
 import { getRandomBytes } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 
@@ -7,47 +8,55 @@ import * as SecureStore from "expo-secure-store";
  * Almacén cifrado para la sesión de Supabase.
  *
  * El Keychain (iOS) y el Keystore (Android) solo admiten valores pequeños
- * (~2 KB) y una sesión es más grande. Así que guardamos en ellos solo una
- * clave AES-256 aleatoria por entrada, y la sesión cifrada con esa clave en
- * AsyncStorage. Sin acceso al Keychain/Keystore del móvil, lo guardado en
- * AsyncStorage no sirve para nada.
+ * (~2 KB) y una sesión es más grande. Por eso guardamos en ellos solo una
+ * clave AES-256 por entrada, y la sesión cifrada con AES-256-GCM en
+ * AsyncStorage. GCM además autentica: si alguien altera lo guardado, el
+ * descifrado falla en lugar de devolver datos manipulados.
+ *
+ * La clave de cada entrada se crea una vez y no cambia; cada escritura usa un
+ * nonce aleatorio de 12 bytes que se guarda junto al texto cifrado
+ * ("nonce:cifrado" en hex). Así no hay carreras entre clave y contenido.
  */
+const VERSION = "v2";
+
 export class AlmacenSeguro {
   private claveSegura(clave: string) {
     // SecureStore solo admite [A-Za-z0-9._-] en las claves.
-    return `cm.${clave.replace(/[^A-Za-z0-9._-]/g, "_")}`;
+    return `cm.${VERSION}.${clave.replace(/[^A-Za-z0-9._-]/g, "_")}`;
   }
 
-  private async cifrar(clave: string, valor: string): Promise<string> {
-    const claveAes = getRandomBytes(32);
-    const ctr = new aesjs.ModeOfOperation.ctr(claveAes, new aesjs.Counter(1));
-    const cifrado = ctr.encrypt(aesjs.utils.utf8.toBytes(valor));
-    await SecureStore.setItemAsync(this.claveSegura(clave), aesjs.utils.hex.fromBytes(claveAes), {
+  private async claveAes(clave: string, crear: boolean): Promise<Uint8Array | null> {
+    const nombre = this.claveSegura(clave);
+    const guardada = await SecureStore.getItemAsync(nombre);
+    if (guardada) return hexToBytes(guardada);
+    if (!crear) return null;
+    const nueva = getRandomBytes(32);
+    await SecureStore.setItemAsync(nombre, bytesToHex(nueva), {
       keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
     });
-    return aesjs.utils.hex.fromBytes(cifrado);
-  }
-
-  private async descifrar(clave: string, valor: string): Promise<string | null> {
-    const claveHex = await SecureStore.getItemAsync(this.claveSegura(clave));
-    if (!claveHex) return null;
-    const ctr = new aesjs.ModeOfOperation.ctr(aesjs.utils.hex.toBytes(claveHex), new aesjs.Counter(1));
-    return aesjs.utils.utf8.fromBytes(ctr.decrypt(aesjs.utils.hex.toBytes(valor)));
+    return nueva;
   }
 
   async getItem(clave: string): Promise<string | null> {
-    const cifrado = await AsyncStorage.getItem(clave);
-    if (!cifrado) return null;
+    const guardado = await AsyncStorage.getItem(clave);
+    if (!guardado) return null;
     try {
-      return await this.descifrar(clave, cifrado);
+      const [nonceHex, cifradoHex] = guardado.split(":");
+      const key = await this.claveAes(clave, false);
+      if (!key || !nonceHex || !cifradoHex) return null;
+      return bytesToUtf8(gcm(key, hexToBytes(nonceHex)).decrypt(hexToBytes(cifradoHex)));
     } catch {
+      // Formato antiguo, datos alterados o clave perdida: como si no hubiera
+      // sesión. El usuario vuelve a entrar con su código.
       return null;
     }
   }
 
   async setItem(clave: string, valor: string): Promise<void> {
-    // Clave nueva en cada escritura: nunca se reutiliza clave + contador.
-    await AsyncStorage.setItem(clave, await this.cifrar(clave, valor));
+    const key = await this.claveAes(clave, true);
+    const nonce = getRandomBytes(12);
+    const cifrado = gcm(key!, nonce).encrypt(utf8ToBytes(valor));
+    await AsyncStorage.setItem(clave, `${bytesToHex(nonce)}:${bytesToHex(cifrado)}`);
   }
 
   async removeItem(clave: string): Promise<void> {

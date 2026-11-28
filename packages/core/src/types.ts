@@ -71,6 +71,9 @@ export type PerfilUsuario = {
   // Qué buscas
   paradas: Parada[];
   busca: Busca;
+
+  /** Si aparece en Descubre. Se puede ocultar en cualquier momento. */
+  visible: boolean;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */

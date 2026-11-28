@@ -17,6 +17,7 @@ import {
   borrarCuenta,
   cargarPerfil,
   guardarPerfilRemoto,
+  retirarConsentimientoSensible,
 } from "./perfil-remoto";
 import { supabase } from "./supabase";
 
@@ -36,6 +37,8 @@ type Estado = {
   perfil: PerfilUsuario | null;
   /** Error al cargar el perfil del servidor (p. ej. sin conexión). */
   errorCarga: string;
+  /** Último guardado automático fallido: se muestra para que no se pierda. */
+  errorGuardado: string;
 };
 
 type PerfilContexto = Estado & {
@@ -49,6 +52,8 @@ type PerfilContexto = Estado & {
   borrar: () => Promise<Resultado>;
   cerrarSesion: () => Promise<void>;
   reintentar: () => void;
+  /** Retira el consentimiento del dato religioso: el servidor borra el dato. */
+  retirarSensible: () => Promise<Resultado>;
 };
 
 const Ctx = createContext<PerfilContexto | null>(null);
@@ -65,6 +70,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     sesion: null,
     perfil: null,
     errorCarga: "",
+    errorGuardado: "",
   });
   const [intento, setIntento] = useState(0);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,15 +92,15 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     async function alCambiarSesion(sesion: Session | null) {
       if (!vivo) return;
       if (!sesion) {
-        setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "" });
+        setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
         return;
       }
       setEstado((e) => ({ ...e, cargando: true, sesion }));
       try {
         const perfil = await cargarPerfil(sb, sesion.user.id);
-        if (vivo) setEstado({ cargando: false, sesion, perfil, errorCarga: "" });
+        if (vivo) setEstado({ cargando: false, sesion, perfil, errorCarga: "", errorGuardado: "" });
       } catch (e) {
-        if (vivo) setEstado({ cargando: false, sesion, perfil: null, errorCarga: mensaje(e) });
+        if (vivo) setEstado({ cargando: false, sesion, perfil: null, errorCarga: mensaje(e), errorGuardado: "" });
       }
     }
 
@@ -145,7 +151,9 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         const uid = prev.sesion.user.id;
         if (temporizador.current) clearTimeout(temporizador.current);
         temporizador.current = setTimeout(() => {
-          guardarPerfilRemoto(sb, uid, nuevo).catch(() => {});
+          guardarPerfilRemoto(sb, uid, nuevo)
+            .then(() => setEstado((e) => ({ ...e, errorGuardado: "" })))
+            .catch((e) => setEstado((st) => ({ ...st, errorGuardado: mensaje(e) })));
         }, ESPERA_GUARDADO_MS);
       }
       return { ...prev, perfil: nuevo };
@@ -153,6 +161,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const borrar = useCallback<PerfilContexto["borrar"]>(async () => {
+    if (temporizador.current) clearTimeout(temporizador.current);
     try {
       if (!supabase) {
         await AsyncStorage.removeItem(CLAVE_PERFIL).catch(() => {});
@@ -161,7 +170,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       }
       const uid = estado.sesion?.user.id;
       if (uid) await borrarCuenta(supabase, uid);
-      setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "" });
+      setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
       return { ok: true };
     } catch (e) {
       return { ok: false, error: mensaje(e) };
@@ -175,6 +184,18 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
 
   const reintentar = useCallback(() => setIntento((n) => n + 1), []);
 
+  const retirarSensible = useCallback<PerfilContexto["retirarSensible"]>(async () => {
+    const uid = estado.sesion?.user.id;
+    if (!supabase || !uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+    try {
+      await retirarConsentimientoSensible(supabase, uid);
+      setEstado((e) => (e.perfil ? { ...e, perfil: { ...e.perfil, motivo: "desconectar" } } : e));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: mensaje(e) };
+    }
+  }, [estado.sesion]);
+
   const valor = useMemo<PerfilContexto>(
     () => ({
       ...estado,
@@ -184,8 +205,9 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       borrar,
       cerrarSesion,
       reintentar,
+      retirarSensible,
     }),
-    [estado, guardar, actualizar, borrar, cerrarSesion, reintentar],
+    [estado, guardar, actualizar, borrar, cerrarSesion, reintentar, retirarSensible],
   );
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;

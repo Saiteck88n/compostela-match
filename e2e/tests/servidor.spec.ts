@@ -63,10 +63,10 @@ test("alta completa, sesión persistente, exportar datos y borrar la cuenta", as
   // 2. La sesión y el perfil sobreviven a una recarga: vienen del servidor.
   await page.reload();
   await expect(page.getByText(new RegExp(`${usuario}, 30`))).toBeVisible({ timeout: 20_000 });
-  // La foto se sirve desde el bucket privado con una URL firmada.
+  // La foto se sirve desde el bucket privado con una URL firmada y nombre aleatorio.
   await expect(page.getByRole("img", { name: `Foto de ${usuario}` })).toHaveAttribute(
     "src",
-    /\/storage\/v1\/object\/sign\/fotos\/.+\/perfil\.jpg\?token=/,
+    /\/storage\/v1\/object\/sign\/fotos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg\?token=/,
   );
 
   // 3. Un cambio en una pestaña se guarda solo en el servidor.

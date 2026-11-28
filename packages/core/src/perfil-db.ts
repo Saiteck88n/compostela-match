@@ -31,11 +31,16 @@ export type PerfilFila = {
 };
 
 /** Lo que la app puede escribir (sin id ni fechas de control). */
-export type PerfilEscritura = Omit<PerfilFila, "id" | "visible"> & { visible?: boolean };
+export type PerfilEscritura = Omit<PerfilFila, "id">;
 
-/** Ruta de la foto de perfil dentro del bucket privado `fotos`. */
-export function rutaFotoPerfil(usuarioId: string): string {
-  return `${usuarioId}/perfil.jpg`;
+/**
+ * Ruta de una foto nueva dentro del bucket privado `fotos`. El nombre es
+ * aleatorio en cada subida: así un enlace a una foto antigua nunca sirve la
+ * nueva. `nombre` solo admite letras, números, guion y guion bajo.
+ */
+export function rutaFotoPerfil(usuarioId: string, nombre: string): string {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(nombre)) throw new Error("Nombre de foto no válido");
+  return `${usuarioId}/${nombre}.jpg`;
 }
 
 /**
@@ -64,6 +69,7 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
     noche: p.noche,
     paradas: p.paradas,
     busca: p.busca,
+    visible: p.visible,
   };
 }
 
@@ -94,6 +100,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     noche: f.noche,
     paradas: f.paradas,
     busca: f.busca,
+    visible: f.visible,
   };
 }
 

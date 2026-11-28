@@ -26,7 +26,7 @@ const perfil: PerfilUsuario = {
 
 describe("perfilAFila / filaAPerfil", () => {
   it("ida y vuelta conserva todos los datos menos la foto", () => {
-    const fila: PerfilFila = { id: "u1", visible: true, ...perfilAFila(perfil, "u1/perfil.jpg") };
+    const fila: PerfilFila = { id: "u1", ...perfilAFila(perfil, "u1/perfil.jpg") };
     expect(fila.fecha_inicio).toBe("2026-09-16");
     expect(fila.ruta_id).toBe("primitivo");
     expect(fila.foto_path).toBe("u1/perfil.jpg");
@@ -41,13 +41,19 @@ describe("perfilAFila / filaAPerfil", () => {
   it("una fecha vacía se guarda como null y vuelve como cadena vacía", () => {
     const fila = perfilAFila({ ...perfil, fechaInicio: "" }, null);
     expect(fila.fecha_inicio).toBeNull();
-    expect(filaAPerfil({ id: "u1", visible: true, ...fila }).fechaInicio).toBe("");
+    expect(filaAPerfil({ id: "u1", ...fila }).fechaInicio).toBe("");
   });
 });
 
 describe("utilidades", () => {
-  it("la foto va en la carpeta del usuario", () => {
-    expect(rutaFotoPerfil("abc")).toBe("abc/perfil.jpg");
+  it("la foto va en la carpeta del usuario con nombre seguro", () => {
+    expect(rutaFotoPerfil("abc", "f-123_x")).toBe("abc/f-123_x.jpg");
+    expect(() => rutaFotoPerfil("abc", "../otro")).toThrow();
+    expect(() => rutaFotoPerfil("abc", "")).toThrow();
+  });
+
+  it("la visibilidad viaja en la fila", () => {
+    expect(perfilAFila({ ...perfil, visible: false }, null).visible).toBe(false);
   });
 
   it("solo el motivo espiritual es sensible", () => {
