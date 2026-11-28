@@ -154,7 +154,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Entre conexiones sí se ve la edad exacta.
   await a.getByLabel("1 conexión").click();
   await expect(a.getByText(`${nombreB}, 30`)).toBeVisible();
-  await a.getByRole("button", { name: "Cerrar" }).click();
+  await a.getByRole("button", { name: "Cerrar", exact: true }).click();
 
   // Quien ya has decidido no se repite: a Bruno no le queda nadie más.
   await b.reload();
