@@ -26,11 +26,12 @@ import {
   diasEstimados,
   etapasDeRuta,
   faltasPaso,
+  motivoEsSensible,
   normalizarPerfil,
   rutaPorId,
   type PerfilUsuario,
 } from "@compostela/core";
-import { router } from "expo-router";
+import { Redirect } from "expo-router";
 import { Bike, Camera, ChevronLeft, ChevronRight, Footprints, Image as ImageIcon } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Image, Text, View } from "react-native";
@@ -50,14 +51,22 @@ import { F, t } from "@/lib/estilo";
 import { elegirFoto } from "@/lib/foto";
 import { usePerfil } from "@/lib/perfil-store";
 
+const ultimo = (paso: number) => paso === PASOS.length - 1;
+
 /** Asistente de bienvenida en 4 pasos. Al terminar guarda el perfil y entra. */
 export default function Bienvenida() {
-  const { guardar } = usePerfil();
+  const { guardar, modo, sesion, perfil } = usePerfil();
+  const [aceptaSensible, setAceptaSensible] = useState(false);
+  const [aceptaLegal, setAceptaLegal] = useState(false);
+  const [guardando, setGuardando] = useState(false);
   const [paso, setPaso] = useState(0);
   const [p, setP] = useState<PerfilUsuario>(PERFIL_VACIO);
   const [errorFoto, setErrorFoto] = useState("");
   const [cargandoFoto, setCargandoFoto] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState("");
+
+  // Sin sesión (modo servidor) o con perfil ya creado, este asistente no toca.
+  if ((modo === "servidor" && !sesion) || perfil) return <Redirect href="/" />;
 
   function set<K extends keyof PerfilUsuario>(k: K, v: PerfilUsuario[K]) {
     setP((prev) => ({ ...prev, [k]: v }));
@@ -83,22 +92,30 @@ export default function Bienvenida() {
   }
 
   const faltas = faltasPaso(paso, p);
+  // Dato de categoría especial (RGPD art. 9): pedimos consentimiento expreso.
+  if (paso === 2 && motivoEsSensible(p.motivo) && !aceptaSensible) {
+    faltas.push("tu consentimiento para guardar el motivo religioso");
+  }
+  if (ultimo(paso) && modo === "servidor" && !aceptaLegal) {
+    faltas.push("aceptar los términos y la privacidad");
+  }
   const puedeSeguir = faltas.length === 0;
-  const ultimo = paso === PASOS.length - 1;
+  const esUltimo = ultimo(paso);
   const ruta = rutaPorId(p.rutaId);
   const etapas = etapasDeRuta(p.rutaId);
 
   async function siguiente() {
     if (!puedeSeguir) return;
-    if (!ultimo) {
+    if (!esUltimo) {
       setPaso(paso + 1);
       return;
     }
-    if (await guardar(normalizarPerfil(p))) {
-      router.replace("/perfil");
-    } else {
-      setErrorGuardado("No se ha podido guardar el perfil en este móvil. Inténtalo de nuevo.");
-    }
+    setGuardando(true);
+    setErrorGuardado("");
+    const r = await guardar(normalizarPerfil(p), { aceptaLegal, aceptaSensible });
+    setGuardando(false);
+    // Si va bien, el perfil ya existe y la redirección de arriba nos lleva a la app.
+    if (!r.ok) setErrorGuardado(r.error);
   }
 
   const pie = (
@@ -116,13 +133,13 @@ export default function Bienvenida() {
           </Boton>
         )}
         <Boton
-          variante={ultimo ? "oro" : "oscuro"}
+          variante={esUltimo ? "oro" : "oscuro"}
           iconDerecha={ChevronRight}
           onPress={siguiente}
-          disabled={!puedeSeguir}
+          disabled={!puedeSeguir || guardando}
           style={{ flex: 1 }}
         >
-          {ultimo ? "Empezar el Camino" : "Siguiente"}
+          {guardando ? "Guardando…" : esUltimo ? "Empezar el Camino" : "Siguiente"}
         </Boton>
       </View>
     </View>
@@ -348,6 +365,16 @@ export default function Bienvenida() {
                   </Chip>
                 ))}
               </Fila>
+              {motivoEsSensible(p.motivo) && (
+                <View style={{ marginTop: 12 }}>
+                  <OpcionCard
+                    titulo="Acepto que se guarde este dato"
+                    descripcion="Las creencias religiosas son un dato especialmente protegido. Solo lo usamos para emparejarte, nunca se muestra a otros peregrinos y puedes retirarlo cuando quieras."
+                    active={aceptaSensible}
+                    onPress={() => setAceptaSensible((a) => !a)}
+                  />
+                </View>
+              )}
             </Pregunta>
 
             <Pregunta titulo="Caminando, ¿eres de hablar?">
@@ -418,10 +445,19 @@ export default function Bienvenida() {
               </Fila>
             </Pregunta>
 
-            <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
-              Tu perfil se guarda solo en este móvil por ahora. Cuando la app tenga cuentas de
-              usuario, viajará contigo a cualquier dispositivo.
-            </Text>
+            {modo === "servidor" ? (
+              <OpcionCard
+                titulo="Acepto los términos y la política de privacidad"
+                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos solo ven tu nombre de usuario, edad, foto, descripción, idiomas, ruta y la semana en que sales. Puedes descargar o borrar todo desde tu perfil."
+                active={aceptaLegal}
+                onPress={() => setAceptaLegal((a) => !a)}
+              />
+            ) : (
+              <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
+                Tu perfil se guarda solo en este móvil. Cuando la app tenga cuentas de usuario,
+                viajará contigo a cualquier dispositivo.
+              </Text>
+            )}
           </>
         )}
       </View>

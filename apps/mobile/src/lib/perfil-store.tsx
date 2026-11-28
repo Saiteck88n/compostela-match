@@ -1,69 +1,191 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { PerfilUsuario } from "@compostela/core";
+import type { Session } from "@supabase/supabase-js";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { CLAVE_PERFIL, parsearPerfil } from "./perfil-guardado";
+import {
+  ErrorPerfil,
+  borrarCuenta,
+  cargarPerfil,
+  guardarPerfilRemoto,
+} from "./perfil-remoto";
+import { supabase } from "./supabase";
 
-type Estado =
-  | { cargando: true; perfil: null }
-  | { cargando: false; perfil: PerfilUsuario | null };
+/**
+ * Estado del perfil del usuario.
+ *
+ * - Modo "servidor" (hay Supabase configurado): hace falta sesión; el perfil
+ *   vive en la base de datos y la foto en Storage.
+ * - Modo "local" (sin Supabase): como en la fase 1, todo en el dispositivo.
+ */
+
+export type Resultado = { ok: true } | { ok: false; error: string };
+
+type Estado = {
+  cargando: boolean;
+  sesion: Session | null;
+  perfil: PerfilUsuario | null;
+  /** Error al cargar el perfil del servidor (p. ej. sin conexión). */
+  errorCarga: string;
+};
 
 type PerfilContexto = Estado & {
-  guardar: (p: PerfilUsuario) => Promise<boolean>;
+  modo: "local" | "servidor";
+  guardar: (
+    p: PerfilUsuario,
+    opciones?: { aceptaLegal?: boolean; aceptaSensible?: boolean },
+  ) => Promise<Resultado>;
   actualizar: (cambio: (p: PerfilUsuario) => PerfilUsuario) => void;
-  borrar: () => Promise<void>;
+  /** Local: borra el perfil del móvil. Servidor: borra la cuenta entera. */
+  borrar: () => Promise<Resultado>;
+  cerrarSesion: () => Promise<void>;
+  reintentar: () => void;
 };
 
 const Ctx = createContext<PerfilContexto | null>(null);
 
-export function PerfilProvider({ children }: { children: ReactNode }) {
-  const [estado, setEstado] = useState<Estado>({ cargando: true, perfil: null });
+const ESPERA_GUARDADO_MS = 600;
 
+function mensaje(e: unknown): string {
+  return e instanceof ErrorPerfil ? e.message : "Algo ha fallado. Inténtalo de nuevo.";
+}
+
+export function PerfilProvider({ children }: { children: ReactNode }) {
+  const [estado, setEstado] = useState<Estado>({
+    cargando: true,
+    sesion: null,
+    perfil: null,
+    errorCarga: "",
+  });
+  const [intento, setIntento] = useState(0);
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ---------- Carga inicial ----------
   useEffect(() => {
     let vivo = true;
-    AsyncStorage.getItem(CLAVE_PERFIL)
-      .then((bruto) => vivo && setEstado({ cargando: false, perfil: parsearPerfil(bruto) }))
-      .catch(() => vivo && setEstado({ cargando: false, perfil: null }));
+
+    if (!supabase) {
+      AsyncStorage.getItem(CLAVE_PERFIL)
+        .then((bruto) => vivo && setEstado((e) => ({ ...e, cargando: false, perfil: parsearPerfil(bruto) })))
+        .catch(() => vivo && setEstado((e) => ({ ...e, cargando: false })));
+      return () => {
+        vivo = false;
+      };
+    }
+
+    const sb = supabase;
+    async function alCambiarSesion(sesion: Session | null) {
+      if (!vivo) return;
+      if (!sesion) {
+        setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "" });
+        return;
+      }
+      setEstado((e) => ({ ...e, cargando: true, sesion }));
+      try {
+        const perfil = await cargarPerfil(sb, sesion.user.id);
+        if (vivo) setEstado({ cargando: false, sesion, perfil, errorCarga: "" });
+      } catch (e) {
+        if (vivo) setEstado({ cargando: false, sesion, perfil: null, errorCarga: mensaje(e) });
+      }
+    }
+
+    sb.auth.getSession().then(({ data }) => alCambiarSesion(data.session));
+    const { data: sub } = sb.auth.onAuthStateChange((evento, sesion) => {
+      // El refresco del token no cambia el perfil: evitamos recargarlo.
+      if (evento === "SIGNED_IN" || evento === "SIGNED_OUT") {
+        alCambiarSesion(sesion);
+      }
+    });
     return () => {
       vivo = false;
+      sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [intento]);
 
-  const guardar = useCallback(async (p: PerfilUsuario) => {
-    try {
-      await AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(p));
-      setEstado({ cargando: false, perfil: p });
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+  // ---------- Acciones ----------
+  const guardar = useCallback<PerfilContexto["guardar"]>(
+    async (p, opciones) => {
+      try {
+        if (!supabase) {
+          await AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(p));
+          setEstado((e) => ({ ...e, perfil: p }));
+          return { ok: true };
+        }
+        const uid = estado.sesion?.user.id;
+        if (!uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+        const guardado = await guardarPerfilRemoto(supabase, uid, p, opciones);
+        setEstado((e) => ({ ...e, perfil: guardado }));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: mensaje(e) };
+      }
+    },
+    [estado.sesion],
+  );
 
   // Los cambios desde las pestañas se guardan solos, sin botón de "guardar".
-  const actualizar = useCallback((cambio: (p: PerfilUsuario) => PerfilUsuario) => {
+  // En modo servidor se agrupan: un cambio cada ESPERA_GUARDADO_MS como mucho.
+  const actualizar = useCallback<PerfilContexto["actualizar"]>((cambio) => {
     setEstado((prev) => {
-      if (prev.cargando || !prev.perfil) return prev;
+      if (!prev.perfil) return prev;
       const nuevo = cambio(prev.perfil);
-      AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo)).catch(() => {});
-      return { cargando: false, perfil: nuevo };
+      if (!supabase) {
+        AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo)).catch(() => {});
+      } else if (prev.sesion) {
+        const sb = supabase;
+        const uid = prev.sesion.user.id;
+        if (temporizador.current) clearTimeout(temporizador.current);
+        temporizador.current = setTimeout(() => {
+          guardarPerfilRemoto(sb, uid, nuevo).catch(() => {});
+        }, ESPERA_GUARDADO_MS);
+      }
+      return { ...prev, perfil: nuevo };
     });
   }, []);
 
-  const borrar = useCallback(async () => {
-    await AsyncStorage.removeItem(CLAVE_PERFIL).catch(() => {});
-    setEstado({ cargando: false, perfil: null });
+  const borrar = useCallback<PerfilContexto["borrar"]>(async () => {
+    try {
+      if (!supabase) {
+        await AsyncStorage.removeItem(CLAVE_PERFIL).catch(() => {});
+        setEstado((e) => ({ ...e, perfil: null }));
+        return { ok: true };
+      }
+      const uid = estado.sesion?.user.id;
+      if (uid) await borrarCuenta(supabase, uid);
+      setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "" });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: mensaje(e) };
+    }
+  }, [estado.sesion]);
+
+  const cerrarSesion = useCallback(async () => {
+    if (temporizador.current) clearTimeout(temporizador.current);
+    await supabase?.auth.signOut({ scope: "local" });
   }, []);
 
-  const valor = useMemo(
-    () => ({ ...estado, guardar, actualizar, borrar }),
-    [estado, guardar, actualizar, borrar],
+  const reintentar = useCallback(() => setIntento((n) => n + 1), []);
+
+  const valor = useMemo<PerfilContexto>(
+    () => ({
+      ...estado,
+      modo: supabase ? "servidor" : "local",
+      guardar,
+      actualizar,
+      borrar,
+      cerrarSesion,
+      reintentar,
+    }),
+    [estado, guardar, actualizar, borrar, cerrarSesion, reintentar],
   );
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
@@ -79,5 +201,5 @@ export function usePerfil(): PerfilContexto {
 export function usePerfilSeguro() {
   const ctx = usePerfil();
   if (!ctx.perfil) throw new Error("Esta pantalla necesita un perfil creado");
-  return { perfil: ctx.perfil, actualizar: ctx.actualizar, borrar: ctx.borrar };
+  return { ...ctx, perfil: ctx.perfil };
 }

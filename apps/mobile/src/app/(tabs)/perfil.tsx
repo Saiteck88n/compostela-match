@@ -17,17 +17,23 @@ import {
 } from "@compostela/core";
 import { router } from "expo-router";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
-import { Alert, Image, Text, View } from "react-native";
+import { Alert, Image, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { exportarDatos } from "@/lib/perfil-remoto";
+import { supabase } from "@/lib/supabase";
 
 export default function PerfilTab() {
-  const { perfil, actualizar, borrar } = usePerfilSeguro();
+  const { perfil, actualizar, borrar, modo, cerrarSesion, sesion } = usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
+
+  function avisar(titulo: string, texto: string) {
+    Alert.alert(titulo, texto);
+  }
 
   function rehacer() {
     Alert.alert(
@@ -38,6 +44,35 @@ export default function PerfilTab() {
         { text: "Borrar", style: "destructive", onPress: () => borrar() },
       ],
     );
+  }
+
+  // Derecho de supresión (RGPD art. 17): borra cuenta, perfil, foto y consentimientos.
+  function borrarCuentaEntera() {
+    Alert.alert(
+      "Borrar mi cuenta",
+      "Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Borrar todo",
+          style: "destructive",
+          onPress: async () => {
+            const r = await borrar();
+            if (!r.ok) avisar("No se ha podido borrar", r.error);
+          },
+        },
+      ],
+    );
+  }
+
+  // Derecho de acceso y portabilidad (RGPD art. 15 y 20).
+  async function descargarDatos() {
+    if (!supabase) return;
+    try {
+      await Share.share({ title: "Mis datos de Compostela Match", message: await exportarDatos(supabase) });
+    } catch {
+      avisar("No se han podido exportar", "Comprueba tu conexión e inténtalo de nuevo.");
+    }
   }
 
   return (
@@ -151,9 +186,25 @@ export default function PerfilTab() {
           <Boton iconDerecha={ChevronRight} onPress={() => router.navigate("/ruta")}>
             Ver mi ruta
           </Boton>
-          <Boton variante="texto" onPress={rehacer}>
-            Rehacer mi perfil desde cero
-          </Boton>
+          {modo === "local" ? (
+            <Boton variante="texto" onPress={rehacer}>
+              Rehacer mi perfil desde cero
+            </Boton>
+          ) : (
+            <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
+              <Text style={t.etiqueta}>TU CUENTA</Text>
+              <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
+              <Boton variante="suave" onPress={descargarDatos}>
+                Descargar mis datos
+              </Boton>
+              <Boton variante="texto" onPress={cerrarSesion}>
+                Cerrar sesión
+              </Boton>
+              <Boton variante="texto" onPress={borrarCuentaEntera}>
+                Borrar mi cuenta
+              </Boton>
+            </View>
+          )}
         </View>
       </View>
     </Pantalla>

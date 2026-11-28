@@ -8,3 +8,4 @@ export * from "./tokens";
 export * from "./catalogos";
 export * from "./data";
 export * from "./validacion";
+export * from "./perfil-db";

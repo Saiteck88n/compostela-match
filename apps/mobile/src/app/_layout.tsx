@@ -33,6 +33,7 @@ function Navegacion() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="entrar" options={{ gestureEnabled: false }} />
       <Stack.Screen name="bienvenida" options={{ gestureEnabled: false }} />
       <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
     </Stack>
