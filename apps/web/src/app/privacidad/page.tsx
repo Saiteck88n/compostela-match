@@ -1,0 +1,138 @@
+import type { Metadata } from "next";
+import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
+
+export const metadata: Metadata = {
+  title: "Privacidad · Compostela Match",
+  description: "Qué datos guarda Compostela Match, para qué, quién los ve y cómo borrarlos.",
+};
+
+// Cada punto describe lo que hace la app de verdad (ver supabase/migrations).
+// Si cambia el comportamiento, se cambia aquí y la fecha de actualización.
+const SECCIONES: Seccion[] = [
+  {
+    titulo: "Quién es responsable",
+    contenido: <p>{textoResponsable()}</p>,
+  },
+  {
+    titulo: "Qué datos guardamos",
+    contenido: (
+      <ul className="list-disc pl-5 space-y-1">
+        <li>Tu email, solo para enviarte el código de acceso. Nunca se muestra a nadie.</li>
+        <li>
+          Tu perfil: nombre de usuario, fecha de nacimiento (para comprobar que eres mayor de edad), foto,
+          descripción, idiomas, cómo caminas, ruta, fechas y paradas.
+        </li>
+        <li>
+          Si eliges el motivo espiritual y das tu consentimiento expreso, tus creencias. Es un dato especialmente
+          protegido: sin ese consentimiento no se guarda, y puedes retirarlo cuando quieras.
+        </li>
+        <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
+        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
+        <li>Qué aceptaste y cuándo (normas, términos y privacidad).</li>
+      </ul>
+    ),
+  },
+  {
+    titulo: "Para qué y con qué base legal",
+    contenido: (
+      <ul className="list-disc pl-5 space-y-1">
+        <li>
+          Prestarte el servicio: mostrarte peregrinos y grupos compatibles, conectar y hablar. Base: el contrato
+          que aceptas al registrarte (art. 6.1.b del RGPD).
+        </li>
+        <li>
+          Mantener la comunidad segura: moderar denuncias, ocultar perfiles y evitar abusos. Base: nuestro
+          interés legítimo y el de las demás personas usuarias (art. 6.1.f).
+        </li>
+        <li>Tus creencias, solo con tu consentimiento explícito (art. 9.2.a).</li>
+      </ul>
+    ),
+  },
+  {
+    titulo: "Quién ve qué",
+    contenido: (
+      <ul className="list-disc pl-5 space-y-1">
+        <li>
+          Quien aún no es tu conexión ve tu nombre de usuario, foto, descripción, idiomas, cómo caminas, tu tramo
+          de edad (no la edad exacta) y la semana en que empiezas (no el día).
+        </li>
+        <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
+        <li>En un grupo, sus miembros ven tu nombre y lo que escribes.</li>
+        <li>Nadie ve tu email ni tu ubicación: la app nunca usa tu GPS.</li>
+        <li>Si bloqueas a alguien, dejáis de veros los dos.</li>
+      </ul>
+    ),
+  },
+  {
+    titulo: "Lo que no hacemos",
+    contenido: (
+      <p>
+        No vendemos ni cedemos tus datos, no hay publicidad y no usamos analítica ni rastreadores. Las fotos se
+        guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
+      </p>
+    ),
+  },
+  {
+    titulo: "Quién nos ayuda a prestarlo",
+    contenido: (
+      <ul className="list-disc pl-5 space-y-1">
+        <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
+        <li>Vercel: aloja la web y la versión web de la app.</li>
+        <li>Google (Gmail): envía los emails con el código de acceso.</li>
+      </ul>
+    ),
+  },
+  {
+    titulo: "Cuánto tiempo",
+    contenido: (
+      <ul className="list-disc pl-5 space-y-1">
+        <li>Tu cuenta y tu perfil, hasta que los borres.</li>
+        <li>
+          Mensajes: se borran 30 días después de que termine la conexión y, en cualquier caso, a los 180 días.
+        </li>
+        <li>Grupos y su chat: 30 días después de que termine el viaje del grupo.</li>
+        <li>
+          Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
+          borrado su cuenta.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    titulo: "Tus derechos",
+    contenido: (
+      <>
+        <p>Desde la pestaña Perfil, en «Tu cuenta», puedes hacerlo tú en cualquier momento:</p>
+        <ul className="list-disc pl-5 space-y-1 mt-1">
+          <li>Descargar todos tus datos (acceso y portabilidad).</li>
+          <li>Cambiar tu perfil (rectificación) u ocultarte de Descubre.</li>
+          <li>Retirar el consentimiento sobre tus creencias.</li>
+          <li>Borrar tu cuenta con todo su contenido (supresión).</li>
+        </ul>
+        <p className="mt-2">
+          Para oponerte a un tratamiento o pedir su limitación, escribe al contacto del responsable. Si no te
+          respondemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+        </p>
+      </>
+    ),
+  },
+  {
+    titulo: "Menores",
+    contenido: <p>Compostela Match es solo para mayores de 18 años. La edad se comprueba con la fecha de nacimiento.</p>,
+  },
+];
+
+export default function Privacidad() {
+  return (
+    <PaginaLegal
+      titulo="Privacidad"
+      entradilla={
+        <p>
+          Contamos de forma clara qué datos guarda Compostela Match, para qué y cómo controlarlos. Si algo no se
+          entiende, escríbenos.
+        </p>
+      }
+      secciones={SECCIONES}
+    />
+  );
+}

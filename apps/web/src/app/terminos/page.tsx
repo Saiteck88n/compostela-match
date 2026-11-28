@@ -1,0 +1,108 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
+import { C } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "Términos de uso · Compostela Match",
+  description: "Las condiciones para usar Compostela Match.",
+};
+
+const SECCIONES: Seccion[] = [
+  {
+    titulo: "Qué es Compostela Match",
+    contenido: (
+      <p>
+        Una app gratuita para encontrar con quién hacer el Camino de Santiago, a pie o en bicicleta. Está en fase de
+        pruebas: puede cambiar, fallar o dejar de estar disponible, y en esta fase los datos de prueba podrían
+        borrarse.
+      </p>
+    ),
+  },
+  {
+    titulo: "Quién puede usarla",
+    contenido: (
+      <p>
+        Personas mayores de 18 años que acepten estos términos, la{" "}
+        <Link href="/privacidad" style={{ color: C.sky }}>política de privacidad</Link> y las{" "}
+        <Link href="/normas" style={{ color: C.sky }}>normas de la comunidad</Link>. Una cuenta por persona.
+      </p>
+    ),
+  },
+  {
+    titulo: "Tu cuenta y tu contenido",
+    contenido: (
+      <>
+        <p>
+          Eres responsable de lo que publicas: foto, descripción y mensajes. Tienen que ser tuyos y cumplir las
+          normas.
+        </p>
+        <p className="mt-2">
+          Sigue siendo tuyo. Solo nos das permiso para guardarlo y mostrarlo dentro de la app a quien corresponda,
+          mientras no lo borres.
+        </p>
+      </>
+    ),
+  },
+  {
+    titulo: "Moderación",
+    contenido: (
+      <p>
+        Revisamos las denuncias. Podemos ocultar perfiles, borrar contenido o cerrar cuentas que incumplan las
+        normas. Si alguien denuncia que un perfil puede ser de un menor, se oculta al momento hasta revisarlo.
+      </p>
+    ),
+  },
+  {
+    titulo: "Encuentros en persona",
+    contenido: (
+      <p>
+        No verificamos la identidad de nadie ni organizamos los encuentros. Cada persona decide con quién camina y
+        es responsable de su seguridad. Sigue los consejos de las normas: queda en sitios públicos, cuéntale a
+        alguien de confianza con quién vas y, en una emergencia, llama al 112.
+      </p>
+    ),
+  },
+  {
+    titulo: "Enlaces a otros sitios",
+    contenido: (
+      <p>
+        Los enlaces para dormir y comer llevan a Google Maps y Booking. Son servicios de terceros con sus propias
+        condiciones, y no somos responsables de sus contenidos ni de sus reservas.
+      </p>
+    ),
+  },
+  {
+    titulo: "Darte de baja",
+    contenido: (
+      <p>
+        Puedes borrar tu cuenta cuando quieras desde Perfil → Tu cuenta. Se borra todo tu contenido, salvo la copia de
+        los mensajes tuyos que otra persona haya denunciado, que se guarda sin tu cuenta el tiempo que indica la
+        política de privacidad.
+      </p>
+    ),
+  },
+  {
+    titulo: "Cambios y ley aplicable",
+    contenido: (
+      <p>
+        Si cambiamos estos términos, te lo avisaremos en la app antes de que se apliquen. Se rigen por la ley
+        española. Si eres consumidor, puedes reclamar ante los tribunales de tu domicilio.
+      </p>
+    ),
+  },
+  {
+    titulo: "Contacto",
+    contenido: <p>{textoResponsable()}</p>,
+  },
+];
+
+export default function Terminos() {
+  return (
+    <PaginaLegal
+      titulo="Términos de uso"
+      entradilla={<p>Las condiciones para usar Compostela Match, sin letra pequeña.</p>}
+      secciones={SECCIONES}
+    />
+  );
+}

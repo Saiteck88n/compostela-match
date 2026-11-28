@@ -11,13 +11,14 @@ import {
   RITMO_KMDIA,
   RITMO_LABEL,
   RITMOS,
+  URL_PRIVACIDAD,
   diasEstimados,
   formatFecha,
   rutaPorId,
 } from "@compostela/core";
 import { router } from "expo-router";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
-import { Image, Platform, Share, Text, View } from "react-native";
+import { Image, Linking, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
@@ -247,6 +248,9 @@ export default function PerfilTab() {
               <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
               <Boton variante="suave" onPress={descargarDatos}>
                 Descargar mis datos
+              </Boton>
+              <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
+                Privacidad y términos
               </Boton>
               <Boton variante="texto" onPress={cerrarSesion}>
                 Cerrar sesión
