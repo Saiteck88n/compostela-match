@@ -29,10 +29,15 @@ export function CampoFecha({
   valor,
   onCambio,
   etiqueta = "Elegir fecha",
+  minimo,
+  maximo,
 }: {
   valor: string;
   onCambio: (iso: string) => void;
   etiqueta?: string;
+  /** Límites en ISO. Por defecto: desde hoy, sin máximo. */
+  minimo?: string;
+  maximo?: string;
 }) {
   const [abierto, setAbierto] = useState(false);
 
@@ -57,9 +62,10 @@ export function CampoFecha({
       </Pressable>
       {abierto && (
         <DateTimePicker
-          value={dateDesde(valor)}
+          value={valor ? dateDesde(valor) : maximo ? dateDesde(maximo) : new Date()}
           mode="date"
-          minimumDate={new Date()}
+          minimumDate={minimo ? dateDesde(minimo) : new Date()}
+          maximumDate={maximo ? dateDesde(maximo) : undefined}
           display={Platform.OS === "ios" ? "inline" : "default"}
           accentColor={C.sky}
           onChange={alCambiar}

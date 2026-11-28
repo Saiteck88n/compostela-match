@@ -7,6 +7,14 @@ export function fechaDentroDe(dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Fecha de nacimiento de alguien que hoy cumple `anos` (cumplió ayer). */
+export function nacidoHace(anos: number): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - anos);
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
 /** Genera una foto JPEG de prueba dentro del propio navegador. */
 async function fotoDePrueba(page: Page): Promise<Buffer> {
   const dataUrl = await page.evaluate(() => {
@@ -38,6 +46,7 @@ export async function completarBienvenida(page: Page, opciones: { usuario: strin
   await (await elegir).setFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await fotoDePrueba(page) });
   await expect(page.getByLabel("Tu foto de perfil")).toBeVisible();
   await page.getByLabel("Nombre de usuario").fill(opciones.usuario);
+  await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(30));
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
 
@@ -58,7 +67,7 @@ export async function completarBienvenida(page: Page, opciones: { usuario: strin
   await boton(page, "Comer").click();
   if (opciones.legal) {
     await expect(boton(page, /Empezar el Camino/)).toBeDisabled();
-    await page.getByRole("radio", { name: /Acepto los términos/ }).click();
+    await page.getByRole("radio", { name: /Acepto las normas de la comunidad/ }).click();
   }
   await boton(page, /Empezar el Camino/).click();
 

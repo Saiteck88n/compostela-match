@@ -42,6 +42,11 @@ export type PerfilUsuario = {
   // Quién eres
   usuario: string;
   edad: number;
+  /**
+   * Fecha de nacimiento en ISO ("1990-05-12"). La edad se calcula a partir de
+   * ella (también en el servidor). Vacía solo en perfiles antiguos.
+   */
+  fechaNacimiento: string;
   genero: Genero;
   /** Foto obligatoria, como data URL ya reducida de tamaño. */
   foto: string;

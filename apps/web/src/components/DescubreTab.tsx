@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Heart, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { AvatarStack, ModoIcon } from "@/components/ui";
 import {
@@ -65,7 +65,7 @@ export function DescubreTab({ profile }: { profile: PerfilUsuario }) {
           className="flex items-center gap-1"
           style={{ ...fontBody, fontSize: 12, color: C.textDim, fontWeight: 700 }}
         >
-          <Heart size={13} color={C.coral} fill={C.coral} /> {matches.length}
+          <Handshake size={14} color={C.sky} /> {matches.length}
         </span>
       </div>
 
@@ -332,11 +332,11 @@ export function DescubreTab({ profile }: { profile: PerfilUsuario }) {
           </button>
           <button
             onClick={() => swipe("like")}
-            aria-label="Conectar"
+            aria-label="Caminar juntos"
             className="flex items-center justify-center rounded-full"
             style={{ width: 58, height: 58, background: C.gold }}
           >
-            <Heart color={C.onGold} fill={C.onGold} />
+            <Handshake color={C.onGold} />
           </button>
         </div>
       )}

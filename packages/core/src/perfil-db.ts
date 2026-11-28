@@ -9,6 +9,7 @@ export type PerfilFila = {
   id: string;
   usuario: string;
   edad: number;
+  fecha_nacimiento: string | null;
   genero: PerfilUsuario["genero"];
   foto_path: string | null;
   descripcion: string;
@@ -51,6 +52,7 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
   return {
     usuario: p.usuario,
     edad: p.edad,
+    fecha_nacimiento: p.fechaNacimiento || null,
     genero: p.genero,
     foto_path: fotoPath,
     descripcion: p.descripcion,
@@ -82,6 +84,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     ...PERFIL_VACIO,
     usuario: f.usuario,
     edad: f.edad,
+    fechaNacimiento: f.fecha_nacimiento ?? "",
     genero: f.genero,
     foto,
     descripcion: f.descripcion,

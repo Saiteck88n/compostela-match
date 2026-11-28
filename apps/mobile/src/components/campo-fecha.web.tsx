@@ -10,16 +10,22 @@ export function CampoFecha({
   valor,
   onCambio,
   etiqueta = "Elegir fecha",
+  minimo,
+  maximo,
 }: {
   valor: string;
   onCambio: (iso: string) => void;
   etiqueta?: string;
+  /** Límites en ISO. Por defecto: desde hoy, sin máximo. */
+  minimo?: string;
+  maximo?: string;
 }) {
   return (
     <input
       type="date"
       value={valor}
-      min={hoyISO()}
+      min={minimo ?? hoyISO()}
+      max={maximo}
       aria-label={etiqueta}
       onChange={(e) => onCambio(e.target.value)}
       style={{

@@ -28,8 +28,10 @@ import {
   RUTAS,
   SOCIABILIDADES,
   diasEstimados,
+  enumerar,
   etapasDeRuta,
   faltasPaso,
+  nacimientoMaximo,
   normalizarPerfil,
   rutaPorId,
 } from "@compostela/core";
@@ -307,15 +309,16 @@ export function Onboarding() {
               <div className="flex gap-4">
                 <label className="flex flex-col gap-1.5">
                   <span style={{ ...fontBody, fontSize: 12, color: C.sky, fontWeight: 800 }}>
-                    EDAD
+                    FECHA DE NACIMIENTO
                   </span>
                   <input
-                    type="number"
-                    min={EDAD_MINIMA}
-                    max={EDAD_MAXIMA}
-                    value={p.edad}
-                    onChange={(e) => set("edad", Number(e.target.value))}
-                    className="w-24 px-4 py-3 rounded-xl outline-none text-center"
+                    type="date"
+                    min={`${new Date().getFullYear() - EDAD_MAXIMA}-01-01`}
+                    max={nacimientoMaximo()}
+                    value={p.fechaNacimiento}
+                    onChange={(e) => set("fechaNacimiento", e.target.value)}
+                    aria-label="Fecha de nacimiento"
+                    className="px-4 py-3 rounded-xl outline-none"
                     style={inputStyle}
                   />
                 </label>
@@ -334,7 +337,7 @@ export function Onboarding() {
                 </label>
               </div>
               <p style={{ ...fontBody, fontSize: 11.5, color: C.textDim, marginTop: -12 }}>
-                Solo para mayores de {EDAD_MINIMA} años.
+                Solo para mayores de {EDAD_MINIMA} años. Los demás solo verán tu edad.
               </p>
 
               <Pregunta titulo="Género">
@@ -660,7 +663,7 @@ export function Onboarding() {
 
         {faltas.length > 0 && (
           <p style={{ ...fontBody, fontSize: 12.5, color: C.textDim, marginTop: 16 }}>
-            Falta {faltas.join(" y ")}.
+            Falta {enumerar(faltas)}.
           </p>
         )}
         {errorGuardado && (

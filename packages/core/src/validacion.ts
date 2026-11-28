@@ -32,7 +32,10 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
     else if (!USUARIO_VALIDO.test(usuario)) {
       faltas.push("un nombre de usuario sin espacios ni tildes (letras, números, _ . -)");
     }
-    if (!edadValida(p.edad)) faltas.push("una edad válida");
+    if (!p.fechaNacimiento) faltas.push("tu fecha de nacimiento");
+    else if (!edadValida(edadDesde(p.fechaNacimiento))) {
+      faltas.push(`una fecha de nacimiento válida (mayores de ${EDAD_MINIMA})`);
+    }
     if (p.idiomas.length === 0) faltas.push("al menos un idioma");
   }
   if (paso === 1 && !p.fechaInicio) faltas.push("la fecha de inicio");
@@ -43,9 +46,37 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
   return faltas;
 }
 
+/** "a", "a y b", "a, b y c": la lista de faltas en buen español. */
+export function enumerar(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+}
+
 /** Un perfil está completo cuando ningún paso tiene faltas. */
 export function perfilCompleto(p: PerfilUsuario): boolean {
   return PASOS.every((_, i) => faltasPaso(i, p).length === 0);
+}
+
+/**
+ * Años cumplidos en la fecha `hoy` para alguien nacido en `iso` ("1990-05-12").
+ * NaN si la fecha no es válida.
+ */
+export function edadDesde(iso: string, hoy: Date = new Date()): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return Number.NaN;
+  const [a, me, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const nacimiento = new Date(a, me - 1, d);
+  if (nacimiento.getFullYear() !== a || nacimiento.getMonth() !== me - 1 || nacimiento.getDate() !== d) {
+    return Number.NaN;
+  }
+  let edad = hoy.getFullYear() - a;
+  if (hoy.getMonth() < me - 1 || (hoy.getMonth() === me - 1 && hoy.getDate() < d)) edad--;
+  return edad;
+}
+
+/** Fecha ISO más reciente que permite tener la edad mínima hoy. */
+export function nacimientoMaximo(hoy: Date = new Date()): string {
+  return hoyISO(new Date(hoy.getFullYear() - EDAD_MINIMA, hoy.getMonth(), hoy.getDate()));
 }
 
 export function edadValida(edad: number): boolean {
@@ -54,8 +85,10 @@ export function edadValida(edad: number): boolean {
 
 /** Limpia el perfil antes de guardarlo: recorta espacios y longitudes. */
 export function normalizarPerfil(p: PerfilUsuario): PerfilUsuario {
+  const edad = edadDesde(p.fechaNacimiento);
   return {
     ...p,
+    edad: Number.isNaN(edad) ? p.edad : edad,
     usuario: p.usuario.trim().slice(0, MAX_USUARIO),
     descripcion: p.descripcion.trim().slice(0, MAX_DESCRIPCION),
     origen: p.origen.trim().slice(0, MAX_ORIGEN),

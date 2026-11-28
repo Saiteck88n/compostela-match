@@ -8,6 +8,10 @@
  * solo hay que añadir su identificador aquí.
  */
 
+/** Páginas públicas de la web enlazadas desde la app. */
+export const WEB_PUBLICA = "https://compostela-match.vercel.app";
+export const URL_NORMAS = `${WEB_PUBLICA}/normas`;
+
 export type TipoEnlace = "albergues" | "alojamiento" | "comer" | "mapa";
 
 export type EnlaceLocalidad = {

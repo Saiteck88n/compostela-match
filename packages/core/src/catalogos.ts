@@ -109,7 +109,8 @@ export const MOTIVO_LABEL = Object.fromEntries(
  */
 export const PERFIL_VACIO: PerfilUsuario = {
   usuario: "",
-  edad: 30,
+  edad: 0,
+  fechaNacimiento: "",
   genero: "sin-decir",
   foto: "",
   descripcion: "",
