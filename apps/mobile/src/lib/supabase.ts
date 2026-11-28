@@ -1,4 +1,4 @@
-import { createClient, processLock, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
 import { AlmacenSeguro } from "./almacen-seguro";
 
@@ -24,7 +24,6 @@ export const supabase: SupabaseClient | null =
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: false,
-          lock: processLock,
         },
       })
     : null;
