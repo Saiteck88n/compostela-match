@@ -18,6 +18,7 @@ import {
   PARADAS_LABEL,
   PASOS,
   PERFIL_VACIO,
+  URL_NORMAS,
   RITMO_KMDIA,
   RITMO_LABEL,
   RITMOS,
@@ -27,6 +28,8 @@ import {
   etapasDeRuta,
   faltasPaso,
   motivoEsSensible,
+  enumerar,
+  nacimientoMaximo,
   normalizarPerfil,
   rutaPorId,
   type PerfilUsuario,
@@ -34,8 +37,8 @@ import {
 import { Redirect } from "expo-router";
 import { Bike, Camera, ChevronLeft, ChevronRight, Footprints, Image as ImageIcon } from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Image, Text, View } from "react-native";
-import { CampoDias, CampoFecha, CampoNumero } from "@/components/campos";
+import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
+import { CampoDias, CampoFecha } from "@/components/campos";
 import { Pantalla } from "@/components/Pantalla";
 import {
   Boton,
@@ -121,7 +124,7 @@ export default function Bienvenida() {
   const pie = (
     <View>
       {faltas.length > 0 && (
-        <Text style={[t.ayuda, { marginBottom: 8 }]}>Falta {faltas.join(" y ")}.</Text>
+        <Text style={[t.ayuda, { marginBottom: 8 }]}>Falta {enumerar(faltas)}.</Text>
       )}
       {errorGuardado ? (
         <Text style={[t.ayuda, { color: C.coral, marginBottom: 8 }]}>{errorGuardado}</Text>
@@ -223,29 +226,28 @@ export default function Bienvenida() {
               />
             </Pregunta>
 
-            <View style={{ flexDirection: "row", gap: 16 }}>
-              <View style={{ gap: 6 }}>
-                <Text style={t.etiqueta}>EDAD</Text>
-                <CampoNumero
-                  valor={p.edad}
-                  min={EDAD_MINIMA}
-                  max={EDAD_MAXIMA}
-                  onCambio={(n) => set("edad", n)}
-                  etiqueta="edad"
-                />
-              </View>
-              <View style={{ flex: 1, gap: 6 }}>
-                <Text style={t.etiqueta}>DE DÓNDE ERES</Text>
-                <Campo
-                  value={p.origen}
-                  onChangeText={(v) => set("origen", v)}
-                  placeholder="Opcional"
-                  maxLength={MAX_ORIGEN}
-                  accessibilityLabel="De dónde eres"
-                />
-              </View>
-            </View>
-            <Text style={[t.ayuda, { marginTop: -12 }]}>Solo para mayores de {EDAD_MINIMA} años.</Text>
+            <Pregunta
+              titulo="Fecha de nacimiento"
+              ayuda={`Solo para mayores de ${EDAD_MINIMA} años. Los demás solo verán tu edad.`}
+            >
+              <CampoFecha
+                valor={p.fechaNacimiento}
+                onCambio={(v) => set("fechaNacimiento", v)}
+                etiqueta="Fecha de nacimiento"
+                minimo={`${new Date().getFullYear() - EDAD_MAXIMA}-01-01`}
+                maximo={nacimientoMaximo()}
+              />
+            </Pregunta>
+
+            <Pregunta titulo="De dónde eres">
+              <Campo
+                value={p.origen}
+                onChangeText={(v) => set("origen", v)}
+                placeholder="Opcional. Nunca se muestra a otros peregrinos."
+                maxLength={MAX_ORIGEN}
+                accessibilityLabel="De dónde eres"
+              />
+            </Pregunta>
 
             <Pregunta titulo="Género">
               <Fila>
@@ -446,12 +448,17 @@ export default function Bienvenida() {
             </Pregunta>
 
             {modo === "servidor" ? (
+              <View style={{ gap: 8 }}>
               <OpcionCard
-                titulo="Acepto los términos y la política de privacidad"
+                titulo="Acepto las normas de la comunidad, los términos y la privacidad"
                 descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, edad, foto, descripción, idiomas, ruta y etapa de inicio, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil."
                 active={aceptaLegal}
                 onPress={() => setAceptaLegal((a) => !a)}
               />
+              <Boton variante="texto" onPress={() => Linking.openURL(URL_NORMAS).catch(() => {})}>
+                Leer las normas de la comunidad
+              </Boton>
+              </View>
             ) : (
               <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
                 Tu perfil se guarda solo en este móvil. Cuando la app tenga cuentas de usuario,

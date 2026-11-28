@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completarBienvenida, irA } from "./ayudas";
+import { completarBienvenida, irA, nacidoHace } from "./ayudas";
 
 // Modo local: sin servidor, el perfil vive en el dispositivo.
 
@@ -10,18 +10,21 @@ test.beforeEach(async ({ page }) => {
 test("un usuario nuevo empieza en la bienvenida", async ({ page }) => {
   await expect(page).toHaveURL(/\/bienvenida$/);
   await expect(page.getByText("Paso 1 de 4")).toBeVisible();
-  await expect(page.getByText("Falta una foto y un nombre de usuario.")).toBeVisible();
+  await expect(page.getByText("Falta una foto, un nombre de usuario y tu fecha de nacimiento.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
 });
 
 test("no deja avanzar con datos inválidos", async ({ page }) => {
   await page.getByLabel("Nombre de usuario").fill("ab");
   await expect(page.getByText(/un nombre de usuario/)).toBeVisible();
-  // La edad no baja de 18.
-  const restar = page.getByRole("button", { name: "Restar edad" });
-  for (let i = 0; i < 15; i++) if (await restar.isEnabled()) await restar.click();
-  await expect(page.getByLabel("edad: 18")).toBeVisible();
-  await expect(restar).toBeDisabled();
+  // Un nombre con espacios no vale (la base de datos lo rechazaría).
+  await page.getByLabel("Nombre de usuario").fill("ana camino");
+  await expect(page.getByText(/sin espacios ni tildes/)).toBeVisible();
+  // Menores de 18, fuera.
+  await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(16));
+  await expect(page.getByText(/fecha de nacimiento válida/)).toBeVisible();
+  await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(18));
+  await expect(page.getByText(/fecha de nacimiento válida/)).toHaveCount(0);
 });
 
 test("el motivo religioso pide consentimiento explícito", async ({ page }) => {
@@ -55,10 +58,10 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await expect(page.getByRole("link", { name: /Hoteles y hostales en Roncesvalles, abre Booking/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo|valoraciones y precios/)).toHaveCount(0);
 
-  // Descubre: conectar suma una conexión y pasa a la siguiente tarjeta.
+  // Descubre: "Caminar juntos" suma una conexión y pasa a la siguiente tarjeta.
   await irA(page, "descubre");
   await expect(page.getByText("Elena, 29")).toBeVisible();
-  await page.getByRole("button", { name: "Conectar" }).click();
+  await page.getByRole("button", { name: "Caminar juntos" }).click();
   await expect(page.getByLabel("1 conexión")).toBeVisible();
   await expect(page.getByText("Marco, 34")).toBeVisible();
 
@@ -82,6 +85,7 @@ async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Pa
   });
   await (await elegir).setFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: Buffer.from(foto.split(",")[1], "base64") });
   await page.getByLabel("Nombre de usuario").fill("probador");
+  await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(40));
   await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByLabel("Elegir fecha").fill(new Date(Date.now() + 864e5 * 30).toISOString().slice(0, 10));
   await page.getByRole("button", { name: "Siguiente" }).click();

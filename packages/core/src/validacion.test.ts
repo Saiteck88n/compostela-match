@@ -15,7 +15,10 @@ import {
   MAX_USUARIO,
   NUEVO_GRUPO_VACIO,
   PASOS,
+  edadDesde,
+  enumerar,
   edadValida,
+  nacimientoMaximo,
   faltasPaso,
   grupoValido,
   hoyISO,
@@ -26,6 +29,7 @@ import {
 const completo: PerfilUsuario = {
   ...PERFIL_VACIO,
   usuario: "ana_camino",
+  fechaNacimiento: "1990-05-12",
   foto: "data:image/jpeg;base64,xx",
   fechaInicio: "2026-09-12",
   descripcion: "Salgo temprano y me gusta parar a comer.",
@@ -33,9 +37,18 @@ const completo: PerfilUsuario = {
 };
 
 describe("reglas del perfil", () => {
-  it("la edad mínima es 18 y el perfil vacío la respeta", () => {
+  it("la edad mínima es 18 y el perfil vacío pide la fecha de nacimiento", () => {
     expect(EDAD_MINIMA).toBe(18);
-    expect(edadValida(PERFIL_VACIO.edad)).toBe(true);
+    expect(faltasPaso(0, PERFIL_VACIO)).toContain("tu fecha de nacimiento");
+  });
+
+  it("calcula la edad a partir de la fecha de nacimiento", () => {
+    const hoy = new Date(2026, 10, 28); // 28/11/2026
+    expect(edadDesde("2008-11-28", hoy)).toBe(18);
+    expect(edadDesde("2008-11-29", hoy)).toBe(17);
+    expect(edadDesde("1990-02-30", hoy)).toBeNaN();
+    expect(edadDesde("no", hoy)).toBeNaN();
+    expect(nacimientoMaximo(hoy)).toBe("2008-11-28");
   });
 
   it("rechaza menores, decimales y valores absurdos", () => {
@@ -72,7 +85,7 @@ describe("faltasPaso", () => {
   });
 
   it("cada paso pide lo suyo", () => {
-    expect(faltasPaso(0, { ...completo, edad: 16 })).toEqual(["una edad válida"]);
+    expect(faltasPaso(0, { ...completo, fechaNacimiento: "2015-01-01" })[0]).toMatch(/mayores de 18/);
     expect(faltasPaso(0, { ...completo, idiomas: [] })).toEqual(["al menos un idioma"]);
     expect(faltasPaso(1, { ...completo, fechaInicio: "" })).toEqual(["la fecha de inicio"]);
     expect(faltasPaso(2, { ...completo, descripcion: "corta" })).toHaveLength(1);
@@ -87,6 +100,15 @@ describe("faltasPaso", () => {
 
   it("los espacios no cuentan como nombre", () => {
     expect(faltasPaso(0, { ...completo, usuario: "    " })).toContain("un nombre de usuario");
+  });
+});
+
+describe("enumerar", () => {
+  it("une con comas y la última con y", () => {
+    expect(enumerar([])).toBe("");
+    expect(enumerar(["a"])).toBe("a");
+    expect(enumerar(["a", "b"])).toBe("a y b");
+    expect(enumerar(["a", "b", "c"])).toBe("a, b y c");
   });
 });
 

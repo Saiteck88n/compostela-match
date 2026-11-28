@@ -11,7 +11,7 @@ import {
   type PerfilUsuario,
   type Persona,
 } from "@compostela/core";
-import { Calendar, Heart, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react-native";
+import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { Pantalla } from "@/components/Pantalla";
@@ -151,7 +151,7 @@ export default function DescubreTab() {
           <Text style={t.titulo}>Encuentra tu compañía</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }} accessibilityLabel={`${matches.length} ${matches.length === 1 ? "conexión" : "conexiones"}`}>
-          <Heart size={13} color={C.coral} fill={C.coral} />
+          <Handshake size={14} color={C.sky} />
           <Text style={t.dim}>{matches.length}</Text>
         </View>
       </View>
@@ -242,10 +242,10 @@ export default function DescubreTab() {
             onPress={() => retirar("like")}
             disabled={animando}
             accessibilityRole="button"
-            accessibilityLabel="Conectar"
+            accessibilityLabel="Caminar juntos"
             style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}
           >
-            <Heart color={C.onGold} fill={C.onGold} />
+            <Handshake color={C.onGold} />
           </Pressable>
         </View>
       )}
