@@ -56,6 +56,24 @@ jobs:
       # necesidad de un build nativo completo.
       - run: npm run bundle:check -w @compostela/mobile
 
+  database:
+    name: Base de datos (migraciones, lint y tests de seguridad)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.4.0
+      # Postgres + Auth + Storage (el esquema de Storage lo crea su servicio).
+      # Aplica todas las migraciones desde cero.
+      - run: supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # Avisos de seguridad y rendimiento del propio Supabase (funciones sin
+      # search_path, permisos, índices…). Falla con errores.
+      - run: supabase db lint --level error --fail-on error
+      # Tests pgTAP: RLS, permisos, Storage y derechos RGPD.
+      - run: supabase test db
+
   audit:
     name: Dependencias vulnerables
     runs-on: ubuntu-latest
