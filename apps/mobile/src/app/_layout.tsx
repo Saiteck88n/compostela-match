@@ -37,6 +37,7 @@ function Navegacion() {
       <Stack.Screen name="bienvenida" options={{ gestureEnabled: false }} />
       <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="chat/[id]" />
+      <Stack.Screen name="grupo/[id]" />
     </Stack>
   );
 }

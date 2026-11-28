@@ -2,26 +2,30 @@ import {
   AVATARES,
   C,
   NUEVO_GRUPO_VACIO,
-  PLAZAS_MAX,
-  PLAZAS_MIN,
   RITMO_LABEL,
-  RITMOS,
   formatFecha,
   grupoValido,
   rutaPorId,
   type Grupo,
   type NuevoGrupo,
 } from "@compostela/core";
-import { Bike, Calendar, Footprints, Plus, Users } from "lucide-react-native";
+import { Calendar, Plus, Users } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { CampoFecha, CampoNumero } from "@/components/campos";
+import { FormGrupo } from "@/components/FormGrupo";
+import { GruposServidor } from "@/components/GruposServidor";
 import { Pantalla } from "@/components/Pantalla";
-import { Boton, Campo, Chip, Fila, ModoIcon, s } from "@/components/ui";
+import { Boton, ModoIcon, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
-import { usePerfilSeguro } from "@/lib/perfil-store";
+import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 
 export default function GruposTab() {
+  const { modo } = usePerfil();
+  return modo === "servidor" ? <GruposServidor /> : <GruposDemo />;
+}
+
+/** Sin servidor: los grupos solo viven en este dispositivo. */
+function GruposDemo() {
   const { perfil } = usePerfilSeguro();
   const [misGrupos, setMisGrupos] = useState<Grupo[]>([]);
   const [creando, setCreando] = useState(false);
@@ -65,57 +69,7 @@ export default function GruposTab() {
         </Boton>
       </View>
 
-      {creando && (
-        <View style={[s.tarjeta, { padding: 20, marginBottom: 20, gap: 16 }]}>
-          <Campo
-            value={nuevo.nombre}
-            onChangeText={(v) => setNuevo((n) => ({ ...n, nombre: v }))}
-            placeholder="Nombre del grupo"
-            maxLength={40}
-            accessibilityLabel="Nombre del grupo"
-          />
-          <Campo
-            value={nuevo.descripcion}
-            onChangeText={(v) => setNuevo((n) => ({ ...n, descripcion: v }))}
-            placeholder="¿Qué buscáis? Ej: gente tranquila, con ganas de fotos y buena mesa"
-            multiline
-            maxLength={240}
-            accessibilityLabel="Descripción del grupo"
-          />
-          <Fila>
-            <Chip icon={Footprints} active={nuevo.modo === "pie"} onPress={() => setNuevo((n) => ({ ...n, modo: "pie" }))}>
-              A pie
-            </Chip>
-            <Chip icon={Bike} active={nuevo.modo === "bici"} onPress={() => setNuevo((n) => ({ ...n, modo: "bici" }))}>
-              Bicicleta
-            </Chip>
-          </Fila>
-          <Fila>
-            {RITMOS.map((r) => (
-              <Chip key={r} active={nuevo.ritmo === r} onPress={() => setNuevo((n) => ({ ...n, ritmo: r }))}>
-                {RITMO_LABEL[r]}
-              </Chip>
-            ))}
-          </Fila>
-          <View style={{ gap: 6 }}>
-            <Text style={t.dim}>Fecha de inicio</Text>
-            <CampoFecha valor={nuevo.fecha} onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
-          </View>
-          <View style={{ gap: 6, alignSelf: "flex-start" }}>
-            <Text style={t.dim}>Plazas</Text>
-            <CampoNumero
-              valor={nuevo.plazas}
-              min={PLAZAS_MIN}
-              max={PLAZAS_MAX}
-              onCambio={(n) => setNuevo((g) => ({ ...g, plazas: n }))}
-              etiqueta="plazas"
-            />
-          </View>
-          <Boton variante="oro" onPress={crear} disabled={!grupoValido(nuevo)}>
-            Publicar grupo
-          </Boton>
-        </View>
-      )}
+      {creando && <FormGrupo nuevo={nuevo} setNuevo={setNuevo} onPublicar={crear} />}
 
       {misGrupos.length === 0 && !creando && (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completarBienvenida } from "./ayudas";
+import { completarBienvenida, irA } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -207,4 +207,57 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await expect(b.getByText(nombreA, { exact: true })).toHaveCount(0, { timeout: 20_000 });
   await a.close();
   await b.close();
+});
+
+test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo", async ({ browser }) => {
+  const sufijo = Date.now() % 1_000_000;
+  const organiza = `carmen_${sufijo}`;
+  const pide = `dani_${sufijo}`;
+  const grupo = `Invierno ${sufijo}`;
+
+  // Carmen crea un grupo en una ruta solo de esta prueba.
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("carmen"));
+  await completarBienvenida(a, { usuario: organiza, legal: true, ruta: /Camino de Invierno/ });
+  await irA(a, "grupos");
+  await a.getByRole("button", { name: "Crear grupo" }).click();
+  await a.getByLabel("Nombre del grupo").fill(grupo);
+  await a.getByRole("button", { name: "Publicar grupo" }).click();
+  await expect(a.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(a.getByText("1/4 plazas")).toBeVisible();
+
+  // Dani lo encuentra en su ruta y pide plaza.
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("dani"));
+  await completarBienvenida(b, { usuario: pide, legal: true, ruta: /Camino de Invierno/ });
+  await irA(b, "grupos");
+  await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await b.getByRole("button", { name: "Pedir plaza" }).click();
+  await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
+
+  // Carmen ve la solicitud y la acepta.
+  await irA(a, "perfil");
+  await irA(a, "grupos");
+  await a.getByRole("button", { name: "Solicitudes (1)" }).click();
+  await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
+  await a.getByRole("button", { name: "Aceptar" }).click();
+  await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
+  await a.getByRole("button", { name: "Cerrar" }).click();
+  await expect(a.getByText("2/4 plazas")).toBeVisible({ timeout: 20_000 });
+
+  // Dani ya es miembro y escribe en el chat del grupo.
+  await irA(b, "perfil");
+  await irA(b, "grupos");
+  await b.getByRole("button", { name: /^Chat/ }).click();
+  await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await b.getByLabel("Mensaje").fill("¡Hola! ¿Salimos desde Ponferrada?");
+  await b.getByRole("button", { name: "Enviar" }).click();
+  await expect(b.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible();
+
+  // Carmen tiene un mensaje nuevo y lo lee con el nombre de Dani.
+  await irA(a, "perfil");
+  await irA(a, "grupos");
+  await a.getByRole("button", { name: "Chat (1 nuevo)" }).click({ timeout: 20_000 });
+  await expect(a.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible({ timeout: 20_000 });
+  await expect(a.getByText(pide, { exact: true })).toBeVisible();
 });

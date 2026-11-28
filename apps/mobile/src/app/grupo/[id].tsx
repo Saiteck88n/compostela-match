@@ -1,0 +1,203 @@
+import { C, MAX_MENSAJE, type MensajeGrupo, type MotivoDenuncia } from "@compostela/core";
+import { router, useLocalSearchParams } from "expo-router";
+import { ChevronLeft, Send } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Denunciar } from "@/components/Denunciar";
+import { Campo } from "@/components/ui";
+import { avisar } from "@/lib/dialogos";
+import { F, t } from "@/lib/estilo";
+import {
+  ErrorGrupo,
+  denunciarMensajeGrupo,
+  enviarMensajeGrupo,
+  leerGrupo,
+  marcarLeidosGrupo,
+  misGrupos,
+} from "@/lib/grupos-remoto";
+import { supabase } from "@/lib/supabase";
+
+/** Cada cuánto se buscan mensajes nuevos con el chat abierto. */
+const REFRESCO_MS = 4000;
+
+const hora = (iso: string) =>
+  new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+
+/** Chat de un grupo. Mantén pulsado un mensaje de otra persona para denunciarlo. */
+export default function ChatGrupo() {
+  const { id: idTexto } = useLocalSearchParams<{ id: string }>();
+  const id = Number(idTexto);
+  const sb = supabase!;
+  const [nombre, setNombre] = useState("");
+  const [mensajes, setMensajes] = useState<MensajeGrupo[]>([]);
+  const [texto, setTexto] = useState("");
+  const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [aDenunciar, setADenunciar] = useState<MensajeGrupo | null>(null);
+  const [recarga, setRecarga] = useState(0);
+
+  // El nombre lo da el servidor (nunca la URL).
+  useEffect(() => {
+    let vivo = true;
+    misGrupos(sb)
+      .then((g) => vivo && setNombre(g.find((x) => x.id === id)?.nombre ?? ""))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [sb, id]);
+
+  useEffect(() => {
+    let vivo = true;
+    const visible = () =>
+      Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
+    const cargar = () =>
+      leerGrupo(sb, id)
+        .then((m) => {
+          if (!vivo) return;
+          setMensajes(m);
+          setError("");
+          const ultimo = m[0]?.id;
+          if (ultimo && visible()) marcarLeidosGrupo(sb, id, ultimo).catch(() => {});
+        })
+        .catch((e) => vivo && setError(e instanceof ErrorGrupo ? e.message : "No se ha podido cargar."));
+    cargar();
+    const intervalo = setInterval(cargar, REFRESCO_MS);
+    return () => {
+      vivo = false;
+      clearInterval(intervalo);
+    };
+  }, [sb, id, recarga]);
+
+  async function enviar() {
+    const limpio = texto.trim();
+    if (!limpio || enviando) return;
+    setEnviando(true);
+    try {
+      await enviarMensajeGrupo(sb, id, limpio);
+      setTexto("");
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      avisar("No se ha enviado", e instanceof ErrorGrupo ? e.message : "Inténtalo de nuevo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
+    if (!aDenunciar) return null;
+    try {
+      await denunciarMensajeGrupo(sb, aDenunciar.id, motivo, detalle);
+      let bloqueado = !tambienBloquear;
+      if (tambienBloquear) {
+        const { data } = await sb.auth.getUser();
+        if (data.user) {
+          const { error: e } = await sb
+            .from("bloqueos")
+            .insert({ bloqueador_id: data.user.id, bloqueado_id: aDenunciar.autor_id });
+          bloqueado = !e || e.code === "23505";
+        }
+      }
+      setADenunciar(null);
+      setRecarga((n) => n + 1);
+      avisar(
+        "Denuncia enviada",
+        bloqueado
+          ? tambienBloquear
+            ? "Gracias. La revisaremos. Ya no verás sus mensajes."
+            : "Gracias. La revisaremos lo antes posible."
+          : "Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo de nuevo.",
+      );
+      return null;
+    } catch (e) {
+      return e instanceof ErrorGrupo ? e.message : "No se ha podido enviar la denuncia.";
+    }
+  }
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10}>
+          <ChevronLeft color={C.text} />
+        </Pressable>
+        <Text style={t.titulo}>{nombre || "Grupo"}</Text>
+      </View>
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {error ? <Text style={[t.ayuda, { color: C.coral, padding: 16 }]}>{error}</Text> : null}
+        <FlatList
+          inverted
+          data={mensajes}
+          keyExtractor={(m) => String(m.id)}
+          contentContainerStyle={{ padding: 16, gap: 8 }}
+          ListEmptyComponent={
+            <Text style={[t.ayuda, { textAlign: "center", transform: [{ scaleY: -1 }] }]}>
+              Presentaos y quedad en un sitio público para la primera etapa.
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              onLongPress={() => !item.mio && setADenunciar(item)}
+              accessibilityLabel={`${item.mio ? "Tú" : item.autor}: ${item.texto}`}
+              accessibilityHint={item.mio ? undefined : "Mantén pulsado para denunciar"}
+              style={{
+                alignSelf: item.mio ? "flex-end" : "flex-start",
+                maxWidth: "80%",
+                backgroundColor: item.mio ? C.sky : C.card,
+                borderWidth: item.mio ? 0 : 1,
+                borderColor: C.line,
+                borderRadius: 16,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+              }}
+            >
+              {!item.mio && (
+                <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
+              )}
+              <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? "#fff" : C.text }}>{item.texto}</Text>
+              <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
+                {hora(item.creado_en)}
+              </Text>
+            </Pressable>
+          )}
+        />
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+          <Campo
+            value={texto}
+            onChangeText={setTexto}
+            placeholder="Escribe al grupo"
+            multiline
+            maxLength={MAX_MENSAJE}
+            accessibilityLabel="Mensaje"
+            style={{ flex: 1, maxHeight: 120 }}
+          />
+          <Pressable
+            onPress={enviar}
+            disabled={!texto.trim() || enviando}
+            accessibilityRole="button"
+            accessibilityLabel="Enviar"
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: C.gold,
+              alignItems: "center",
+              justifyContent: "center",
+              opacity: !texto.trim() || enviando ? 0.5 : 1,
+            }}
+          >
+            <Send size={18} color={C.onGold} />
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+
+      <Denunciar
+        usuario={aDenunciar?.autor ?? ""}
+        visible={aDenunciar !== null}
+        onCerrar={() => setADenunciar(null)}
+        onEnviar={enviarDenuncia}
+      />
+    </SafeAreaView>
+  );
+}
