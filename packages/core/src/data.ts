@@ -1,3 +1,4 @@
+import { STAGES } from "./etapas";
 import { AVATARES } from "./tokens";
 import type {
   Grupo,
@@ -18,9 +19,8 @@ import type {
  * más publicadas (aproximadas: varían según variante y fuente). Las cuotas de
  * peregrinos son de la Oficina del Peregrino, 2025.
  *
- * Solo el Camino Francés tiene etapas cargadas en STAGES. El resto se muestran
- * con sus datos generales y las etapas quedan pendientes de recopilar: preferimos
- * decir "en preparación" antes que inventarnos etapas y kilómetros.
+ * Los km y el número de etapas son la suma de las etapas verificadas de
+ * etapas.ts (cambian algo según la variante y la guía).
  */
 export const RUTAS: Ruta[] = [
   {
@@ -36,7 +36,7 @@ export const RUTAS: Ruta[] = [
     id: "portugues",
     nombre: "Camino Portugués Central",
     desde: "Lisboa (o Porto)",
-    km: 620,
+    km: 608,
     etapas: 25,
     cuota: 19,
     descripcion: "En pleno auge. Llano, cómodo y con pueblos cada pocos kilómetros.",
@@ -45,8 +45,8 @@ export const RUTAS: Ruta[] = [
     id: "portugues-costa",
     nombre: "Camino Portugués de la Costa",
     desde: "Porto",
-    km: 260,
-    etapas: 12,
+    km: 271,
+    etapas: 13,
     cuota: 16.9,
     descripcion: "Junto al Atlántico casi todo el tiempo. La ruta que más crece.",
   },
@@ -54,8 +54,8 @@ export const RUTAS: Ruta[] = [
     id: "ingles",
     nombre: "Camino Inglés",
     desde: "Ferrol",
-    km: 122,
-    etapas: 6,
+    km: 112,
+    etapas: 5,
     cuota: 5.7,
     descripcion: "Corto y gallego de principio a fin. Válido para la Compostela.",
   },
@@ -63,7 +63,7 @@ export const RUTAS: Ruta[] = [
     id: "primitivo",
     nombre: "Camino Primitivo",
     desde: "Oviedo",
-    km: 321,
+    km: 306,
     etapas: 14,
     cuota: 4.1,
     descripcion: "El más antiguo y el más duro: montaña asturiana casi sin descanso.",
@@ -72,31 +72,31 @@ export const RUTAS: Ruta[] = [
     id: "norte",
     nombre: "Camino del Norte",
     desde: "Irún",
-    km: 825,
-    etapas: 34,
+    km: 821,
+    etapas: 36,
     descripcion: "Por la cornisa cantábrica. Exigente, verde y con mar constante.",
   },
   {
     id: "plata",
     nombre: "Vía de la Plata",
     desde: "Sevilla",
-    km: 1000,
-    etapas: 38,
+    km: 970,
+    etapas: 37,
     descripcion: "La más larga. Soledad, dehesa y calor: para peregrinos veteranos.",
   },
   {
     id: "invierno",
     nombre: "Camino de Invierno",
     desde: "Ponferrada",
-    km: 263,
-    etapas: 10,
+    km: 266,
+    etapas: 12,
     descripcion: "La alternativa histórica a O Cebreiro cuando la nieve lo cerraba.",
   },
   {
     id: "finisterre",
     nombre: "Camino de Finisterre y Muxía",
     desde: "Santiago de Compostela",
-    km: 119,
+    km: 114,
     etapas: 5,
     descripcion: "El único que empieza en Santiago. Termina en el fin del mundo.",
   },
@@ -129,17 +129,8 @@ export const RITMO_LABEL: Record<Ritmo, string> = {
 
 export const RITMOS: Ritmo[] = ["tranquilo", "moderado", "rapido"];
 
-/** Etapas destacadas. Por ahora solo del Camino Francés (8 de sus 33). */
-export const STAGES: Stage[] = [
-  { id: 1, rutaId: "frances", orden: 1, from: "Saint-Jean-Pied-de-Port", to: "Roncesvalles", km: 25, terrain: "Pirineos", pois: [{ n: "Puerta de Santiago", i: "iglesia" }, { n: "Colegiata de Roncesvalles", i: "iglesia" }] },
-  { id: 2, rutaId: "frances", orden: 2, from: "Pamplona", to: "Puente la Reina", km: 24, terrain: "Llano", pois: [{ n: "Alto del Perdón", i: "camara" }, { n: "Puente medieval", i: "camara" }] },
-  { id: 3, rutaId: "frances", orden: 3, from: "Logroño", to: "Nájera", km: 29, terrain: "Viñedos", pois: [{ n: "Bodegas de La Rioja", i: "comida" }, { n: "Sta. María la Real", i: "iglesia" }] },
-  { id: 4, rutaId: "frances", orden: 4, from: "Burgos", to: "Hornillos del Camino", km: 21, terrain: "Meseta", pois: [{ n: "Iglesia San Román", i: "iglesia" }, { n: "Café de trail", i: "cafe" }] },
-  { id: 5, rutaId: "frances", orden: 5, from: "León", to: "Astorga", km: 49, terrain: "Meseta larga", pois: [{ n: "Palacio de Gaudí", i: "camara" }, { n: "Catedral de Astorga", i: "iglesia" }] },
-  { id: 6, rutaId: "frances", orden: 6, from: "Ponferrada", to: "Villafranca del Bierzo", km: 24, terrain: "Bierzo", pois: [{ n: "Puerta del Perdón", i: "iglesia" }, { n: "Bodegas del Bierzo", i: "comida" }] },
-  { id: 7, rutaId: "frances", orden: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: "iglesia" }, { n: "Mirador del embalse", i: "camara" }] },
-  { id: 8, rutaId: "frances", orden: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: "lugar" }, { n: "Queso de Arzúa", i: "comida" }] },
-];
+/** Etapas de todas las rutas: ver etapas.ts (datos verificados y sus fuentes). */
+export { STAGES };
 
 export const PERSONAS: Persona[] = [
   { id: 1, nombre: "Elena", edad: 29, modo: "pie", ritmo: "moderado", rutaId: "frances", etapa: 3, bio: "Prefiero parar en cada bodega del camino.", color: AVATARES[1] },

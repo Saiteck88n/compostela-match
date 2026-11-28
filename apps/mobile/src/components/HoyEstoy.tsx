@@ -19,7 +19,7 @@ export function nombreEtapa(rutaId: string, orden: number): string {
  * Tarjeta «¿Dónde estás hoy?». Las conexiones ven la etapa; el resto solo que
  * estás cerca. Se borra sola al acabar el día.
  */
-export function HoyEstoy() {
+export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
   const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase;
   const uid = sesion?.user.id;
@@ -41,7 +41,7 @@ export function HoyEstoy() {
     return () => {
       vivo = false;
     };
-  }, [sb, uid]);
+  }, [sb, uid, recarga]);
 
   if (!sb || !uid) return null;
 

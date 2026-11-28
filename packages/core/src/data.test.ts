@@ -120,11 +120,16 @@ describe("rutas y etapas", () => {
     for (const s of STAGES) expect(RUTAS.some((r) => r.id === s.rutaId)).toBe(true);
   });
 
-  it("etapasDeRuta devuelve en orden y vacío si no hay datos", () => {
-    const fr = etapasDeRuta("frances");
-    expect(fr.length).toBeGreaterThan(0);
-    expect(fr.map((s) => s.orden)).toEqual([...fr.map((s) => s.orden)].sort((a, b) => a - b));
-    expect(etapasDeRuta("norte")).toEqual([]);
+  it("cada ruta tiene sus etapas en orden, y los totales cuadran con ellas", () => {
+    for (const r of RUTAS) {
+      const et = etapasDeRuta(r.id);
+      expect(et.length).toBe(r.etapas);
+      expect(et.map((s) => s.orden)).toEqual(et.map((_, i) => i + 1));
+      const km = et.reduce((a, s) => a + s.km, 0);
+      expect(Math.abs(km - r.km)).toBeLessThan(1);
+      // Cada etapa empieza donde acabó la anterior.
+      for (let i = 1; i < et.length; i++) expect(et[i].from).toBe(et[i - 1].to);
+    }
   });
 });
 

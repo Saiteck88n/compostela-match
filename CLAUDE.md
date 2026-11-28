@@ -12,7 +12,7 @@ Monorepo con npm workspaces. Lee también el `AGENTS.md` de cada app antes de to
 - **Nada de datos inventados presentados como reales.** Si un dato no está
   verificado, se dice ("en preparación", "datos de ejemplo").
 - **Edad mínima 18.** No se baja nunca; es protección de menores.
-- **Privacidad por defecto.** Ubicación aproximada (etapa), nunca GPS. Fotos sin EXIF.
+- **Privacidad por defecto.** Ubicación aproximada (etapa): el GPS solo se usa en el dispositivo (mapa, sugerir etapa) y nunca se envía ni se guarda. Fotos sin EXIF.
   Ningún dato personal en logs, URLs ni analítica.
 - **Secretos fuera del repo.** Van en GitHub Secrets, EAS o Vercel; `.env*` está ignorado.
 - Textos de la interfaz y comentarios en **español**.

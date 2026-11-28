@@ -30,7 +30,7 @@ const PASOS: { icono: LucideIcon; titulo: string; texto: string }[] = [
 const SEGURIDAD = [
   "Solo mayores de 18 años, con fecha de nacimiento.",
   "Quien no es tu conexión ve tu tramo de edad y la semana de salida, nunca el día ni tu email.",
-  "La app no usa tu ubicación GPS.",
+  "Tu ubicación exacta no sale de tu móvil: a los demás solo les decimos en qué etapa estás, y si tú quieres.",
   "Bloquea o denuncia en un toque. Un posible menor se oculta al momento.",
   "Descarga o borra todos tus datos desde tu perfil.",
 ];
