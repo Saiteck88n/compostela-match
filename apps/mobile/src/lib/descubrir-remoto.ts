@@ -36,8 +36,12 @@ export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record
   const { data, error } = await sb.functions.invoke<{ fotos: Record<string, string> }>("fotos", {
     body: { ids },
   });
-  // Sin fotos la app sigue funcionando (se muestra la inicial).
-  if (error || !data) return {};
+  // Sin fotos la app sigue funcionando (se muestra la inicial). Avisamos en
+  // consola (sin datos personales) para poder diagnosticarlo.
+  if (error || !data) {
+    console.warn("fotos: no disponibles", error?.name ?? "sin datos");
+    return {};
+  }
   return data.fotos ?? {};
 }
 

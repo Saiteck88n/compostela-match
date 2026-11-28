@@ -121,6 +121,9 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Ruta propia de esta prueba: nadie más del CI se cruza con ellos.
   await completarBienvenida(a, { usuario: nombreA, legal: true, ruta: /Camino Inglés/ });
   const b = await browser.newPage();
+  // Si algo falla con las fotos, que el informe del CI lo cuente.
+  b.on("console", (m) => m.type() === "warning" && console.log(`[navegador] ${m.text()}`));
+  b.on("requestfailed", (r) => r.url().includes("/functions/") && console.log(`[red] ${r.url()} ${r.failure()?.errorText}`));
   await entrar(b, emailUnico("bruno"));
   await completarBienvenida(b, { usuario: nombreB, legal: true, ruta: /Camino Inglés/ });
 
