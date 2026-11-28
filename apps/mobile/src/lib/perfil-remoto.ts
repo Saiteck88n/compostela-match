@@ -37,6 +37,12 @@ export async function urlFoto(sb: SupabaseClient, path: string | null): Promise<
   return data?.signedUrl ?? "";
 }
 
+/** Vuelve a firmar la URL de la foto actual (las firmadas caducan). */
+export async function renovarUrlFoto(sb: SupabaseClient, uid: string): Promise<string> {
+  const { data } = await sb.from("perfiles").select("foto_path").eq("id", uid).maybeSingle<{ foto_path: string | null }>();
+  return urlFoto(sb, data?.foto_path ?? null);
+}
+
 /** Perfil del usuario con sesión, o null si aún no lo ha creado. */
 export async function cargarPerfil(sb: SupabaseClient, uid: string): Promise<PerfilUsuario | null> {
   const { data, error } = await sb.from("perfiles").select("*").eq("id", uid).maybeSingle<PerfilFila>();

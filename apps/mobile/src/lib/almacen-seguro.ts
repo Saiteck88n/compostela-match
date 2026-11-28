@@ -15,26 +15,39 @@ import * as SecureStore from "expo-secure-store";
  *
  * La clave de cada entrada se crea una vez y no cambia; cada escritura usa un
  * nonce aleatorio de 12 bytes que se guarda junto al texto cifrado
- * ("nonce:cifrado" en hex). Así no hay carreras entre clave y contenido.
+ * ("nonce:cifrado" en hex). Leer o crear la clave de una entrada va en cola:
+ * si dos escrituras llegan a la vez la primera vez, ambas usan la misma clave.
  */
 const VERSION = "v2";
 
 export class AlmacenSeguro {
+  /** Una cola por entrada: leer o crear su clave nunca se solapa. */
+  private colas = new Map<string, Promise<unknown>>();
+
+  private enCola<T>(nombre: string, tarea: () => Promise<T>): Promise<T> {
+    const anterior = this.colas.get(nombre) ?? Promise.resolve();
+    const siguiente = anterior.catch(() => {}).then(tarea);
+    this.colas.set(nombre, siguiente);
+    return siguiente;
+  }
+
   private claveSegura(clave: string) {
     // SecureStore solo admite [A-Za-z0-9._-] en las claves.
     return `cm.${VERSION}.${clave.replace(/[^A-Za-z0-9._-]/g, "_")}`;
   }
 
-  private async claveAes(clave: string, crear: boolean): Promise<Uint8Array | null> {
+  private claveAes(clave: string, crear: boolean): Promise<Uint8Array | null> {
     const nombre = this.claveSegura(clave);
-    const guardada = await SecureStore.getItemAsync(nombre);
-    if (guardada) return hexToBytes(guardada);
-    if (!crear) return null;
-    const nueva = getRandomBytes(32);
-    await SecureStore.setItemAsync(nombre, bytesToHex(nueva), {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+    return this.enCola(nombre, async () => {
+      const guardada = await SecureStore.getItemAsync(nombre);
+      if (guardada) return hexToBytes(guardada);
+      if (!crear) return null;
+      const nueva = getRandomBytes(32);
+      await SecureStore.setItemAsync(nombre, bytesToHex(nueva), {
+        keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+      });
+      return nueva;
     });
-    return nueva;
   }
 
   async getItem(clave: string): Promise<string | null> {

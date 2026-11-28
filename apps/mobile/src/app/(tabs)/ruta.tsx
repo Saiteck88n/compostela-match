@@ -22,6 +22,7 @@ import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { Pantalla } from "@/components/Pantalla";
 import { Etiqueta, Fila, ICONO_POI, Selector, s } from "@/components/ui";
+import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 
@@ -45,7 +46,11 @@ function DormirYComer({ localidad }: { localidad: string }) {
         return (
           <Pressable
             key={e.tipo}
-            onPress={() => Linking.openURL(e.url)}
+            onPress={() =>
+              Linking.openURL(e.url).catch(() =>
+                avisar("No se ha podido abrir el enlace", `Prueba a buscar "${e.etiqueta}" en ${localidad} desde tu navegador.`),
+              )
+            }
             accessibilityRole="link"
             accessibilityLabel={`${e.etiqueta} en ${localidad}, abre ${e.destino}`}
             style={({ pressed }) => ({

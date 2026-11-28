@@ -67,7 +67,8 @@ export default function PerfilTab() {
         enlace.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
         enlace.download = "compostela-match-mis-datos.json";
         enlace.click();
-        URL.revokeObjectURL(enlace.href);
+        // Revocar en el mismo instante cancela la descarga en Safari y Firefox.
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
       } else {
         await Share.share({ title: "Mis datos de Compostela Match", message: json });
       }

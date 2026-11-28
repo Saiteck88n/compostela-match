@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppState } from "react-native";
 import type { PerfilUsuario } from "@compostela/core";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -17,6 +18,7 @@ import {
   borrarCuenta,
   cargarPerfil,
   guardarPerfilRemoto,
+  renovarUrlFoto,
   retirarConsentimientoSensible,
 } from "./perfil-remoto";
 import { supabase } from "./supabase";
@@ -59,6 +61,8 @@ type PerfilContexto = Estado & {
 const Ctx = createContext<PerfilContexto | null>(null);
 
 const ESPERA_GUARDADO_MS = 600;
+/** La URL firmada de la foto dura 1 h: la renovamos antes de que caduque. */
+const RENOVAR_FOTO_MS = 45 * 60 * 1000;
 
 function mensaje(e: unknown): string {
   return e instanceof ErrorPerfil ? e.message : "Algo ha fallado. Inténtalo de nuevo.";
@@ -74,6 +78,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   });
   const [intento, setIntento] = useState(0);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Perfil del guardado automático que aún no se ha enviado. */
+  const pendiente = useRef<PerfilUsuario | null>(null);
 
   // ---------- Carga inicial ----------
   useEffect(() => {
@@ -117,6 +123,28 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     };
   }, [intento]);
 
+  // ---------- Foto: renovar la URL firmada ----------
+  const uidSesion = estado.sesion?.user.id;
+  useEffect(() => {
+    if (!supabase || !uidSesion) return;
+    const sb = supabase;
+    let vivo = true;
+    async function renovar() {
+      const url = await renovarUrlFoto(sb, uidSesion!).catch(() => "");
+      if (!vivo || !url) return;
+      setEstado((e) =>
+        e.perfil && !e.perfil.foto.startsWith("data:") ? { ...e, perfil: { ...e.perfil, foto: url } } : e,
+      );
+    }
+    const intervalo = setInterval(renovar, RENOVAR_FOTO_MS);
+    const sub = AppState.addEventListener("change", (s) => s === "active" && renovar());
+    return () => {
+      vivo = false;
+      clearInterval(intervalo);
+      sub.remove();
+    };
+  }, [uidSesion]);
+
   // ---------- Acciones ----------
   const guardar = useCallback<PerfilContexto["guardar"]>(
     async (p, opciones) => {
@@ -150,7 +178,9 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         const sb = supabase;
         const uid = prev.sesion.user.id;
         if (temporizador.current) clearTimeout(temporizador.current);
+        pendiente.current = nuevo;
         temporizador.current = setTimeout(() => {
+          pendiente.current = null;
           guardarPerfilRemoto(sb, uid, nuevo)
             .then(() => setEstado((e) => ({ ...e, errorGuardado: "" })))
             .catch((e) => setEstado((st) => ({ ...st, errorGuardado: mensaje(e) })));
@@ -162,6 +192,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
 
   const borrar = useCallback<PerfilContexto["borrar"]>(async () => {
     if (temporizador.current) clearTimeout(temporizador.current);
+    pendiente.current = null;
     try {
       if (!supabase) {
         await AsyncStorage.removeItem(CLAVE_PERFIL).catch(() => {});
@@ -179,6 +210,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
 
   const cerrarSesion = useCallback(async () => {
     if (temporizador.current) clearTimeout(temporizador.current);
+    pendiente.current = null;
     await supabase?.auth.signOut({ scope: "local" });
   }, []);
 
@@ -187,9 +219,16 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const retirarSensible = useCallback<PerfilContexto["retirarSensible"]>(async () => {
     const uid = estado.sesion?.user.id;
     if (!supabase || !uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+    // Un guardado automático pendiente llevaría aún el motivo religioso y la
+    // base de datos lo rechazaría tras la retirada: lo paramos y lo reenviamos
+    // ya corregido.
+    if (temporizador.current) clearTimeout(temporizador.current);
+    const aReenviar = pendiente.current;
+    pendiente.current = null;
     try {
       await retirarConsentimientoSensible(supabase, uid);
       setEstado((e) => (e.perfil ? { ...e, perfil: { ...e.perfil, motivo: "desconectar" } } : e));
+      if (aReenviar) await guardarPerfilRemoto(supabase, uid, { ...aReenviar, motivo: "desconectar" });
       return { ok: true };
     } catch (e) {
       return { ok: false, error: mensaje(e) };

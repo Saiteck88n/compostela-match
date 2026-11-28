@@ -79,6 +79,12 @@ describe("faltasPaso", () => {
     expect(faltasPaso(3, { ...completo, paradas: [] })).toHaveLength(1);
   });
 
+  it("el nombre solo admite lo que acepta la base de datos", () => {
+    expect(faltasPaso(0, { ...completo, usuario: "ana camino" })[0]).toMatch(/sin espacios/);
+    expect(faltasPaso(0, { ...completo, usuario: "peña" })[0]).toMatch(/sin espacios/);
+    expect(faltasPaso(0, { ...completo, usuario: "ana_camino.88-x" })).toEqual([]);
+  });
+
   it("los espacios no cuentan como nombre", () => {
     expect(faltasPaso(0, { ...completo, usuario: "    " })).toContain("un nombre de usuario");
   });

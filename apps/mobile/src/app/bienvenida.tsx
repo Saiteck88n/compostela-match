@@ -448,7 +448,7 @@ export default function Bienvenida() {
             {modo === "servidor" ? (
               <OpcionCard
                 titulo="Acepto los términos y la política de privacidad"
-                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos solo ven tu nombre de usuario, edad, foto, descripción, idiomas, ruta y la semana en que sales. Puedes descargar o borrar todo desde tu perfil."
+                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, edad, foto, descripción, idiomas, ruta y etapa de inicio, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil."
                 active={aceptaLegal}
                 onPress={() => setAceptaLegal((a) => !a)}
               />
