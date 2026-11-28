@@ -8,7 +8,8 @@ import {
   type MotivoDenuncia,
   type TarjetaDescubrir,
 } from "@compostela/core";
-import { Calendar, Flag, Handshake, RefreshCw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { router } from "expo-router";
+import { Calendar, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,6 +24,7 @@ import {
   fotosDe,
   misConexiones,
 } from "@/lib/descubrir-remoto";
+import { sinLeer } from "@/lib/chat-remoto";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
@@ -46,17 +48,19 @@ export function DescubreServidor() {
   const [denunciado, setDenunciado] = useState<{ id: string; usuario: string; conexion: boolean } | null>(null);
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   const [verConexiones, setVerConexiones] = useState(false);
+  const [sinLeerPor, setSinLeerPor] = useState<Record<string, number>>({});
 
   // Trae tarjetas, conexiones y fotos. `recarga` vuelve a lanzarlo.
   const [recarga, setRecarga] = useState(0);
   useEffect(() => {
     let vivo = true;
-    Promise.all([cargarDescubrir(sb), misConexiones(sb)])
-      .then(async ([tarjetas, conex]) => {
+    Promise.all([cargarDescubrir(sb), misConexiones(sb), sinLeer(sb)])
+      .then(async ([tarjetas, conex, pendientes]) => {
         const f = await fotosDe(sb, tarjetas.slice(0, 10).map((x) => x.id));
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
+        setSinLeerPor(pendientes);
         setFotos(f);
         setError("");
       })
@@ -315,6 +319,16 @@ export function DescubreServidor() {
                   ) : null}
                   {c.descripcion ? <Text style={[t.cuerpo, { marginTop: 8 }]}>{c.descripcion}</Text> : null}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 6 }}>
+                    <Boton
+                      variante="texto"
+                      icon={MessageCircle}
+                      onPress={() => {
+                        setVerConexiones(false);
+                        router.push({ pathname: "/chat/[id]", params: { id: c.id, nombre: c.usuario } });
+                      }}
+                    >
+                      {sinLeerPor[c.id] ? `Escribir (${sinLeerPor[c.id]} nuevos)` : "Escribir"}
+                    </Boton>
                     <Boton variante="texto" onPress={() => deshacer(c)}>
                       Deshacer
                     </Boton>
