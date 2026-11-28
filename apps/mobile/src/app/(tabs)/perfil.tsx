@@ -20,6 +20,7 @@ import { router } from "expo-router";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
+import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
@@ -182,6 +183,13 @@ export default function PerfilTab() {
               </Chip>
             ))}
           </Fila>
+        </View>
+
+        <View>
+          <Text style={t.etiqueta}>CUÁNDO SALES</Text>
+          <View style={{ marginTop: 8 }}>
+            <FechaSalida valor={perfil.fechaInicio} onCambio={(v) => actualizar((p) => ({ ...p, fechaInicio: v }))} />
+          </View>
         </View>
 
         <View>

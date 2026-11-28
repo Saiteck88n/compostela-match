@@ -87,7 +87,8 @@ async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Pa
   await page.getByLabel("Nombre de usuario").fill("probador");
   await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(40));
   await page.getByRole("button", { name: "Siguiente" }).click();
-  await page.getByLabel("Elegir fecha").fill(new Date(Date.now() + 864e5 * 30).toISOString().slice(0, 10));
+  // La fecha de salida es opcional: se puede entrar solo a mirar.
+  await expect(page.getByText(/Puedes entrar solo a mirar/)).toBeVisible();
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByText("Cómo eres", { exact: true })).toBeVisible();
 }

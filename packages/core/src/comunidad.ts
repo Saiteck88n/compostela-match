@@ -1,5 +1,5 @@
 import { IDIOMA_LABEL } from "./catalogos";
-import { RITMO_LABEL } from "./data";
+import { RITMO_LABEL, formatFecha, rutaPorId } from "./data";
 import type { Busca, Idioma, Modo, Parada, Ritmo } from "./types";
 
 /**
@@ -60,6 +60,39 @@ export function razonesCompatibilidad(
   if (t.ritmo === yo.ritmo) razones.push(`Mismo ritmo (${RITMO_LABEL[t.ritmo].toLowerCase()})`);
   if (t.modo === yo.modo) razones.push(t.modo === "pie" ? "Los dos a pie" : "Los dos en bici");
   return razones;
+}
+
+// ---------- Rompehielos ----------
+
+/**
+ * Primeros mensajes sugeridos para una conexión, a partir de lo que tenéis en
+ * común. Se ofrecen para rellenar el mensaje, nunca se envían solos.
+ */
+export function rompehielos(
+  otro: Pick<Conexion, "ruta_id" | "modo" | "fecha_inicio">,
+  yo: { fechaInicio?: string | null; modo: Modo },
+): string[] {
+  const ruta = rutaPorId(otro.ruta_id);
+  const ideas: string[] = [];
+  if (otro.fecha_inicio && yo.fechaInicio) {
+    ideas.push(
+      otro.fecha_inicio === yo.fechaInicio
+        ? `¡Hola! Salimos el mismo día, el ${formatFecha(otro.fecha_inicio)}. ¿Desde dónde empiezas?`
+        : `¡Hola! Tú sales el ${formatFecha(otro.fecha_inicio)} y yo el ${formatFecha(yo.fechaInicio)}. ¿Coincidimos en alguna etapa?`,
+    );
+  } else {
+    ideas.push(`¡Hola! ¿Desde dónde empiezas el ${ruta.nombre}?`);
+  }
+  ideas.push(
+    otro.modo === "bici"
+      ? "¿Cuántos kilómetros sueles hacer al día en bici?"
+      : "¿Cuántos kilómetros te gusta hacer al día?",
+  );
+  ideas.push("¿Es tu primer Camino? ¿Qué te ha animado a hacerlo?");
+  if (otro.modo === yo.modo) {
+    ideas.push("¿Dormimos en albergues o prefieres reservar alojamiento?");
+  }
+  return ideas;
 }
 
 // ---------- Denuncias ----------

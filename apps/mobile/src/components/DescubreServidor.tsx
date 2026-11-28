@@ -9,7 +9,7 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Calendar, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -49,6 +49,10 @@ export function DescubreServidor() {
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   const [verConexiones, setVerConexiones] = useState(false);
   const [sinLeerPor, setSinLeerPor] = useState<Record<string, number>>({});
+  /** Conexión recién hecha: se celebra con su propia pantalla. */
+  const [conectado, setConectado] = useState<{ id: string; usuario: string } | null>(null);
+  /** El último «Pasar», por si fue sin querer. */
+  const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
 
   // Trae tarjetas, conexiones y fotos. `recarga` vuelve a lanzarlo.
   const [recarga, setRecarga] = useState(0);
@@ -94,17 +98,32 @@ export function DescubreServidor() {
     setOcupado(true);
     try {
       const mutua = await decidir(sb, actual.id, tipo);
+      setUltimoPasado(tipo === "pasar" ? actual : null);
       if (mutua) {
-        avisar(
-          "¡Vais a caminar juntos!",
-          `${actual.usuario} también quiere. Ya podéis ver vuestras fechas y etapas en Conexiones.`,
-        );
+        setConectado({ id: actual.id, usuario: actual.usuario });
         setConexiones(await misConexiones(sb));
       }
       siguiente();
     } catch (e) {
       avisar("No se ha podido guardar", msg(e));
       if (e instanceof ErrorDescubrir) siguiente();
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  /** Deshace el último «Pasar»: la tarjeta vuelve al principio del mazo. */
+  async function recuperarPasado() {
+    const u = ultimoPasado;
+    if (!u || ocupado) return;
+    setOcupado(true);
+    try {
+      const { error: e } = await sb.from("interacciones").delete().eq("de_id", yo).eq("a_id", u.id);
+      if (e) throw new ErrorDescubrir("No se ha podido deshacer. Inténtalo de nuevo.");
+      setMazo((m) => [u, ...m]);
+      setUltimoPasado(null);
+    } catch (e) {
+      avisar("No se ha podido deshacer", msg(e));
     } finally {
       setOcupado(false);
     }
@@ -289,6 +308,44 @@ export function DescubreServidor() {
 
         </>
       )}
+
+      {/* Fuera del mazo: también sirve si era la última tarjeta. */}
+      {ultimoPasado && !cargando && (
+        <View style={{ alignItems: "center", marginTop: 4 }}>
+          <Boton variante="texto" icon={RotateCcw} onPress={recuperarPasado} disabled={ocupado}>
+            {`Volver a ver a ${ultimoPasado.usuario}`}
+          </Boton>
+        </View>
+      )}
+
+      <Modal visible={conectado !== null} transparent animationType="fade" onRequestClose={() => setConectado(null)}>
+        <View style={{ flex: 1, backgroundColor: "rgba(0, 20, 70, 0.55)", alignItems: "center", justifyContent: "center", padding: 24 }}>
+          <View style={[s.tarjeta, { width: "100%", maxWidth: 380, alignItems: "center", gap: 14, padding: 24 }]}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}>
+              <Handshake color={C.onGold} size={30} />
+            </View>
+            <Text style={[t.titulo, { textAlign: "center" }]}>¡Vais a caminar juntos!</Text>
+            <Text style={[t.cuerpo, { textAlign: "center" }]}>
+              {conectado?.usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.
+            </Text>
+            <Boton
+              variante="oro"
+              icon={MessageCircle}
+              onPress={() => {
+                const c = conectado;
+                setConectado(null);
+                if (c) router.push({ pathname: "/chat/[id]", params: { id: c.id } });
+              }}
+              style={{ alignSelf: "stretch" }}
+            >
+              Escribir ahora
+            </Boton>
+            <Boton variante="texto" onPress={() => setConectado(null)}>
+              Seguir descubriendo
+            </Boton>
+          </View>
+        </View>
+      </Modal>
 
       <Denunciar
         usuario={denunciado?.usuario ?? ""}

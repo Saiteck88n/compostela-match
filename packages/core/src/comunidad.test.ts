@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOTIVOS_DENUNCIA, razonesCompatibilidad, textoPlazas } from "./comunidad";
+import { MOTIVOS_DENUNCIA, razonesCompatibilidad, rompehielos, textoPlazas } from "./comunidad";
 
 const yo = { ritmo: "moderado" as const, modo: "pie" as const };
 
@@ -38,5 +38,19 @@ describe("textoPlazas", () => {
   it("cuenta plazas o dice que está completo", () => {
     expect(textoPlazas(2, 5)).toBe("2/5 plazas");
     expect(textoPlazas(5, 5)).toBe("Completo");
+  });
+});
+
+describe("rompehielos", () => {
+  it("usa las fechas si las sabe", () => {
+    const ideas = rompehielos({ ruta_id: "frances", modo: "pie", fecha_inicio: "2026-09-12" }, { fechaInicio: "2026-09-12", modo: "pie" });
+    expect(ideas[0]).toContain("el mismo día");
+    expect(ideas).toContain("¿Dormimos en albergues o prefieres reservar alojamiento?");
+  });
+  it("sin fechas pregunta por el inicio de la ruta", () => {
+    const ideas = rompehielos({ ruta_id: "frances", modo: "bici", fecha_inicio: null }, { modo: "pie" });
+    expect(ideas[0]).toContain("Camino Francés");
+    expect(ideas[1]).toContain("en bici");
+    expect(ideas).toHaveLength(3);
   });
 });
