@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Compostela Match
 
-## Getting Started
+App para encontrar compañía compatible en el Camino de Santiago: personas y grupos
+que caminan a tu ritmo, por tu ruta y en tus fechas. Disponible para **Android e
+iOS** (Expo / React Native) y en **web** (Next.js).
 
-First, run the development server:
+## Estructura
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+apps/
+  mobile/   App móvil Android + iOS (Expo SDK 58, Expo Router)
+  web/      Versión web (Next.js 16), desplegada en Vercel
+packages/
+  core/     Lógica compartida: tipos, catálogos, rutas y etapas, compatibilidad,
+            validación y paleta. Sin dependencias de interfaz.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Todo lo que no sea interfaz va en `packages/core`, así web y móvil se comportan
+igual y la lógica se prueba una sola vez.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Requisitos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node 22 o superior
+- Para probar en el móvil: la app **Expo Go** (Android / iOS) o un *development build*
 
-## Learn More
+## Uso
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install            # instala todo el monorepo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+npm run dev:web        # web en http://localhost:3000
+npm run dev:mobile     # app móvil: escanea el QR con Expo Go
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+npm test               # tests de todos los paquetes
+npm run typecheck      # tipos de todos los paquetes
+npm run lint           # lint de todos los paquetes
+```
 
-## Deploy on Vercel
+Para instalar dependencias en la app móvil usa siempre `npx expo install <paquete>`
+dentro de `apps/mobile`: elige la versión compatible con el SDK de Expo.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Calidad y seguridad (CI)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Cada pull request pasa por GitHub Actions:
+
+| Comprobación | Qué hace |
+|---|---|
+| Web y núcleo | lint, tipos, tests y build de producción |
+| Móvil | lint, tipos, tests, `expo-doctor` y compilación del bundle de Android e iOS |
+| Dependencias | `npm audit` de producción, falla con vulnerabilidades altas o críticas |
+| Secretos | gitleaks busca claves o contraseñas en el código y el historial |
+| CodeQL | análisis estático de seguridad, también semanal |
+
+Las Actions van fijadas a un commit concreto y Dependabot las mantiene al día.
+Las dependencias que fija el SDK de Expo se actualizan juntas al cambiar de SDK.
+
+## Privacidad
+
+- La app es para **mayores de 18 años** (se valida en el cliente y se validará también
+  en el servidor).
+- Las fotos de perfil se recortan, se reducen a 512 px y se vuelven a codificar, sin
+  metadatos EXIF (ni GPS, ni modelo de móvil).
+- La app móvil bloquea explícitamente los permisos de ubicación y micrófono.
+- Mientras no haya backend, el perfil solo se guarda en el dispositivo.
+
+## Despliegue
+
+- **Web:** Vercel despliega `apps/web` en cada push a `main` y crea una preview por PR.
+- **Móvil:** EAS Build (`apps/mobile/eas.json`) con perfiles `development`, `preview`
+  y `production`. Requiere cuenta de Expo; la publicación en tiendas, cuentas de
+  Apple Developer y Google Play Console.
