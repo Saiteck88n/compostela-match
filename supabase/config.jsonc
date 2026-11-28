@@ -231,7 +231,9 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // Solo afecta al entorno local y al CI (config push no lo sube): las
+      // pruebas E2E envían varios códigos seguidos al buzón de pruebas.
+      "email_sent": 100,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.

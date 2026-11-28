@@ -17,11 +17,12 @@ import {
 } from "@compostela/core";
 import { router } from "expo-router";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
-import { Alert, Image, Share, Text, View } from "react-native";
+import { Image, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
+import { avisar, confirmar } from "@/lib/dialogos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { exportarDatos } from "@/lib/perfil-remoto";
 import { supabase } from "@/lib/supabase";
@@ -31,45 +32,44 @@ export default function PerfilTab() {
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
 
-  function avisar(titulo: string, texto: string) {
-    Alert.alert(titulo, texto);
-  }
-
   function rehacer() {
-    Alert.alert(
-      "Rehacer perfil",
-      "Se borrará tu perfil de este móvil y volverás a la bienvenida.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Borrar", style: "destructive", onPress: () => borrar() },
-      ],
-    );
+    confirmar({
+      titulo: "Rehacer perfil",
+      texto: "Se borrará tu perfil de este móvil y volverás a la bienvenida.",
+      boton: "Borrar",
+      alAceptar: () => borrar(),
+    });
   }
 
   // Derecho de supresión (RGPD art. 17): borra cuenta, perfil, foto y consentimientos.
   function borrarCuentaEntera() {
-    Alert.alert(
-      "Borrar mi cuenta",
-      "Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Borrar todo",
-          style: "destructive",
-          onPress: async () => {
-            const r = await borrar();
-            if (!r.ok) avisar("No se ha podido borrar", r.error);
-          },
-        },
-      ],
-    );
+    confirmar({
+      titulo: "Borrar mi cuenta",
+      texto:
+        "Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer.",
+      boton: "Borrar todo",
+      alAceptar: async () => {
+        const r = await borrar();
+        if (!r.ok) avisar("No se ha podido borrar", r.error);
+      },
+    });
   }
 
   // Derecho de acceso y portabilidad (RGPD art. 15 y 20).
   async function descargarDatos() {
     if (!supabase) return;
     try {
-      await Share.share({ title: "Mis datos de Compostela Match", message: await exportarDatos(supabase) });
+      const json = await exportarDatos(supabase);
+      if (Platform.OS === "web") {
+        // En el navegador: descarga directa de un fichero .json.
+        const enlace = document.createElement("a");
+        enlace.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        enlace.download = "compostela-match-mis-datos.json";
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      } else {
+        await Share.share({ title: "Mis datos de Compostela Match", message: json });
+      }
     } catch {
       avisar("No se han podido exportar", "Comprueba tu conexión e inténtalo de nuevo.");
     }

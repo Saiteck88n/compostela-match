@@ -28,3 +28,14 @@ cd apps/mobile && npx expo-doctor && npm run bundle:check
 ## Trabajo con Git
 
 Cada fase en su rama y su pull request; `main` solo recibe merges con el CI en verde.
+
+## Equipo de agentes (`.claude/agents/`)
+
+| Agente | Cuándo usarlo |
+|---|---|
+| `probador-ux` | Tras cambiar pantallas o flujos: ejecuta `npm run test:e2e` y explora la app como un peregrino. |
+| `producto` | Para priorizar mejoras o preparar una fase. Escribe en `docs/propuestas/`. |
+| `seguridad` | Antes de fusionar cambios en base de datos, auth, datos personales o integraciones. |
+
+Las pruebas E2E (`e2e/`) usan Playwright sobre el destino web de Expo. En el CI se
+ejecutan también contra un Supabase local con Mailpit (login por código real).

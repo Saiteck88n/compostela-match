@@ -12,7 +12,8 @@
     "test": "vitest run",
     "doctor": "expo-doctor",
     "bundle:check": "expo export --platform android --platform ios --output-dir dist",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "export:web": "expo export --platform web"
   },
   "dependencies": {
     "@compostela/core": "*",
