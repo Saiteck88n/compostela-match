@@ -1,0 +1,73 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Fecha ISO dentro de N días (las fechas pasadas no se admiten). */
+export function fechaDentroDe(dias: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Genera una foto JPEG de prueba dentro del propio navegador. */
+async function fotoDePrueba(page: Page): Promise<Buffer> {
+  const dataUrl = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 400;
+    c.height = 300;
+    const x = c.getContext("2d")!;
+    x.fillStyle = "#C4573D";
+    x.fillRect(0, 0, 400, 300);
+    x.fillStyle = "#FFCC00";
+    x.fillRect(150, 100, 100, 100);
+    return c.toDataURL("image/jpeg", 0.9);
+  });
+  return Buffer.from(dataUrl.split(",")[1], "base64");
+}
+
+const boton = (page: Page, nombre: string | RegExp) => page.getByRole("button", { name: nombre });
+
+/**
+ * Completa el asistente de bienvenida de principio a fin.
+ * `legal`: marcar la casilla de términos (solo existe en modo servidor).
+ */
+export async function completarBienvenida(page: Page, opciones: { usuario: string; legal: boolean }) {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+
+  // Paso 1: foto, nombre, idiomas.
+  const elegir = page.waitForEvent("filechooser");
+  await boton(page, "Elegir foto").click();
+  await (await elegir).setFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await fotoDePrueba(page) });
+  await expect(page.getByLabel("Tu foto de perfil")).toBeVisible();
+  await page.getByLabel("Nombre de usuario").fill(opciones.usuario);
+  await expect(page.getByText(/^Falta/)).toHaveCount(0);
+  await boton(page, "Siguiente").click();
+
+  // Paso 2: ruta y fecha.
+  await expect(page.getByText("Cómo caminas", { exact: true })).toBeVisible();
+  await expect(page.getByText("Falta la fecha de inicio.")).toBeVisible();
+  await page.getByLabel("Elegir fecha").fill(fechaDentroDe(30));
+  await expect(page.getByText(/^Falta/)).toHaveCount(0);
+  await boton(page, "Siguiente").click();
+
+  // Paso 3: descripción (mínimo 20 caracteres).
+  await expect(page.getByText("Cómo eres", { exact: true })).toBeVisible();
+  await page.getByLabel("Descripción").fill("Salgo temprano y me gusta parar a comer donde huela bien.");
+  await boton(page, "Siguiente").click();
+
+  // Paso 4: paradas y, en modo servidor, consentimiento legal.
+  await expect(page.getByText("Qué buscas", { exact: true })).toBeVisible();
+  await boton(page, "Comer").click();
+  if (opciones.legal) {
+    await expect(boton(page, /Empezar el Camino/)).toBeDisabled();
+    await page.getByRole("radio", { name: /Acepto los términos/ }).click();
+  }
+  await boton(page, /Empezar el Camino/).click();
+
+  // Ya dentro: el perfil muestra el nombre elegido.
+  await expect(page.getByText(new RegExp(`${opciones.usuario}, 30`))).toBeVisible({ timeout: 20_000 });
+}
+
+/** Pulsa una pestaña de la barra de navegación inferior. */
+export async function irA(page: Page, pestana: "perfil" | "ruta" | "descubre" | "grupos") {
+  await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/${pestana}$`));
+}

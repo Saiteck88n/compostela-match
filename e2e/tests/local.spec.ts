@@ -1,0 +1,89 @@
+import { expect, test } from "@playwright/test";
+import { completarBienvenida, irA } from "./ayudas";
+
+// Modo local: sin servidor, el perfil vive en el dispositivo.
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+test("un usuario nuevo empieza en la bienvenida", async ({ page }) => {
+  await expect(page).toHaveURL(/\/bienvenida$/);
+  await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+  await expect(page.getByText("Falta una foto y un nombre de usuario.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+});
+
+test("no deja avanzar con datos inválidos", async ({ page }) => {
+  await page.getByLabel("Nombre de usuario").fill("ab");
+  await expect(page.getByText(/un nombre de usuario/)).toBeVisible();
+  // La edad no baja de 18.
+  const restar = page.getByRole("button", { name: "Restar edad" });
+  for (let i = 0; i < 15; i++) if (await restar.isEnabled()) await restar.click();
+  await expect(page.getByLabel("edad: 18")).toBeVisible();
+  await expect(restar).toBeDisabled();
+});
+
+test("el motivo religioso pide consentimiento explícito", async ({ page }) => {
+  await completarBienvenidaHastaPaso3(page);
+  await page.getByRole("button", { name: "Espiritual o religioso" }).click();
+  await expect(page.getByText(/tu consentimiento para guardar el motivo religioso/)).toBeVisible();
+  await page.getByRole("radio", { name: /Acepto que se guarde este dato/ }).click();
+  await expect(page.getByText(/consentimiento para guardar/)).toHaveCount(0);
+});
+
+test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "probador_local", legal: false });
+
+  // El perfil se conserva al recargar.
+  await page.reload();
+  await expect(page.getByText(/probador_local, 30/)).toBeVisible();
+
+  // Los cambios en el perfil se guardan solos y sobreviven a una recarga.
+  const bici = page.getByRole("button", { name: "Bicicleta" }).first();
+  await bici.click();
+  await expect(bici).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
+
+  // Ruta.
+  await irA(page, "ruta");
+  await expect(page.getByText("Etapas destacadas")).toBeVisible();
+  await page.getByRole("button", { name: /Dónde dormir y comer en Roncesvalles/ }).click();
+  // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.
+  await expect(page.getByRole("link", { name: /Albergues en Roncesvalles, abre Google Maps/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Hoteles y hostales en Roncesvalles, abre Booking/ })).toBeVisible();
+  await expect(page.getByText(/Datos de ejemplo|valoraciones y precios/)).toHaveCount(0);
+
+  // Descubre: conectar suma una conexión y pasa a la siguiente tarjeta.
+  await irA(page, "descubre");
+  await expect(page.getByText("Elena, 29")).toBeVisible();
+  await page.getByRole("button", { name: "Conectar" }).click();
+  await expect(page.getByLabel("1 conexión")).toBeVisible();
+  await expect(page.getByText("Marco, 34")).toBeVisible();
+
+  // Grupos: crear uno.
+  await irA(page, "grupos");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("button", { name: "Publicar grupo" })).toBeDisabled();
+  await page.getByLabel("Nombre del grupo").fill("Meseta tranquila");
+  await page.getByRole("button", { name: "Publicar grupo" }).click();
+  await expect(page.getByText("Meseta tranquila")).toBeVisible();
+});
+
+async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Page) {
+  const elegir = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir foto" }).click();
+  const foto = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    c.getContext("2d")!.fillRect(0, 0, 64, 64);
+    return c.toDataURL("image/jpeg");
+  });
+  await (await elegir).setFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: Buffer.from(foto.split(",")[1], "base64") });
+  await page.getByLabel("Nombre de usuario").fill("probador");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByLabel("Elegir fecha").fill(new Date(Date.now() + 864e5 * 30).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText("Cómo eres", { exact: true })).toBeVisible();
+}

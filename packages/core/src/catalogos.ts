@@ -128,6 +128,7 @@ export const PERFIL_VACIO: PerfilUsuario = {
   noche: "cana",
   paradas: [],
   busca: "ambos",
+  visible: true,
 };
 
 /** Paradas favoritas, en el orden en que se muestran. */

@@ -8,6 +8,12 @@ import type { Modo, PerfilUsuario, Ritmo } from "./types";
  */
 
 export const MIN_USUARIO = 3;
+/**
+ * Caracteres admitidos en el nombre de usuario. Es la misma regla que aplica
+ * la base de datos (CHECK en perfiles.usuario), limitada a ASCII para que lo
+ * que el cliente acepta lo acepte siempre el servidor.
+ */
+export const USUARIO_VALIDO = /^[A-Za-z0-9_.-]+$/;
 export const MAX_USUARIO = 24;
 export const MIN_DESCRIPCION = 20;
 export const MAX_ORIGEN = 40;
@@ -21,7 +27,11 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
   const faltas: string[] = [];
   if (paso === 0) {
     if (!p.foto) faltas.push("una foto");
-    if (p.usuario.trim().length < MIN_USUARIO) faltas.push("un nombre de usuario");
+    const usuario = p.usuario.trim();
+    if (usuario.length < MIN_USUARIO) faltas.push("un nombre de usuario");
+    else if (!USUARIO_VALIDO.test(usuario)) {
+      faltas.push("un nombre de usuario sin espacios ni tildes (letras, números, _ . -)");
+    }
     if (!edadValida(p.edad)) faltas.push("una edad válida");
     if (p.idiomas.length === 0) faltas.push("al menos un idioma");
   }

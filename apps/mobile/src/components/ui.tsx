@@ -60,6 +60,8 @@ export function Chip({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
+      // En web accessibilityState no llega al HTML: lo indicamos con ARIA.
+      aria-selected={active}
       style={({ pressed }) => [
         s.chip,
         {
@@ -97,6 +99,7 @@ export function OpcionCard({
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: active }}
+      aria-checked={active}
       style={[
         s.opcion,
         { borderColor: active ? C.sky : C.line, backgroundColor: active ? C.skySoft : C.card },

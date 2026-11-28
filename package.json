@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "engines": {
     "node": ">=22"
@@ -15,6 +16,10 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build:web": "npm run build -w @compostela/web"
+    "build:web": "npm run build -w @compostela/web",
+    "test:e2e": "npm run test:e2e -w @compostela/e2e"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
   }
 }

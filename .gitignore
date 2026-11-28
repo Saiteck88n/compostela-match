@@ -53,3 +53,9 @@ yarn-error.log*
 
 # TypeScript
 *.tsbuildinfo
+
+# Pruebas E2E
+.web-local/
+.web-servidor/
+test-results/
+playwright-report/

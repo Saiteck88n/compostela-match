@@ -71,6 +71,9 @@ export type PerfilUsuario = {
   // Qué buscas
   paradas: Parada[];
   busca: Busca;
+
+  /** Si aparece en Descubre. Se puede ocultar en cualquier momento. */
+  visible: boolean;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */
@@ -121,17 +124,6 @@ export type Stage = {
   /** Posición dentro de la ruta, para poder ordenar y filtrar por origen. */
   orden: number;
 };
-
-export type RecoCategoria = "alojamiento" | "restaurantes" | "ocio";
-
-export type Reco = {
-  nombre: string;
-  tipo: string;
-  precio: string;
-  rating: number;
-};
-
-export type Recomendaciones = Record<RecoCategoria, Reco[]>;
 
 export type Persona = {
   id: number;

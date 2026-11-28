@@ -1,0 +1,144 @@
+import { C } from "@compostela/core";
+import { Redirect } from "expo-router";
+import { ChevronLeft, ChevronRight, Mail } from "lucide-react-native";
+import { useState } from "react";
+import { Text, View } from "react-native";
+import { Pantalla } from "@/components/Pantalla";
+import { Boton, Campo, Pregunta } from "@/components/ui";
+import { t } from "@/lib/estilo";
+import { usePerfil } from "@/lib/perfil-store";
+import { supabase } from "@/lib/supabase";
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const LARGO_CODIGO = 6;
+
+/**
+ * Entrar sin contraseña: te mandamos un código de 6 dígitos por email.
+ * Sirve igual para crear cuenta que para volver a entrar.
+ */
+export default function Entrar() {
+  const { sesion } = usePerfil();
+  const [email, setEmail] = useState("");
+  const [codigo, setCodigo] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!supabase || sesion) return <Redirect href="/" />;
+  const sb = supabase;
+  const emailLimpio = email.trim().toLowerCase();
+
+  async function pedirCodigo() {
+    setError("");
+    setOcupado(true);
+    const { error: e } = await sb.auth.signInWithOtp({
+      email: emailLimpio,
+      options: { shouldCreateUser: true },
+    });
+    setOcupado(false);
+    // No distinguimos "no existe" de "sí existe": no revelamos qué emails
+    // tienen cuenta. Solo avisamos de límites o fallos de red.
+    if (e && e.status === 429) {
+      setError("Has pedido demasiados códigos. Espera unos minutos y vuelve a probar.");
+      return;
+    }
+    if (e) {
+      setError("No hemos podido enviar el código. Revisa el email y tu conexión.");
+      return;
+    }
+    setEnviado(true);
+  }
+
+  async function verificar() {
+    setError("");
+    setOcupado(true);
+    const { error: e } = await sb.auth.verifyOtp({ email: emailLimpio, token: codigo, type: "email" });
+    setOcupado(false);
+    if (e) setError("El código no es correcto o ha caducado. Pide uno nuevo si hace falta.");
+    // Si va bien, el cambio de sesión nos lleva solo a la bienvenida o a la app.
+  }
+
+  return (
+    <Pantalla>
+      <View style={{ gap: 24 }}>
+        <View style={{ alignItems: "center", gap: 8 }}>
+          <Mail size={28} color={C.sky} />
+          <Text style={[t.titulo, { textAlign: "center" }]}>
+            {enviado ? "Mira tu correo" : "Entra o crea tu cuenta"}
+          </Text>
+          <Text style={[t.ayuda, { textAlign: "center" }]}>
+            {enviado
+              ? `Te hemos mandado un código de ${LARGO_CODIGO} dígitos a ${emailLimpio}.`
+              : "Sin contraseñas: te mandamos un código al correo cada vez que entres."}
+          </Text>
+        </View>
+
+        {!enviado ? (
+          <>
+            <Pregunta titulo="Tu email">
+              <Campo
+                value={email}
+                onChangeText={setEmail}
+                placeholder="tu@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                accessibilityLabel="Email"
+                onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && pedirCodigo()}
+              />
+            </Pregunta>
+            <Boton
+              iconDerecha={ChevronRight}
+              onPress={pedirCodigo}
+              disabled={ocupado || !EMAIL_VALIDO.test(emailLimpio)}
+            >
+              {ocupado ? "Enviando…" : "Enviarme el código"}
+            </Boton>
+          </>
+        ) : (
+          <>
+            <Pregunta titulo="Código">
+              <Campo
+                value={codigo}
+                onChangeText={(v) => setCodigo(v.replace(/\D/g, "").slice(0, LARGO_CODIGO))}
+                placeholder="123456"
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                maxLength={LARGO_CODIGO}
+                accessibilityLabel="Código de verificación"
+                style={{ fontSize: 22, letterSpacing: 8, textAlign: "center" }}
+              />
+            </Pregunta>
+            <Boton
+              variante="oro"
+              iconDerecha={ChevronRight}
+              onPress={verificar}
+              disabled={ocupado || codigo.length !== LARGO_CODIGO}
+            >
+              {ocupado ? "Comprobando…" : "Entrar"}
+            </Boton>
+            <Boton
+              variante="texto"
+              icon={ChevronLeft}
+              onPress={() => {
+                setEnviado(false);
+                setCodigo("");
+              }}
+            >
+              Usar otro email o pedir otro código
+            </Boton>
+          </>
+        )}
+
+        {error ? <Text style={[t.ayuda, { color: C.coral, textAlign: "center" }]}>{error}</Text> : null}
+
+        <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5 }]}>
+          Solo para mayores de 18 años. Tu email nunca se muestra a otros peregrinos.
+        </Text>
+      </View>
+    </Pantalla>
+  );
+}

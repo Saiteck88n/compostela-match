@@ -1,0 +1,136 @@
+import { PERFIL_VACIO } from "./catalogos";
+import type { PerfilUsuario } from "./types";
+
+/**
+ * Fila de `public.perfiles` tal y como la guarda Supabase. Los nombres siguen
+ * la base de datos (snake_case); la app trabaja con `PerfilUsuario`.
+ */
+export type PerfilFila = {
+  id: string;
+  usuario: string;
+  edad: number;
+  genero: PerfilUsuario["genero"];
+  foto_path: string | null;
+  descripcion: string;
+  idiomas: PerfilUsuario["idiomas"];
+  origen: string;
+  modo: PerfilUsuario["modo"];
+  ritmo: PerfilUsuario["ritmo"];
+  dias: number;
+  fecha_inicio: string | null;
+  ruta_id: string;
+  etapa: number;
+  alojamiento: PerfilUsuario["alojamiento"];
+  motivo: PerfilUsuario["motivo"];
+  sociabilidad: PerfilUsuario["sociabilidad"];
+  madrugar: PerfilUsuario["madrugar"];
+  noche: PerfilUsuario["noche"];
+  paradas: PerfilUsuario["paradas"];
+  busca: PerfilUsuario["busca"];
+  visible: boolean;
+};
+
+/** Lo que la app puede escribir (sin id ni fechas de control). */
+export type PerfilEscritura = Omit<PerfilFila, "id">;
+
+/**
+ * Ruta de una foto nueva dentro del bucket privado `fotos`. El nombre es
+ * aleatorio en cada subida: así un enlace a una foto antigua nunca sirve la
+ * nueva. `nombre` solo admite letras, números, guion y guion bajo.
+ */
+export function rutaFotoPerfil(usuarioId: string, nombre: string): string {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(nombre)) throw new Error("Nombre de foto no válido");
+  return `${usuarioId}/${nombre}.jpg`;
+}
+
+/**
+ * Convierte el perfil de la app en columnas de la base de datos. La foto no
+ * viaja aquí: se sube aparte a Storage y se guarda solo su ruta.
+ */
+export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEscritura {
+  return {
+    usuario: p.usuario,
+    edad: p.edad,
+    genero: p.genero,
+    foto_path: fotoPath,
+    descripcion: p.descripcion,
+    idiomas: p.idiomas,
+    origen: p.origen,
+    modo: p.modo,
+    ritmo: p.ritmo,
+    dias: p.dias,
+    fecha_inicio: p.fechaInicio || null,
+    ruta_id: p.rutaId,
+    etapa: p.etapa,
+    alojamiento: p.alojamiento,
+    motivo: p.motivo,
+    sociabilidad: p.sociabilidad,
+    madrugar: p.madrugar,
+    noche: p.noche,
+    paradas: p.paradas,
+    busca: p.busca,
+    visible: p.visible,
+  };
+}
+
+/**
+ * Convierte una fila en el perfil de la app. `foto` es lo que la app pueda
+ * mostrar (una URL firmada o un data URL en caché); vacío si no hay.
+ */
+export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
+  return {
+    ...PERFIL_VACIO,
+    usuario: f.usuario,
+    edad: f.edad,
+    genero: f.genero,
+    foto,
+    descripcion: f.descripcion,
+    idiomas: f.idiomas,
+    origen: f.origen,
+    modo: f.modo,
+    ritmo: f.ritmo,
+    dias: f.dias,
+    fechaInicio: f.fecha_inicio ?? "",
+    rutaId: f.ruta_id,
+    etapa: f.etapa,
+    alojamiento: f.alojamiento,
+    motivo: f.motivo,
+    sociabilidad: f.sociabilidad,
+    madrugar: f.madrugar,
+    noche: f.noche,
+    paradas: f.paradas,
+    busca: f.busca,
+    visible: f.visible,
+  };
+}
+
+// ---------- Consentimientos ----------
+
+/** Versión vigente de los textos legales. Subirla obliga a aceptar de nuevo. */
+export const VERSION_LEGAL = "2026-11";
+
+export type TipoConsentimiento = "terminos" | "privacidad" | "datos_sensibles";
+
+/** El motivo "espiritual" es un dato de categoría especial (RGPD art. 9). */
+export function motivoEsSensible(motivo: PerfilUsuario["motivo"]): boolean {
+  return motivo === "espiritual";
+}
+
+// ---------- Errores ----------
+
+/**
+ * Traduce los errores de la base de datos a mensajes para el usuario. Nunca
+ * se muestra el error técnico: puede revelar detalles internos.
+ */
+export function mensajeErrorPerfil(codigo: string | undefined): string {
+  switch (codigo) {
+    case "23505":
+      return "Ese nombre de usuario ya está cogido. Prueba con otro.";
+    case "23514":
+      return "Algún dato no es válido. Revisa el perfil.";
+    case "42501":
+      return "No tienes permiso para hacer eso. Vuelve a iniciar sesión.";
+    default:
+      return "No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.";
+  }
+}

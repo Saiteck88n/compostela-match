@@ -1,85 +1,78 @@
 import {
   C,
-  RECOMENDACIONES,
   RITMO_KMDIA,
   RUTAS,
   diasEstimados,
+  enlacesLocalidad,
   etapasDeRuta,
   rutaPorId,
-  type Reco,
-  type RecoCategoria,
+  type TipoEnlace,
 } from "@compostela/core";
-import { Bed, ChevronDown, Route, Star, Utensils, Wine, type LucideIcon } from "lucide-react-native";
+import {
+  Bed,
+  ChevronDown,
+  ExternalLink,
+  Hotel,
+  MapPin,
+  Route,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import { Pantalla } from "@/components/Pantalla";
 import { Etiqueta, Fila, ICONO_POI, Selector, s } from "@/components/ui";
+import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 
-const CATS: { k: RecoCategoria; l: string; i: LucideIcon }[] = [
-  { k: "alojamiento", l: "Dormir", i: Bed },
-  { k: "restaurantes", l: "Comer", i: Utensils },
-  { k: "ocio", l: "Ocio", i: Wine },
-];
+const ICONO_ENLACE: Record<TipoEnlace, LucideIcon> = {
+  albergues: Bed,
+  alojamiento: Hotel,
+  comer: Utensils,
+  mapa: MapPin,
+};
 
-function RecoItem({ nombre, tipo, precio, rating, Icon }: Reco & { Icon: LucideIcon }) {
+/**
+ * Dónde dormir y comer: enlaces a búsquedas de Google Maps y Booking para la
+ * localidad. Allí el peregrino ve precios y reseñas reales; aquí no mostramos
+ * ninguna valoración (ni inventada ni copiada).
+ */
+function DormirYComer({ localidad }: { localidad: string }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
-      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.cardSoft, alignItems: "center", justifyContent: "center" }}>
-        <Icon size={16} color={C.textDim} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: F.heavy, fontSize: 13.5, color: C.text }}>{nombre}</Text>
-        <Text style={[t.ayuda, { fontSize: 11.5 }]}>{tipo}</Text>
-      </View>
-      <View style={{ alignItems: "flex-end", gap: 4 }}>
-        <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.goldDark }}>{precio}</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <Star size={11} color={C.gold} fill={C.gold} />
-          <Text style={[t.dim, { fontSize: 11 }]}>{rating}</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function StageRecomendaciones({ stageId }: { stageId: number }) {
-  const [cat, setCat] = useState<RecoCategoria>("alojamiento");
-  const data = RECOMENDACIONES[stageId];
-  if (!data) return null;
-  const Icon = CATS.find((c) => c.k === cat)!.i;
-
-  return (
-    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, borderStyle: "dashed" }}>
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
-        {CATS.map((c) => {
-          const active = cat === c.k;
-          const CIcon = c.i;
-          return (
-            <Pressable
-              key={c.k}
-              onPress={() => setCat(c.k)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: active ? C.gold : C.cardSoft }}
-            >
-              <CIcon size={13} color={active ? C.onGold : C.textDim} />
-              <Text style={{ fontFamily: F.heavy, fontSize: 12, color: active ? C.onGold : C.textDim }}>{c.l}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {data[cat].map((item, idx) => (
-        <RecoItem key={idx} {...item} Icon={Icon} />
-      ))}
-      {/*
-        AVISO IMPORTANTE: los precios y valoraciones de los datos de ejemplo son
-        inventados y están atribuidos a negocios reales. Este aviso debe seguir
-        visible hasta que vengan de una fuente real (fase 3).
-      */}
-      <Text style={[t.ayuda, { fontSize: 11, marginTop: 10, fontStyle: "italic" }]}>
-        Datos de ejemplo. Las valoraciones y precios todavía no son reales.
+    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, borderStyle: "dashed", gap: 8 }}>
+      {enlacesLocalidad(localidad).map((e) => {
+        const Icon = ICONO_ENLACE[e.tipo];
+        return (
+          <Pressable
+            key={e.tipo}
+            onPress={() =>
+              Linking.openURL(e.url).catch(() =>
+                avisar("No se ha podido abrir el enlace", `Prueba a buscar "${e.etiqueta}" en ${localidad} desde tu navegador.`),
+              )
+            }
+            accessibilityRole="link"
+            accessibilityLabel={`${e.etiqueta} en ${localidad}, abre ${e.destino}`}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              padding: 10,
+              borderRadius: 12,
+              backgroundColor: pressed ? C.skySoft : C.cardSoft,
+            })}
+          >
+            <Icon size={16} color={C.sky} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.heavy, fontSize: 13.5, color: C.text }}>{e.etiqueta}</Text>
+              <Text style={[t.ayuda, { fontSize: 11.5 }]}>{e.destino}</Text>
+            </View>
+            <ExternalLink size={14} color={C.textDim} />
+          </Pressable>
+        );
+      })}
+      <Text style={[t.ayuda, { fontSize: 11 }]}>
+        Se abre fuera de la app. Precios, disponibilidad y reseñas los da cada web.
       </Text>
     </View>
   );
@@ -191,7 +184,7 @@ export default function RutaTab() {
                     </Text>
                     <ChevronDown size={14} color={C.sky} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
                   </Pressable>
-                  {open && <StageRecomendaciones stageId={e.id} />}
+                  {open && <DormirYComer localidad={e.to} />}
                 </View>
               );
             })}

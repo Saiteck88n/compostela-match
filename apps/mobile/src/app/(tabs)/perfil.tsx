@@ -17,32 +17,80 @@ import {
 } from "@compostela/core";
 import { router } from "expo-router";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
-import { Alert, Image, Text, View } from "react-native";
+import { Image, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
 import { Pantalla } from "@/components/Pantalla";
-import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, s } from "@/components/ui";
+import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
+import { avisar, confirmar } from "@/lib/dialogos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { exportarDatos } from "@/lib/perfil-remoto";
+import { supabase } from "@/lib/supabase";
 
 export default function PerfilTab() {
-  const { perfil, actualizar, borrar } = usePerfilSeguro();
+  const { perfil, actualizar, borrar, modo, cerrarSesion, sesion, errorGuardado, retirarSensible } =
+    usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
 
   function rehacer() {
-    Alert.alert(
-      "Rehacer perfil",
-      "Se borrará tu perfil de este móvil y volverás a la bienvenida.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Borrar", style: "destructive", onPress: () => borrar() },
-      ],
-    );
+    confirmar({
+      titulo: "Rehacer perfil",
+      texto: "Se borrará tu perfil de este móvil y volverás a la bienvenida.",
+      boton: "Borrar",
+      alAceptar: () => borrar(),
+    });
+  }
+
+  // Derecho de supresión (RGPD art. 17): borra cuenta, perfil, foto y consentimientos.
+  function borrarCuentaEntera() {
+    confirmar({
+      titulo: "Borrar mi cuenta",
+      texto:
+        "Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer.",
+      boton: "Borrar todo",
+      alAceptar: async () => {
+        const r = await borrar();
+        if (!r.ok) avisar("No se ha podido borrar", r.error);
+      },
+    });
+  }
+
+  // Derecho de acceso y portabilidad (RGPD art. 15 y 20).
+  async function descargarDatos() {
+    if (!supabase) return;
+    try {
+      const json = await exportarDatos(supabase);
+      if (Platform.OS === "web") {
+        // En el navegador: descarga directa de un fichero .json.
+        const enlace = document.createElement("a");
+        enlace.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        enlace.download = "compostela-match-mis-datos.json";
+        enlace.click();
+        // Revocar en el mismo instante cancela la descarga en Safari y Firefox.
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+      } else {
+        await Share.share({ title: "Mis datos de Compostela Match", message: json });
+      }
+    } catch {
+      avisar("No se han podido exportar", "Comprueba tu conexión e inténtalo de nuevo.");
+    }
   }
 
   return (
     <Pantalla>
       <View style={{ gap: 28 }}>
+        {errorGuardado ? (
+          <View
+            accessibilityRole="alert"
+            style={{ backgroundColor: C.coralSoft, borderRadius: 16, padding: 12 }}
+          >
+            <Text style={[t.cuerpo, { color: C.coral, fontSize: 13 }]}>
+              Tu último cambio no se ha guardado. {errorGuardado}
+            </Text>
+          </View>
+        ) : null}
+
         {/* Cabecera con lo que rellenaste en la bienvenida. */}
         <View style={s.tarjeta}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
@@ -151,9 +199,53 @@ export default function PerfilTab() {
           <Boton iconDerecha={ChevronRight} onPress={() => router.navigate("/ruta")}>
             Ver mi ruta
           </Boton>
-          <Boton variante="texto" onPress={rehacer}>
-            Rehacer mi perfil desde cero
-          </Boton>
+          {modo === "local" ? (
+            <Boton variante="texto" onPress={rehacer}>
+              Rehacer mi perfil desde cero
+            </Boton>
+          ) : (
+            <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
+              <Text style={t.etiqueta}>TU CUENTA</Text>
+              <OpcionCard
+                titulo="Mostrar mi perfil en Descubre"
+                descripcion={
+                  perfil.visible
+                    ? "Otros peregrinos pueden encontrarte. Desmárcalo para desaparecer al instante."
+                    : "Estás oculto: nadie te ve en Descubre, y tú tampoco puedes ver a los demás."
+                }
+                active={perfil.visible}
+                onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
+              />
+              {perfil.motivo === "espiritual" && (
+                <Boton
+                  variante="texto"
+                  onPress={() =>
+                    confirmar({
+                      titulo: "Retirar consentimiento",
+                      texto: "Se borrará tu motivo religioso o espiritual de nuestros servidores.",
+                      boton: "Retirar",
+                      alAceptar: async () => {
+                        const r = await retirarSensible();
+                        if (!r.ok) avisar("No se ha podido retirar", r.error);
+                      },
+                    })
+                  }
+                >
+                  Retirar mi consentimiento sobre el motivo religioso
+                </Boton>
+              )}
+              <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
+              <Boton variante="suave" onPress={descargarDatos}>
+                Descargar mis datos
+              </Boton>
+              <Boton variante="texto" onPress={cerrarSesion}>
+                Cerrar sesión
+              </Boton>
+              <Boton variante="texto" onPress={borrarCuentaEntera}>
+                Borrar mi cuenta
+              </Boton>
+            </View>
+          )}
         </View>
       </View>
     </Pantalla>

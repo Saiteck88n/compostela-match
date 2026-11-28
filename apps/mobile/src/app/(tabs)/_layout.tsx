@@ -14,8 +14,8 @@ const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
 
 export default function TabsLayout() {
   const { perfil } = usePerfil();
-  // Si se borra el perfil desde una pestaña, volvemos a la bienvenida.
-  if (!perfil) return <Redirect href="/bienvenida" />;
+  // Sin perfil (borrado, sesión cerrada…) el punto de entrada decide adónde ir.
+  if (!perfil) return <Redirect href="/" />;
 
   return (
     <Tabs
