@@ -216,6 +216,16 @@ export default function PerfilTab() {
                 active={perfil.visible}
                 onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
               />
+              <OpcionCard
+                titulo="Confirmaciones de lectura"
+                descripcion={
+                  perfil.confirmarLectura
+                    ? "Tus conexiones ven cuándo has leído sus mensajes, y tú los suyos."
+                    : "Nadie ve cuándo lees, y tú tampoco lo ves de los demás."
+                }
+                active={perfil.confirmarLectura}
+                onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
+              />
               {perfil.motivo === "espiritual" && (
                 <Boton
                   variante="texto"

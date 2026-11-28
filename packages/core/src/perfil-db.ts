@@ -29,6 +29,7 @@ export type PerfilFila = {
   paradas: PerfilUsuario["paradas"];
   busca: PerfilUsuario["busca"];
   visible: boolean;
+  confirmar_lectura: boolean;
 };
 
 /** Lo que la app puede escribir (sin id ni fechas de control). */
@@ -72,6 +73,7 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
     paradas: p.paradas,
     busca: p.busca,
     visible: p.visible,
+    confirmar_lectura: p.confirmarLectura,
   };
 }
 
@@ -104,6 +106,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     paradas: f.paradas,
     busca: f.busca,
     visible: f.visible,
+    confirmarLectura: f.confirmar_lectura ?? true,
   };
 }
 

@@ -1,4 +1,4 @@
-import { MAX_DETALLE_DENUNCIA, type MotivoDenuncia } from "@compostela/core";
+import { MAX_DETALLE_DENUNCIA, MAX_MENSAJE, type MotivoDenuncia } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -16,7 +16,6 @@ export type Mensaje = {
 
 export class ErrorChat extends Error {}
 
-export const MAX_MENSAJE = 1000;
 
 const ERRORES: Record<string, string> = {
   "42501": "Ya no podéis escribiros.",
@@ -28,11 +27,22 @@ function fallo(codigo: string | undefined, porDefecto: string): never {
   throw new ErrorChat((codigo && ERRORES[codigo]) || porDefecto);
 }
 
-/** Últimos mensajes (del más nuevo al más antiguo); marca como leídos los recibidos. */
+/** Últimos mensajes, del más nuevo al más antiguo. No los marca como leídos. */
 export async function leerConversacion(sb: SupabaseClient, con: string): Promise<Mensaje[]> {
   const { data, error } = await sb.rpc("conversacion", { p_con: con, p_limite: 50 });
   if (error) fallo(error.code, "No se ha podido cargar la conversación.");
   return (data ?? []) as Mensaje[];
+}
+
+/** Marca como leídos los recibidos hasta `hasta` (solo con la pantalla visible). */
+export async function marcarLeidos(sb: SupabaseClient, con: string, hasta: number) {
+  await sb.rpc("marcar_leidos", { p_con: con, p_hasta: hasta });
+}
+
+/** Nombre de la conexión, servido por la base de datos (nunca por la URL). */
+export async function nombreConexion(sb: SupabaseClient, con: string): Promise<string | null> {
+  const { data } = await sb.rpc("nombre_conexion", { p_con: con });
+  return typeof data === "string" ? data : null;
 }
 
 export async function enviarMensaje(sb: SupabaseClient, a: string, texto: string) {

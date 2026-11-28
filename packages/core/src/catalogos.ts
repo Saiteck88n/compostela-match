@@ -130,6 +130,7 @@ export const PERFIL_VACIO: PerfilUsuario = {
   paradas: [],
   busca: "ambos",
   visible: true,
+  confirmarLectura: true,
 };
 
 /** Paradas favoritas, en el orden en que se muestran. */

@@ -8,9 +8,9 @@ import {
   type MotivoDenuncia,
   type TarjetaDescubrir,
 } from "@compostela/core";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Calendar, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles, X } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
@@ -75,6 +75,13 @@ export function DescubreServidor() {
     setCargando(true);
     setRecarga((n) => n + 1);
   }
+
+  // Al volver a esta pestaña (p. ej. desde un chat) se actualizan los avisos.
+  useFocusEffect(
+    useCallback(() => {
+      sinLeer(sb).then(setSinLeerPor).catch(() => {});
+    }, [sb]),
+  );
 
   const actual = mazo[0];
 
@@ -324,10 +331,12 @@ export function DescubreServidor() {
                       icon={MessageCircle}
                       onPress={() => {
                         setVerConexiones(false);
-                        router.push({ pathname: "/chat/[id]", params: { id: c.id, nombre: c.usuario } });
+                        router.push({ pathname: "/chat/[id]", params: { id: c.id } });
                       }}
                     >
-                      {sinLeerPor[c.id] ? `Escribir (${sinLeerPor[c.id]} nuevos)` : "Escribir"}
+                      {sinLeerPor[c.id]
+                        ? `Escribir (${sinLeerPor[c.id]} ${sinLeerPor[c.id] === 1 ? "nuevo" : "nuevos"})`
+                        : "Escribir"}
                     </Boton>
                     <Boton variante="texto" onPress={() => deshacer(c)}>
                       Deshacer

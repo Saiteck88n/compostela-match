@@ -1,17 +1,18 @@
-import { C, type MotivoDenuncia } from "@compostela/core";
+import { C, MAX_MENSAJE, type MotivoDenuncia } from "@compostela/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Campo } from "@/components/ui";
 import {
   ErrorChat,
-  MAX_MENSAJE,
   denunciarMensaje,
   enviarMensaje,
   leerConversacion,
+  marcarLeidos,
+  nombreConexion,
   type Mensaje,
 } from "@/lib/chat-remoto";
 import { avisar } from "@/lib/dialogos";
@@ -26,7 +27,8 @@ const hora = (iso: string) =>
 
 /** Conversación con una conexión. Mantén pulsado un mensaje recibido para denunciarlo. */
 export default function Chat() {
-  const { id, nombre } = useLocalSearchParams<{ id: string; nombre?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [nombre, setNombre] = useState("");
   const sb = supabase!;
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [texto, setTexto] = useState("");
@@ -35,15 +37,28 @@ export default function Chat() {
   const [aDenunciar, setADenunciar] = useState<Mensaje | null>(null);
   const [recarga, setRecarga] = useState(0);
 
-  // Carga inicial y refresco periódico mientras la pantalla está abierta.
   useEffect(() => {
     let vivo = true;
+    nombreConexion(sb, id).then((n) => vivo && setNombre(n ?? ""));
+    return () => {
+      vivo = false;
+    };
+  }, [sb, id]);
+
+  // Carga inicial y refresco periódico mientras la pantalla está abierta.
+  // Solo se marca "leído" si la pantalla se está viendo de verdad.
+  useEffect(() => {
+    let vivo = true;
+    const visible = () =>
+      Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
     const cargar = () =>
       leerConversacion(sb, id)
         .then((m) => {
           if (!vivo) return;
           setMensajes(m);
           setError("");
+          const ultimoRecibido = m.find((x) => !x.mio)?.id;
+          if (ultimoRecibido && visible()) marcarLeidos(sb, id, ultimoRecibido).catch(() => {});
         })
         .catch((e) => vivo && setError(e instanceof ErrorChat ? e.message : "No se ha podido cargar."));
     cargar();
@@ -73,12 +88,21 @@ export default function Chat() {
     if (!aDenunciar) return null;
     try {
       await denunciarMensaje(sb, aDenunciar.id, motivo, detalle);
+      let bloqueado = !tambienBloquear;
       if (tambienBloquear) {
         const { data } = await sb.auth.getUser();
-        if (data.user) await sb.from("bloqueos").insert({ bloqueador_id: data.user.id, bloqueado_id: id });
+        if (data.user) {
+          const { error: e } = await sb.from("bloqueos").insert({ bloqueador_id: data.user.id, bloqueado_id: id });
+          bloqueado = !e || e.code === "23505";
+        }
       }
       setADenunciar(null);
-      avisar("Denuncia enviada", "Gracias. La revisaremos lo antes posible.");
+      avisar(
+        "Denuncia enviada",
+        bloqueado
+          ? "Gracias. La revisaremos lo antes posible."
+          : "Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo desde Conexiones.",
+      );
       if (tambienBloquear) router.back();
       return null;
     } catch (e) {
@@ -92,7 +116,7 @@ export default function Chat() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10}>
           <ChevronLeft color={C.text} />
         </Pressable>
-        <Text style={t.titulo}>{nombre ?? "Conversación"}</Text>
+        <Text style={t.titulo}>{nombre || "Conversación"}</Text>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -162,7 +186,7 @@ export default function Chat() {
       </KeyboardAvoidingView>
 
       <Denunciar
-        usuario={nombre ?? ""}
+        usuario={nombre}
         visible={aDenunciar !== null}
         onCerrar={() => setADenunciar(null)}
         onEnviar={enviarDenuncia}

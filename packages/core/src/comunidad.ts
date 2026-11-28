@@ -84,3 +84,6 @@ export const MOTIVOS_DENUNCIA: { k: MotivoDenuncia; l: string; d: string }[] = [
 ];
 
 export const MAX_DETALLE_DENUNCIA = 500;
+
+/** Longitud máxima de un mensaje del chat (la misma que en la base de datos). */
+export const MAX_MENSAJE = 1000;

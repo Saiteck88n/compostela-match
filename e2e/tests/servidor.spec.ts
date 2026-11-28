@@ -167,7 +167,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await b.reload();
   await b.locator('a[role="tab"][href="/descubre"]').click();
   await b.getByLabel("1 conexión").click({ timeout: 20_000 });
-  await b.getByRole("button", { name: /Escribir \(1 nuevos\)/ }).click();
+  await b.getByRole("button", { name: /Escribir \(1 nuevo\)/ }).click();
   await expect(b.getByText(mensaje)).toBeVisible();
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });

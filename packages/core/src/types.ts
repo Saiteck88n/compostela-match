@@ -79,6 +79,8 @@ export type PerfilUsuario = {
 
   /** Si aparece en Descubre. Se puede ocultar en cualquier momento. */
   visible: boolean;
+  /** Confirmaciones de lectura en el chat (recíprocas). */
+  confirmarLectura: boolean;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */
