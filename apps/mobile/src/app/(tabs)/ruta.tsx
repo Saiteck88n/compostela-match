@@ -20,6 +20,7 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
+import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
 import { Etiqueta, Fila, ICONO_POI, Selector, s } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
@@ -91,6 +92,7 @@ export default function RutaTab() {
 
   return (
     <Pantalla>
+      <HoyEstoy />
       <View style={{ marginBottom: 20 }}>
         <Text style={[t.etiqueta, { marginBottom: 8 }]}>TU RUTA</Text>
         <Selector

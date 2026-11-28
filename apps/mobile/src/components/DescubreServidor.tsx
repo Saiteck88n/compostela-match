@@ -29,6 +29,7 @@ import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Denunciar } from "./Denunciar";
+import { nombreEtapa } from "./HoyEstoy";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
 
@@ -259,6 +260,11 @@ export function DescubreServidor() {
             ) : null}
 
             <Fila>
+              {actual.cerca_hoy && (
+                <Etiqueta fondo={C.sky} color="#fff">
+                  Cerca de ti hoy
+                </Etiqueta>
+              )}
               {razones.map((r) => (
                 <Etiqueta key={r} fondo={r.startsWith("Sin") ? C.coralSoft : C.goldSoft} color={r.startsWith("Sin") ? C.coral : C.goldDark}>
                   {r}
@@ -380,6 +386,13 @@ export function DescubreServidor() {
                     <Text style={[t.ayuda, { marginTop: 4 }]}>
                       Sale el {formatFecha(c.fecha_inicio)} · {c.dias} días
                     </Text>
+                  ) : null}
+                  {c.etapa_hoy ? (
+                    <View style={{ flexDirection: "row", marginTop: 6 }}>
+                      <Etiqueta fondo={C.goldSoft} color={C.goldDark}>
+                        {`Hoy: ${nombreEtapa(c.ruta_id, c.etapa_hoy)}`}
+                      </Etiqueta>
+                    </View>
                   ) : null}
                   {c.descripcion ? <Text style={[t.cuerpo, { marginTop: 8 }]}>{c.descripcion}</Text> : null}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 6 }}>
