@@ -3,11 +3,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(20);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a5', 'ana@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000000b5', 'bea@test.local', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-0000000000b5', 'bea@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000c5', 'carla@test.local', 'authenticated', 'authenticated');
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
@@ -26,6 +27,10 @@ $$;
 
 select pg_temp.alta('00000000-0000-0000-0000-0000000000a5', 'ana');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000b5', 'bea');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000c5', 'carla');
+-- Carla aún no ha empezado su viaje.
+reset role;
+update perfiles set fecha_inicio = current_date + 30 where id = '00000000-0000-0000-0000-0000000000c5';
 
 -- Marcar
 select pg_temp.como('00000000-0000-0000-0000-0000000000a5');
@@ -33,8 +38,17 @@ select lives_ok($$ select marcar_etapa_hoy(5) $$, 'Ana marca que hoy está en la
 select throws_ok($$ select marcar_etapa_hoy(0) $$, '23514', null, 'no hay etapa 0');
 select throws_ok($$ update perfiles set etapa_hoy = 7 where id = '00000000-0000-0000-0000-0000000000a5' $$,
   '42501', null, 'la etapa no se cambia directamente (sin el límite diario)');
+select throws_ok($$ update perfiles set cambios_etapa_hoy = 0 where id = '00000000-0000-0000-0000-0000000000a5' $$,
+  '42501', null, 'ni se reinicia el contador a mano');
 select throws_ok($$ select etapa_de_hoy('00000000-0000-0000-0000-0000000000b5') $$,
   '42501', null, 'ni se consulta la de otra persona');
+select is(mi_etapa_hoy(), 5::smallint, 'Ana consulta la suya');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000c5');
+select throws_ok($$ select marcar_etapa_hoy(5) $$, 'P0001', null,
+  'quien no está de viaje no puede marcar etapa (ni sondear desde casa)');
+select is((select count(*) from perfiles where id = '00000000-0000-0000-0000-0000000000a5')::int, 0,
+  'ni leer la fila (y la etapa) de otra persona');
 
 -- Cerca, sin revelar la etapa
 select pg_temp.como('00000000-0000-0000-0000-0000000000b5');
@@ -48,6 +62,10 @@ select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), fa
 select lives_ok($$ select marcar_etapa_hoy(4) $$, 'tercer cambio del día');
 select throws_ok($$ select marcar_etapa_hoy(5) $$, 'P0001', null,
   'el cuarto no: así no se puede buscar a nadie probando etapas');
+set local timezone = 'Pacific/Kiritimati';
+select throws_ok($$ select marcar_etapa_hoy(5) $$, 'P0001', null,
+  'ni cambiando la zona horaria para reiniciar el día');
+set local timezone = 'UTC';
 select lives_ok($$ select marcar_etapa_hoy(null) $$, 'quitarla siempre se puede');
 
 -- Las conexiones sí ven la etapa exacta
@@ -64,6 +82,13 @@ update perfiles set etapa_hoy_dia = current_date - 1 where id = '00000000-0000-0
 select pg_temp.como('00000000-0000-0000-0000-0000000000b5');
 select is((select etapa_hoy from mis_conexiones() where usuario = 'ana'), null::smallint,
   'la etapa de ayer ya no se enseña');
+
+-- Cambiar de ruta borra la etapa marcada
+reset role;
+update perfiles set etapa_hoy_dia = current_date, etapa_hoy = 5 where id = '00000000-0000-0000-0000-0000000000a5';
+update perfiles set ruta_id = 'norte' where id = '00000000-0000-0000-0000-0000000000a5';
+select is((select etapa_hoy from perfiles where id = '00000000-0000-0000-0000-0000000000a5'), null::smallint,
+  'al cambiar de ruta se borra la etapa de hoy');
 
 select * from finish();
 rollback;

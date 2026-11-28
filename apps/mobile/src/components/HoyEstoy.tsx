@@ -1,4 +1,4 @@
-import { C, etapasDeRuta, rutaPorId } from "@compostela/core";
+import { C, etapasDeRuta, hoyISO, rutaPorId, viajeEnCurso } from "@compostela/core";
 import { Navigation } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
@@ -31,7 +31,7 @@ export function HoyEstoy() {
   useEffect(() => {
     if (!sb || !uid) return;
     let vivo = true;
-    miEtapaHoy(sb, uid)
+    miEtapaHoy(sb)
       .then((e) => {
         if (!vivo) return;
         setHoy(e);
@@ -56,6 +56,17 @@ export function HoyEstoy() {
     } finally {
       setOcupado(false);
     }
+  }
+
+  if (!viajeEnCurso(perfil.fechaInicio, perfil.dias, hoyISO())) {
+    return (
+      <View style={[s.tarjeta, { gap: 6, marginBottom: 20, flexDirection: "row", alignItems: "center" }]}>
+        <Navigation size={18} color={C.textDim} />
+        <Text style={[t.ayuda, { flex: 1 }]}>
+          Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver quién camina cerca de ti.
+        </Text>
+      </View>
+    );
   }
 
   const opciones = Array.from({ length: ruta.etapas }, (_, i) => ({

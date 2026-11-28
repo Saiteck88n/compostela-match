@@ -10,6 +10,7 @@ import {
 } from "./catalogos";
 import type { PerfilUsuario } from "./types";
 import {
+  viajeEnCurso,
   DIAS_MAX,
   DIAS_MIN,
   MAX_USUARIO,
@@ -139,5 +140,15 @@ describe("grupos", () => {
 describe("hoyISO", () => {
   it("usa la fecha local con ceros a la izquierda", () => {
     expect(hoyISO(new Date(2026, 0, 5))).toBe("2026-01-05");
+  });
+});
+
+describe("viajeEnCurso", () => {
+  it("solo entre la salida y el final del viaje", () => {
+    expect(viajeEnCurso("2026-09-10", 20, "2026-09-09")).toBe(false);
+    expect(viajeEnCurso("2026-09-10", 20, "2026-09-10")).toBe(true);
+    expect(viajeEnCurso("2026-09-10", 20, "2026-09-30")).toBe(true);
+    expect(viajeEnCurso("2026-09-10", 20, "2026-10-01")).toBe(false);
+    expect(viajeEnCurso("", 20, "2026-09-10")).toBe(false);
   });
 });

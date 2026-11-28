@@ -4,17 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export class ErrorHoy extends Error {}
 
-/** Mi etapa de hoy, o null si no la he marcado hoy. */
-export async function miEtapaHoy(sb: SupabaseClient, uid: string): Promise<number | null> {
-  const { data } = await sb
-    .from("perfiles")
-    .select("etapa_hoy, etapa_hoy_dia")
-    .eq("id", uid)
-    .maybeSingle<{ etapa_hoy: number | null; etapa_hoy_dia: string | null }>();
-  if (!data?.etapa_hoy || !data.etapa_hoy_dia) return null;
-  // Se compara con la fecha del servidor en UTC; un desfase de horas solo
-  // hace que la marca de ayer se vea hasta que el servidor cambie de día.
-  return data.etapa_hoy_dia === new Date().toISOString().slice(0, 10) ? data.etapa_hoy : null;
+/** Mi etapa de hoy, o null si no la he marcado hoy (el día lo decide el servidor). */
+export async function miEtapaHoy(sb: SupabaseClient): Promise<number | null> {
+  const { data } = await sb.rpc("mi_etapa_hoy");
+  return typeof data === "number" ? data : null;
 }
 
 export async function marcarEtapaHoy(sb: SupabaseClient, etapa: number | null) {

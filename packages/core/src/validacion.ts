@@ -130,6 +130,16 @@ export function grupoValido(g: NuevoGrupo): boolean {
 
 // ---------- Fechas ----------
 
+/** ¿Está el viaje en curso el día `hoy` (ISO)? Sin fecha de salida, no. */
+export function viajeEnCurso(fechaInicio: string, dias: number, hoy: string): boolean {
+  if (!fechaInicio) return false;
+  const inicio = new Date(`${fechaInicio}T00:00:00Z`).getTime();
+  const dia = new Date(`${hoy}T00:00:00Z`).getTime();
+  if (Number.isNaN(inicio) || Number.isNaN(dia)) return false;
+  const transcurridos = (dia - inicio) / 864e5;
+  return transcurridos >= 0 && transcurridos <= dias;
+}
+
 /** Fecha local de hoy en ISO ("2026-09-12"), el formato que guardamos. */
 export function hoyISO(ahora: Date = new Date()): string {
   const y = ahora.getFullYear();
