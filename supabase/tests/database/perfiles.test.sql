@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(36);
+select plan(46);
 
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
@@ -45,9 +45,17 @@ select pg_temp.como('00000000-0000-0000-0000-00000000000a');
 
 select lives_ok($$
   insert into perfiles (id, usuario, edad, fecha_inicio, ruta_id, origen, foto_path)
-  values ('00000000-0000-0000-0000-00000000000a', 'ana_camino', 30, '2026-09-16', 'frances', 'Lugo',
+  values ('00000000-0000-0000-0000-00000000000a', 'ana_camino', 30, '2027-09-16', 'frances', 'Lugo',
           '00000000-0000-0000-0000-00000000000a/perfil.jpg')
 $$, 'Ana crea su perfil');
+
+select is((select creado_en::date from perfiles where id = '00000000-0000-0000-0000-00000000000a'), current_date,
+  'la fecha de alta la pone la base de datos');
+
+select throws_ok($$
+  update perfiles set foto_path = '00000000-0000-0000-0000-00000000000a/../otra/x.jpg'
+  where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'la ruta de la foto no admite saltos de carpeta');
 
 select throws_ok($$
   insert into perfiles (id, usuario, edad)
@@ -78,6 +86,11 @@ $$, '42501', null, 'no se pueden tocar las fechas de control');
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
+select throws_ok($$
+  insert into perfiles (id, usuario, edad, actualizado_en)
+  values ('00000000-0000-0000-0000-00000000000b', 'bea_trampa', 41, '2100-01-01')
+$$, '42501', null, 'no se puede crear un perfil con fechas inventadas (para salir el primero)');
+
 select lives_ok($$
   insert into perfiles (id, usuario, edad, ruta_id)
   values ('00000000-0000-0000-0000-00000000000b', 'bea_norte', 41, 'frances')
@@ -100,12 +113,23 @@ update perfiles set descripcion = 'hackeado' where id = '00000000-0000-0000-0000
 delete from perfiles where id = '00000000-0000-0000-0000-00000000000a';
 
 -- ---------------------------------------------------------------------------
--- Descubrir: solo datos públicos
+-- Descubrir: solo para quien participa y solo datos públicos
 -- ---------------------------------------------------------------------------
+select is((select count(*) from descubrir_perfiles('frances'))::int, 0,
+  'sin aceptar los términos no se puede descubrir a nadie');
+
+select throws_ok($$
+  insert into consentimientos (usuario_id, tipo, version, aceptado, registrado_en)
+  values ('00000000-0000-0000-0000-00000000000b', 'terminos', '1', true, '2100-01-01')
+$$, '42501', null, 'no se puede inventar la fecha de un consentimiento');
+
+insert into consentimientos (usuario_id, tipo, version, aceptado)
+values ('00000000-0000-0000-0000-00000000000b', 'terminos', '1', true);
+
 select is((select count(*) from descubrir_perfiles('frances'))::int, 1,
   'Bea descubre a Ana y no se descubre a sí misma');
 
-select is((select semana_inicio from descubrir_perfiles('frances')), '2026-09-14'::date,
+select is((select semana_inicio from descubrir_perfiles('frances')), '2027-09-13'::date,
   'Descubrir muestra la semana de salida, no el día exacto');
 
 select is((select usuario from descubrir_perfiles('frances')), 'ana_camino',
@@ -116,6 +140,11 @@ select ok(pg_get_function_result('public.descubrir_perfiles(text, int)'::regproc
 
 select is((select count(*) from descubrir_perfiles('primitivo'))::int, 0,
   'Descubrir filtra por ruta');
+
+update perfiles set visible = false where id = '00000000-0000-0000-0000-00000000000b';
+select is((select count(*) from descubrir_perfiles('frances'))::int, 0,
+  'con el perfil propio oculto no se puede mirar a los demás');
+update perfiles set visible = true where id = '00000000-0000-0000-0000-00000000000b';
 
 -- ---------------------------------------------------------------------------
 -- Dato sensible (RGPD art. 9)
@@ -165,20 +194,29 @@ select is((select descripcion from perfiles where id = '00000000-0000-0000-0000-
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
 select is((select count(*) from storage.objects where bucket_id = 'fotos'
-           and name = '00000000-0000-0000-0000-00000000000a/perfil.jpg')::int, 1,
-  'Bea ve la foto de un perfil visible');
+           and name like '00000000-0000-0000-0000-00000000000a/%')::int, 0,
+  'Bea no puede leer ni firmar enlaces a fotos ajenas');
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+
+select is((select count(*) from storage.objects where bucket_id = 'fotos'
+           and name like '00000000-0000-0000-0000-00000000000a/%')::int, 1,
+  'Ana sí ve su propia foto');
+
 update perfiles set visible = false where id = '00000000-0000-0000-0000-00000000000a';
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
-select is((select count(*) from storage.objects where bucket_id = 'fotos'
-           and name like '00000000-0000-0000-0000-00000000000a/%')::int, 0,
-  'al ocultar el perfil, su foto deja de verse');
-
 select is((select count(*) from descubrir_perfiles(null))::int, 0,
   'un perfil oculto no aparece en Descubrir');
+
+select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+update perfiles set visible = true, fecha_inicio = current_date - 60, dias = 20
+  where id = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.como('00000000-0000-0000-0000-00000000000b');
+
+select is((select count(*) from descubrir_perfiles(null))::int, 0,
+  'un viaje ya terminado no aparece en Descubrir');
 
 -- ---------------------------------------------------------------------------
 -- Sin sesión
@@ -191,6 +229,12 @@ select throws_ok($$ select * from perfiles $$, '42501', null,
 select throws_ok($$ select * from descubrir_perfiles(null) $$, '42501', null,
   'sin sesión no se puede usar Descubrir');
 
+select throws_ok($$ select exportar_mis_datos() $$, '42501', null,
+  'sin sesión no se puede exportar');
+
+select throws_ok($$ select borrar_mi_cuenta() $$, '42501', null,
+  'sin sesión no se puede borrar ninguna cuenta');
+
 -- ---------------------------------------------------------------------------
 -- Derechos RGPD
 -- ---------------------------------------------------------------------------
@@ -198,6 +242,9 @@ select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 
 select is((select exportar_mis_datos() -> 'perfil' ->> 'usuario'), 'bea_norte',
   'exportar devuelve los datos propios');
+
+select ok((select exportar_mis_datos()::text) !~ 'ana_camino',
+  'exportar no incluye datos de otros usuarios');
 
 select lives_ok($$ select borrar_mi_cuenta() $$, 'Bea borra su cuenta');
 reset role;
