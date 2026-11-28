@@ -19,6 +19,8 @@ import {
   PASOS,
   PERFIL_VACIO,
   URL_NORMAS,
+  URL_PRIVACIDAD,
+  URL_TERMINOS,
   RITMO_KMDIA,
   RITMO_LABEL,
   RITMOS,
@@ -451,12 +453,18 @@ export default function Bienvenida() {
               <View style={{ gap: 8 }}>
               <OpcionCard
                 titulo="Acepto las normas de la comunidad, los términos y la privacidad"
-                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, edad, foto, descripción, idiomas, ruta y etapa de inicio, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil."
+                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad, foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil."
                 active={aceptaLegal}
                 onPress={() => setAceptaLegal((a) => !a)}
               />
               <Boton variante="texto" onPress={() => Linking.openURL(URL_NORMAS).catch(() => {})}>
                 Leer las normas de la comunidad
+              </Boton>
+              <Boton variante="texto" onPress={() => Linking.openURL(URL_TERMINOS).catch(() => {})}>
+                Leer los términos de uso
+              </Boton>
+              <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
+                Leer la política de privacidad
               </Boton>
               </View>
             ) : (

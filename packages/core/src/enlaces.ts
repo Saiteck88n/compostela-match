@@ -11,6 +11,8 @@
 /** Páginas públicas de la web enlazadas desde la app. */
 export const WEB_PUBLICA = "https://compostela-match.vercel.app";
 export const URL_NORMAS = `${WEB_PUBLICA}/normas`;
+export const URL_PRIVACIDAD = `${WEB_PUBLICA}/privacidad`;
+export const URL_TERMINOS = `${WEB_PUBLICA}/terminos`;
 
 export type TipoEnlace = "albergues" | "alojamiento" | "comer" | "mapa";
 
