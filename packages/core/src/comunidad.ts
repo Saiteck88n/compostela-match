@@ -20,7 +20,8 @@ export type TarjetaDescubrir = {
   semana_inicio: string | null;
   paradas: Parada[];
   busca: Busca;
-  dias_coincidencia: number;
+  /** Semanas que coincidís (por semanas, para no revelar días exactos). */
+  semanas_coincidencia: number;
   idiomas_comunes: Idioma[];
   puntuacion: number;
 };
@@ -35,7 +36,6 @@ export type Conexion = {
   modo: Modo;
   ritmo: Ritmo;
   ruta_id: string;
-  etapa: number;
   fecha_inicio: string | null;
   dias: number;
   conectados_desde: string;
@@ -43,12 +43,14 @@ export type Conexion = {
 
 /** Razones legibles de la compatibilidad, de más a menos importante. */
 export function razonesCompatibilidad(
-  t: Pick<TarjetaDescubrir, "dias_coincidencia" | "idiomas_comunes" | "ritmo" | "modo">,
+  t: Pick<TarjetaDescubrir, "semanas_coincidencia" | "idiomas_comunes" | "ritmo" | "modo">,
   yo: { ritmo: Ritmo; modo: Modo },
 ): string[] {
   const razones: string[] = [];
-  if (t.dias_coincidencia > 0) {
-    razones.push(t.dias_coincidencia === 1 ? "Coincidís 1 día" : `Coincidís ${t.dias_coincidencia} días`);
+  if (t.semanas_coincidencia > 0) {
+    razones.push(
+      t.semanas_coincidencia === 1 ? "Coincidís 1 semana" : `Coincidís ${t.semanas_coincidencia} semanas`,
+    );
   }
   if (t.idiomas_comunes.length > 0) {
     razones.push(`Habláis ${t.idiomas_comunes.map((i) => IDIOMA_LABEL[i].toLowerCase()).join(" y ")}`);

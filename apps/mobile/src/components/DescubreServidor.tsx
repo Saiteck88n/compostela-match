@@ -19,6 +19,7 @@ import {
   cargarDescubrir,
   decidir,
   denunciar,
+  deshacerConexion,
   fotosDe,
   misConexiones,
 } from "@/lib/descubrir-remoto";
@@ -41,7 +42,8 @@ export function DescubreServidor() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const [denunciando, setDenunciando] = useState(false);
+  /** A quién se está denunciando: la tarjeta actual o una conexión. */
+  const [denunciado, setDenunciado] = useState<{ id: string; usuario: string; conexion: boolean } | null>(null);
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   const [verConexiones, setVerConexiones] = useState(false);
 
@@ -97,16 +99,16 @@ export function DescubreServidor() {
     }
   }
 
-  function bloquearActual() {
-    if (!actual) return;
+  function bloquearA(id: string, usuario: string, conexion: boolean) {
     confirmar({
-      titulo: `Bloquear a ${actual.usuario}`,
-      texto: "Dejaréis de veros los dos. No se lo notificaremos.",
+      titulo: `Bloquear a ${usuario}`,
+      texto: "Dejaréis de veros los dos y se deshará cualquier conexión. No se lo notificaremos.",
       boton: "Bloquear",
       alAceptar: async () => {
         try {
-          await bloquear(sb, yo, actual.id);
-          siguiente();
+          await bloquear(sb, yo, id);
+          if (conexion) setConexiones((cs) => cs.filter((c) => c.id !== id));
+          else siguiente();
         } catch (e) {
           avisar("No se ha podido bloquear", msg(e));
         }
@@ -114,13 +116,32 @@ export function DescubreServidor() {
     });
   }
 
+  function deshacer(c: Conexion) {
+    confirmar({
+      titulo: `Dejar de caminar con ${c.usuario}`,
+      texto: "Dejaréis de ver vuestras fechas. No se lo notificaremos.",
+      boton: "Deshacer",
+      alAceptar: async () => {
+        try {
+          await deshacerConexion(sb, yo, c.id);
+          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
+        } catch (e) {
+          avisar("No se ha podido deshacer", msg(e));
+        }
+      },
+    });
+  }
+
   async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
-    if (!actual) return null;
+    if (!denunciado) return null;
     try {
-      await denunciar(sb, yo, actual.id, motivo, detalle);
-      if (tambienBloquear) await bloquear(sb, yo, actual.id);
-      setDenunciando(false);
-      siguiente();
+      await denunciar(sb, yo, denunciado.id, motivo, detalle);
+      if (tambienBloquear) {
+        await bloquear(sb, yo, denunciado.id);
+        if (denunciado.conexion) setConexiones((cs) => cs.filter((c) => c.id !== denunciado.id));
+      }
+      if (!denunciado.conexion) siguiente();
+      setDenunciado(null);
       avisar("Denuncia enviada", "Gracias. La revisaremos lo antes posible.");
       return null;
     } catch (e) {
@@ -218,10 +239,14 @@ export function DescubreServidor() {
             {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
 
             <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-              <Boton variante="texto" icon={ShieldOff} onPress={bloquearActual}>
+              <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
                 Bloquear
               </Boton>
-              <Boton variante="texto" icon={Flag} onPress={() => setDenunciando(true)}>
+              <Boton
+                variante="texto"
+                icon={Flag}
+                onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
+              >
                 Denunciar
               </Boton>
             </View>
@@ -247,17 +272,21 @@ export function DescubreServidor() {
               <Handshake color={C.onGold} />
             </Pressable>
           </View>
+          <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5, marginTop: 10 }]}>
+            Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.
+          </Text>
 
-          <Denunciar
-            usuario={actual.usuario}
-            visible={denunciando}
-            onCerrar={() => setDenunciando(false)}
-            onEnviar={enviarDenuncia}
-          />
         </>
       )}
 
-      <Modal visible={verConexiones} animationType="slide" onRequestClose={() => setVerConexiones(false)}>
+      <Denunciar
+        usuario={denunciado?.usuario ?? ""}
+        visible={denunciado !== null}
+        onCerrar={() => setDenunciado(null)}
+        onEnviar={enviarDenuncia}
+      />
+
+      <Modal visible={verConexiones && denunciado === null} animationType="slide" onRequestClose={() => setVerConexiones(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
           <View style={s.modalCabecera}>
             <Text style={t.titulo}>Tus conexiones</Text>
@@ -285,6 +314,21 @@ export function DescubreServidor() {
                     </Text>
                   ) : null}
                   {c.descripcion ? <Text style={[t.cuerpo, { marginTop: 8 }]}>{c.descripcion}</Text> : null}
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 6 }}>
+                    <Boton variante="texto" onPress={() => deshacer(c)}>
+                      Deshacer
+                    </Boton>
+                    <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(c.id, c.usuario, true)}>
+                      Bloquear
+                    </Boton>
+                    <Boton
+                      variante="texto"
+                      icon={Flag}
+                      onPress={() => setDenunciado({ id: c.id, usuario: c.usuario, conexion: true })}
+                    >
+                      Denunciar
+                    </Boton>
+                  </View>
                 </View>
               ))
             )}

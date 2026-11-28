@@ -54,6 +54,18 @@ export async function misConexiones(sb: SupabaseClient): Promise<Conexion[]> {
   return (data ?? []) as Conexion[];
 }
 
+/**
+ * Deshace mi "Caminar juntos": la conexión desaparece para los dos. Se marca
+ * como "pasar" para que esa persona no vuelva a salir en Descubre; si ya no se
+ * puede (p. ej. su viaje terminó), se borra la decisión.
+ */
+export async function deshacerConexion(sb: SupabaseClient, yo: string, otro: string) {
+  const { error: errorPasar } = await sb.rpc("decidir", { p_otro: otro, p_tipo: "pasar" });
+  if (!errorPasar) return;
+  const { error } = await sb.from("interacciones").delete().eq("de_id", yo).eq("a_id", otro);
+  if (error) fallo(error.code, "No se ha podido deshacer. Inténtalo de nuevo.");
+}
+
 export async function bloquear(sb: SupabaseClient, yo: string, otro: string) {
   const { error } = await sb.from("bloqueos").insert({ bloqueador_id: yo, bloqueado_id: otro });
   // Ya bloqueado: el resultado es el mismo.

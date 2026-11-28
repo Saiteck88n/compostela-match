@@ -11,6 +11,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const VIDA_URL = 10 * 60;
 const MAX_IDS = 50;
+/** 50 UUID en JSON caben de sobra en 4 KB: más es abuso. */
+const MAX_BYTES = 4096;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const cabeceras = {
@@ -32,13 +34,18 @@ Deno.serve(async (req) => {
 
   let ids: string[];
   try {
-    const cuerpo = await req.json();
-    ids = Array.isArray(cuerpo?.ids) ? cuerpo.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x)) : [];
+    const texto = await req.text();
+    if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
+    const cuerpo = JSON.parse(texto);
+    if (!Array.isArray(cuerpo?.ids) || cuerpo.ids.length > MAX_IDS) {
+      return responder({ error: "Petición no válida" }, 400);
+    }
+    ids = cuerpo.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x));
   } catch {
     return responder({ error: "Petición no válida" }, 400);
   }
   if (ids.length === 0) return responder({ fotos: {} });
-  ids = [...new Set(ids)].slice(0, MAX_IDS);
+  ids = [...new Set(ids)];
 
   const url = Deno.env.get("SUPABASE_URL")!;
   // Cliente con la sesión de quien llama: la RLS y fotos_visibles deciden.

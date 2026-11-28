@@ -459,6 +459,13 @@
     }
   },
 
+  // Funciones: todas exigen sesión (JWT). Nunca desplegar con --no-verify-jwt.
+  "functions": {
+    "fotos": {
+      "verify_jwt": true
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

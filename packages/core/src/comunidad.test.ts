@@ -7,21 +7,21 @@ describe("razonesCompatibilidad", () => {
   it("cuenta días, idiomas, ritmo y modo", () => {
     expect(
       razonesCompatibilidad(
-        { dias_coincidencia: 15, idiomas_comunes: ["es", "en"], ritmo: "moderado", modo: "pie" },
+        { semanas_coincidencia: 3, idiomas_comunes: ["es", "en"], ritmo: "moderado", modo: "pie" },
         yo,
       ),
-    ).toEqual(["Coincidís 15 días", "Habláis español y inglés", "Mismo ritmo (moderado)", "Los dos a pie"]);
+    ).toEqual(["Coincidís 3 semanas", "Habláis español y inglés", "Mismo ritmo (moderado)", "Los dos a pie"]);
   });
 
-  it("singular para un día y aviso si no hay idioma común", () => {
+  it("singular para una semana y aviso si no hay idioma común", () => {
     expect(
-      razonesCompatibilidad({ dias_coincidencia: 1, idiomas_comunes: [], ritmo: "rapido", modo: "bici" }, yo),
-    ).toEqual(["Coincidís 1 día", "Sin idioma en común"]);
+      razonesCompatibilidad({ semanas_coincidencia: 1, idiomas_comunes: [], ritmo: "rapido", modo: "bici" }, yo),
+    ).toEqual(["Coincidís 1 semana", "Sin idioma en común"]);
   });
 
-  it("sin días en común no lo menciona", () => {
+  it("sin semanas en común no lo menciona", () => {
     expect(
-      razonesCompatibilidad({ dias_coincidencia: 0, idiomas_comunes: ["es"], ritmo: "rapido", modo: "bici" }, yo),
+      razonesCompatibilidad({ semanas_coincidencia: 0, idiomas_comunes: ["es"], ritmo: "rapido", modo: "bici" }, yo),
     ).toEqual(["Habláis español"]);
   });
 });

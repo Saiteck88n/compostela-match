@@ -33,6 +33,35 @@ create policy "interacción: deshago las mías"
   on public.interacciones for delete to authenticated
   using ((select auth.uid()) = de_id);
 
+-- Si se borra el perfil (sin borrar la cuenta), sus decisiones también: al
+-- crear uno nuevo no reaparecen conexiones antiguas.
+create or replace function public.al_borrar_perfil()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.interacciones where de_id = old.id or a_id = old.id;
+  return old;
+end;
+$$;
+revoke execute on function public.al_borrar_perfil() from public, anon, authenticated;
+
+create trigger perfiles_borran_interacciones
+  after delete on public.perfiles
+  for each row execute function public.al_borrar_perfil();
+
+-- Candado por pareja: decidir y bloquear no se pisan entre sí.
+create or replace function public.bloquear_pareja(a uuid, b uuid)
+returns void
+language sql
+set search_path = ''
+as $$
+  select pg_advisory_xact_lock(hashtext(least(a, b)::text || greatest(a, b)::text));
+$$;
+revoke all on function public.bloquear_pareja(uuid, uuid) from public, anon, authenticated;
+
 -- Un bloqueo deshace cualquier interacción en los dos sentidos.
 create or replace function public.al_bloquear()
 returns trigger
@@ -41,6 +70,7 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform public.bloquear_pareja(new.bloqueador_id, new.bloqueado_id);
   delete from public.interacciones
   where (de_id = new.bloqueador_id and a_id = new.bloqueado_id)
      or (de_id = new.bloqueado_id and a_id = new.bloqueador_id);
@@ -69,8 +99,79 @@ as $$
     and exists (select 1 from public.perfiles p where p.id = yo and p.visible and not p.oculto_por_moderacion)
     and public.tiene_consentimiento(yo, 'terminos')
     and exists (select 1 from public.perfiles p where p.id = otro and p.visible and not p.oculto_por_moderacion)
+    and public.tiene_consentimiento(otro, 'terminos')
     and not public.hay_bloqueo(yo, otro);
 $$;
+
+-- ¿Comparten ruta y el viaje del otro no ha terminado? Solo eso se puede
+-- descubrir o elegir: nunca otras rutas ni viajes pasados.
+create or replace function public.misma_ruta_vigente(yo uuid, otro uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.perfiles a, public.perfiles b
+    where a.id = yo and b.id = otro and a.ruta_id = b.ruta_id
+      and (b.fecha_inicio is null or b.fecha_inicio + b.dias >= current_date)
+  );
+$$;
+revoke all on function public.misma_ruta_vigente(uuid, uuid) from public, anon, authenticated;
+
+-- ¿Hay conexión mutua y sigue vigente? Caduca 7 días después de que termine
+-- cualquiera de los dos viajes: el detalle no se puede seguir para siempre.
+create or replace function public.son_conexion(a uuid, b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.interacciones where de_id = a and a_id = b and tipo = 'juntos')
+     and exists (select 1 from public.interacciones where de_id = b and a_id = a and tipo = 'juntos')
+     and not exists (
+       select 1 from public.perfiles p
+       where p.id in (a, b) and p.fecha_inicio is not null and p.fecha_inicio + p.dias + 7 < current_date
+     );
+$$;
+revoke all on function public.son_conexion(uuid, uuid) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Límite de cambios de viaje: evita deducir fechas ajenas probando las propias
+-- ---------------------------------------------------------------------------
+alter table public.perfiles
+  add column cambios_viaje smallint not null default 0,
+  add column cambios_viaje_dia date;
+
+create or replace function public.limitar_cambios_viaje()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.fecha_inicio is distinct from old.fecha_inicio
+     or new.dias is distinct from old.dias
+     or new.ruta_id is distinct from old.ruta_id then
+    if old.cambios_viaje_dia is distinct from current_date then
+      new.cambios_viaje := 0;
+      new.cambios_viaje_dia := current_date;
+    end if;
+    new.cambios_viaje := new.cambios_viaje + 1;
+    if new.cambios_viaje > 5 then
+      raise exception 'Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.'
+        using errcode = 'P0001';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.limitar_cambios_viaje() from public, anon, authenticated;
+
+create trigger perfiles_cambios_viaje
+  before update of fecha_inicio, dias, ruta_id on public.perfiles
+  for each row execute function public.limitar_cambios_viaje();
 revoke all on function public.puede_ver(uuid, uuid) from public, anon, authenticated;
 
 create or replace function public.tramo_edad(edad smallint)
@@ -89,8 +190,10 @@ as $$
   end;
 $$;
 
--- Días en que coinciden en el Camino dos viajes [inicio, inicio + días).
-create or replace function public.dias_coincidencia(i1 date, d1 smallint, i2 date, d2 smallint)
+-- Semanas en que coinciden dos viajes. Se cuenta por semanas completas (de
+-- lunes a domingo) a propósito: con días, cambiando las fechas propias se
+-- podría deducir el día exacto de salida de otra persona.
+create or replace function public.semanas_coincidencia(i1 date, d1 smallint, i2 date, d2 smallint)
 returns int
 language sql
 immutable
@@ -98,7 +201,10 @@ set search_path = ''
 as $$
   select case
     when i1 is null or i2 is null then 0
-    else greatest(0, least(i1 + d1, i2 + d2) - greatest(i1, i2))
+    else greatest(0, (
+      least(date_trunc('week', i1 + d1 - 1)::date + 7, date_trunc('week', i2 + d2 - 1)::date + 7)
+      - greatest(date_trunc('week', i1)::date, date_trunc('week', i2)::date)
+    ) / 7)
   end;
 $$;
 
@@ -120,7 +226,7 @@ returns table (
   semana_inicio     date,
   paradas           text[],
   busca             text,
-  dias_coincidencia int,
+  semanas_coincidencia int,
   idiomas_comunes   text[],
   puntuacion        int
 )
@@ -134,7 +240,7 @@ as $$
   ), candidatos as (
     select
       p.*,
-      public.dias_coincidencia(yo.fecha_inicio, yo.dias, p.fecha_inicio, p.dias) as coincide,
+      public.semanas_coincidencia(yo.fecha_inicio, yo.dias, p.fecha_inicio, p.dias) as coincide,
       array(select unnest(p.idiomas) intersect select unnest(yo.idiomas)) as comunes,
       (p.ritmo = yo.ritmo) as mismo_ritmo,
       (p.modo = yo.modo) as mismo_modo,
@@ -154,7 +260,7 @@ as $$
     c.paradas, c.busca, c.coincide, c.comunes,
     least(99,
       10
-      + least(c.coincide, 10) * 4                       -- hasta 40: días juntos
+      + least(c.coincide, 4) * 10                       -- hasta 40: semanas juntos
       + case when cardinality(c.comunes) > 0 then 20 else 0 end  -- poder hablar
       + case when c.mismo_ritmo then 15 else 0 end
       + case when c.mismo_modo then 10 else 0 end
@@ -186,8 +292,15 @@ begin
   if p_tipo not in ('juntos', 'pasar') then
     raise exception 'Decisión no válida' using errcode = 'check_violation';
   end if;
-  if not public.puede_ver(yo, p_otro) then
+  perform public.bloquear_pareja(yo, p_otro);
+  if not public.puede_ver(yo, p_otro) or not public.misma_ruta_vigente(yo, p_otro) then
     raise exception 'Ese perfil ya no está disponible' using errcode = 'insufficient_privilege';
+  end if;
+  if p_tipo = 'juntos' and (
+    select count(*) from public.interacciones
+    where de_id = yo and tipo = 'juntos' and creado_en > now() - interval '24 hours'
+  ) >= 50 then
+    raise exception 'Has elegido a mucha gente hoy. Vuelve mañana.' using errcode = 'P0001';
   end if;
 
   insert into public.interacciones (de_id, a_id, tipo)
@@ -216,7 +329,6 @@ returns table (
   modo             text,
   ritmo            text,
   ruta_id          text,
-  etapa            smallint,
   fecha_inicio     date,
   dias             smallint,
   conectados_desde timestamptz
@@ -227,7 +339,7 @@ security definer
 set search_path = ''
 as $$
   select p.id, p.usuario, p.edad, p.descripcion, p.idiomas, p.modo, p.ritmo,
-         p.ruta_id, p.etapa, p.fecha_inicio, p.dias,
+         p.ruta_id, p.fecha_inicio, p.dias,
          greatest(mio.creado_en, suyo.creado_en)
   from public.interacciones mio
   join public.interacciones suyo
@@ -235,9 +347,10 @@ as $$
   join public.perfiles p on p.id = mio.a_id
   where mio.de_id = (select auth.uid())
     and mio.tipo = 'juntos'
-    and not p.oculto_por_moderacion
-    and not public.hay_bloqueo(mio.de_id, p.id)
-  order by 12 desc;
+    -- Ambos visibles, sin moderación, con términos y sin bloqueos; y vigente.
+    and public.puede_ver(mio.de_id, p.id)
+    and public.son_conexion(mio.de_id, p.id)
+  order by 11 desc;
 $$;
 revoke all on function public.mis_conexiones() from public, anon;
 grant execute on function public.mis_conexiones() to authenticated;
@@ -254,7 +367,9 @@ as $$
   from public.perfiles p
   where p.id = any (p_ids[1:50])
     and p.foto_path is not null
-    and public.puede_ver((select auth.uid()), p.id);
+    and public.puede_ver((select auth.uid()), p.id)
+    and (public.misma_ruta_vigente((select auth.uid()), p.id)
+         or public.son_conexion((select auth.uid()), p.id));
 $$;
 revoke all on function public.fotos_visibles(uuid[]) from public, anon;
 grant execute on function public.fotos_visibles(uuid[]) to authenticated;

@@ -127,7 +127,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Bruno ve a Alba en Descubre con las razones de compatibilidad.
   await b.locator('a[role="tab"][href="/descubre"]').click();
   await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(b.getByText(/Coincidís \d+ días/)).toBeVisible();
+  await expect(b.getByText(/Coincidís \d+ semanas?/)).toBeVisible();
   await expect(b.getByText(/Habláis español/)).toBeVisible();
   // A desconocidos solo se les muestra el tramo de edad.
   await expect(b.getByText("26-35 años")).toBeVisible();
