@@ -13,6 +13,8 @@ export const WEB_PUBLICA = "https://compostela-match.vercel.app";
 export const URL_NORMAS = `${WEB_PUBLICA}/normas`;
 export const URL_PRIVACIDAD = `${WEB_PUBLICA}/privacidad`;
 export const URL_TERMINOS = `${WEB_PUBLICA}/terminos`;
+/** La app (versión web) mientras no esté en las tiendas. */
+export const URL_APP = "https://compostela-match-mobile.vercel.app";
 
 export type TipoEnlace = "albergues" | "alojamiento" | "comer" | "mapa";
 
