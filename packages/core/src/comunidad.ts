@@ -24,6 +24,8 @@ export type TarjetaDescubrir = {
   semanas_coincidencia: number;
   idiomas_comunes: Idioma[];
   puntuacion: number;
+  /** Los dos habéis marcado hoy vuestra etapa y estáis a una o menos. */
+  cerca_hoy: boolean;
 };
 
 /** Una conexión mutua, con el detalle que solo ven las conexiones. */
@@ -39,6 +41,8 @@ export type Conexion = {
   fecha_inicio: string | null;
   dias: number;
   conectados_desde: string;
+  /** Etapa en la que está hoy, si la ha marcado hoy. */
+  etapa_hoy: number | null;
 };
 
 /** Razones legibles de la compatibilidad, de más a menos importante. */

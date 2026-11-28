@@ -113,8 +113,8 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000b2');
 select is((select decidir('00000000-0000-0000-0000-0000000000a2', 'juntos')), true, 'Bea también quiere: conexión mutua');
 select is((select usuario from mis_conexiones()), 'ana', 'Bea ve a Ana en sus conexiones');
 select is((select fecha_inicio from mis_conexiones()), current_date + 30, 'entre conexiones sí se ve la fecha exacta');
-select ok(pg_get_function_result('public.mis_conexiones()'::regprocedure) !~ 'etapa',
-  'ni siquiera a las conexiones se les envía la etapa');
+select ok(pg_get_function_result('public.mis_conexiones()'::regprocedure) !~ '\metapa smallint',
+  'a las conexiones no se les envía la etapa de salida (solo la de hoy, si la marcan)');
 
 -- ---------------------------------------------------------------------------
 -- Conexiones: ocultarse o ser moderado corta el acceso
