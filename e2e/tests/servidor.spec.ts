@@ -247,7 +247,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
-  await a.getByRole("button", { name: "Cerrar" }).filter({ visible: true }).click();
+  await a.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(a.getByText("2/4 plazas")).toBeVisible({ timeout: 20_000 });
 
   // Dani ya es miembro y escribe en el chat del grupo.
