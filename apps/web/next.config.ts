@@ -32,6 +32,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // El núcleo compartido se publica como TypeScript sin compilar.
+  transpilePackages: ["@compostela/core"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

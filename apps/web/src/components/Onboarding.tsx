@@ -1,58 +1,41 @@
 "use client";
 
-import {
-  Bike,
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Church,
-  Coffee,
-  Footprints,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { Bike, Camera, Check, ChevronLeft, ChevronRight, Footprints } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { Chip } from "@/components/ui";
-import {
-  RITMO_KMDIA,
-  RITMO_LABEL,
-  RITMOS,
-  RUTAS,
-  diasEstimados,
-  etapasDeRuta,
-  rutaPorId,
-} from "@/lib/data";
+import { Chip, ICONO_PARADA } from "@/components/ui";
 import {
   ALOJAMIENTOS,
   BUSCAS,
+  DIAS_MAX,
+  DIAS_MIN,
   EDAD_MAXIMA,
   EDAD_MINIMA,
   GENEROS,
   IDIOMAS,
   MADRUGARES,
   MAX_DESCRIPCION,
+  MAX_ORIGEN,
+  MAX_USUARIO,
   MOTIVOS,
   NOCHES,
+  PARADAS,
+  PARADAS_LABEL,
+  PASOS,
   PERFIL_VACIO,
+  RITMO_KMDIA,
+  RITMO_LABEL,
+  RITMOS,
+  RUTAS,
   SOCIABILIDADES,
-  fotoDesdeArchivo,
-  guardarPerfil,
-} from "@/lib/perfil";
+  diasEstimados,
+  etapasDeRuta,
+  faltasPaso,
+  normalizarPerfil,
+  rutaPorId,
+} from "@compostela/core";
+import { fotoDesdeArchivo, guardarPerfil } from "@/lib/perfil";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Parada, PerfilUsuario } from "@/lib/types";
-
-const PARADAS: { k: Parada; l: string; i: LucideIcon }[] = [
-  { k: "comer", l: "Comer", i: Utensils },
-  { k: "beber", l: "Café / bar", i: Coffee },
-  { k: "fotos", l: "Miradores", i: Camera },
-  { k: "historia", l: "Historia", i: Church },
-];
-
-const MIN_USUARIO = 3;
-const MIN_DESCRIPCION = 20;
-
-const PASOS = ["Quién eres", "Cómo caminas", "Cómo eres", "Qué buscas"];
+import type { PerfilUsuario } from "@compostela/core";
 
 // ---------- Piezas ----------
 
@@ -181,18 +164,7 @@ export function Onboarding() {
   }
 
   // Qué falta para poder pasar al siguiente paso.
-  const faltas: string[] = [];
-  if (paso === 0) {
-    if (!p.foto) faltas.push("una foto");
-    if (p.usuario.trim().length < MIN_USUARIO) faltas.push("un nombre de usuario");
-    if (p.edad < EDAD_MINIMA || p.edad > EDAD_MAXIMA) faltas.push("una edad válida");
-    if (p.idiomas.length === 0) faltas.push("al menos un idioma");
-  }
-  if (paso === 1 && !p.fechaInicio) faltas.push("la fecha de inicio");
-  if (paso === 2 && p.descripcion.trim().length < MIN_DESCRIPCION) {
-    faltas.push("una descripción algo más larga");
-  }
-  if (paso === 3 && p.paradas.length === 0) faltas.push("alguna parada favorita");
+  const faltas = faltasPaso(paso, p);
   const puedeSeguir = faltas.length === 0;
 
   function siguiente() {
@@ -201,7 +173,7 @@ export function Onboarding() {
       setPaso(paso + 1);
       return;
     }
-    const perfil = { ...p, usuario: p.usuario.trim(), descripcion: p.descripcion.trim() };
+    const perfil = normalizarPerfil(p);
     if (!guardarPerfil(perfil)) {
       setErrorGuardado(
         "No se ha podido guardar el perfil en este navegador. Si estás en modo privado, prueba en una ventana normal.",
@@ -326,7 +298,7 @@ export function Onboarding() {
                   value={p.usuario}
                   onChange={(e) => set("usuario", e.target.value)}
                   placeholder="Ej: peregrino_del_norte"
-                  maxLength={24}
+                  maxLength={MAX_USUARIO}
                   className="w-full px-4 py-3 rounded-xl outline-none"
                   style={inputStyle}
                 />
@@ -355,7 +327,7 @@ export function Onboarding() {
                     value={p.origen}
                     onChange={(e) => set("origen", e.target.value)}
                     placeholder="Opcional"
-                    maxLength={40}
+                    maxLength={MAX_ORIGEN}
                     className="w-full px-4 py-3 rounded-xl outline-none"
                     style={inputStyle}
                   />
@@ -479,8 +451,8 @@ export function Onboarding() {
                 <div className="flex items-center gap-4">
                   <input
                     type="range"
-                    min="5"
-                    max="45"
+                    min={DIAS_MIN}
+                    max={DIAS_MAX}
                     value={p.dias}
                     onChange={(e) => set("dias", Number(e.target.value))}
                     style={{ accentColor: C.gold, flex: 1 }}
@@ -650,21 +622,21 @@ export function Onboarding() {
                 ayuda="Elige al menos una. Se usa para emparejarte con gente que para donde tú."
               >
                 <div className="flex gap-2 flex-wrap">
-                  {PARADAS.map((o) => (
+                  {PARADAS.map((k) => (
                     <Chip
-                      key={o.k}
-                      icon={o.i}
-                      active={p.paradas.includes(o.k)}
+                      key={k}
+                      icon={ICONO_PARADA[k]}
+                      active={p.paradas.includes(k)}
                       onClick={() =>
                         set(
                           "paradas",
-                          p.paradas.includes(o.k)
-                            ? p.paradas.filter((x) => x !== o.k)
-                            : [...p.paradas, o.k],
+                          p.paradas.includes(k)
+                            ? p.paradas.filter((x) => x !== k)
+                            : [...p.paradas, k],
                         )
                       }
                     >
-                      {o.l}
+                      {PARADAS_LABEL[k]}
                     </Chip>
                   ))}
                 </div>

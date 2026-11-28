@@ -1,4 +1,3 @@
-import { Camera, Church, Coffee, MapPin, Utensils } from "lucide-react";
 import { AVATARES } from "./tokens";
 import type {
   Grupo,
@@ -133,14 +132,14 @@ export const RITMOS: Ritmo[] = ["tranquilo", "moderado", "rapido"];
 
 /** Etapas destacadas. Por ahora solo del Camino Francés (8 de sus 33). */
 export const STAGES: Stage[] = [
-  { id: 1, rutaId: "frances", orden: 1, from: "Saint-Jean-Pied-de-Port", to: "Roncesvalles", km: 25, terrain: "Pirineos", pois: [{ n: "Puerta de Santiago", i: Church }, { n: "Colegiata de Roncesvalles", i: Church }] },
-  { id: 2, rutaId: "frances", orden: 2, from: "Pamplona", to: "Puente la Reina", km: 24, terrain: "Llano", pois: [{ n: "Alto del Perdón", i: Camera }, { n: "Puente medieval", i: Camera }] },
-  { id: 3, rutaId: "frances", orden: 3, from: "Logroño", to: "Nájera", km: 29, terrain: "Viñedos", pois: [{ n: "Bodegas de La Rioja", i: Utensils }, { n: "Sta. María la Real", i: Church }] },
-  { id: 4, rutaId: "frances", orden: 4, from: "Burgos", to: "Hornillos del Camino", km: 21, terrain: "Meseta", pois: [{ n: "Iglesia San Román", i: Church }, { n: "Café de trail", i: Coffee }] },
-  { id: 5, rutaId: "frances", orden: 5, from: "León", to: "Astorga", km: 49, terrain: "Meseta larga", pois: [{ n: "Palacio de Gaudí", i: Camera }, { n: "Catedral de Astorga", i: Church }] },
-  { id: 6, rutaId: "frances", orden: 6, from: "Ponferrada", to: "Villafranca del Bierzo", km: 24, terrain: "Bierzo", pois: [{ n: "Puerta del Perdón", i: Church }, { n: "Bodegas del Bierzo", i: Utensils }] },
-  { id: 7, rutaId: "frances", orden: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: Church }, { n: "Mirador del embalse", i: Camera }] },
-  { id: 8, rutaId: "frances", orden: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: MapPin }, { n: "Queso de Arzúa", i: Utensils }] },
+  { id: 1, rutaId: "frances", orden: 1, from: "Saint-Jean-Pied-de-Port", to: "Roncesvalles", km: 25, terrain: "Pirineos", pois: [{ n: "Puerta de Santiago", i: "iglesia" }, { n: "Colegiata de Roncesvalles", i: "iglesia" }] },
+  { id: 2, rutaId: "frances", orden: 2, from: "Pamplona", to: "Puente la Reina", km: 24, terrain: "Llano", pois: [{ n: "Alto del Perdón", i: "camara" }, { n: "Puente medieval", i: "camara" }] },
+  { id: 3, rutaId: "frances", orden: 3, from: "Logroño", to: "Nájera", km: 29, terrain: "Viñedos", pois: [{ n: "Bodegas de La Rioja", i: "comida" }, { n: "Sta. María la Real", i: "iglesia" }] },
+  { id: 4, rutaId: "frances", orden: 4, from: "Burgos", to: "Hornillos del Camino", km: 21, terrain: "Meseta", pois: [{ n: "Iglesia San Román", i: "iglesia" }, { n: "Café de trail", i: "cafe" }] },
+  { id: 5, rutaId: "frances", orden: 5, from: "León", to: "Astorga", km: 49, terrain: "Meseta larga", pois: [{ n: "Palacio de Gaudí", i: "camara" }, { n: "Catedral de Astorga", i: "iglesia" }] },
+  { id: 6, rutaId: "frances", orden: 6, from: "Ponferrada", to: "Villafranca del Bierzo", km: 24, terrain: "Bierzo", pois: [{ n: "Puerta del Perdón", i: "iglesia" }, { n: "Bodegas del Bierzo", i: "comida" }] },
+  { id: 7, rutaId: "frances", orden: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: "iglesia" }, { n: "Mirador del embalse", i: "camara" }] },
+  { id: 8, rutaId: "frances", orden: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: "lugar" }, { n: "Queso de Arzúa", i: "comida" }] },
 ];
 
 /** Recomendaciones ilustrativas por localidad de fin de etapa. */

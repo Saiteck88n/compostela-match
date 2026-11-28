@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 /**
  * Paleta de la app, tomada de la señalización del Camino: concha amarilla sobre
  * fondo azul. Los dos anclajes son los colores de la bandera europea, porque la
@@ -9,6 +7,8 @@ import type { CSSProperties } from "react";
  *
  * REGLA DE CONTRASTE: el amarillo es muy claro. Nunca pongas texto ni iconos
  * blancos encima — usa `onGold`. Sobre el azul sí va el amarillo o el blanco.
+ *
+ * Vive en el núcleo para que web y móvil compartan exactamente los mismos colores.
  */
 export const C = {
   bg: "#F2F5FB",
@@ -48,7 +48,3 @@ export const AVATARES = [
   "#6B4A7A",
   "#A9761A",
 ] as const;
-
-/** Las fuentes se cargan en app/layout.tsx y se exponen como variables CSS. */
-export const fontDisplay: CSSProperties = { fontFamily: "var(--font-display)" };
-export const fontBody: CSSProperties = { fontFamily: "var(--font-body)" };

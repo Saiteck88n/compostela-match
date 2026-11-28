@@ -1,9 +1,34 @@
 "use client";
 
-import { Bike, Footprints, type LucideIcon } from "lucide-react";
+import {
+  Bike,
+  Camera,
+  Church,
+  Coffee,
+  Footprints,
+  MapPin,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Modo } from "@/lib/types";
+import type { IconoPoi, Modo, Parada } from "@compostela/core";
+
+/** Cómo se pinta en la web cada clave de icono del núcleo. */
+export const ICONO_POI: Record<IconoPoi, LucideIcon> = {
+  iglesia: Church,
+  camara: Camera,
+  comida: Utensils,
+  cafe: Coffee,
+  lugar: MapPin,
+};
+
+export const ICONO_PARADA: Record<Parada, LucideIcon> = {
+  comer: Utensils,
+  beber: Coffee,
+  fotos: Camera,
+  historia: Church,
+};
 
 /** Botón-pastilla seleccionable, usado en todos los formularios. */
 export function Chip({

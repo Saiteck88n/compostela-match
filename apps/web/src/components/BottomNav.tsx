@@ -2,7 +2,7 @@
 
 import { MapPin, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react";
 import { C, fontBody } from "@/lib/tokens";
-import type { TabKey } from "@/lib/types";
+import type { TabKey } from "@compostela/core";
 
 const TABS: { key: TabKey; label: string; icon: LucideIcon }[] = [
   { key: "perfil", label: "Perfil", icon: UserRound },

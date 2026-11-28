@@ -14,7 +14,7 @@ import {
   suscribirPerfil,
 } from "@/lib/perfil";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { PerfilUsuario, TabKey } from "@/lib/types";
+import type { PerfilUsuario, TabKey } from "@compostela/core";
 
 /** La app con perfil ya creado. Se monta con el perfil garantizado. */
 function App({ perfilInicial }: { perfilInicial: PerfilUsuario }) {

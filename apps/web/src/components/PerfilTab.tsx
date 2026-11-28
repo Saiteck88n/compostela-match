@@ -1,35 +1,22 @@
 "use client";
 
-import {
-  Bike,
-  Camera,
-  ChevronRight,
-  Church,
-  Coffee,
-  Footprints,
-  MapPin,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import { Chip } from "@/components/ui";
-import { RITMO_KMDIA, RITMO_LABEL, RITMOS, diasEstimados, formatFecha } from "@/lib/data";
+import { Chip, ICONO_PARADA } from "@/components/ui";
+import { RITMO_KMDIA, RITMO_LABEL, RITMOS, diasEstimados, formatFecha } from "@compostela/core";
 import {
   BUSCAS,
+  DIAS_MAX,
+  DIAS_MIN,
   GENERO_LABEL,
   IDIOMA_LABEL,
   MOTIVO_LABEL,
-  borrarPerfil,
-} from "@/lib/perfil";
+  PARADAS,
+  PARADAS_LABEL,
+} from "@compostela/core";
+import { borrarPerfil } from "@/lib/perfil";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Parada, PerfilUsuario } from "@/lib/types";
-
-const PARADAS: { k: Parada; l: string; i: LucideIcon }[] = [
-  { k: "comer", l: "Comer", i: Utensils },
-  { k: "beber", l: "Café / bar", i: Coffee },
-  { k: "fotos", l: "Miradores", i: Camera },
-  { k: "historia", l: "Historia", i: Church },
-];
+import type { PerfilUsuario } from "@compostela/core";
 
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -184,21 +171,21 @@ export function PerfilTab({
       <div>
         <SectionLabel>TUS PARADAS FAVORITAS</SectionLabel>
         <div className="flex gap-3 mt-3 flex-wrap">
-          {PARADAS.map((o) => (
+          {PARADAS.map((k) => (
             <Chip
-              key={o.k}
-              icon={o.i}
-              active={profile.paradas.includes(o.k)}
+              key={k}
+              icon={ICONO_PARADA[k]}
+              active={profile.paradas.includes(k)}
               onClick={() =>
                 setProfile((p) => ({
                   ...p,
-                  paradas: p.paradas.includes(o.k)
-                    ? p.paradas.filter((x) => x !== o.k)
-                    : [...p.paradas, o.k],
+                  paradas: p.paradas.includes(k)
+                    ? p.paradas.filter((x) => x !== k)
+                    : [...p.paradas, k],
                 }))
               }
             >
-              {o.l}
+              {PARADAS_LABEL[k]}
             </Chip>
           ))}
         </div>
@@ -209,8 +196,8 @@ export function PerfilTab({
         <div className="flex items-center gap-4 mt-3">
           <input
             type="range"
-            min="5"
-            max="45"
+            min={DIAS_MIN}
+            max={DIAS_MAX}
             value={profile.dias}
             onChange={(e) =>
               setProfile((p) => ({ ...p, dias: Number(e.target.value) }))

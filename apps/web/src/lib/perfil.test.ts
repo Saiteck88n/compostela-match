@@ -1,15 +1,6 @@
+import { PERFIL_VACIO } from "@compostela/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  EDAD_MINIMA,
-  GENEROS,
-  IDIOMAS,
-  MOTIVOS,
-  PERFIL_VACIO,
-  borrarPerfil,
-  guardarPerfil,
-  leerPerfil,
-  suscribirPerfil,
-} from "./perfil";
+import { borrarPerfil, guardarPerfil, leerPerfil, suscribirPerfil } from "./perfil";
 
 /** localStorage mínimo en memoria: los tests corren en Node, sin navegador. */
 function crearStorage() {
@@ -26,20 +17,6 @@ const CLAVE = "compostela-match:perfil:v1";
 
 beforeEach(() => {
   vi.stubGlobal("window", { localStorage: crearStorage() });
-});
-
-describe("reglas del perfil", () => {
-  it("la edad mínima es 18", () => {
-    expect(EDAD_MINIMA).toBe(18);
-    expect(PERFIL_VACIO.edad).toBeGreaterThanOrEqual(EDAD_MINIMA);
-  });
-
-  it("los catálogos no tienen claves repetidas", () => {
-    for (const cat of [GENEROS, IDIOMAS, MOTIVOS]) {
-      const ks = cat.map((c) => c.k);
-      expect(new Set(ks).size).toBe(ks.length);
-    }
-  });
 });
 
 describe("persistencia", () => {

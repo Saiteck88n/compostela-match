@@ -11,9 +11,9 @@ import {
   compatPersona,
   formatFecha,
   rutaPorId,
-} from "@/lib/data";
+} from "@compostela/core";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Grupo, PerfilUsuario, Persona } from "@/lib/types";
+import type { Grupo, PerfilUsuario, Persona } from "@compostela/core";
 
 type DeckMode = "personas" | "grupos";
 type Card = Persona | Grupo;

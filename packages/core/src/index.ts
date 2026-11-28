@@ -1,0 +1,10 @@
+/**
+ * Núcleo compartido de Compostela Match: tipos, catálogos, datos de ejemplo,
+ * compatibilidad y validación. No depende de React ni de ninguna librería de
+ * interfaz, así que lo usan igual la web (Next.js) y el móvil (Expo).
+ */
+export * from "./types";
+export * from "./tokens";
+export * from "./catalogos";
+export * from "./data";
+export * from "./validacion";

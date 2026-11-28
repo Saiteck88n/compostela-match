@@ -17,9 +17,10 @@ import {
   diasEstimados,
   etapasDeRuta,
   rutaPorId,
-} from "@/lib/data";
+} from "@compostela/core";
+import { ICONO_POI } from "@/components/ui";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { PerfilUsuario, Reco, RecoCategoria } from "@/lib/types";
+import type { PerfilUsuario, Reco, RecoCategoria } from "@compostela/core";
 
 const CATS: { k: RecoCategoria; l: string; i: LucideIcon }[] = [
   { k: "alojamiento", l: "Dormir", i: Bed },
@@ -287,7 +288,7 @@ export function RutaTab({
               </p>
               <div className="flex gap-2 flex-wrap mt-3">
                 {s.pois.map((poi, idx) => {
-                  const Icon = poi.i;
+                  const Icon = ICONO_POI[poi.i];
                   return (
                     <span
                       key={idx}

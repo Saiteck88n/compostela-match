@@ -1,5 +1,3 @@
-import type { LucideIcon } from "lucide-react";
-
 export type Modo = "pie" | "bici";
 export type Ritmo = "tranquilo" | "moderado" | "rapido";
 export type Parada = "comer" | "beber" | "fotos" | "historia";
@@ -37,7 +35,8 @@ export type Busca = "personas" | "grupo" | "ambos";
 
 /**
  * Perfil completo del usuario, tal y como se rellena en la bienvenida.
- * Mientras no haya backend se guarda en el navegador (ver lib/perfil.ts).
+ * Mientras no haya backend se guarda en el dispositivo (localStorage en web,
+ * AsyncStorage en el móvil).
  */
 export type PerfilUsuario = {
   // Quién eres
@@ -102,7 +101,14 @@ export type Ruta = {
   descripcion: string;
 };
 
-export type Poi = { n: string; i: LucideIcon };
+/**
+ * Icono de un punto de interés. Es una clave y no un componente para que el
+ * núcleo no dependa de ninguna librería de interfaz: cada app (web o móvil)
+ * decide cómo pintar cada clave.
+ */
+export type IconoPoi = "iglesia" | "camara" | "comida" | "cafe" | "lugar";
+
+export type Poi = { n: string; i: IconoPoi };
 
 export type Stage = {
   id: number;

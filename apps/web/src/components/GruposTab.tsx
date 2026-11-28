@@ -3,27 +3,18 @@
 import { Bike, Calendar, Footprints, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import { Chip, ModoIcon } from "@/components/ui";
-import { RITMO_LABEL, RITMOS, formatFecha, rutaPorId } from "@/lib/data";
+import {
+  NUEVO_GRUPO_VACIO,
+  PLAZAS_MAX,
+  PLAZAS_MIN,
+  RITMO_LABEL,
+  RITMOS,
+  formatFecha,
+  grupoValido,
+  rutaPorId,
+} from "@compostela/core";
 import { AVATARES, C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { Grupo, Modo, PerfilUsuario, Ritmo } from "@/lib/types";
-
-type NuevoGrupo = {
-  nombre: string;
-  descripcion: string;
-  modo: Modo;
-  ritmo: Ritmo;
-  plazas: number;
-  fecha: string;
-};
-
-const NUEVO_VACIO: NuevoGrupo = {
-  nombre: "",
-  descripcion: "",
-  modo: "pie",
-  ritmo: "moderado",
-  plazas: 4,
-  fecha: "",
-};
+import type { Grupo, NuevoGrupo, PerfilUsuario } from "@compostela/core";
 
 const inputStyle = {
   background: C.cardSoft,
@@ -36,14 +27,14 @@ const inputStyle = {
 export function GruposTab({ profile }: { profile: PerfilUsuario }) {
   const [misGrupos, setMisGrupos] = useState<Grupo[]>([]);
   const [creando, setCreando] = useState(false);
-  const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_VACIO);
+  const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_GRUPO_VACIO);
 
   function crear() {
-    if (!nuevo.nombre.trim()) return;
+    if (!grupoValido(nuevo)) return;
     const grupo: Grupo = {
       id: Date.now(),
-      nombre: nuevo.nombre,
-      descripcion: nuevo.descripcion,
+      nombre: nuevo.nombre.trim(),
+      descripcion: nuevo.descripcion.trim(),
       modo: nuevo.modo,
       ritmo: nuevo.ritmo,
       fecha: nuevo.fecha,
@@ -55,7 +46,7 @@ export function GruposTab({ profile }: { profile: PerfilUsuario }) {
       miembros: [AVATARES[0]],
     };
     setMisGrupos((g) => [grupo, ...g]);
-    setNuevo(NUEVO_VACIO);
+    setNuevo(NUEVO_GRUPO_VACIO);
     setCreando(false);
   }
 
@@ -149,8 +140,8 @@ export function GruposTab({ profile }: { profile: PerfilUsuario }) {
               </span>
               <input
                 type="number"
-                min={2}
-                max={10}
+                min={PLAZAS_MIN}
+                max={PLAZAS_MAX}
                 value={nuevo.plazas}
                 onChange={(e) => setNuevo((n) => ({ ...n, plazas: Number(e.target.value) }))}
                 className="w-16 px-3 py-3 rounded-xl outline-none text-center"
