@@ -156,9 +156,24 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await expect(a.getByText(`${nombreB}, 30`)).toBeVisible();
   await a.getByRole("button", { name: "Cerrar", exact: true }).click();
 
-  // Quien ya has decidido no se repite: a Bruno no le queda nadie más.
+  // Chat entre conexiones: Alba escribe, Bruno lo ve como nuevo y lo lee.
+  const mensaje = "¡Hola! ¿Salimos juntos desde Ferrol?";
+  await a.getByLabel("1 conexión").click();
+  await a.getByRole("button", { name: /^Escribir/ }).click();
+  await a.getByLabel("Mensaje").fill(mensaje);
+  await a.getByRole("button", { name: "Enviar" }).click();
+  await expect(a.getByText(mensaje)).toBeVisible();
+
   await b.reload();
   await b.locator('a[role="tab"][href="/descubre"]').click();
+  await b.getByLabel("1 conexión").click({ timeout: 20_000 });
+  await b.getByRole("button", { name: /Escribir \(1 nuevo\)/ }).click();
+  await expect(b.getByText(mensaje)).toBeVisible();
+  // Alba ve que lo ha leído (la conversación se refresca sola).
+  await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });
+
+  // Quien ya has decidido no se repite: a Bruno no le queda nadie más.
+  await b.goto("/descubre");
   await expect(b.getByText(/No hay más peregrinos de tu ruta/)).toBeVisible({ timeout: 20_000 });
   await a.close();
   await b.close();

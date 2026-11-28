@@ -1,0 +1,70 @@
+import { MAX_DETALLE_DENUNCIA, MAX_MENSAJE, type MotivoDenuncia } from "@compostela/core";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Chat 1 a 1. Toda la seguridad (solo conexiones vigentes, bloqueos, límites
+ * anti-spam) está en las funciones de la base de datos.
+ */
+
+export type Mensaje = {
+  id: number;
+  mio: boolean;
+  texto: string;
+  creado_en: string;
+  leido: boolean;
+};
+
+export class ErrorChat extends Error {}
+
+
+const ERRORES: Record<string, string> = {
+  "42501": "Ya no podéis escribiros.",
+  "23514": "El mensaje tiene que tener entre 1 y 1000 caracteres.",
+  P0001: "Vas muy rápido. Espera un poco antes de seguir escribiendo.",
+};
+
+function fallo(codigo: string | undefined, porDefecto: string): never {
+  throw new ErrorChat((codigo && ERRORES[codigo]) || porDefecto);
+}
+
+/** Últimos mensajes, del más nuevo al más antiguo. No los marca como leídos. */
+export async function leerConversacion(sb: SupabaseClient, con: string): Promise<Mensaje[]> {
+  const { data, error } = await sb.rpc("conversacion", { p_con: con, p_limite: 50 });
+  if (error) fallo(error.code, "No se ha podido cargar la conversación.");
+  return (data ?? []) as Mensaje[];
+}
+
+/** Marca como leídos los recibidos hasta `hasta` (solo con la pantalla visible). */
+export async function marcarLeidos(sb: SupabaseClient, con: string, hasta: number) {
+  await sb.rpc("marcar_leidos", { p_con: con, p_hasta: hasta });
+}
+
+/** Nombre de la conexión, servido por la base de datos (nunca por la URL). */
+export async function nombreConexion(sb: SupabaseClient, con: string): Promise<string | null> {
+  const { data } = await sb.rpc("nombre_conexion", { p_con: con });
+  return typeof data === "string" ? data : null;
+}
+
+export async function enviarMensaje(sb: SupabaseClient, a: string, texto: string) {
+  const { error } = await sb.rpc("enviar_mensaje", { p_a: a, p_texto: texto.slice(0, MAX_MENSAJE) });
+  if (error) fallo(error.code, "No se ha podido enviar. Comprueba tu conexión.");
+}
+
+/** Mensajes sin leer por persona. */
+export async function sinLeer(sb: SupabaseClient): Promise<Record<string, number>> {
+  const { data, error } = await sb.rpc("sin_leer");
+  if (error) return {};
+  return Object.fromEntries(((data ?? []) as { de_id: string; cuantos: number }[]).map((f) => [f.de_id, Number(f.cuantos)]));
+}
+
+export async function denunciarMensaje(sb: SupabaseClient, id: number, motivo: MotivoDenuncia, detalle: string) {
+  const { error } = await sb.rpc("denunciar_mensaje", {
+    p_mensaje: id,
+    p_motivo: motivo,
+    p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
+  });
+  if (error) {
+    if (error.code === "23505") throw new ErrorChat("Ya habías denunciado a esta persona. Lo estamos revisando.");
+    fallo(error.code, "No se ha podido enviar la denuncia.");
+  }
+}
