@@ -13,9 +13,9 @@ const NORMAS: { titulo: string; texto: string }[] = [
       "Compostela Match es para adultos. Si crees que alguien es menor de edad, denúncialo con el motivo «posible menor»: su perfil se oculta al momento hasta que lo revisemos.",
   },
   {
-    titulo: "Compañía, no citas",
+    titulo: "Respeto y consentimiento",
     texto:
-      "Esto es para encontrar con quién caminar. Nada de mensajes sexuales, insinuaciones no deseadas ni insistir cuando alguien no responde.",
+      "Nada de mensajes sexuales ni insinuaciones que la otra persona no quiera. Si alguien no responde o dice que no, no insistas.",
   },
   {
     titulo: "Sé tú",

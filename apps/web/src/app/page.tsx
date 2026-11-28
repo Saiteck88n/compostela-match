@@ -121,7 +121,7 @@ export default function Portada() {
         <div className="max-w-5xl mx-auto px-6 py-14 grid gap-8 md:grid-cols-[1fr_1.3fr]">
           <div>
             <ShieldCheck size={30} color={C.sky} aria-hidden />
-            <h2 style={{ ...fontDisplay, fontSize: 28, marginTop: 10 }}>Compañía, no citas. Y con cuidado.</h2>
+            <h2 style={{ ...fontDisplay, fontSize: 28, marginTop: 10 }}>Camina acompañado, con tranquilidad</h2>
             <p style={{ fontSize: 15, color: C.textDim, lineHeight: 1.55, marginTop: 10 }}>
               La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.
             </p>
