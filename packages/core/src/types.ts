@@ -122,17 +122,6 @@ export type Stage = {
   orden: number;
 };
 
-export type RecoCategoria = "alojamiento" | "restaurantes" | "ocio";
-
-export type Reco = {
-  nombre: string;
-  tipo: string;
-  precio: string;
-  rating: number;
-};
-
-export type Recomendaciones = Record<RecoCategoria, Reco[]>;
-
 export type Persona = {
   id: number;
   nombre: string;

@@ -86,13 +86,29 @@ export async function guardarPerfilRemoto(
     fotoPath = rutaFotoPerfil(uid);
   }
 
-  const { data, error } = await sb
+  // Nada de upsert: la base de datos no deja actualizar la columna `id` (ni
+  // siquiera con su mismo valor), así que primero intentamos actualizar y, si
+  // aún no hay perfil, lo creamos.
+  const fila = perfilAFila(p, fotoPath);
+  const actualizado = await sb
     .from("perfiles")
-    .upsert({ id: uid, ...perfilAFila(p, fotoPath) })
+    .update(fila)
+    .eq("id", uid)
     .select("*")
-    .single<PerfilFila>();
-  if (error) throw new ErrorPerfil(mensajeErrorPerfil(error.code));
-  return filaAPerfil(data, await urlFoto(sb, data.foto_path));
+    .maybeSingle<PerfilFila>();
+  if (actualizado.error) throw new ErrorPerfil(mensajeErrorPerfil(actualizado.error.code));
+
+  let guardada = actualizado.data;
+  if (!guardada) {
+    const creado = await sb
+      .from("perfiles")
+      .insert({ id: uid, ...fila })
+      .select("*")
+      .single<PerfilFila>();
+    if (creado.error) throw new ErrorPerfil(mensajeErrorPerfil(creado.error.code));
+    guardada = creado.data;
+  }
+  return filaAPerfil(guardada, await urlFoto(sb, guardada.foto_path));
 }
 
 /** Retira el consentimiento sensible: la base de datos borra el dato. */

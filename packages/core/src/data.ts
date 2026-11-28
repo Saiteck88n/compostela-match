@@ -3,7 +3,6 @@ import type {
   Grupo,
   PerfilCompatible,
   Persona,
-  Recomendaciones,
   Ritmo,
   Ruta,
   Stage,
@@ -141,122 +140,6 @@ export const STAGES: Stage[] = [
   { id: 7, rutaId: "frances", orden: 7, from: "Sarria", to: "Portomarín", km: 22, terrain: "Galicia verde", pois: [{ n: "Iglesia de San Juan", i: "iglesia" }, { n: "Mirador del embalse", i: "camara" }] },
   { id: 8, rutaId: "frances", orden: 8, from: "Arzúa", to: "Santiago de Compostela", km: 39, terrain: "Llegada", pois: [{ n: "Catedral, Obradoiro", i: "lugar" }, { n: "Queso de Arzúa", i: "comida" }] },
 ];
-
-/** Recomendaciones ilustrativas por localidad de fin de etapa. */
-export const RECOMENDACIONES: Record<number, Recomendaciones> = {
-  1: {
-    alojamiento: [
-      { nombre: "Albergue Municipal Roncesvalles", tipo: "Albergue", precio: "€", rating: 4.3 },
-      { nombre: "Hotel Roncesvalles", tipo: "Hotel", precio: "€€€", rating: 4.6 },
-    ],
-    restaurantes: [
-      { nombre: "Casa Sabina", tipo: "Cocina navarra", precio: "€€", rating: 4.4 },
-      { nombre: "La Posada", tipo: "Menú del peregrino", precio: "€", rating: 4.1 },
-    ],
-    ocio: [
-      { nombre: "Colegiata de Roncesvalles", tipo: "Visita nocturna", precio: "€", rating: 4.7 },
-      { nombre: "Bosque de Irati (excursión)", tipo: "Naturaleza", precio: "€", rating: 4.8 },
-    ],
-  },
-  2: {
-    alojamiento: [
-      { nombre: "Albergue Los Romeros", tipo: "Albergue", precio: "€", rating: 4.2 },
-      { nombre: "Hostal El Cerco", tipo: "Hostal", precio: "€€", rating: 4.3 },
-    ],
-    restaurantes: [
-      { nombre: "Bar Jacobeo", tipo: "Tapas", precio: "€", rating: 4.0 },
-      { nombre: "Mesón del Peregrino", tipo: "Cocina navarra", precio: "€€", rating: 4.5 },
-    ],
-    ocio: [
-      { nombre: "Iglesia del Crucifijo", tipo: "Patrimonio", precio: "€", rating: 4.3 },
-      { nombre: "Puente románico", tipo: "Mirador", precio: "€", rating: 4.6 },
-    ],
-  },
-  3: {
-    alojamiento: [
-      { nombre: "Albergue Puerta de Nájera", tipo: "Albergue", precio: "€", rating: 4.1 },
-      { nombre: "Hotel Duques de Nájera", tipo: "Hotel", precio: "€€€", rating: 4.5 },
-    ],
-    restaurantes: [
-      { nombre: "Bodega Familiar Nájera", tipo: "Vinos + tapas", precio: "€€", rating: 4.6 },
-      { nombre: "Asador Las Peñas", tipo: "Cocina riojana", precio: "€€", rating: 4.4 },
-    ],
-    ocio: [
-      { nombre: "Monasterio Santa María la Real", tipo: "Cultura", precio: "€", rating: 4.7 },
-      { nombre: "Cata de vinos de bodega local", tipo: "Enoturismo", precio: "€€", rating: 4.8 },
-    ],
-  },
-  4: {
-    alojamiento: [
-      { nombre: "Albergue De Sol a Sol", tipo: "Albergue", precio: "€", rating: 4.0 },
-      { nombre: "Hostal Meseta", tipo: "Hostal", precio: "€€", rating: 4.2 },
-    ],
-    restaurantes: [
-      { nombre: "Café-Bar Manolo", tipo: "Menú del día", precio: "€", rating: 4.1 },
-      { nombre: "El Rincón de la Meseta", tipo: "Cocina castellana", precio: "€€", rating: 4.3 },
-    ],
-    ocio: [
-      { nombre: "Iglesia de San Román", tipo: "Patrimonio", precio: "€", rating: 4.2 },
-      { nombre: "Terraza mirador al atardecer", tipo: "Ocio tranquilo", precio: "€", rating: 4.5 },
-    ],
-  },
-  5: {
-    alojamiento: [
-      { nombre: "Albergue San Javier", tipo: "Albergue", precio: "€", rating: 4.2 },
-      { nombre: "Hotel Astur Plaza", tipo: "Hotel", precio: "€€€", rating: 4.6 },
-    ],
-    restaurantes: [
-      { nombre: "Restaurante Las Termas", tipo: "Cocina maragata", precio: "€€", rating: 4.5 },
-      { nombre: "Sidrería El Rincón", tipo: "Sidrería", precio: "€€", rating: 4.3 },
-    ],
-    ocio: [
-      { nombre: "Palacio de Gaudí", tipo: "Cultura", precio: "€€", rating: 4.8 },
-      { nombre: "Museo del Chocolate", tipo: "Curiosidad local", precio: "€", rating: 4.4 },
-    ],
-  },
-  6: {
-    alojamiento: [
-      { nombre: "Albergue del Bierzo", tipo: "Albergue", precio: "€", rating: 4.1 },
-      { nombre: "Hostal Puerta del Perdón", tipo: "Hostal", precio: "€€", rating: 4.4 },
-    ],
-    restaurantes: [
-      { nombre: "Bodega y Tapería Bierzo", tipo: "Vinos + tapas", precio: "€€", rating: 4.6 },
-      { nombre: "Restaurante La Charola", tipo: "Cocina del Bierzo", precio: "€€", rating: 4.5 },
-    ],
-    ocio: [
-      { nombre: "Iglesia de Santiago (Puerta del Perdón)", tipo: "Patrimonio", precio: "€", rating: 4.7 },
-      { nombre: "Ruta de bodegas del Bierzo", tipo: "Enoturismo", precio: "€€", rating: 4.7 },
-    ],
-  },
-  7: {
-    alojamiento: [
-      { nombre: "Albergue Ferramenteiro", tipo: "Albergue", precio: "€", rating: 4.3 },
-      { nombre: "Hotel Villajardín", tipo: "Hotel", precio: "€€€", rating: 4.6 },
-    ],
-    restaurantes: [
-      { nombre: "Pulpería A Solaina", tipo: "Cocina gallega", precio: "€€", rating: 4.7 },
-      { nombre: "O Mirador", tipo: "Cocina gallega", precio: "€€", rating: 4.5 },
-    ],
-    ocio: [
-      { nombre: "Mirador del embalse de Belesar", tipo: "Naturaleza", precio: "€", rating: 4.8 },
-      { nombre: "Iglesia de San Juan", tipo: "Patrimonio", precio: "€", rating: 4.3 },
-    ],
-  },
-  8: {
-    alojamiento: [
-      { nombre: "Albergue Seminario Menor", tipo: "Albergue", precio: "€", rating: 4.4 },
-      { nombre: "Hotel Compostela", tipo: "Hotel", precio: "€€€", rating: 4.7 },
-    ],
-    restaurantes: [
-      { nombre: "Mercado de Abastos", tipo: "Tapas y marisco", precio: "€€", rating: 4.7 },
-      { nombre: "Restaurante Obradoiro", tipo: "Cocina gallega", precio: "€€€", rating: 4.6 },
-    ],
-    ocio: [
-      { nombre: "Catedral y Praza do Obradoiro", tipo: "Imprescindible", precio: "€", rating: 4.9 },
-      { nombre: "Casco histórico de noche", tipo: "Paseo nocturno", precio: "€", rating: 4.8 },
-    ],
-  },
-};
 
 export const PERSONAS: Persona[] = [
   { id: 1, nombre: "Elena", edad: 29, modo: "pie", ritmo: "moderado", rutaId: "frances", etapa: 3, bio: "Prefiero parar en cada bodega del camino.", color: AVATARES[1] },

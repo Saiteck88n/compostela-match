@@ -3,30 +3,32 @@
 import {
   Bed,
   ChevronDown,
+  ExternalLink,
+  Hotel,
+  MapPin,
   Route,
-  Star,
   Utensils,
-  Wine,
   type LucideIcon,
 } from "lucide-react";
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { ICONO_POI } from "@/components/ui";
 import {
-  RECOMENDACIONES,
   RITMO_KMDIA,
   RUTAS,
   diasEstimados,
+  enlacesLocalidad,
   etapasDeRuta,
   rutaPorId,
 } from "@compostela/core";
-import { ICONO_POI } from "@/components/ui";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
-import type { PerfilUsuario, Reco, RecoCategoria } from "@compostela/core";
+import type { PerfilUsuario, TipoEnlace } from "@compostela/core";
 
-const CATS: { k: RecoCategoria; l: string; i: LucideIcon }[] = [
-  { k: "alojamiento", l: "Dormir", i: Bed },
-  { k: "restaurantes", l: "Comer", i: Utensils },
-  { k: "ocio", l: "Ocio", i: Wine },
-];
+const ICONO_ENLACE: Record<TipoEnlace, LucideIcon> = {
+  albergues: Bed,
+  alojamiento: Hotel,
+  comer: Utensils,
+  mapa: MapPin,
+};
 
 const selectStyle = {
   background: C.card,
@@ -55,100 +57,40 @@ function Dato({ children }: { children: string }) {
   );
 }
 
-function RecoItem({
-  nombre,
-  tipo,
-  precio,
-  rating,
-  icon: Icon,
-}: Reco & { icon: LucideIcon }) {
+/**
+ * Dónde dormir y comer: enlaces a búsquedas de Google Maps y Booking. Allí se
+ * ven precios y reseñas reales; aquí no mostramos ninguna valoración.
+ */
+function DormirYComer({ localidad }: { localidad: string }) {
   return (
-    <div
-      className="flex items-center gap-3 py-2.5"
-      style={{ borderBottom: `1px solid ${C.line}` }}
-    >
-      <span
-        className="flex items-center justify-center rounded-xl shrink-0"
-        style={{ width: 36, height: 36, background: C.cardSoft }}
-      >
-        <Icon size={16} color={C.textDim} />
-      </span>
-      <div className="flex-1 min-w-0">
-        <p style={{ ...fontBody, fontSize: 13.5, fontWeight: 800, color: C.text }}>
-          {nombre}
-        </p>
-        <p style={{ ...fontBody, fontSize: 11.5, color: C.textDim }}>{tipo}</p>
-      </div>
-      <div className="flex flex-col items-end gap-1 shrink-0">
-        <span style={{ ...fontBody, fontSize: 11, fontWeight: 800, color: C.goldDark }}>
-          {precio}
-        </span>
-        <span className="flex items-center gap-1">
-          <Star size={11} color={C.gold} fill={C.gold} />
-          <span style={{ ...fontBody, fontSize: 11, color: C.textDim, fontWeight: 700 }}>
-            {rating}
-          </span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function StageRecomendaciones({ stageId }: { stageId: number }) {
-  const [cat, setCat] = useState<RecoCategoria>("alojamiento");
-  const data = RECOMENDACIONES[stageId];
-  if (!data) return null;
-
-  const iconoDe: Record<RecoCategoria, LucideIcon> = {
-    alojamiento: Bed,
-    restaurantes: Utensils,
-    ocio: Wine,
-  };
-
-  return (
-    <div className="mt-3 pt-3" style={{ borderTop: `1px dashed ${C.line}` }}>
-      <div className="flex gap-2 mb-2">
-        {CATS.map((c) => {
-          const Icon = c.i;
-          const active = cat === c.k;
-          return (
-            <button
-              key={c.k}
-              onClick={() => setCat(c.k)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-              style={{
-                background: active ? C.gold : C.cardSoft,
-                ...fontBody,
-                fontSize: 12,
-                fontWeight: 800,
-                color: active ? C.onGold : C.textDim,
-              }}
-            >
-              <Icon size={13} /> {c.l}
-            </button>
-          );
-        })}
-      </div>
-      <div>
-        {data[cat].map((item, idx) => (
-          <RecoItem key={idx} {...item} icon={iconoDe[cat]} />
-        ))}
-      </div>
-      {/*
-        AVISO IMPORTANTE: los precios y valoraciones de data.ts son inventados y
-        están atribuidos a negocios reales. Este aviso debe seguir visible hasta
-        que las valoraciones vengan de Google Places en vivo (fase 3).
-      */}
-      <p
-        style={{
-          ...fontBody,
-          fontSize: 11,
-          color: C.textDim,
-          marginTop: 10,
-          fontStyle: "italic",
-        }}
-      >
-        Datos de ejemplo. Las valoraciones y precios todavía no son reales.
+    <div className="mt-3 pt-3 space-y-2" style={{ borderTop: `1px dashed ${C.line}` }}>
+      {enlacesLocalidad(localidad).map((e) => {
+        const Icon = ICONO_ENLACE[e.tipo];
+        return (
+          <a
+            key={e.tipo}
+            href={e.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${e.etiqueta} en ${localidad}, abre ${e.destino}`}
+            className="flex items-center gap-3 p-2.5 rounded-xl"
+            style={{ background: C.cardSoft }}
+          >
+            <Icon size={16} color={C.sky} />
+            <span className="flex-1 min-w-0">
+              <span className="block" style={{ ...fontBody, fontSize: 13.5, fontWeight: 800, color: C.text }}>
+                {e.etiqueta}
+              </span>
+              <span className="block" style={{ ...fontBody, fontSize: 11.5, color: C.textDim }}>
+                {e.destino}
+              </span>
+            </span>
+            <ExternalLink size={14} color={C.textDim} />
+          </a>
+        );
+      })}
+      <p style={{ ...fontBody, fontSize: 11, color: C.textDim }}>
+        Se abre en otra pestaña. Precios, disponibilidad y reseñas los da cada web.
       </p>
     </div>
   );
@@ -322,7 +264,7 @@ export function RutaTab({
                 />
               </button>
 
-                  {open && <StageRecomendaciones stageId={s.id} />}
+                  {open && <DormirYComer localidad={s.to} />}
                 </div>
               );
             })}

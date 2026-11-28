@@ -9,3 +9,4 @@ export * from "./catalogos";
 export * from "./data";
 export * from "./validacion";
 export * from "./perfil-db";
+export * from "./enlaces";

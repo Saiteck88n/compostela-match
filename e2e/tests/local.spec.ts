@@ -50,7 +50,10 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await irA(page, "ruta");
   await expect(page.getByText("Etapas destacadas")).toBeVisible();
   await page.getByRole("button", { name: /Dónde dormir y comer en Roncesvalles/ }).click();
-  await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
+  // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.
+  await expect(page.getByRole("link", { name: /Albergues en Roncesvalles, abre Google Maps/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Hoteles y hostales en Roncesvalles, abre Booking/ })).toBeVisible();
+  await expect(page.getByText(/Datos de ejemplo|valoraciones y precios/)).toHaveCount(0);
 
   // Descubre: conectar suma una conexión y pasa a la siguiente tarjeta.
   await irA(page, "descubre");
