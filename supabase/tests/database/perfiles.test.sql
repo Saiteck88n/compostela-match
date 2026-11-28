@@ -49,6 +49,9 @@ select lives_ok($$
           '00000000-0000-0000-0000-00000000000a/perfil.jpg')
 $$, 'Ana crea su perfil');
 
+insert into consentimientos (usuario_id, tipo, version, aceptado)
+values ('00000000-0000-0000-0000-00000000000a', 'terminos', '1', true);
+
 select is((select creado_en::date from perfiles where id = '00000000-0000-0000-0000-00000000000a'), current_date,
   'la fecha de alta la pone la base de datos');
 

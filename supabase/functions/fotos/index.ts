@@ -22,6 +22,30 @@ const cabeceras = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+/**
+ * Claves del proyecto. Supabase las expone con nombres distintos según la
+ * versión: las clásicas (SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY) o las
+ * nuevas en JSON (SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS).
+ */
+function clave(clasica: string, nueva: string): string | undefined {
+  const directa = Deno.env.get(clasica);
+  if (directa) return directa;
+  const json = Deno.env.get(nueva);
+  if (!json) return undefined;
+  try {
+    const mapa = JSON.parse(json) as Record<string, string>;
+    return mapa.default ?? Object.values(mapa)[0];
+  } catch {
+    return undefined;
+  }
+}
+
+/** Registro sin datos personales: solo qué paso falló. */
+function registrar(paso: string, detalle?: unknown) {
+  const codigo = (detalle as { code?: string; status?: number } | undefined) ?? {};
+  console.error(JSON.stringify({ funcion: "fotos", paso, codigo: codigo.code ?? codigo.status ?? null }));
+}
+
 const responder = (cuerpo: unknown, estado = 200) =>
   new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
 
@@ -47,25 +71,38 @@ Deno.serve(async (req) => {
   if (ids.length === 0) return responder({ fotos: {} });
   ids = [...new Set(ids)];
 
-  const url = Deno.env.get("SUPABASE_URL")!;
+  const url = Deno.env.get("SUPABASE_URL");
+  const publica = clave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
+  const secreta = clave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  if (!url || !publica || !secreta) {
+    registrar("configuracion");
+    return responder({ error: "Servicio no disponible" }, 503);
+  }
+
   // Cliente con la sesión de quien llama: la RLS y fotos_visibles deciden.
-  const comoUsuario = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const comoUsuario = createClient(url, publica, {
     global: { headers: { Authorization: autorizacion } },
     auth: { persistSession: false },
   });
   const { data: visibles, error } = await comoUsuario.rpc("fotos_visibles", { p_ids: ids });
-  if (error) return responder({ error: "No autorizado" }, 403);
+  if (error) {
+    registrar("fotos_visibles", error);
+    return responder({ error: "No autorizado" }, 403);
+  }
   if (!visibles?.length) return responder({ fotos: {} });
 
   // Solo ahora, y solo para lo permitido, se firma con la clave de servicio.
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const admin = createClient(url, secreta, {
     auth: { persistSession: false },
   });
   const filas = visibles as { id: string; foto_path: string }[];
   const { data: firmadas, error: errorFirma } = await admin.storage
     .from("fotos")
     .createSignedUrls(filas.map((f) => f.foto_path), VIDA_URL);
-  if (errorFirma || !firmadas) return responder({ error: "No se han podido preparar las fotos" }, 500);
+  if (errorFirma || !firmadas) {
+    registrar("firmar", errorFirma);
+    return responder({ error: "No se han podido preparar las fotos" }, 500);
+  }
 
   const fotos: Record<string, string> = {};
   filas.forEach((f, i) => {
