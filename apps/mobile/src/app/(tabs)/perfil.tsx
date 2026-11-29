@@ -17,6 +17,7 @@ import {
   rutaPorId,
 } from "@compostela/core";
 import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
@@ -26,6 +27,7 @@ import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/comp
 import { F, t } from "@/lib/estilo";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { soyModerador } from "@/lib/moderacion-remoto";
 import { exportarDatos } from "@/lib/perfil-remoto";
 import { supabase } from "@/lib/supabase";
 
@@ -34,6 +36,18 @@ export default function PerfilTab() {
     usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
+  // Solo para moderadores (el servidor responde sobre ti, nunca sobre otros).
+  const [modera, setModera] = useState(false);
+  useEffect(() => {
+    if (!supabase || !sesion) return;
+    let vivo = true;
+    soyModerador(supabase)
+      .then((m) => vivo && setModera(m))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [sesion]);
 
   function rehacer() {
     confirmar({
@@ -254,6 +268,11 @@ export default function PerfilTab() {
                 </Boton>
               )}
               <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
+              {modera && (
+                <Boton variante="oscuro" onPress={() => router.push("/moderacion")}>
+                  Moderación
+                </Boton>
+              )}
               <Boton variante="suave" onPress={descargarDatos}>
                 Descargar mis datos
               </Boton>

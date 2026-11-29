@@ -1,0 +1,149 @@
+import { C, MOTIVOS_DENUNCIA } from "@compostela/core";
+import { router } from "expo-router";
+import { ChevronLeft, RefreshCw, ShieldAlert } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Boton, Etiqueta, Fila, s } from "@/components/ui";
+import { avisar, confirmar } from "@/lib/dialogos";
+import { F, t } from "@/lib/estilo";
+import {
+  ErrorModeracion,
+  denunciasPendientes,
+  moderar,
+  type DenunciaPendiente,
+} from "@/lib/moderacion-remoto";
+import { supabase } from "@/lib/supabase";
+
+const etiquetaMotivo = (k: string) => MOTIVOS_DENUNCIA.find((m) => m.k === k)?.l ?? k;
+
+/** Cola de moderación: solo la ven quienes son moderadores (lo decide el servidor). */
+export default function Moderacion() {
+  const sb = supabase!;
+  const [cola, setCola] = useState<DenunciaPendiente[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [recarga, setRecarga] = useState(0);
+
+  useEffect(() => {
+    let vivo = true;
+    denunciasPendientes(sb)
+      .then((c) => {
+        if (!vivo) return;
+        setCola(c);
+        setError("");
+      })
+      .catch((e) => vivo && setError(e instanceof ErrorModeracion ? e.message : "Algo ha fallado."))
+      .finally(() => vivo && setCargando(false));
+    return () => {
+      vivo = false;
+    };
+  }, [sb, recarga]);
+
+  function recargar() {
+    setCargando(true);
+    setRecarga((n) => n + 1);
+  }
+
+  function decidir(d: DenunciaPendiente, estado: "confirmada" | "descartada", suspender: boolean) {
+    const nombre = d.usuario ?? "esta cuenta";
+    let titulo = "Confirmar la denuncia";
+    let texto = "Queda registrada como confirmada, sin ocultar el perfil.";
+    let boton = "Confirmar";
+    if (estado === "descartada") {
+      titulo = "Descartar la denuncia";
+      texto = "Si no le quedan más denuncias, su perfil vuelve a verse.";
+      boton = "Descartar";
+    } else if (suspender) {
+      titulo = `Ocultar a ${nombre}`;
+      texto = "Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.";
+      boton = "Ocultar";
+    }
+    confirmar({
+      titulo,
+      texto,
+      boton,
+      alAceptar: async () => {
+        setOcupado(true);
+        try {
+          await moderar(sb, d.id, estado, suspender);
+          setCola((c) => c.filter((x) => x.id !== d.id));
+        } catch (e) {
+          avisar("No se ha guardado", e instanceof ErrorModeracion ? e.message : "Inténtalo de nuevo.");
+        } finally {
+          setOcupado(false);
+        }
+      },
+    });
+  }
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10}>
+          <ChevronLeft color={C.text} />
+        </Pressable>
+        <Text style={[t.titulo, { flex: 1 }]}>Moderación</Text>
+        <Pressable onPress={recargar} accessibilityRole="button" accessibilityLabel="Recargar" hitSlop={10}>
+          <RefreshCw size={18} color={C.sky} />
+        </Pressable>
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}>
+        {cargando ? (
+          <ActivityIndicator color={C.sky} style={{ marginTop: 32 }} />
+        ) : error ? (
+          <Text style={[t.ayuda, { color: C.coral }]}>{error}</Text>
+        ) : cola.length === 0 ? (
+          <View style={[s.tarjeta, { alignItems: "center", gap: 8 }]}>
+            <ShieldAlert color={C.sky} />
+            <Text style={t.cuerpo}>No hay denuncias pendientes.</Text>
+          </View>
+        ) : (
+          cola.map((d) => {
+            const menor = d.motivo === "menor";
+            return (
+              <View key={d.id} style={[s.tarjeta, { gap: 8, borderColor: menor ? C.coral : C.line }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>
+                    {d.usuario ?? "Cuenta borrada"}
+                  </Text>
+                  <Etiqueta fondo={menor ? C.coralSoft : C.goldSoft} color={menor ? C.coral : C.goldDark}>
+                    {etiquetaMotivo(d.motivo)}
+                  </Etiqueta>
+                </View>
+                <Text style={t.dim}>
+                  {new Date(d.creado_en).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                  {d.total_abiertas > 1 ? ` · ${d.total_abiertas} denuncias abiertas contra esta cuenta` : ""}
+                </Text>
+                {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
+                {d.texto_denunciado ? (
+                  <View style={{ backgroundColor: C.cardSoft, borderRadius: 10, padding: 10, gap: 4 }}>
+                    <Text style={t.etiqueta}>MENSAJE DENUNCIADO</Text>
+                    <Text style={t.cuerpo}>{d.texto_denunciado}</Text>
+                    {d.pruebas.map((p, i) => (
+                      <Text key={i} style={[t.cuerpo, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 4 }]}>
+                        {p}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+                <Fila style={{ marginTop: 4 }}>
+                  <Boton variante="oscuro" disabled={ocupado || !d.denunciado_id} onPress={() => decidir(d, "confirmada", true)}>
+                    Ocultar perfil
+                  </Boton>
+                  <Boton variante="suave" disabled={ocupado} onPress={() => decidir(d, "confirmada", false)}>
+                    Confirmar
+                  </Boton>
+                  <Boton variante="texto" disabled={ocupado} onPress={() => decidir(d, "descartada", false)}>
+                    Descartar
+                  </Boton>
+                </Fila>
+              </View>
+            );
+          })
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
