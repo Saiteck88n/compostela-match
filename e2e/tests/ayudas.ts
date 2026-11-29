@@ -81,7 +81,7 @@ export async function completarBienvenida(
 }
 
 /** Pulsa una pestaña de la barra de navegación inferior. */
-export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "grupos" | "guia") {
+export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "chats" | "grupos" | "guia") {
   // El perfil no está en la barra: se abre con el avatar de la cabecera.
   if (pestana === "perfil") {
     await page.getByRole("button", { name: "Tu perfil" }).filter({ visible: true }).first().click();

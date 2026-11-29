@@ -168,15 +168,14 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await a.getByRole("button", { name: "Seguir descubriendo" }).click();
   await expect(a.getByLabel("1 conexión")).toBeVisible();
 
-  // Entre conexiones sí se ve la edad exacta.
+  // El contador lleva a Chats, donde entre conexiones sí se ve la edad exacta.
   await a.getByLabel("1 conexión").click();
-  await expect(a.getByText(`${nombreB}, 30`)).toBeVisible();
-  await a.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(a).toHaveURL(/\/chats$/);
+  await expect(a.getByText(`${nombreB}, 30`)).toBeVisible({ timeout: 20_000 });
 
   // Chat entre conexiones: Alba escribe, Bruno lo ve como nuevo y lo lee.
   const mensaje = "¡Hola! ¿Salimos juntos desde Ferrol?";
-  await a.getByLabel("1 conexión").click();
-  await a.getByRole("button", { name: /^Escribir/ }).click();
+  await a.getByRole("button", { name: `Abrir chat con ${nombreB}` }).click();
   // Con el chat vacío se proponen ideas para empezar; una idea rellena el mensaje.
   await a.getByRole("button", { name: /¿Es tu primer Camino\?/ }).click();
   await expect(a.getByLabel("Mensaje")).toHaveValue(/primer Camino/);
@@ -185,9 +184,8 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await expect(a.getByText(mensaje)).toBeVisible();
 
   await b.reload();
-  await irA(b, "descubre");
-  await b.getByLabel("1 conexión").click({ timeout: 20_000 });
-  await b.getByRole("button", { name: /Escribir \(1 nuevo\)/ }).click();
+  await irA(b, "chats");
+  await b.getByRole("button", { name: `Abrir chat con ${nombreA}, 1 mensaje nuevo` }).click({ timeout: 20_000 });
   await expect(b.getByText(mensaje)).toBeVisible();
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });

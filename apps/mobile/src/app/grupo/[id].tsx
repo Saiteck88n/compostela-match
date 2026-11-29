@@ -2,6 +2,7 @@ import {
   C,
   MAX_MENSAJE,
   type MensajeGrupo,
+  type MiGrupo,
   type MotivoDenuncia,
   tr,
   localeApp,
@@ -12,6 +13,7 @@ import { useEffect, useState } from "react";
 import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
+import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
 import { Campo } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -23,6 +25,7 @@ import {
   marcarLeidosGrupo,
   misGrupos,
 } from "@/lib/grupos-remoto";
+import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
 /** Cada cuánto se buscan mensajes nuevos con el chat abierto. */
@@ -42,7 +45,10 @@ function ChatGrupoServidor() {
   const { id: idTexto } = useLocalSearchParams<{ id: string }>();
   const id = Number(idTexto);
   const sb = supabase!;
-  const [nombre, setNombre] = useState("");
+  const [grupo, setGrupo] = useState<MiGrupo | null>(null);
+  const nombre = grupo?.nombre ?? "";
+  const { sesion } = usePerfil();
+  const [recargaGrupo, setRecargaGrupo] = useState(0);
   const [mensajes, setMensajes] = useState<MensajeGrupo[]>([]);
   const [texto, setTexto] = useState("");
   const [error, setError] = useState("");
@@ -50,16 +56,16 @@ function ChatGrupoServidor() {
   const [aDenunciar, setADenunciar] = useState<MensajeGrupo | null>(null);
   const [recarga, setRecarga] = useState(0);
 
-  // El nombre lo da el servidor (nunca la URL).
+  // El nombre y los integrantes los da el servidor (nunca la URL).
   useEffect(() => {
     let vivo = true;
     misGrupos(sb)
-      .then((g) => vivo && setNombre(g.find((x) => x.id === id)?.nombre ?? ""))
+      .then((g) => vivo && setGrupo(g.find((x) => x.id === id) ?? null))
       .catch(() => {});
     return () => {
       vivo = false;
     };
-  }, [sb, id]);
+  }, [sb, id, recargaGrupo]);
 
   useEffect(() => {
     let vivo = true;
@@ -134,7 +140,12 @@ function ChatGrupoServidor() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
-        <Text style={t.titulo}>{nombre || tr("Grupo")}</Text>
+        <Text style={[t.titulo, { flex: 1 }]} numberOfLines={1}>
+          {nombre || tr("Grupo")}
+        </Text>
+        {grupo && grupo.estado === "miembro" && grupo.miembros.length > 0 && (
+          <IntegrantesGrupo grupo={grupo} yo={sesion?.user.id ?? ""} alCambiar={() => setRecargaGrupo((n) => n + 1)} />
+        )}
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>

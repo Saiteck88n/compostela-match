@@ -13,8 +13,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Image, Modal, Pressable, Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
   ErrorDescubrir,
@@ -22,18 +21,16 @@ import {
   cargarDescubrir,
   decidir,
   denunciar,
-  deshacerConexion,
   fotosDe,
   misConexiones,
   recuentoRuta,
   repasarPasados,
 } from "@/lib/descubrir-remoto";
-import { sinLeer } from "@/lib/chat-remoto";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Denunciar } from "./Denunciar";
-import { nombreEtapa } from "./HoyEstoy";
+import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
 
@@ -65,8 +62,6 @@ export function DescubreServidor() {
   /** A quién se está denunciando: la tarjeta actual o una conexión. */
   const [denunciado, setDenunciado] = useState<{ id: string; usuario: string; conexion: boolean } | null>(null);
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
-  const [verConexiones, setVerConexiones] = useState(false);
-  const [sinLeerPor, setSinLeerPor] = useState<Record<string, number>>({});
   /** Conexión recién hecha: se celebra con su propia pantalla. */
   const [conectado, setConectado] = useState<{ id: string; usuario: string } | null>(null);
   /** El último «Pasar», por si fue sin querer. */
@@ -104,15 +99,14 @@ export function DescubreServidor() {
   }, [sb, recarga]);
   useEffect(() => {
     let vivo = true;
-    Promise.all([cargarDescubrir(sb), misConexiones(sb), sinLeer(sb)])
-      .then(async ([tarjetas, conex, pendientes]) => {
+    Promise.all([cargarDescubrir(sb), misConexiones(sb)])
+      .then(async ([tarjetas, conex]) => {
         const primeras = tarjetas.slice(0, 10).map((x) => x.id);
         primeras.forEach((id) => fotosPedidas.current.add(id));
         const f = await fotosDe(sb, primeras);
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
-        setSinLeerPor(pendientes);
         setFotos(f);
         setError("");
       })
@@ -128,10 +122,10 @@ export function DescubreServidor() {
     setRecarga((n) => n + 1);
   }
 
-  // Al volver a esta pestaña (p. ej. desde un chat) se actualizan los avisos.
+  // Al volver a esta pestaña (p. ej. desde Chats) se actualiza el contador.
   useFocusEffect(
     useCallback(() => {
-      sinLeer(sb).then(setSinLeerPor).catch(() => {});
+      misConexiones(sb).then(setConexiones).catch(() => {});
     }, [sb]),
   );
 
@@ -194,22 +188,6 @@ export function DescubreServidor() {
     });
   }
 
-  function deshacer(c: Conexion) {
-    confirmar({
-      titulo: tr("Dejar de caminar con {usuario}", { usuario: c.usuario }),
-      texto: tr("Dejaréis de ver vuestras fechas. No se lo notificaremos."),
-      boton: tr("Deshacer"),
-      alAceptar: async () => {
-        try {
-          await deshacerConexion(sb, yo, c.id);
-          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
-        } catch (e) {
-          avisar(tr("No se ha podido deshacer"), msg(e));
-        }
-      },
-    });
-  }
-
   async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
     if (!denunciado) return null;
     try {
@@ -248,7 +226,7 @@ export function DescubreServidor() {
           ) : null}
         </View>
         <Pressable
-          onPress={() => setVerConexiones(true)}
+          onPress={() => router.navigate("/chats")}
           accessibilityRole="button"
           accessibilityLabel={conexiones.length === 1 ? tr("1 conexión") : tr("{n} conexiones", { n: conexiones.length })}
           style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 8, borderRadius: 12, backgroundColor: C.skySoft }}
@@ -296,6 +274,7 @@ export function DescubreServidor() {
         </View>
       ) : (
         <>
+          <TarjetaDeslizable idTarjeta={actual.id} desactivada={ocupado} onDeslizar={elegir}>
           <View style={[s.tarjeta, { padding: 20, gap: 14 }]}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               {fotos[actual.id] ? (
@@ -371,6 +350,7 @@ export function DescubreServidor() {
               </Boton>
             </View>
           </View>
+          </TarjetaDeslizable>
 
           <View style={{ flexDirection: "row", justifyContent: "center", gap: 24, marginTop: 20 }}>
             <Pressable
@@ -393,6 +373,7 @@ export function DescubreServidor() {
             </Pressable>
           </View>
           <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5, marginTop: 10 }]}>
+            {tr("Desliza a la derecha para caminar juntos o a la izquierda para pasar.")}{" "}
             {tr("Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.")}
           </Text>
 
@@ -444,78 +425,6 @@ export function DescubreServidor() {
         onEnviar={enviarDenuncia}
       />
 
-      <Modal visible={verConexiones && denunciado === null} animationType="slide" onRequestClose={() => setVerConexiones(false)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-          <View style={s.modalCabecera}>
-            <Text style={t.titulo}>{tr("Tus conexiones")}</Text>
-            <Boton variante="texto" onPress={() => setVerConexiones(false)}>
-              {tr("Cerrar")}
-            </Boton>
-          </View>
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-            {conexiones.length === 0 ? (
-              <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>
-                {tr("Cuando alguien a quien le has dado «Caminar juntos» también te elija, aparecerá aquí.")}
-              </Text>
-            ) : (
-              conexiones.map((c) => (
-                <View key={c.id} style={s.tarjeta}>
-                  <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>
-                    {c.usuario}, {c.edad}
-                  </Text>
-                  {c.es_bot && <EtiquetaBot />}
-                  <Text style={t.dim}>
-                    {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? tr("a pie") : tr("en bici")} · {RITMO_LABEL[c.ritmo].toLowerCase()}
-                  </Text>
-                  {c.fecha_inicio ? (
-                    <Text style={[t.ayuda, { marginTop: 4 }]}>
-                      {tr("Sale el {fecha_inicio} · {dias} días", { fecha_inicio: formatFecha(c.fecha_inicio), dias: c.dias })}
-                    </Text>
-                  ) : null}
-                  {c.etapa_hoy ? (
-                    <View style={{ flexDirection: "row", marginTop: 6 }}>
-                      <Etiqueta fondo={C.goldSoft} color={C.goldDark}>
-                        {`Hoy: ${nombreEtapa(c.ruta_id, c.etapa_hoy)}`}
-                      </Etiqueta>
-                    </View>
-                  ) : null}
-                  {c.descripcion ? <Text style={[t.cuerpo, { marginTop: 8 }]}>{c.descripcion}</Text> : null}
-                  <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, marginTop: 10, paddingTop: 6 }}>
-                    <Boton
-                      variante="texto"
-                      icon={MessageCircle}
-                      onPress={() => {
-                        setVerConexiones(false);
-                        router.push({ pathname: "/chat/[id]", params: { id: c.id } });
-                      }}
-                    >
-                      {sinLeerPor[c.id]
-                        ? (sinLeerPor[c.id] === 1 ? tr("Escribir (1 nuevo)") : tr("Escribir ({n} nuevos)", { n: sinLeerPor[c.id] }))
-                        : tr("Escribir")}
-                    </Boton>
-                    <Boton variante="texto" onPress={() => deshacer(c)}>
-                      {tr("Deshacer")}
-                    </Boton>
-                    <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(c.id, c.usuario, true)}>
-                      {tr("Bloquear")}
-                    </Boton>
-                    <Boton
-                      variante="texto"
-                      icon={Flag}
-                      onPress={() => setDenunciado({ id: c.id, usuario: c.usuario, conexion: true })}
-                    >
-                      {tr("Denunciar")}
-                    </Boton>
-                  </View>
-                </View>
-              ))
-            )}
-            <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center" }]}>
-              {tr("Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.")}
-            </Text>
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
     </Pantalla>
   );
 }

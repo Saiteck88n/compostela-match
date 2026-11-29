@@ -1,7 +1,7 @@
 import { C, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
-import { BookOpen, Footprints, MapPin, Sparkles, Users, type LucideIcon } from "lucide-react-native";
+import { BookOpen, Footprints, MapPin, MessageCircle, Sparkles, Users, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
 import { useAvisos } from "@/lib/avisos";
@@ -11,6 +11,7 @@ const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
   { name: "hoy", get title() { return tr("Hoy"); }, icon: Footprints },
   { name: "ruta", get title() { return tr("Ruta"); }, icon: MapPin },
   { name: "descubre", get title() { return tr("Descubre"); }, icon: Sparkles },
+  { name: "chats", get title() { return tr("Chats"); }, icon: MessageCircle },
   { name: "grupos", get title() { return tr("Grupos"); }, icon: Users },
   { name: "guia", get title() { return tr("Guía"); }, icon: BookOpen },
 ];
@@ -21,7 +22,7 @@ export default function TabsLayout() {
   const { perfil, modo } = usePerfil();
   const { bottom } = useSafeAreaInsets();
   const avisos = useAvisos(modo === "servidor" && !!perfil);
-  const insignia: Record<string, number> = { descubre: avisos.chat, grupos: avisos.grupos };
+  const insignia: Record<string, number> = { chats: avisos.chat, grupos: avisos.grupos };
   // Sin perfil (borrado, sesión cerrada…) el punto de entrada decide adónde ir.
   if (!perfil) return <Redirect href="/" />;
 

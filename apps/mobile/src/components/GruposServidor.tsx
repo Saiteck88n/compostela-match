@@ -306,7 +306,9 @@ export function GruposServidor() {
             {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
             {g.miembros.length > 0 && (
               <Text style={[t.dim, { marginTop: 8 }]}>
-                {g.miembros.map((m) => (m.organiza ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · ")}
+                {tr("Integrantes: {lista}", {
+                  lista: g.miembros.map((m) => (m.organiza ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · "),
+                })}
               </Text>
             )}
             {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>{tr("El viaje de este grupo ya ha terminado.")}</Text>}
