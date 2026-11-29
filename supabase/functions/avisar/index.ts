@@ -1,0 +1,164 @@
+// Edge Function "avisar": notificaciones push (Web Push) de lo que pasa en la app.
+//
+// La app la llama, con la sesión de quien actúa, justo después de enviar un
+// mensaje, pedir plaza en un grupo, aceptar a alguien o conectar. La función:
+//   1. Saca el usuario de la sesión (nunca se fía de un id que venga en el cuerpo).
+//   2. Pide a la base de datos (preparar_aviso) que compruebe que el hecho es
+//      real, reciente y de ese usuario, y que aplique bloqueos, preferencias,
+//      el límite por hora y la regla de no repetir.
+//   3. Manda el aviso cifrado a cada dispositivo. El texto no incluye el
+//      contenido del mensaje: solo «Mensaje nuevo de X».
+// La clave de servicio y la clave VAPID privada viven solo en el servidor.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+import { textoAviso, type TipoAviso } from "./textos.ts";
+
+const MAX_BYTES = 1024;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion"];
+
+/** Solo servicios de push de los navegadores (igual que el check de la tabla). */
+const SERVICIO_PUSH =
+  /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com|([a-z0-9-]+\.)*push\.apple\.com)\//;
+
+function cabecerasCors(req: Request): Record<string, string> {
+  return {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      req.headers.get("Access-Control-Request-Headers") ??
+      "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Max-Age": "600",
+  };
+}
+
+/** Claves del proyecto (nombres clásicos o nuevos según la versión de Supabase). */
+function clave(clasica: string, nueva: string): string | undefined {
+  const directa = Deno.env.get(clasica);
+  if (directa) return directa;
+  const json = Deno.env.get(nueva);
+  if (!json) return undefined;
+  try {
+    const mapa = JSON.parse(json) as Record<string, string>;
+    return mapa.default ?? Object.values(mapa)[0];
+  } catch {
+    return undefined;
+  }
+}
+
+/** Registro sin datos personales: solo qué paso falló. */
+function registrar(paso: string, detalle?: unknown) {
+  const codigo = (detalle as { code?: string; statusCode?: number; status?: number } | undefined) ?? {};
+  console.error(JSON.stringify({
+    funcion: "avisar",
+    paso,
+    codigo: codigo.code ?? codigo.statusCode ?? codigo.status ?? null,
+  }));
+}
+
+
+type Destino = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  idioma: string;
+  de_id: string;
+  de_nombre: string | null;
+  grupo_nombre: string | null;
+  grupo_id: number | null;
+};
+
+Deno.serve(async (req) => {
+  const cabeceras = cabecerasCors(req);
+  const responder = (cuerpo: unknown, estado = 200) =>
+    new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cabeceras });
+  if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
+
+  const autorizacion = req.headers.get("Authorization");
+  if (!autorizacion) return responder({ error: "Sin sesión" }, 401);
+
+  let tipo: TipoAviso;
+  let ref: number | null = null;
+  let otro: string | null = null;
+  try {
+    const texto = await req.text();
+    if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
+    const cuerpo = JSON.parse(texto);
+    if (!TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
+    tipo = cuerpo.tipo;
+    if (cuerpo.ref !== undefined) {
+      if (!Number.isSafeInteger(cuerpo.ref) || cuerpo.ref <= 0) return responder({ error: "Petición no válida" }, 400);
+      ref = cuerpo.ref;
+    }
+    if (cuerpo.otro !== undefined) {
+      if (typeof cuerpo.otro !== "string" || !UUID.test(cuerpo.otro)) return responder({ error: "Petición no válida" }, 400);
+      otro = cuerpo.otro;
+    }
+  } catch {
+    return responder({ error: "Petición no válida" }, 400);
+  }
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const publica = clave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
+  const secreta = clave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const vapidPublica = Deno.env.get("VAPID_PUBLIC_KEY");
+  const vapidPrivada = Deno.env.get("VAPID_PRIVATE_KEY");
+  const vapidSujeto = Deno.env.get("VAPID_SUBJECT");
+  if (!url || !publica || !secreta) {
+    registrar("configuracion");
+    return responder({ error: "Servicio no disponible" }, 503);
+  }
+  // Sin claves VAPID los avisos están apagados: no es un error de quien llama.
+  if (!vapidPublica || !vapidPrivada || !vapidSujeto) return responder({ enviados: 0 });
+
+  // Quién llama, según su sesión.
+  const comoUsuario = createClient(url, publica, {
+    global: { headers: { Authorization: autorizacion } },
+    auth: { persistSession: false },
+  });
+  const { data: sesion, error: errorSesion } = await comoUsuario.auth.getUser();
+  if (errorSesion || !sesion?.user) return responder({ error: "Sin sesión" }, 401);
+
+  const admin = createClient(url, secreta, { auth: { persistSession: false } });
+  const { data, error } = await admin.rpc("preparar_aviso", {
+    p_de: sesion.user.id,
+    p_tipo: tipo,
+    p_ref: ref,
+    p_otro: otro,
+  });
+  if (error) {
+    registrar("preparar_aviso", error);
+    return responder({ error: "No se ha podido avisar" }, 500);
+  }
+  const destinos = (data ?? []) as Destino[];
+  if (destinos.length === 0) return responder({ enviados: 0 });
+
+  webpush.setVapidDetails(vapidSujeto, vapidPublica, vapidPrivada);
+  const caducados: string[] = [];
+  let enviados = 0;
+  await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
+    const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
+    const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
+      : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
+    const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta: `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}` });
+    try {
+      await webpush.sendNotification(
+        { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
+        carga,
+        { TTL: 60 * 60 * 12, urgency: "normal" },
+      );
+      enviados++;
+    } catch (e) {
+      const estado = (e as { statusCode?: number }).statusCode;
+      if (estado === 404 || estado === 410) caducados.push(d.endpoint);
+      else registrar("enviar", e);
+    }
+  }));
+  if (caducados.length) {
+    const { error: errorOlvidar } = await admin.rpc("olvidar_avisos_push", { p_endpoints: caducados });
+    if (errorOlvidar) registrar("olvidar", errorOlvidar);
+  }
+  return responder({ enviados });
+});

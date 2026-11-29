@@ -1,0 +1,2 @@
+# Clave VAPID PÚBLICA de los avisos push (no es un secreto; la privada está en Supabase).
+18b1eb18390a5e86ed752b7844af66aee3da4f5f:apps/mobile/src/lib/avisos-push.ts:generic-api-key:13

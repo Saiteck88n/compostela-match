@@ -5,6 +5,7 @@ import {
   tr,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { avisar } from "./avisos-push";
 
 /**
  * Chat 1 a 1. Toda la seguridad (solo conexiones vigentes, bloqueos, límites
@@ -54,6 +55,7 @@ export async function nombreConexion(sb: SupabaseClient, con: string): Promise<s
 export async function enviarMensaje(sb: SupabaseClient, a: string, texto: string) {
   const { error } = await sb.rpc("enviar_mensaje", { p_a: a, p_texto: texto.slice(0, MAX_MENSAJE) });
   if (error) fallo(error.code, tr("No se ha podido enviar. Comprueba tu conexión."));
+  avisar(sb, { tipo: "mensaje", otro: a });
 }
 
 /** Mensajes sin leer por persona. */

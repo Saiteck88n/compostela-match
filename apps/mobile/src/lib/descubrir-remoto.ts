@@ -8,6 +8,7 @@ import {
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { urlServidor } from "./supabase";
+import { avisar } from "./avisos-push";
 
 /**
  * Descubrir con datos reales. Toda la lógica de quién ve a quién (visibilidad,
@@ -67,6 +68,7 @@ export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record
 export async function decidir(sb: SupabaseClient, otro: string, tipo: "juntos" | "pasar"): Promise<boolean> {
   const { data, error } = await sb.rpc("decidir", { p_otro: otro, p_tipo: tipo });
   if (error) fallo(error.code, tr("No se ha podido guardar. Inténtalo de nuevo."));
+  if (data === true) avisar(sb, { tipo: "conexion", otro });
   return data === true;
 }
 

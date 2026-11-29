@@ -81,6 +81,10 @@ export type PerfilUsuario = {
   visible: boolean;
   /** Confirmaciones de lectura en el chat (recíprocas). */
   confirmarLectura: boolean;
+  /** Avisos push que quiere recibir (si los activa en su móvil). */
+  avisoMensajes: boolean;
+  avisoGrupos: boolean;
+  avisoConexiones: boolean;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */

@@ -1,0 +1,97 @@
+-- Avisos push: cada uno gestiona sus dispositivos y preferencias; nadie lee los de otros.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+
+select plan(22);
+
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000b9', 'bea@test.local', 'authenticated', 'authenticated');
+
+create or replace function pg_temp.como(uid uuid) returns void language sql as $$
+  reset role;
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+$$;
+
+create or replace function pg_temp.alta(uid uuid, nombre text) returns void language plpgsql as $$
+begin
+  perform pg_temp.como(uid);
+  insert into public.perfiles (id, usuario, edad, fecha_nacimiento, ruta_id, fecha_inicio, dias)
+  values (uid, nombre, 30, current_date - interval '30 years', 'frances', current_date - 3, 20);
+  insert into public.consentimientos (usuario_id, tipo, version, aceptado) values (uid, 'terminos', '1', true);
+end;
+$$;
+
+select pg_temp.alta('00000000-0000-0000-0000-0000000000a9', 'ana');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000b9', 'bea');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select lives_ok($$ select registrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc', repeat('p', 40), repeat('a', 16), 'en') $$,
+  'Ana activa los avisos en su móvil');
+select ok(aviso_push_activo('https://fcm.googleapis.com/fcm/send/abc'), 'y consta como activo');
+select throws_ok($$ select * from suscripciones_push $$, '42501', null, 'nadie lee la tabla directamente');
+select throws_ok($$ select registrar_aviso_push('http://inseguro.example.com/x', repeat('p', 40), repeat('a', 16), 'es') $$,
+  '23514', null, 'solo endpoints https');
+select throws_ok($$ select registrar_aviso_push('https://victima.example.com/x', repeat('p', 40), repeat('a', 16), 'es') $$,
+  '23514', null, 'solo servicios de push de navegadores');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select ok(not aviso_push_activo('https://fcm.googleapis.com/fcm/send/abc'), 'Bea no ve el dispositivo de Ana');
+select throws_ok($$ select registrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc', repeat('x', 40), repeat('y', 16), 'es') $$,
+  '42501', null, 'Bea no puede quedarse con el dispositivo de Ana');
+select lives_ok($$ select borrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc') $$, 'Bea intenta borrarlo');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select ok(aviso_push_activo('https://fcm.googleapis.com/fcm/send/abc'), 'pero sigue siendo de Ana');
+
+select lives_ok($$ update perfiles set aviso_mensajes = false where id = '00000000-0000-0000-0000-0000000000a9' $$,
+  'Ana apaga los avisos de mensajes');
+select ok((select exportar_mis_datos() -> 'avisos_dispositivos') @> '[{"idioma": "en"}]'::jsonb,
+  'sus dispositivos salen en la exportación');
+select lives_ok($$ select borrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc') $$, 'Ana desactiva');
+select ok(not aviso_push_activo('https://fcm.googleapis.com/fcm/send/abc'), 'y ya no está activo');
+
+-- preparar_aviso: solo para el servidor; comprueba el hecho y no repite.
+select lives_ok($$ select registrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc', repeat('p', 40), repeat('a', 16), 'en') $$,
+  'Ana vuelve a activar');
+select throws_ok($$ select * from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'conexion', null,
+  '00000000-0000-0000-0000-0000000000a9') $$, '42501', null, 'un usuario no puede llamar a preparar_aviso');
+reset role;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'conexion', null,
+  '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'sin conexión mutua no hay aviso');
+reset role;
+insert into interacciones (de_id, a_id, tipo) values
+  ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000b9', 'juntos'),
+  ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000a9', 'juntos');
+set local role service_role;
+select is((select de_nombre from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'conexion', null,
+  '00000000-0000-0000-0000-0000000000a9')), 'bea', 'con conexión mutua se avisa a Ana de que es Bea');
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'conexion', null,
+  '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'y no se repite');
+
+-- Mensajes: preferencias y bloqueos de quien recibe.
+reset role;
+insert into mensajes (de_id, a_id, texto) values
+  ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000a9', 'hola');
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'mensaje', null,
+  '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'Ana tiene apagados los avisos de mensajes');
+reset role;
+update perfiles set aviso_mensajes = true where id = '00000000-0000-0000-0000-0000000000a9';
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000b9');
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'mensaje', null,
+  '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'si Ana bloquea a Bea, no hay aviso');
+reset role;
+delete from bloqueos;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'mensaje', null,
+  '00000000-0000-0000-0000-0000000000a9'))::int, 1, 'sin bloqueo y con avisos, sí');
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000a9', 'mensaje', null,
+  '00000000-0000-0000-0000-0000000000b9'))::int, 0, 'no se avisa de un mensaje que no existe');
+
+select * from finish();
+rollback;

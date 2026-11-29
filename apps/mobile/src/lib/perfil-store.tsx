@@ -1,3 +1,4 @@
+import { olvidarEsteDispositivo } from "./avisos-push";
 import { tr } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
@@ -239,6 +240,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     if (temporizador.current) clearTimeout(temporizador.current);
     pendiente.current = null;
     limpiarBorradores();
+    if (supabase) await olvidarEsteDispositivo(supabase);
     await supabase?.auth.signOut({ scope: "local" });
   }, []);
 
