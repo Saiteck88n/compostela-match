@@ -11,6 +11,7 @@ import {
   rutaPorId,
   type TipoEnlace,
   tr,
+  idiomaApp,
 } from "@compostela/core";
 import {
   Bed,
@@ -148,7 +149,7 @@ export default function RutaTab() {
       {puntos.length > 1 && (
         <View style={{ marginBottom: 20 }}>
           <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("EL RECORRIDO")}</Text>
-          <MapaRuta rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+          <MapaRuta key={ruta.id} rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
         </View>
       )}
 
@@ -220,7 +221,7 @@ export default function RutaTab() {
                         {formatNum(e.km)} km
                       </Text>
                     </View>
-                    {e.terrain ? <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text> : null}
+                    {e.terrain && idiomaApp() === "es" ? <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text> : null}
                     <Pressable
                       onPress={() => setAbierta(open ? null : e.orden)}
                       accessibilityRole="button"
@@ -240,7 +241,7 @@ export default function RutaTab() {
             })}
           </View>
           <Text style={[t.ayuda, { fontSize: 11, marginTop: 4 }]}>
-            Etapas y kilómetros de referencia según Gronze y otras guías; cambian algo según la variante.
+            {tr("Etapas y kilómetros de referencia según Gronze y otras guías; cambian algo según la variante.")}
           </Text>
         </>
       )}

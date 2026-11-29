@@ -89,7 +89,7 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
       </View>
       {hoy ? (
         <Text style={t.cuerpo}>
-          Hoy estás en la <Text style={{ fontFamily: F.heavy }}>{nombreEtapa(ruta.id, hoy).replace("Etapa", "etapa")}</Text>.
+          {tr("Hoy estás en: {etapa}", { etapa: nombreEtapa(ruta.id, hoy) })}
         </Text>
       ) : (
         <Text style={t.ayuda}>{tr("Márcalo cuando estés caminando y verás quién está cerca de ti hoy.")}</Text>
@@ -106,8 +106,7 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
         ) : null}
       </View>
       <Text style={[t.ayuda, { fontSize: 12 }]}>
-        Tus conexiones ven en qué etapa estás; el resto solo que estás cerca. Se borra al acabar el día. Tu ubicación
-        nunca sale del dispositivo.
+        {tr("Tus conexiones ven en qué etapa estás; el resto solo que estás cerca. Se borra al acabar el día. Tu ubicación nunca sale del dispositivo.")}
       </Text>
     </View>
   );

@@ -143,7 +143,7 @@ export default function PerfilTab() {
               {perfil.fechaInicio ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
                   <MapPin size={12} color={C.textDim} />
-                  <Text style={t.ayuda}>Sale el {formatFecha(perfil.fechaInicio)}</Text>
+                  <Text style={t.ayuda}>{tr("Sale el {fecha}", { fecha: formatFecha(perfil.fechaInicio) })}</Text>
                 </View>
               ) : null}
             </View>

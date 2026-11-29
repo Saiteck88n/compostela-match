@@ -9,6 +9,7 @@ import {
   type Grupo,
   type NuevoGrupo,
   tr,
+  textoPlazas,
 } from "@compostela/core";
 import { Calendar, Plus, Users } from "lucide-react-native";
 import { useState } from "react";
@@ -88,7 +89,7 @@ function GruposDemo() {
               <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
               <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: C.goldSoft }}>
                 <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.goldDark }}>
-                  {g.plazasOcupadas}/{g.plazasTotal} plazas
+                  {textoPlazas(g.plazasOcupadas, g.plazasTotal)}
                 </Text>
               </View>
             </View>

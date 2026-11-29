@@ -4,6 +4,7 @@ import {
   formatFecha,
   hoyISO,
   tr,
+  localeApp,
 } from "@compostela/core";
 import { Calendar } from "lucide-react-native";
 import { useState } from "react";
@@ -74,7 +75,7 @@ export function CampoFecha({
           display={Platform.OS === "ios" ? "inline" : "default"}
           accentColor={C.sky}
           onChange={alCambiar}
-          locale="es-ES"
+          locale={localeApp()}
         />
       )}
     </View>

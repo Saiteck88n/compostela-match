@@ -11,7 +11,7 @@ import {
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
@@ -54,6 +54,8 @@ export function DescubreServidor() {
   const yo = sesion?.user.id ?? "";
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  /** Fotos ya pedidas: al avanzar en el mazo se piden las de las siguientes tarjetas. */
+  const fotosPedidas = useRef(new Set<string>());
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -67,13 +69,32 @@ export function DescubreServidor() {
   /** El último «Pasar», por si fue sin querer. */
   const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
 
+  // Al pasar tarjetas, trae las fotos de las siguientes (de 10 en 10).
+  useEffect(() => {
+    const faltan = mazo
+      .slice(0, 10)
+      .map((x) => x.id)
+      .filter((id) => !fotosPedidas.current.has(id));
+    if (faltan.length === 0) return;
+    faltan.forEach((id) => fotosPedidas.current.add(id));
+    let vivo = true;
+    fotosDe(sb, faltan)
+      .then((f) => vivo && setFotos((prev) => ({ ...prev, ...f })))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [mazo, sb]);
+
   // Trae tarjetas, conexiones y fotos. `recarga` vuelve a lanzarlo.
   const [recarga, setRecarga] = useState(0);
   useEffect(() => {
     let vivo = true;
     Promise.all([cargarDescubrir(sb), misConexiones(sb), sinLeer(sb)])
       .then(async ([tarjetas, conex, pendientes]) => {
-        const f = await fotosDe(sb, tarjetas.slice(0, 10).map((x) => x.id));
+        const primeras = tarjetas.slice(0, 10).map((x) => x.id);
+        primeras.forEach((id) => fotosPedidas.current.add(id));
+        const f = await fotosDe(sb, primeras);
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
@@ -258,7 +279,7 @@ export function DescubreServidor() {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
                 {actual.es_bot && <EtiquetaBot />}
-                <Text style={t.dim}>{actual.edad_tramo} años</Text>
+                <Text style={t.dim}>{tr("{tramo} años", { tramo: actual.edad_tramo })}</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
                   <ModoIcon modo={actual.modo} color={C.textDim} />
                   <Text style={t.dim}>
@@ -272,7 +293,7 @@ export function DescubreServidor() {
             {actual.semana_inicio ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Calendar size={13} color={C.textDim} />
-                <Text style={t.dim}>Sale la semana del {formatFecha(actual.semana_inicio)}</Text>
+                <Text style={t.dim}>{tr("Sale la semana del {fecha}", { fecha: formatFecha(actual.semana_inicio) })}</Text>
               </View>
             ) : null}
 
@@ -424,7 +445,7 @@ export function DescubreServidor() {
                     >
                       {sinLeerPor[c.id]
                         ? (sinLeerPor[c.id] === 1 ? tr("Escribir (1 nuevo)") : tr("Escribir ({n} nuevos)", { n: sinLeerPor[c.id] }))
-                        : "Escribir"}
+                        : tr("Escribir")}
                     </Boton>
                     <Boton variante="texto" onPress={() => deshacer(c)}>
                       {tr("Deshacer")}

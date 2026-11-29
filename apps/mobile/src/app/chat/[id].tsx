@@ -4,8 +4,9 @@ import {
   rompehielos,
   type MotivoDenuncia,
   tr,
+  localeApp,
 } from "@compostela/core";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
@@ -31,10 +32,16 @@ import { supabase } from "@/lib/supabase";
 const REFRESCO_MS = 4000;
 
 const hora = (iso: string) =>
-  new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" });
 
 /** Conversación con una conexión. Mantén pulsado un mensaje recibido para denunciarlo. */
+/** Sin servidor (modo local) no hay chats ni moderación: vuelta al inicio. */
 export default function Chat() {
+  if (!supabase) return <Redirect href="/" />;
+  return <ChatServidor />;
+}
+
+function ChatServidor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [nombre, setNombre] = useState("");
   const sb = supabase!;
@@ -50,7 +57,9 @@ export default function Chat() {
 
   useEffect(() => {
     let vivo = true;
-    nombreConexion(sb, id).then((n) => vivo && setNombre(n ?? ""));
+    nombreConexion(sb, id)
+      .then((n) => vivo && setNombre(n ?? ""))
+      .catch(() => {});
     misConexiones(sb)
       .then((cs) => {
         const c = cs.find((x) => x.id === id);
@@ -130,10 +139,10 @@ export default function Chat() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
-        <Text style={t.titulo}>{nombre || "Conversación"}</Text>
+        <Text style={t.titulo}>{nombre || tr("Conversación")}</Text>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -168,6 +177,8 @@ export default function Chat() {
               onLongPress={() => !item.mio && setADenunciar(item)}
               accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
               accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
+              accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
+              onAccessibilityAction={() => !item.mio && setADenunciar(item)}
               style={{
                 alignSelf: item.mio ? "flex-end" : "flex-start",
                 maxWidth: "80%",

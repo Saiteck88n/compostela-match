@@ -59,3 +59,6 @@ yarn-error.log*
 .web-servidor/
 test-results/
 playwright-report/
+
+# Copias de trabajo de agentes
+.claude/worktrees/

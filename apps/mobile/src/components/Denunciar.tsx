@@ -50,7 +50,7 @@ export function Denunciar({
     <Modal visible={visible} animationType="slide" onRequestClose={onCerrar}>
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
         <View style={s.modalCabecera}>
-          <Text style={t.titulo}>Denunciar a {usuario}</Text>
+          <Text style={t.titulo}>{tr("Denunciar a {usuario}", { usuario })}</Text>
           <Boton variante="texto" onPress={onCerrar}>
             {tr("Cancelar")}
           </Boton>

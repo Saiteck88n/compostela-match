@@ -1,3 +1,4 @@
+import { tr } from "@compostela/core";
 import { Alert, Platform } from "react-native";
 
 /**
@@ -27,7 +28,7 @@ export function confirmar(opciones: {
     return;
   }
   Alert.alert(titulo, texto, [
-    { text: "Cancelar", style: "cancel" },
+    { text: tr("Cancelar"), style: "cancel" },
     { text: boton, style: "destructive", onPress: alAceptar },
   ]);
 }

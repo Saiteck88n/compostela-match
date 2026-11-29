@@ -1,5 +1,10 @@
-import { C, MOTIVOS_DENUNCIA, tr } from "@compostela/core";
-import { router } from "expo-router";
+import {
+  C,
+  MOTIVOS_DENUNCIA,
+  tr,
+  localeApp,
+} from "@compostela/core";
+import { Redirect, router } from "expo-router";
 import { ChevronLeft, RefreshCw, ShieldAlert } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
@@ -18,7 +23,13 @@ import { supabase } from "@/lib/supabase";
 const etiquetaMotivo = (k: string) => MOTIVOS_DENUNCIA.find((m) => m.k === k)?.l ?? k;
 
 /** Cola de moderación: solo la ven quienes son moderadores (lo decide el servidor). */
+/** Sin servidor (modo local) no hay chats ni moderación: vuelta al inicio. */
 export default function Moderacion() {
+  if (!supabase) return <Redirect href="/" />;
+  return <ModeracionServidor />;
+}
+
+function ModeracionServidor() {
   const sb = supabase!;
   const [cola, setCola] = useState<DenunciaPendiente[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -50,15 +61,15 @@ export default function Moderacion() {
     const nombre = d.usuario ?? tr("esta cuenta");
     let titulo = tr("Confirmar la denuncia");
     let texto = tr("Queda registrada como confirmada, sin ocultar el perfil.");
-    let boton = "Confirmar";
+    let boton = tr("Confirmar");
     if (estado === "descartada") {
       titulo = tr("Descartar la denuncia");
       texto = tr("Si no le quedan más denuncias, su perfil vuelve a verse.");
-      boton = "Descartar";
+      boton = tr("Descartar");
     } else if (suspender) {
       titulo = tr("Ocultar a {nombre}", { nombre });
       texto = tr("Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.");
-      boton = "Ocultar";
+      boton = tr("Ocultar");
     }
     confirmar({
       titulo,
@@ -81,11 +92,11 @@ export default function Moderacion() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
         <Text style={[t.titulo, { flex: 1 }]}>{tr("Moderación")}</Text>
-        <Pressable onPress={recargar} accessibilityRole="button" accessibilityLabel={tr("Recargar")} hitSlop={10}>
+        <Pressable onPress={recargar} accessibilityRole="button" accessibilityLabel={tr("Recargar")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}>
           <RefreshCw size={18} color={C.sky} />
         </Pressable>
       </View>
@@ -113,7 +124,7 @@ export default function Moderacion() {
                   </Etiqueta>
                 </View>
                 <Text style={t.dim}>
-                  {new Date(d.creado_en).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                  {new Date(d.creado_en).toLocaleString(localeApp(), { dateStyle: "short", timeStyle: "short" })}
                   {d.total_abiertas > 1 ? tr(" · {total_abiertas} denuncias abiertas contra esta cuenta", { total_abiertas: d.total_abiertas }) : ""}
                 </Text>
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}

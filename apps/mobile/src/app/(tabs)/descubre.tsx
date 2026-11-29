@@ -11,6 +11,7 @@ import {
   type PerfilUsuario,
   type Persona,
   tr,
+  textoPlazas,
 } from "@compostela/core";
 import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
@@ -45,8 +46,8 @@ function esPersona(item: Card): item is Persona {
 }
 
 const MODOS: { k: DeckMode; l: string; i: LucideIcon }[] = [
-  { k: "personas", l: "Personas", i: UserRound },
-  { k: "grupos", l: "Grupos", i: Users },
+  { k: "personas", get l() { return tr("Personas"); }, i: UserRound },
+  { k: "grupos", get l() { return tr("Grupos"); }, i: Users },
 ];
 
 function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario }) {
@@ -79,7 +80,7 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
             <AvatarStack colors={item.miembros} />
             <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: C.skySoft }}>
               <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.skyDark }}>
-                {item.plazasOcupadas}/{item.plazasTotal} plazas
+                {textoPlazas(item.plazasOcupadas, item.plazasTotal)}
               </Text>
             </View>
           </View>
@@ -184,7 +185,7 @@ function DescubreDemo() {
               onPress={() => setModo(o.k)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: active ? C.card : "transparent" }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, minHeight: 44, borderRadius: 12, backgroundColor: active ? C.card : "transparent" }}
             >
               <Icon size={14} color={active ? C.text : C.textDim} />
               <Text style={{ fontFamily: F.heavy, fontSize: 13, color: active ? C.text : C.textDim }}>{o.l}</Text>

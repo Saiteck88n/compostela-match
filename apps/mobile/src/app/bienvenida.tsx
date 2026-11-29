@@ -44,6 +44,7 @@ import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
 import { CampoDias, CampoFecha } from "@/components/campos";
 import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
+import { SelectorIdioma } from "@/components/SelectorIdioma";
 import {
   Boton,
   Campo,
@@ -95,7 +96,7 @@ export default function Bienvenida() {
   function cambiarRuta(rutaId: string) {
     // Al cambiar de ruta, la etapa anterior ya no vale.
     const primera = etapasDeRuta(rutaId)[0];
-    setP((prev) => ({ ...prev, rutaId, etapa: primera ? primera.id : 1 }));
+    setP((prev) => ({ ...prev, rutaId, etapa: primera ? primera.orden : 1 }));
   }
 
   const faltas = faltasPaso(paso, p);
@@ -128,7 +129,7 @@ export default function Bienvenida() {
   const pie = (
     <View>
       {faltas.length > 0 && (
-        <Text style={[t.ayuda, { marginBottom: 8 }]}>Falta {enumerar(faltas)}.</Text>
+        <Text style={[t.ayuda, { marginBottom: 8 }]}>{tr("Falta {lista}.", { lista: enumerar(faltas) })}</Text>
       )}
       {errorGuardado ? (
         <Text style={[t.ayuda, { color: C.coral, marginBottom: 8 }]}>{errorGuardado}</Text>
@@ -154,6 +155,7 @@ export default function Bienvenida() {
 
   return (
     <Pantalla pie={pie}>
+      {paso === 0 && <SelectorIdioma />}
       {/* Progreso: cuántos pasos quedan y en cuál estás. */}
       <View style={{ marginBottom: 24 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
@@ -470,8 +472,7 @@ export default function Bienvenida() {
               </View>
             ) : (
               <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
-                Tu perfil se guarda solo en este móvil. Cuando la app tenga cuentas de usuario,
-                viajará contigo a cualquier dispositivo.
+                {tr("Tu perfil se guarda solo en este móvil. Cuando la app tenga cuentas de usuario, viajará contigo a cualquier dispositivo.")}
               </Text>
             )}
           </>
