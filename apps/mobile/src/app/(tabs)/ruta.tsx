@@ -4,6 +4,8 @@ import {
   RUTAS,
   diasEstimados,
   enlacesLocalidad,
+  formatNum,
+  kmEnDias,
   puntosDeRuta,
   etapasDeRuta,
   rutaPorId,
@@ -128,19 +130,24 @@ export default function RutaTab() {
         />
         <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`~${ruta.km} km`}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`~${formatNum(ruta.km, 0)} km`}</Etiqueta>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.etapas} etapas`}</Etiqueta>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${dias} días a tu ritmo`}</Etiqueta>
           {ruta.cuota !== undefined && (
-            <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.cuota}% de los peregrinos`}</Etiqueta>
+            <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${formatNum(ruta.cuota)} % de los peregrinos`}</Etiqueta>
           )}
         </Fila>
+        {perfil.dias < dias && (
+          <Text style={[t.ayuda, { fontSize: 13, marginTop: 10, color: C.goldDark }]}>
+            {`Con ${perfil.dias} días cubres unos ${formatNum(kmEnDias(perfil.ritmo, perfil.dias), 0)} km a tu ritmo: elige abajo desde dónde empezar.`}
+          </Text>
+        )}
       </View>
 
       {puntos.length > 1 && (
         <View style={{ marginBottom: 20 }}>
           <Text style={[t.etiqueta, { marginBottom: 8 }]}>EL RECORRIDO</Text>
-          <MapaRuta rutaId={ruta.id} destacada={perfil.etapa} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+          <MapaRuta rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
         </View>
       )}
 
@@ -188,6 +195,7 @@ export default function RutaTab() {
                   {/* Línea del Camino con el número de etapa, como en una guía */}
                   <View style={{ alignItems: "center", width: 34 }}>
                     <View
+                      accessibilityLabel={`Etapa ${e.orden}${encaja ? ", encaja con tu ritmo" : ""}`}
                       style={{
                         width: 30,
                         height: 30,
@@ -209,7 +217,7 @@ export default function RutaTab() {
                         {e.from} → {e.to}
                       </Text>
                       <Text style={{ fontFamily: F.heavy, fontSize: 13, color: encaja ? C.goldDark : C.textDim }}>
-                        {e.km} km
+                        {formatNum(e.km)} km
                       </Text>
                     </View>
                     {e.terrain ? <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text> : null}
@@ -217,7 +225,7 @@ export default function RutaTab() {
                       onPress={() => setAbierta(open ? null : e.orden)}
                       accessibilityRole="button"
                       accessibilityState={{ expanded: open }}
-                      style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, minHeight: 44 }}
                     >
                       <Bed size={13} color={C.sky} />
                       <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.sky, flexShrink: 1 }}>

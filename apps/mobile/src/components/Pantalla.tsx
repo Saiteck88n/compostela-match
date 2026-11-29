@@ -22,7 +22,7 @@ export function Pantalla({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 }}
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, width: "100%", maxWidth: 640, alignSelf: "center" }}
           keyboardShouldPersistTaps="handled"
         >
           {conCabecera && <Cabecera />}

@@ -35,7 +35,7 @@ export function MapaRuta({
   useEffect(() => {
     const puntos = puntosDeRuta(rutaId);
     if (!caja.current || puntos.length === 0) return;
-    const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true });
+    const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
@@ -56,7 +56,7 @@ export function MapaRuta({
         .bindTooltip(p.orden === 0 ? `Salida: ${p.nombre}` : `Etapa ${p.orden}: ${p.nombre}`)
         .addTo(m);
     }
-    m.fitBounds(linea.getBounds(), { padding: [24, 24] });
+    m.fitBounds(linea.getBounds(), { padding: [10, 10] });
     mapa.current = m;
     return () => {
       m.remove();
@@ -115,7 +115,7 @@ export function MapaRuta({
       </View>
       {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
       <Text style={[t.ayuda, { fontSize: 11.5 }]}>
-        Tu ubicación solo se usa en tu móvil para centrar el mapa: no se guarda ni se comparte.
+        Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.
       </Text>
     </View>
   );

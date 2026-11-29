@@ -42,6 +42,9 @@ function Navegacion() {
   );
 }
 
+// En la web, que el navegador y los lectores de pantalla sepan que es español.
+if (typeof document !== "undefined") document.documentElement.lang = "es";
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>

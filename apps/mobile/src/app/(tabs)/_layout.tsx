@@ -28,7 +28,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.gold,
         tabBarActiveBackgroundColor: C.sky,
         tabBarInactiveTintColor: C.textDim,
-        tabBarLabelStyle: { fontFamily: F.bold, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: F.bold, fontSize: 11, lineHeight: 15 },
         tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line },
         sceneStyle: { backgroundColor: C.bg },
       }}

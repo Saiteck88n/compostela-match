@@ -99,8 +99,8 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
         ) : null}
       </View>
       <Text style={[t.ayuda, { fontSize: 12 }]}>
-        Tus conexiones ven en qué etapa estás; el resto solo que estás cerca. No usamos tu GPS y se borra al acabar
-        el día.
+        Tus conexiones ven en qué etapa estás; el resto solo que estás cerca. Se borra al acabar el día. Tu ubicación
+        nunca sale del dispositivo.
       </Text>
     </View>
   );

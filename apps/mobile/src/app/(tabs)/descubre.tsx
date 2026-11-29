@@ -116,8 +116,13 @@ export default function DescubreTab() {
 function DescubreDemo() {
   const { perfil } = usePerfilSeguro();
   const [modo, setModo] = useState<DeckMode>("personas");
-  const [deckP, setDeckP] = useState<Persona[]>(PERSONAS);
-  const [deckG, setDeckG] = useState<Grupo[]>(GRUPOS_DEMO);
+  // Primero los de tu ruta (son datos de ejemplo: así se ve la idea).
+  const [deckP, setDeckP] = useState<Persona[]>(() =>
+    [...PERSONAS].sort((a, b) => Number(b.rutaId === perfil.rutaId) - Number(a.rutaId === perfil.rutaId)),
+  );
+  const [deckG, setDeckG] = useState<Grupo[]>(() =>
+    [...GRUPOS_DEMO].sort((a, b) => Number(b.rutaId === perfil.rutaId) - Number(a.rutaId === perfil.rutaId)),
+  );
   const [matches, setMatches] = useState<Card[]>([]);
   // Valores estables entre renders: se crean una vez con useState.
   const [pos] = useState(() => new Animated.ValueXY());
@@ -163,6 +168,11 @@ function DescubreDemo() {
         </View>
       </View>
 
+      <View style={{ backgroundColor: C.goldSoft, borderRadius: 12, padding: 10, marginBottom: 14 }}>
+        <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.goldDark }}>
+          Datos de ejemplo: así se verá cuando haya peregrinos reales en tu ruta.
+        </Text>
+      </View>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 20, padding: 4, borderRadius: 16, backgroundColor: C.cardSoft, alignSelf: "flex-start" }}>
         {MODOS.map((o) => {
           const active = modo === o.k;
