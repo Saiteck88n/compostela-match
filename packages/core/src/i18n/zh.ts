@@ -594,4 +594,6 @@ export const zh: Diccionario = {
   "Los sellos se guardan cuando entras con tu cuenta.": "登录账户后才会保存印章。",
   "Hoy": "今天",
   "Tu perfil": "你的资料",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "无法处理这张图片。请换一张照片，或使用它的截图。",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "这张照片是 HEIC/HEIF 格式，浏览器无法打开。请换一张、截图后上传，或把相机设置为“JPEG / 兼容性最佳”。",
 };

@@ -264,11 +264,16 @@ export function Selector<T extends string | number>({
 }) {
   const [abierto, setAbierto] = useState(false);
   const listaRef = useRef<FlatList<{ valor: T; etiqueta: string }>>(null);
+  /** Ya se ha bajado hasta la opción marcada en esta apertura. */
+  const bajado = useRef(false);
   const actual = opciones.find((o) => o.valor === valor)?.etiqueta ?? "";
   return (
     <>
       <Pressable
-        onPress={() => setAbierto(true)}
+        onPress={() => {
+          bajado.current = false;
+          setAbierto(true);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`${titulo}: ${actual}`}
         style={s.selector}
@@ -286,10 +291,20 @@ export function Selector<T extends string | number>({
           </View>
           <FlatList
             data={opciones}
-            // Abre en la opción marcada (útil con 30+ etapas).
-            initialScrollIndex={Math.max(0, opciones.findIndex((o) => o.valor === valor))}
+            // Se pintan todas (como mucho unas 40) para poder volver arriba, y
+            // al abrir se baja hasta la marcada (útil con 30+ etapas). Con
+            // initialScrollIndex las anteriores no se pintaban y no se podía
+            // volver a elegirlas (p. ej. el idioma).
+            initialNumToRender={opciones.length}
+            onContentSizeChange={() => {
+              const i = opciones.findIndex((o) => o.valor === valor);
+              if (i > 0 && !bajado.current) {
+                bajado.current = true;
+                listaRef.current?.scrollToIndex({ index: i, animated: false, viewPosition: 0.3 });
+              }
+            }}
             onScrollToIndexFailed={({ index, averageItemLength }) =>
-              setTimeout(() => listaRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }), 50)
+              listaRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false })
             }
             ref={listaRef}
             keyExtractor={(o) => String(o.valor)}

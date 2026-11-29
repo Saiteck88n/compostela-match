@@ -594,4 +594,6 @@ export const ko: Diccionario = {
   "Los sellos se guardan cuando entras con tu cuenta.": "도장은 계정으로 로그인하면 저장돼요.",
   "Hoy": "오늘",
   "Tu perfil": "내 프로필",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "이미지를 처리하지 못했어요. 다른 사진이나 그 사진의 스크린샷으로 해 보세요.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "이 사진은 HEIC/HEIF 형식이라 브라우저에서 열 수 없어요. 다른 사진을 고르거나, 스크린샷을 쓰거나, 카메라를 「JPEG / 높은 호환성」으로 바꿔 주세요.",
 };

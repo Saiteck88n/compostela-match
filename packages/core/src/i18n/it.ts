@@ -594,4 +594,6 @@ export const it: Diccionario = {
   "Los sellos se guardan cuando entras con tu cuenta.": "I timbri si salvano quando accedi con il tuo account.",
   "Hoy": "Oggi",
   "Tu perfil": "Il tuo profilo",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Impossibile elaborare l'immagine. Prova con un'altra foto o con uno screenshot.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "Quella foto è in formato HEIC/HEIF e il browser non può aprirla. Scegline un'altra, fanne uno screenshot o imposta la fotocamera su «JPEG / più compatibile».",
 };

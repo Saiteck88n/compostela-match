@@ -594,4 +594,6 @@ export const en: Diccionario = {
   "Los sellos se guardan cuando entras con tu cuenta.": "Stamps are saved when you sign in with your account.",
   "Hoy": "Today",
   "Tu perfil": "Your profile",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Couldn't process the image. Try another photo or a screenshot of it.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "That photo is in HEIC/HEIF format and the browser can't open it. Choose another, take a screenshot of it or set your camera to \"JPEG / most compatible\".",
 };

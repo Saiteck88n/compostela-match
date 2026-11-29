@@ -22,6 +22,7 @@ import {
   renovarUrlFoto,
   retirarConsentimientoSensible,
 } from "./perfil-remoto";
+import { limpiarBorradores } from "./borrador";
 import { supabase } from "./supabase";
 
 /**
@@ -237,6 +238,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const cerrarSesion = useCallback(async () => {
     if (temporizador.current) clearTimeout(temporizador.current);
     pendiente.current = null;
+    limpiarBorradores();
     await supabase?.auth.signOut({ scope: "local" });
   }, []);
 

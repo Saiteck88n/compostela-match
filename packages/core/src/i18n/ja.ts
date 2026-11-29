@@ -594,4 +594,6 @@ export const ja: Diccionario = {
   "Los sellos se guardan cuando entras con tu cuenta.": "スタンプはアカウントでログインすると保存されます。",
   "Hoy": "今日",
   "Tu perfil": "プロフィール",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "画像を処理できませんでした。別の写真か、その写真のスクリーンショットで試してください。",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "この写真はHEIC/HEIF形式のため、ブラウザで開けません。別の写真を選ぶか、スクリーンショットを使うか、カメラを「JPEG / 互換性優先」に設定してください。",
 };
