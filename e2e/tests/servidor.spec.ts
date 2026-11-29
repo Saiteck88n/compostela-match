@@ -246,7 +246,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await a.getByLabel("Nombre del grupo").fill(grupo);
   await a.getByRole("button", { name: "Publicar grupo" }).click();
   await expect(a.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(a.getByText("1/4 plazas")).toBeVisible();
+  await expect(a.getByText("1/4 plazas").first()).toBeVisible(); // el primero es «Tus grupos»
 
   // Dani lo encuentra en su ruta y pide plaza.
   const b = await browser.newPage();
@@ -270,7 +270,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
   await a.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await expect(a.getByText("2/4 plazas")).toBeVisible({ timeout: 20_000 });
+  await expect(a.getByText("2/4 plazas").first()).toBeVisible({ timeout: 20_000 });
 
   // Dani ya es miembro y escribe en el chat del grupo.
   await irA(b, "perfil");
