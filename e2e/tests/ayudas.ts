@@ -84,10 +84,10 @@ export async function completarBienvenida(
 export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "grupos" | "guia") {
   // El perfil no está en la barra: se abre con el avatar de la cabecera.
   if (pestana === "perfil") {
-    await page.getByRole("button", { name: "Tu perfil" }).first().click();
+    await page.getByRole("button", { name: "Tu perfil" }).filter({ visible: true }).first().click();
   } else {
     // El perfil es una pantalla aparte, sin barra: se vuelve con «Volver».
-    if (/\/perfil$/.test(page.url())) await page.getByRole("button", { name: /^(Volver|Back)$/ }).first().click();
+    if (/\/perfil$/.test(page.url())) await page.getByRole("button", { name: /^(Volver|Back)$/ }).filter({ visible: true }).first().click();
     await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
   }
   await expect(page).toHaveURL(new RegExp(`/${pestana}$`));
