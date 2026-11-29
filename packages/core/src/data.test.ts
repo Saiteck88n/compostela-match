@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatNum,
+  kmEnDias,
   compatGrupo,
   compatPersona,
   diasEstimados,
@@ -142,5 +144,17 @@ describe("diasEstimados", () => {
   it("más rápido nunca tarda más", () => {
     expect(diasEstimados("rapido")).toBeLessThanOrEqual(diasEstimados("moderado"));
     expect(diasEstimados("moderado")).toBeLessThanOrEqual(diasEstimados("tranquilo"));
+  });
+});
+
+describe("formatos", () => {
+  it("números a la española", () => {
+    expect(formatNum(45.7)).toBe("45,7");
+    expect(formatNum(21.94)).toBe("21,9");
+    expect(formatNum(1000, 0)).toBe("1000");
+    expect(formatNum(12000, 0)).toBe("12.000");
+  });
+  it("km que da tiempo a hacer", () => {
+    expect(kmEnDias("moderado", 20)).toBe(460);
   });
 });

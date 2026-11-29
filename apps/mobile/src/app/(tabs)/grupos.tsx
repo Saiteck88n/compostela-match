@@ -75,7 +75,7 @@ function GruposDemo() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-            Aún no has creado ni te has unido a ningún grupo. Crea uno o búscalos en Descubre → Grupos.
+            Aún no has creado ningún grupo. Es una demostración: los grupos se borran al cerrar la app.
           </Text>
         </View>
       )}

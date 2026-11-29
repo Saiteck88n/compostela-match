@@ -11,7 +11,7 @@ import {
   Utensils,
   type LucideIcon,
 } from "lucide-react-native";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   FlatList,
   Modal,
@@ -257,6 +257,7 @@ export function Selector<T extends string | number>({
   titulo: string;
 }) {
   const [abierto, setAbierto] = useState(false);
+  const listaRef = useRef<FlatList<{ valor: T; etiqueta: string }>>(null);
   const actual = opciones.find((o) => o.valor === valor)?.etiqueta ?? "";
   return (
     <>
@@ -273,12 +274,18 @@ export function Selector<T extends string | number>({
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
           <View style={s.modalCabecera}>
             <Text style={t.titulo}>{titulo}</Text>
-            <Pressable onPress={() => setAbierto(false)} accessibilityRole="button" hitSlop={12}>
+            <Pressable onPress={() => setAbierto(false)} accessibilityRole="button" hitSlop={12} style={{ minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" }}>
               <Text style={{ fontFamily: F.heavy, color: C.sky, fontSize: 15 }}>Cerrar</Text>
             </Pressable>
           </View>
           <FlatList
             data={opciones}
+            // Abre en la opción marcada (útil con 30+ etapas).
+            initialScrollIndex={Math.max(0, opciones.findIndex((o) => o.valor === valor))}
+            onScrollToIndexFailed={({ index, averageItemLength }) =>
+              setTimeout(() => listaRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }), 50)
+            }
+            ref={listaRef}
             keyExtractor={(o) => String(o.valor)}
             contentContainerStyle={{ padding: 16, gap: 8 }}
             renderItem={({ item }) => (

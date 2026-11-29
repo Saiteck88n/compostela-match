@@ -195,3 +195,13 @@ export function formatFecha(iso: string): string {
 export function diasEstimados(ritmo: Ritmo, km: number = TOTAL_KM): number {
   return Math.ceil(km / RITMO_KMDIA[ritmo]);
 }
+
+/** Número con formato español: 45,7 · 1.000 · 21,9. */
+export function formatNum(n: number, decimales = 1): string {
+  return n.toLocaleString("es-ES", { maximumFractionDigits: decimales, minimumFractionDigits: 0 });
+}
+
+/** Kilómetros que cubres en `dias` a tu ritmo. */
+export function kmEnDias(ritmo: Ritmo, dias: number): number {
+  return RITMO_KMDIA[ritmo] * dias;
+}

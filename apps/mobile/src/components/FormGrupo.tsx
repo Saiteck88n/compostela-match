@@ -51,7 +51,7 @@ export function FormGrupo({
       </Fila>
       <View style={{ gap: 6 }}>
         <Text style={t.dim}>Fecha de inicio</Text>
-        <CampoFecha valor={nuevo.fecha} minimo={hoyISO()} onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
+        <CampoFecha valor={nuevo.fecha} minimo={hoyISO()} etiqueta="Fecha de inicio del grupo" onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
       </View>
       <View style={{ gap: 6, alignSelf: "flex-start" }}>
         <Text style={t.dim}>Plazas</Text>
