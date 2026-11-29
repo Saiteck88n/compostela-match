@@ -13,6 +13,7 @@ export function MapaRuta({
 }: {
   rutaId: string;
   destacada?: number | null;
+  alto?: number;
   onSugerirEtapa?: (orden: number) => void;
 }) {
   const puntos = puntosDeRuta(rutaId);

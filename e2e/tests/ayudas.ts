@@ -74,12 +74,21 @@ export async function completarBienvenida(
   }
   await boton(page, /Empezar el Camino/).click();
 
-  // Ya dentro: el perfil muestra el nombre elegido.
+  // Ya dentro: se empieza en «Hoy»; el perfil (con tu foto, arriba) muestra el nombre elegido.
+  await expect(page).toHaveURL(/\/hoy$/, { timeout: 20_000 });
+  await irA(page, "perfil");
   await expect(page.getByText(new RegExp(`${opciones.usuario}, 30`))).toBeVisible({ timeout: 20_000 });
 }
 
 /** Pulsa una pestaña de la barra de navegación inferior. */
-export async function irA(page: Page, pestana: "perfil" | "ruta" | "descubre" | "grupos" | "guia") {
-  await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
+export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "grupos" | "guia") {
+  // El perfil no está en la barra: se abre con el avatar de la cabecera.
+  if (pestana === "perfil") {
+    await page.getByRole("button", { name: "Tu perfil" }).first().click();
+  } else {
+    // El perfil es una pantalla aparte, sin barra: se vuelve con «Volver».
+    if (/\/perfil$/.test(page.url())) await page.getByRole("button", { name: /^(Volver|Back)$/ }).first().click();
+    await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
+  }
   await expect(page).toHaveURL(new RegExp(`/${pestana}$`));
 }

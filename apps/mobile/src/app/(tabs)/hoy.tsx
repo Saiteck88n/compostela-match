@@ -1,0 +1,273 @@
+import {
+  C,
+  etapasDeRuta,
+  formatFecha,
+  formatNum,
+  hoyISO,
+  lugaresDeEtapa,
+  rutaPorId,
+  tr,
+  viajeEnCurso,
+  type RecuentoRuta,
+  type TarjetaDescubrir,
+} from "@compostela/core";
+import { router } from "expo-router";
+import { ChevronRight, MapPin, Navigation, Users } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { MapaRuta } from "@/components/MapaRuta";
+import { Pantalla } from "@/components/Pantalla";
+import { Boton, Etiqueta, s } from "@/components/ui";
+import { avisar } from "@/lib/dialogos";
+import { cargarDescubrir, recuentoRuta } from "@/lib/descubrir-remoto";
+import { F, espaciado, t } from "@/lib/estilo";
+import { ErrorHoy, marcarEtapaHoy, miEtapaHoy } from "@/lib/hoy-remoto";
+import { usePerfilSeguro } from "@/lib/perfil-store";
+import { misSellos } from "@/lib/sellos-remoto";
+import { supabase } from "@/lib/supabase";
+
+const DIA_MS = 864e5;
+
+/** Días entre dos fechas ISO (b - a), sin que baile la zona horaria. */
+function diasEntre(a: string, b: string): number {
+  return Math.round((new Date(`${b}T00:00:00Z`).getTime() - new Date(`${a}T00:00:00Z`).getTime()) / DIA_MS);
+}
+
+/**
+ * Pantalla de inicio: tu etapa de hoy, quién camina cerca, el mapa del tramo
+ * y tu credencial con los sellos de las etapas que has marcado.
+ */
+export default function HoyTab() {
+  const { perfil } = usePerfilSeguro();
+  const sb = supabase;
+  const ruta = rutaPorId(perfil.rutaId);
+  const etapas = etapasDeRuta(ruta.id);
+  const hoy = hoyISO();
+  const deViaje = !!perfil.fechaInicio && viajeEnCurso(perfil.fechaInicio, perfil.dias, hoy);
+  const diaDeViaje = perfil.fechaInicio ? diasEntre(perfil.fechaInicio, hoy) + 1 : 0;
+
+  const [marcada, setMarcada] = useState<number | null>(null);
+  const [sellos, setSellos] = useState<number[]>([]);
+  const [cerca, setCerca] = useState<TarjetaDescubrir[]>([]);
+  const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [recarga, setRecarga] = useState(0);
+
+  useEffect(() => {
+    if (!sb) return;
+    let vivo = true;
+    miEtapaHoy(sb)
+      .then((e) => vivo && setMarcada(e))
+      .catch(() => {});
+    misSellos(sb, ruta.id)
+      .then((x) => vivo && setSellos(x))
+      .catch(() => {});
+    cargarDescubrir(sb)
+      .then((ts) => vivo && setCerca(ts.filter((x) => x.cerca_hoy).slice(0, 3)))
+      .catch(() => {});
+    recuentoRuta(sb)
+      .then((r) => vivo && setRecuento(r))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [sb, ruta.id, recarga]);
+
+  // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
+  const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
+  const ordenHoy = marcada ?? sugerida;
+  const etapaHoy = etapas.find((e) => e.orden === ordenHoy) ?? etapas.find((e) => e.orden === perfil.etapa) ?? etapas[0];
+  const visibles = etapas.filter((e) => e.orden >= perfil.etapa);
+  const kmSellados = visibles.filter((e) => sellos.includes(e.orden)).reduce((a, e) => a + e.km, 0);
+  const lugares = etapaHoy ? lugaresDeEtapa(ruta.id, etapaHoy) : [];
+
+  async function marcar() {
+    if (!sb || !etapaHoy) return;
+    setOcupado(true);
+    try {
+      await marcarEtapaHoy(sb, etapaHoy.orden);
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      avisar(tr("No se ha marcado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  let antetitulo = tr("TU CAMINO");
+  let titulo = tr("Prepara tu Camino");
+  if (deViaje) {
+    antetitulo = tr("DÍA {n} DE {total}", { n: diaDeViaje, total: perfil.dias });
+    titulo = tr("Hoy caminas");
+  } else if (perfil.fechaInicio && diasEntre(hoy, perfil.fechaInicio) > 0) {
+    const faltan = diasEntre(hoy, perfil.fechaInicio);
+    antetitulo = faltan === 1 ? tr("SALES MAÑANA") : tr("FALTAN {n} DÍAS", { n: faltan });
+    titulo = tr("Tu primera etapa");
+  }
+
+  return (
+    <Pantalla>
+      <Text style={[t.etiqueta, { letterSpacing: espaciado(1) }]}>{antetitulo}</Text>
+      <Text style={[t.titulo, { fontSize: 26, marginBottom: 14 }]}>{titulo}</Text>
+
+      {etapaHoy ? (
+        <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Navigation size={18} color={C.gold} />
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.gold, letterSpacing: espaciado(1) }}>
+              {tr("ETAPA {n} DE {total}", { n: etapaHoy.orden, total: etapas.length })}
+            </Text>
+            {marcada === etapaHoy.orden ? (
+              <Etiqueta fondo={C.gold} color={C.onGold}>
+                {tr("Marcada hoy")}
+              </Etiqueta>
+            ) : null}
+          </View>
+          <Text style={{ fontFamily: F.display, fontSize: 24, color: "#fff" }}>
+            {etapaHoy.from} → {etapaHoy.to}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 20 }}>
+            <View>
+              <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>{formatNum(etapaHoy.km)}</Text>
+              <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>km</Text>
+            </View>
+            {recuento ? (
+              <View>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>
+                  {recuento.coinciden >= 50 ? "50+" : recuento.coinciden}
+                </Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("en tus fechas")}</Text>
+              </View>
+            ) : null}
+            {perfil.fechaInicio && !deViaje ? (
+              <View>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>{formatFecha(perfil.fechaInicio)}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("salida")}</Text>
+              </View>
+            ) : null}
+          </View>
+          {deViaje && sb ? (
+            <Boton variante="oro" onPress={marcar} disabled={ocupado || marcada === etapaHoy.orden}>
+              {marcada === etapaHoy.orden ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
+            </Boton>
+          ) : (
+            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
+              {perfil.fechaInicio
+                ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")
+                : tr("Pon tu fecha de salida en el perfil para ver tu día a día.")}
+            </Text>
+          )}
+          <Pressable
+            onPress={() => router.navigate("/ruta")}
+            accessibilityRole="link"
+            style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 }}
+          >
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: "#fff" }}>{tr("Ver todas las etapas")}</Text>
+            <ChevronRight size={14} color="#fff" />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* Quién camina cerca hoy */}
+      <View style={{ marginBottom: 22, gap: 10 }}>
+        <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+          <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Cerca de ti hoy")}</Text>
+          <Pressable onPress={() => router.navigate("/descubre")} accessibilityRole="link" style={{ minHeight: 36, justifyContent: "center" }}>
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Ver en Descubre")}</Text>
+          </Pressable>
+        </View>
+        {cerca.length > 0 ? (
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            {cerca.map((p) => (
+              <View key={p.id} style={[s.tarjeta, { flex: 1, alignItems: "center", gap: 6, padding: 12 }]}>
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldDark : C.skySoft, alignItems: "center", justifyContent: "center" }}>
+                  <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? "#fff" : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
+                </View>
+                <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: C.text }}>
+                  {p.usuario}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <View style={[s.tarjeta, { flexDirection: "row", alignItems: "center", gap: 12 }]}>
+            <Users size={20} color={C.sky} />
+            <Text style={[t.ayuda, { flex: 1, fontSize: 13 }]}>
+              {deViaje
+                ? tr("Marca tu etapa y verás aquí quién camina a una etapa o menos de ti.")
+                : tr("Cuando estés caminando, aquí verás quién va a tu lado ese día.")}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Mapa del tramo */}
+      <View style={{ marginBottom: 22, gap: 10 }}>
+        <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Tu tramo")}</Text>
+        <MapaRuta rutaId={ruta.id} destacada={etapaHoy?.orden ?? null} alto={200} />
+      </View>
+
+      {/* Lo que hay que ver hoy (de la Guía) */}
+      {lugares.length > 0 ? (
+        <View style={{ marginBottom: 22, gap: 10 }}>
+          <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("En el camino de hoy")}</Text>
+          {lugares.map((l) => (
+            <View key={l.id} style={[s.tarjeta, { flexDirection: "row", gap: 12, alignItems: "flex-start" }]}>
+              <MapPin size={18} color={C.sky} style={{ marginTop: 2 }} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 14.5, color: C.text }}>{l.nombre}</Text>
+                <Text style={t.ayuda}>{l.descripcion}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {/* Credencial con sellos */}
+      <View style={{ gap: 10 }}>
+        <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Tu credencial")}</Text>
+        <View style={[s.tarjeta, { gap: 12 }]}>
+          <Text style={[t.dim, { fontSize: 13 }]}>
+            {tr("{n} de {total} etapas · {km} km", {
+              n: visibles.filter((e) => sellos.includes(e.orden)).length,
+              total: visibles.length,
+              km: formatNum(kmSellados, 0),
+            })}
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {visibles.map((e, i) => {
+              const sellada = sellos.includes(e.orden);
+              return (
+                <View
+                  key={e.orden}
+                  accessibilityLabel={
+                    sellada ? tr("Etapa {n}: sellada", { n: e.orden }) : tr("Etapa {n}: sin sellar", { n: e.orden })
+                  }
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 21,
+                    borderWidth: 2,
+                    borderStyle: sellada ? "solid" : "dashed",
+                    borderColor: sellada ? C.goldDark : C.line,
+                    backgroundColor: sellada ? C.goldSoft : "transparent",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transform: [{ rotate: sellada ? `${((i * 37) % 17) - 8}deg` : "0deg" }],
+                  }}
+                >
+                  <Text style={{ fontFamily: F.heavy, fontSize: 13, color: sellada ? C.goldDark : C.textDim }}>{e.orden}</Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={[t.ayuda, { fontSize: 11.5 }]}>
+            {sb
+              ? tr("Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.")
+              : tr("Los sellos se guardan cuando entras con tu cuenta.")}
+          </Text>
+        </View>
+      </View>
+    </Pantalla>
+  );
+}

@@ -18,10 +18,10 @@ import {
   tr,
   IDIOMAS_APP,
 } from "@compostela/core";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Bike, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
-import { Image, Linking, Platform, Share, Text, View } from "react-native";
+import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
+import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
@@ -31,12 +31,19 @@ import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/comp
 import { F, t } from "@/lib/estilo";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { useIdioma } from "@/lib/idioma";
-import { usePerfilSeguro } from "@/lib/perfil-store";
+import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 import { soyModerador } from "@/lib/moderacion-remoto";
 import { exportarDatos } from "@/lib/perfil-remoto";
 import { supabase } from "@/lib/supabase";
 
-export default function PerfilTab() {
+/** Tu perfil: se abre con tu foto (arriba a la derecha) desde cualquier pestaña. */
+export default function Perfil() {
+  const { perfil } = usePerfil();
+  if (!perfil) return <Redirect href="/" />;
+  return <PerfilConDatos />;
+}
+
+function PerfilConDatos() {
   const { perfil, actualizar, borrar, modo, cerrarSesion, sesion, errorGuardado, retirarSensible } =
     usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
@@ -111,6 +118,15 @@ export default function PerfilTab() {
 
   return (
     <Pantalla>
+      <Pressable
+        onPress={() => (router.canGoBack() ? router.back() : router.replace("/hoy"))}
+        accessibilityRole="button"
+        accessibilityLabel={tr("Volver")}
+        style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, alignSelf: "flex-start", marginTop: -8 }}
+      >
+        <ChevronLeft size={18} color={C.sky} />
+        <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.sky }}>{tr("Volver")}</Text>
+      </Pressable>
       <ConsejoInstalar />
       <View style={{ gap: 28 }}>
         {errorGuardado ? (
