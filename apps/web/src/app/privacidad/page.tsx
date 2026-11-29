@@ -86,7 +86,12 @@ const SECCIONES: Seccion[] = [
       <ul className="list-disc pl-5 space-y-1">
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
         <li>Vercel: aloja la web y la versión web de la app.</li>
-        <li>Google (Gmail): envía los emails con el código de acceso.</li>
+        <li>Resend: envía los emails con el código de acceso.</li>
+        <li>OpenStreetMap: sirve las imágenes del mapa (recibe la zona del mapa que se ve, no tu ubicación).</li>
+        <li>
+          Open-Meteo: da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
+          la etapa, nunca las tuyas.
+        </li>
       </ul>
     ),
   },

@@ -13,6 +13,46 @@ import { Platform } from "react-native";
 
 const CLAVE_AVISO = "compostela:aviso-instalar-visto";
 
+/**
+ * Android (Chrome): el navegador ofrece instalar la app con su propio diálogo.
+ * Guardamos el aviso para lanzarlo desde nuestro botón «Instalar».
+ */
+type AvisoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+let avisoInstalar: AvisoInstalar | null = null;
+const oyentes = new Set<() => void>();
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    avisoInstalar = e as AvisoInstalar;
+    oyentes.forEach((f) => f());
+  });
+  window.addEventListener("appinstalled", () => {
+    avisoInstalar = null;
+    oyentes.forEach((f) => f());
+  });
+}
+
+export function puedeInstalar(): boolean {
+  return avisoInstalar !== null;
+}
+
+/** Avisa cuando cambia si se puede instalar; devuelve la función para dejar de escuchar. */
+export function alCambiarInstalable(f: () => void): () => void {
+  oyentes.add(f);
+  return () => oyentes.delete(f);
+}
+
+/** Abre el diálogo de instalación del navegador. true si se ha instalado. */
+export async function instalarApp(): Promise<boolean> {
+  if (!avisoInstalar) return false;
+  const aviso = avisoInstalar;
+  await aviso.prompt();
+  const { outcome } = await aviso.userChoice;
+  avisoInstalar = null;
+  oyentes.forEach((f) => f());
+  return outcome === "accepted";
+}
+
 /** ¿Puede el navegador guardar datos? (en modo privado a veces no). */
 export function almacenDisponible(): boolean {
   if (Platform.OS !== "web") return true;

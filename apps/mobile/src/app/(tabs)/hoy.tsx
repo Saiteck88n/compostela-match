@@ -16,7 +16,9 @@ import { ChevronRight, MapPin, Navigation, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
+import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { Pantalla } from "@/components/Pantalla";
+import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, s } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { cargarDescubrir, recuentoRuta } from "@/lib/descubrir-remoto";
@@ -146,6 +148,9 @@ export default function HoyTab() {
               </View>
             ) : null}
           </View>
+          {etapaHoy.lat !== null && etapaHoy.lon !== null ? (
+            <TiempoEtapa lat={etapaHoy.lat} lon={etapaHoy.lon} lugar={etapaHoy.to} />
+          ) : null}
           {deViaje && sb ? (
             <Boton variante="oro" onPress={marcar} disabled={ocupado || marcada === etapaHoy.orden}>
               {marcada === etapaHoy.orden ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
@@ -267,6 +272,9 @@ export default function HoyTab() {
               : tr("Los sellos se guardan cuando entras con tu cuenta.")}
           </Text>
         </View>
+      </View>
+      <View style={{ marginTop: 22 }}>
+        <InvitarAmigos />
       </View>
     </Pantalla>
   );
