@@ -1,0 +1,122 @@
+import "leaflet/dist/leaflet.css";
+import { C, puntoMasCercano, puntosDeRuta, type PuntoRuta } from "@compostela/core";
+import L from "leaflet";
+import { LocateFixed } from "lucide-react-native";
+import { useEffect, useRef, useState } from "react";
+import { Text, View } from "react-native";
+import { t } from "@/lib/estilo";
+import { Boton } from "./ui";
+
+/**
+ * Mapa del recorrido con OpenStreetMap (gratis, sin clave). «Dónde estoy» usa
+ * la ubicación del navegador solo aquí, para centrar el mapa y sugerir la
+ * etapa: no se guarda ni se envía a ningún sitio.
+ */
+export function MapaRuta({
+  rutaId,
+  destacada,
+  onSugerirEtapa,
+}: {
+  rutaId: string;
+  /** Etapa a resaltar (la de hoy o la de salida). */
+  destacada?: number | null;
+  /** Si se pasa, al localizarte se ofrece marcar la etapa más cercana. */
+  onSugerirEtapa?: (orden: number) => void;
+}) {
+  const caja = useRef<HTMLDivElement | null>(null);
+  const mapa = useRef<L.Map | null>(null);
+  const yo = useRef<L.CircleMarker | null>(null);
+  const [aviso, setAviso] = useState("");
+  const [cercana, setCercana] = useState<PuntoRuta | null>(null);
+
+  const puntos = puntosDeRuta(rutaId);
+
+  // Solo se redibuja si cambia la ruta o la etapa destacada.
+  useEffect(() => {
+    const puntos = puntosDeRuta(rutaId);
+    if (!caja.current || puntos.length === 0) return;
+    const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(m);
+    const linea = L.polyline(
+      puntos.map((p) => [p.lat, p.lon] as [number, number]),
+      { color: C.sky, weight: 4, opacity: 0.85 },
+    ).addTo(m);
+    for (const p of puntos) {
+      const es = destacada != null && p.orden === destacada;
+      L.circleMarker([p.lat, p.lon], {
+        radius: es ? 7 : p.orden === 0 || p.orden === puntos.length - 1 ? 6 : 3.5,
+        color: C.sky,
+        weight: es ? 2 : 1.5,
+        fillColor: es ? C.gold : "#fff",
+        fillOpacity: 1,
+      })
+        .bindTooltip(p.orden === 0 ? `Salida: ${p.nombre}` : `Etapa ${p.orden}: ${p.nombre}`)
+        .addTo(m);
+    }
+    m.fitBounds(linea.getBounds(), { padding: [24, 24] });
+    mapa.current = m;
+    return () => {
+      m.remove();
+      mapa.current = null;
+      yo.current = null;
+    };
+  }, [rutaId, destacada]);
+
+  function localizar() {
+    if (!("geolocation" in navigator)) {
+      setAviso("Tu navegador no permite saber dónde estás.");
+      return;
+    }
+    setAviso("Buscando dónde estás…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lon } = pos.coords;
+        const m = mapa.current;
+        if (m) {
+          yo.current?.remove();
+          yo.current = L.circleMarker([lat, lon], { radius: 8, color: C.onGold, weight: 3, fillColor: C.gold, fillOpacity: 1 })
+            .bindTooltip("Estás aquí")
+            .addTo(m);
+          m.setView([lat, lon], 11);
+        }
+        const c = puntoMasCercano(puntos, lat, lon);
+        if (c && c.km < 30) {
+          setCercana(c.punto);
+          setAviso(`Estás a unos ${Math.round(c.km)} km de ${c.punto.nombre}.`);
+        } else {
+          setCercana(null);
+          setAviso("Ahora mismo no estás cerca de esta ruta.");
+        }
+      },
+      () => setAviso("No se ha podido saber dónde estás. Revisa el permiso de ubicación."),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+    );
+  }
+
+  if (puntos.length === 0) return null;
+
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.line }}>
+        <div ref={caja} style={{ height: 320, width: "100%" }} role="region" aria-label="Mapa del recorrido" />
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <Boton variante="suave" icon={LocateFixed} onPress={localizar}>
+          Dónde estoy
+        </Boton>
+        {cercana && onSugerirEtapa && cercana.orden > 0 ? (
+          <Boton variante="oro" onPress={() => onSugerirEtapa(cercana.orden)}>
+            {`Hoy estoy en la etapa ${cercana.orden}`}
+          </Boton>
+        ) : null}
+      </View>
+      {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
+      <Text style={[t.ayuda, { fontSize: 11.5 }]}>
+        Tu ubicación solo se usa en tu móvil para centrar el mapa: no se guarda ni se comparte.
+      </Text>
+    </View>
+  );
+}

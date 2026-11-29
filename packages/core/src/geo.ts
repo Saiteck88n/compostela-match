@@ -1,0 +1,69 @@
+import { etapasDeRuta } from "./data";
+
+/**
+ * Utilidades de mapa. Las coordenadas del usuario (si las da) se usan solo en
+ * su dispositivo para centrar el mapa y sugerirle su etapa: nunca se envían.
+ */
+
+export type PuntoRuta = {
+  /** Número de etapa que termina en este punto (0 = salida de la ruta). */
+  orden: number;
+  nombre: string;
+  lat: number;
+  lon: number;
+};
+
+/** Distancia en km entre dos coordenadas (fórmula del haversine). */
+export function distanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const rad = (g: number) => (g * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/**
+ * El punto de la ruta más cercano a una posición, con su distancia. Sirve para
+ * decir «estás cerca de Estella» y proponer la etapa del día.
+ */
+export function puntoMasCercano(
+  puntos: PuntoRuta[],
+  lat: number,
+  lon: number,
+): { punto: PuntoRuta; km: number } | null {
+  let mejor: { punto: PuntoRuta; km: number } | null = null;
+  for (const p of puntos) {
+    const km = distanciaKm(lat, lon, p.lat, p.lon);
+    if (!mejor || km < mejor.km) mejor = { punto: p, km };
+  }
+  return mejor;
+}
+
+/** Enlace a Google Maps con el recorrido a pie entre dos puntos (gratis, sin clave). */
+export function enlaceGoogleMaps(desde: PuntoRuta, hasta: PuntoRuta): string {
+  const q = new URLSearchParams({
+    api: "1",
+    origin: `${desde.lat},${desde.lon}`,
+    destination: `${hasta.lat},${hasta.lon}`,
+    travelmode: "walking",
+  });
+  return `https://www.google.com/maps/dir/?${q.toString()}`;
+}
+
+/**
+ * Puntos del recorrido para el mapa: la salida y el final de cada etapa. Se
+ * saltan los que no tienen coordenadas (p. ej. un embalse en mitad de etapa).
+ */
+export function puntosDeRuta(rutaId: string): PuntoRuta[] {
+  const etapas = etapasDeRuta(rutaId);
+  const puntos: PuntoRuta[] = [];
+  const primera = etapas[0];
+  if (primera?.latFrom != null && primera.lonFrom != null) {
+    puntos.push({ orden: 0, nombre: primera.from, lat: primera.latFrom, lon: primera.lonFrom });
+  }
+  for (const e of etapas) {
+    if (e.lat != null && e.lon != null) puntos.push({ orden: e.orden, nombre: e.to, lat: e.lat, lon: e.lon });
+  }
+  return puntos;
+}

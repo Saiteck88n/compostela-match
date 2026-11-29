@@ -27,6 +27,7 @@ const SECCIONES: Seccion[] = [
           protegido: sin ese consentimiento no se guarda, y puedes retirarlo cuando quieras.
         </li>
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
+        <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
         <li>Qué aceptaste y cuándo (normas, términos y privacidad).</li>
       </ul>
@@ -58,7 +59,14 @@ const SECCIONES: Seccion[] = [
         </li>
         <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
         <li>En un grupo, sus miembros ven tu nombre y lo que escribes.</li>
-        <li>Nadie ve tu email ni tu ubicación: la app nunca usa tu GPS.</li>
+        <li>
+          Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa, se usa solo en tu móvil para
+          centrarlo y sugerirte la etapa, y no la guardamos ni la enviamos.
+        </li>
+        <li>
+          Si marcas «Hoy estoy en…», tus conexiones ven en qué etapa estás hoy y el resto solo que estás cerca. Se
+          borra al acabar el día.
+        </li>
         <li>Si bloqueas a alguien, dejáis de veros los dos.</li>
       </ul>
     ),

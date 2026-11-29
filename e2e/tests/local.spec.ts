@@ -51,7 +51,11 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
 
   // Ruta.
   await irA(page, "ruta");
-  await expect(page.getByText("Etapas destacadas")).toBeVisible();
+  await expect(page.getByText("Las 33 etapas")).toBeVisible();
+  // Mapa del recorrido (OpenStreetMap) y aviso de que la ubicación no sale del móvil.
+  await expect(page.getByRole("region", { name: "Mapa del recorrido" })).toBeVisible();
+  await expect(page.locator(".leaflet-interactive").first()).toBeVisible();
+  await expect(page.getByText(/no se guarda ni se comparte/)).toBeVisible();
   await page.getByRole("button", { name: /Dónde dormir y comer en Roncesvalles/ }).click();
   // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.
   await expect(page.getByRole("link", { name: /Albergues en Roncesvalles, abre Google Maps/ })).toBeVisible();

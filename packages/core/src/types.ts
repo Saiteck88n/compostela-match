@@ -130,6 +130,12 @@ export type Stage = {
   pois: Poi[];
   /** Posición dentro de la ruta, para poder ordenar y filtrar por origen. */
   orden: number;
+  /** Coordenadas del pueblo de llegada (null si no es un núcleo urbano). */
+  lat: number | null;
+  lon: number | null;
+  /** Coordenadas de la salida, solo en la primera etapa. */
+  latFrom?: number;
+  lonFrom?: number;
 };
 
 export type Persona = {

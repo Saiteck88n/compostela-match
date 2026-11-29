@@ -4,6 +4,7 @@ import {
   RUTAS,
   diasEstimados,
   enlacesLocalidad,
+  puntosDeRuta,
   etapasDeRuta,
   rutaPorId,
   type TipoEnlace,
@@ -22,7 +23,10 @@ import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
-import { Etiqueta, Fila, ICONO_POI, Selector, s } from "@/components/ui";
+import { MapaRuta } from "@/components/MapaRuta";
+import { Etiqueta, Fila, Selector, s } from "@/components/ui";
+import { ErrorHoy, marcarEtapaHoy } from "@/lib/hoy-remoto";
+import { supabase } from "@/lib/supabase";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
@@ -82,17 +86,33 @@ function DormirYComer({ localidad }: { localidad: string }) {
 export default function RutaTab() {
   const { perfil, actualizar } = usePerfilSeguro();
   const [abierta, setAbierta] = useState<number | null>(null);
+  /** Sube al marcar la etapa desde el mapa, para que la tarjeta de hoy se actualice. */
+  const [recargaHoy, setRecargaHoy] = useState(0);
 
   const ruta = rutaPorId(perfil.rutaId);
   const etapas = etapasDeRuta(ruta.id);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
   // Solo mostramos las etapas desde el punto donde arranca el usuario.
-  const desdeOrden = etapas.find((e) => e.id === perfil.etapa)?.orden ?? 0;
+  const desdeOrden = etapas.find((e) => e.orden === perfil.etapa)?.orden ?? 0;
   const visibles = etapas.filter((e) => e.orden >= desdeOrden);
+  const puntos = puntosDeRuta(ruta.id);
+  const sb = supabase;
+
+  /** Desde el mapa: «Hoy estoy en la etapa N» con la etapa más cercana a ti. */
+  async function sugerirEtapa(orden: number) {
+    if (!sb) return;
+    try {
+      await marcarEtapaHoy(sb, orden);
+      setRecargaHoy((n) => n + 1);
+      avisar("Etapa marcada", `Hoy estás en la etapa ${orden}. Tus conexiones lo verán y quien esté cerca te encontrará.`);
+    } catch (e) {
+      avisar("No se ha marcado", e instanceof ErrorHoy ? e.message : "Inténtalo de nuevo.");
+    }
+  }
 
   return (
     <Pantalla>
-      <HoyEstoy />
+      <HoyEstoy recarga={recargaHoy} />
       <View style={{ marginBottom: 20 }}>
         <Text style={[t.etiqueta, { marginBottom: 8 }]}>TU RUTA</Text>
         <Selector
@@ -102,20 +122,27 @@ export default function RutaTab() {
           onCambio={(nueva) => {
             // Cambiar de ruta invalida la etapa de inicio anterior.
             const primera = etapasDeRuta(nueva)[0];
-            actualizar((p) => ({ ...p, rutaId: nueva, etapa: primera ? primera.id : 1 }));
+            actualizar((p) => ({ ...p, rutaId: nueva, etapa: primera ? primera.orden : 1 }));
             setAbierta(null);
           }}
         />
         <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`~${ruta.km} km`}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`≈ ${ruta.etapas} etapas`}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.etapas} etapas`}</Etiqueta>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${dias} días a tu ritmo`}</Etiqueta>
           {ruta.cuota !== undefined && (
             <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.cuota}% de los peregrinos`}</Etiqueta>
           )}
         </Fila>
       </View>
+
+      {puntos.length > 1 && (
+        <View style={{ marginBottom: 20 }}>
+          <Text style={[t.etiqueta, { marginBottom: 8 }]}>EL RECORRIDO</Text>
+          <MapaRuta rutaId={ruta.id} destacada={perfil.etapa} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+        </View>
+      )}
 
       {etapas.length === 0 ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, borderStyle: "dashed" }]}>
@@ -133,7 +160,7 @@ export default function RutaTab() {
             <Selector
               titulo="Desde dónde empiezas"
               valor={perfil.etapa}
-              opciones={etapas.map((e) => ({ valor: e.id, etiqueta: e.from }))}
+              opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: `${e.orden}. ${e.from}` }))}
               onCambio={(v) => {
                 actualizar((p) => ({ ...p, etapa: v }));
                 setAbierta(null);
@@ -141,56 +168,72 @@ export default function RutaTab() {
             />
           </View>
 
-          <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, marginBottom: 12 }}>
+          <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, marginBottom: 4 }}>
             {visibles.length === etapas.length
-              ? "Etapas destacadas"
-              : `Etapas desde ${etapas.find((e) => e.id === perfil.etapa)?.from}`}
+              ? `Las ${etapas.length} etapas`
+              : `Tus ${visibles.length} etapas desde ${visibles[0]?.from}`}
+          </Text>
+          <Text style={[t.ayuda, { marginBottom: 14 }]}>
+            {`${Math.round(visibles.reduce((a, e) => a + e.km, 0))} km · en dorado, las que encajan con tu ritmo (~${RITMO_KMDIA[perfil.ritmo]} km/día)`}
           </Text>
 
-          <View style={{ gap: 16 }}>
-            {visibles.map((e) => {
-              // Marcamos en dorado las etapas que encajan con el ritmo del usuario.
-              const encaja = e.km <= RITMO_KMDIA[perfil.ritmo] + 10;
-              const open = abierta === e.id;
+          <View>
+            {visibles.map((e, idx) => {
+              // Dorado: etapas que encajan con el ritmo del usuario.
+              const encaja = e.km <= RITMO_KMDIA[perfil.ritmo] + 6;
+              const open = abierta === e.orden;
+              const ultima = idx === visibles.length - 1;
               return (
-                <View key={e.id} style={[s.tarjeta, { borderRadius: 16, borderColor: encaja ? C.gold : C.line }]}>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                    <Text style={{ fontFamily: F.display, fontSize: 16, color: C.text, flex: 1 }}>
-                      {e.from} → {e.to}
-                    </Text>
-                    <Text style={{ fontFamily: F.heavy, fontSize: 13, color: encaja ? C.goldDark : C.textDim }}>
-                      {e.km} km
-                    </Text>
+                <View key={e.orden} style={{ flexDirection: "row", gap: 12 }}>
+                  {/* Línea del Camino con el número de etapa, como en una guía */}
+                  <View style={{ alignItems: "center", width: 34 }}>
+                    <View
+                      style={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: 15,
+                        backgroundColor: encaja ? C.gold : C.card,
+                        borderWidth: 2,
+                        borderColor: encaja ? C.gold : C.sky,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: encaja ? C.onGold : C.sky }}>{e.orden}</Text>
+                    </View>
+                    {!ultima && <View style={{ flex: 1, width: 3, backgroundColor: C.skySoft, marginVertical: 2 }} />}
                   </View>
-                  <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text>
-                  <Fila style={{ marginTop: 12 }}>
-                    {e.pois.map((poi, idx) => {
-                      const Icon = ICONO_POI[poi.i];
-                      return (
-                        <View key={idx} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: C.cardSoft }}>
-                          <Icon size={11} color={C.textDim} />
-                          <Text style={[t.dim, { fontSize: 11 }]}>{poi.n}</Text>
-                        </View>
-                      );
-                    })}
-                  </Fila>
-                  <Pressable
-                    onPress={() => setAbierta(open ? null : e.id)}
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: open }}
-                    style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 }}
-                  >
-                    <Bed size={13} color={C.sky} />
-                    <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.sky, flexShrink: 1 }}>
-                      Dónde dormir y comer en {e.to}
-                    </Text>
-                    <ChevronDown size={14} color={C.sky} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
-                  </Pressable>
-                  {open && <DormirYComer localidad={e.to} />}
+                  <View style={[s.tarjeta, { flex: 1, borderRadius: 16, marginBottom: 12, paddingVertical: 12 }]}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                      <Text style={{ fontFamily: F.display, fontSize: 15.5, color: C.text, flex: 1 }}>
+                        {e.from} → {e.to}
+                      </Text>
+                      <Text style={{ fontFamily: F.heavy, fontSize: 13, color: encaja ? C.goldDark : C.textDim }}>
+                        {e.km} km
+                      </Text>
+                    </View>
+                    {e.terrain ? <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text> : null}
+                    <Pressable
+                      onPress={() => setAbierta(open ? null : e.orden)}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: open }}
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}
+                    >
+                      <Bed size={13} color={C.sky} />
+                      <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.sky, flexShrink: 1 }}>
+                        Dónde dormir y comer en {e.to}
+                      </Text>
+                      <ChevronDown size={14} color={C.sky} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
+                    </Pressable>
+                    {open && <DormirYComer localidad={e.to} />}
+                  </View>
                 </View>
               );
             })}
           </View>
+          <Text style={[t.ayuda, { fontSize: 11, marginTop: 4 }]}>
+            Etapas y kilómetros de referencia según Gronze y otras guías; cambian algo según la variante.
+          </Text>
         </>
       )}
     </Pantalla>
