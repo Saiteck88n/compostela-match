@@ -3,6 +3,7 @@ import { Redirect } from "expo-router";
 import { ChevronLeft, ChevronRight, Mail } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Campo, Pregunta } from "@/components/ui";
 import { t } from "@/lib/estilo";
@@ -60,6 +61,7 @@ export default function Entrar() {
 
   return (
     <Pantalla>
+      <ConsejoInstalar />
       <View style={{ gap: 24 }}>
         <View style={{ alignItems: "center", gap: 8 }}>
           <Mail size={28} color={C.sky} />

@@ -1,7 +1,7 @@
 import { C } from "@compostela/core";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
 
 /** Contenedor común: zona segura, scroll, teclado y cabecera de marca. */
@@ -15,6 +15,8 @@ export function Pantalla({
   pie?: ReactNode;
   conCabecera?: boolean;
 }) {
+  // El pie queda por encima de la barra de inicio del iPhone.
+  const { bottom } = useSafeAreaInsets();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView
@@ -33,7 +35,7 @@ export function Pantalla({
             style={{
               paddingHorizontal: 24,
               paddingTop: 12,
-              paddingBottom: 16,
+              paddingBottom: 16 + bottom,
               borderTopWidth: 1,
               borderTopColor: C.line,
               backgroundColor: C.bg,

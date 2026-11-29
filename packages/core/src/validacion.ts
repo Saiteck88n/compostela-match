@@ -9,11 +9,28 @@ import type { Modo, PerfilUsuario, Ritmo } from "./types";
 
 export const MIN_USUARIO = 3;
 /**
- * Caracteres admitidos en el nombre de usuario. Es la misma regla que aplica
- * la base de datos (CHECK en perfiles.usuario), limitada a ASCII para que lo
- * que el cliente acepta lo acepte siempre el servidor.
+ * Caracteres admitidos en el nombre de usuario: letras (con tildes, ñ, ç),
+ * números, _ . - y espacios sueltos entre palabras ("José Luis"). Es la misma
+ * regla que aplica la base de datos (CHECK en perfiles.usuario), con los
+ * mismos rangos de caracteres, para que lo que el cliente acepta lo acepte
+ * siempre el servidor.
  */
-export const USUARIO_VALIDO = /^[A-Za-z0-9_.-]+$/;
+const CARACTER_USUARIO = "A-Za-z0-9_.\\-\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF";
+export const USUARIO_VALIDO = new RegExp(`^[${CARACTER_USUARIO}]+( [${CARACTER_USUARIO}]+)*$`);
+
+/** Deja el nombre como lo guarda la base de datos: sin espacios dobles ni en los extremos. */
+export function limpiarUsuario(v: string): string {
+  return v.normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
+/** Qué le pasa al nombre de usuario, o null si vale. */
+export function problemaUsuario(v: string): string | null {
+  const u = limpiarUsuario(v);
+  if (u.length < MIN_USUARIO) return "un nombre de usuario";
+  if (u.length > MAX_USUARIO) return `un nombre de usuario de ${MAX_USUARIO} caracteres como mucho`;
+  if (!USUARIO_VALIDO.test(u)) return "un nombre de usuario con letras, números, espacios, _ . o -";
+  return null;
+}
 export const MAX_USUARIO = 24;
 export const MIN_DESCRIPCION = 20;
 export const MAX_ORIGEN = 40;
@@ -27,11 +44,8 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
   const faltas: string[] = [];
   if (paso === 0) {
     if (!p.foto) faltas.push("una foto");
-    const usuario = p.usuario.trim();
-    if (usuario.length < MIN_USUARIO) faltas.push("un nombre de usuario");
-    else if (!USUARIO_VALIDO.test(usuario)) {
-      faltas.push("un nombre de usuario sin espacios ni tildes (letras, números, _ . -)");
-    }
+    const problema = problemaUsuario(p.usuario);
+    if (problema) faltas.push(problema);
     if (!p.fechaNacimiento) faltas.push("tu fecha de nacimiento");
     else if (!edadValida(edadDesde(p.fechaNacimiento))) {
       faltas.push(`una fecha de nacimiento válida (mayores de ${EDAD_MINIMA})`);
@@ -89,7 +103,7 @@ export function normalizarPerfil(p: PerfilUsuario): PerfilUsuario {
   return {
     ...p,
     edad: Number.isNaN(edad) ? p.edad : edad,
-    usuario: p.usuario.trim().slice(0, MAX_USUARIO),
+    usuario: limpiarUsuario(p.usuario).slice(0, MAX_USUARIO).trim(),
     descripcion: p.descripcion.trim().slice(0, MAX_DESCRIPCION),
     origen: p.origen.trim().slice(0, MAX_ORIGEN),
     dias: Math.min(DIAS_MAX, Math.max(DIAS_MIN, Math.round(p.dias))),

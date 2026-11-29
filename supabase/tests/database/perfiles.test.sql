@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(46);
+select plan(50);
 
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
@@ -76,6 +76,23 @@ $$, '23514', null, 'nombre de usuario demasiado corto');
 select throws_ok($$
   update perfiles set usuario = 'ana<script>' where id = '00000000-0000-0000-0000-00000000000a'
 $$, '23514', null, 'nombre de usuario con caracteres no permitidos');
+
+-- Nombres compuestos: espacios sueltos y tildes sí; dobles o en los extremos, no.
+select lives_ok($$
+  update perfiles set usuario = 'José Luis' where id = '00000000-0000-0000-0000-00000000000a'
+$$, 'nombre compuesto con tilde');
+
+select throws_ok($$
+  update perfiles set usuario = 'Ana  Camino' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con espacios dobles');
+
+select throws_ok($$
+  update perfiles set usuario = ' Ana' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con espacio al principio');
+
+select lives_ok($$
+  update perfiles set usuario = 'ana_camino' where id = '00000000-0000-0000-0000-00000000000a'
+$$, 'se restaura el nombre de prueba');
 
 select throws_ok($$
   update perfiles set foto_path = '00000000-0000-0000-0000-00000000000b/x.jpg'

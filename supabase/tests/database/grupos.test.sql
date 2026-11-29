@@ -64,9 +64,10 @@ select ok(exists (select 1 from descubrir_grupos() where id = current_setting('p
 select is((select semana_inicio from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
   date_trunc('week', current_date + 21)::date, 'con la semana de salida, no el día');
 select pg_temp.como('00000000-0000-0000-0000-0000000000d4');
-select is((select count(*) from descubrir_grupos())::int, 0, 'Dani (otra ruta) no ve grupos del Francés');
-select throws_ok(format('select solicitar_unirse(%s)', current_setting('prueba.g')), '42501', null,
-  'ni puede pedir plaza');
+select ok(exists (select 1 from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
+  'Dani (otra ruta) también ve los grupos del Francés');
+select is((select ruta_id from descubrir_grupos() where id = current_setting('prueba.g')::bigint), 'frances',
+  'con su ruta, para saber de qué Camino es');
 
 -- ---------------------------------------------------------------------------
 -- Pedir plaza y responder

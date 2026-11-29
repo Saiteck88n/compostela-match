@@ -28,6 +28,7 @@ import {
   solicitarUnirse,
   solicitudesGrupo,
 } from "@/lib/grupos-remoto";
+import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { FormGrupo } from "./FormGrupo";
 import { Pantalla } from "./Pantalla";
@@ -54,9 +55,10 @@ function Detalles({ g, fecha, semana }: { g: { ruta_id: string; modo: MiGrupo["m
   );
 }
 
-/** Grupos con datos reales: los míos, los de mi ruta y las solicitudes. */
+/** Grupos con datos reales: los míos, los de mi ruta, los de otras rutas y las solicitudes. */
 export function GruposServidor() {
   const sb = supabase!;
+  const { perfil } = usePerfilSeguro();
   const [mios, setMios] = useState<MiGrupo[]>([]);
   const [ruta, setRuta] = useState<GrupoDescubrir[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -147,6 +149,40 @@ export function GruposServidor() {
     });
   }
 
+  const deMiRuta = ruta.filter((g) => g.ruta_id === perfil.rutaId);
+  const otras = ruta.filter((g) => g.ruta_id !== perfil.rutaId);
+
+  function tarjeta(g: GrupoDescubrir) {
+    return (
+              <View key={g.id} style={[s.tarjeta, { borderRadius: 16 }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
+                  <Etiqueta>{textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
+                </View>
+                <Detalles g={g} fecha={g.semana_inicio} semana />
+                {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
+                {g.semanas_coincidencia > 0 && (
+                  <Text style={[t.dim, { marginTop: 6 }]}>
+                    Coincidís {g.semanas_coincidencia} {g.semanas_coincidencia === 1 ? "semana" : "semanas"}
+                  </Text>
+                )}
+                <Boton
+                  variante="oscuro"
+                  style={{ marginTop: 12 }}
+                  disabled={ocupado}
+                  onPress={() =>
+                    hacer(() => solicitarUnirse(sb, g.id), [
+                      "Solicitud enviada",
+                      "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».",
+                    ])
+                  }
+                >
+                  Pedir plaza
+                </Boton>
+              </View>
+    );
+  }
+
   return (
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
@@ -181,7 +217,7 @@ export function GruposServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-            Aún no estás en ningún grupo. Crea uno o pide plaza en uno de tu ruta.
+            Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.
           </Text>
         </View>
       )}
@@ -226,41 +262,22 @@ export function GruposServidor() {
 
       <Text style={t.etiqueta}>EN TU RUTA</Text>
       <Text style={[t.titulo, { marginBottom: 12 }]}>Grupos con plazas</Text>
-      {!cargando && ruta.length === 0 && (
+      {!cargando && deMiRuta.length === 0 && (
         <Text style={[t.ayuda, { marginBottom: 20 }]}>
           No hay grupos con plazas en tu ruta ahora mismo. ¡Crea el primero!
         </Text>
       )}
-      <View style={{ gap: 12 }}>
-        {ruta.map((g) => (
-          <View key={g.id} style={[s.tarjeta, { borderRadius: 16 }]}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
-              <Etiqueta>{textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
-            </View>
-            <Detalles g={g} fecha={g.semana_inicio} semana />
-            {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
-            {g.semanas_coincidencia > 0 && (
-              <Text style={[t.dim, { marginTop: 6 }]}>
-                Coincidís {g.semanas_coincidencia} {g.semanas_coincidencia === 1 ? "semana" : "semanas"}
-              </Text>
-            )}
-            <Boton
-              variante="oscuro"
-              style={{ marginTop: 12 }}
-              disabled={ocupado}
-              onPress={() =>
-                hacer(() => solicitarUnirse(sb, g.id), [
-                  "Solicitud enviada",
-                  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».",
-                ])
-              }
-            >
-              Pedir plaza
-            </Boton>
-          </View>
-        ))}
-      </View>
+      <View style={{ gap: 12 }}>{deMiRuta.map(tarjeta)}</View>
+
+      {otras.length > 0 && (
+        <>
+          <Text style={[t.etiqueta, { marginTop: 28 }]}>EN OTRAS RUTAS</Text>
+          <Text style={[t.ayuda, { marginBottom: 12 }]}>
+            Por si te lo estás pensando: puedes pedir plaza en cualquiera.
+          </Text>
+          <View style={{ gap: 12 }}>{otras.map(tarjeta)}</View>
+        </>
+      )}
 
       <Modal visible={revisando !== null} animationType="slide" onRequestClose={() => setRevisando(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>

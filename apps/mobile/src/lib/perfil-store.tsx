@@ -156,6 +156,10 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         }
         const uid = estado.sesion?.user.id;
         if (!uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+        // `p` ya lleva lo último: un guardado automático pendiente lo pisaría
+        // después con datos anteriores (p. ej. el nombre de antes).
+        if (temporizador.current) clearTimeout(temporizador.current);
+        pendiente.current = null;
         const guardado = await guardarPerfilRemoto(supabase, uid, p, opciones);
         setEstado((e) => ({ ...e, perfil: guardado }));
         return { ok: true };

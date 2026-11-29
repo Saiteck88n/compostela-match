@@ -17,9 +17,12 @@ test("un usuario nuevo empieza en la bienvenida", async ({ page }) => {
 test("no deja avanzar con datos inválidos", async ({ page }) => {
   await page.getByLabel("Nombre de usuario").fill("ab");
   await expect(page.getByText(/un nombre de usuario/)).toBeVisible();
-  // Un nombre con espacios no vale (la base de datos lo rechazaría).
-  await page.getByLabel("Nombre de usuario").fill("ana camino");
-  await expect(page.getByText(/sin espacios ni tildes/)).toBeVisible();
+  // Símbolos raros no valen (la base de datos lo rechazaría)...
+  await page.getByLabel("Nombre de usuario").fill("ana/camino");
+  await expect(page.getByText(/letras, números, espacios/)).toBeVisible();
+  // ...pero un nombre compuesto con tilde, sí.
+  await page.getByLabel("Nombre de usuario").fill("José Luis");
+  await expect(page.getByText(/un nombre de usuario/)).toHaveCount(0);
   // Menores de 18, fuera.
   await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(16));
   await expect(page.getByText(/fecha de nacimiento válida/)).toBeVisible();
