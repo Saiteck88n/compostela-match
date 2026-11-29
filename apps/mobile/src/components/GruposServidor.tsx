@@ -145,7 +145,7 @@ export function GruposServidor() {
         : g.soy_creador
           ? tr("Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.")
           : tr("Dejarás de ver el chat del grupo."),
-      boton: pendiente ? "Retirar" : "Salir",
+      boton: pendiente ? tr("Retirar") : tr("Salir"),
       alAceptar: () => hacer(() => salirGrupo(sb, g.id)),
     });
   }

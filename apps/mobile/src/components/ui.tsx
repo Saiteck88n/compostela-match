@@ -318,6 +318,7 @@ export const s = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
+    minHeight: 44,
     borderRadius: 16,
     borderWidth: 1.5,
   },

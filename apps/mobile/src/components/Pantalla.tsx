@@ -2,7 +2,7 @@ import { C, tr } from "@compostela/core";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { F } from "@/lib/estilo";
+import { F, espaciado } from "@/lib/estilo";
 
 /** Contenedor común: zona segura, scroll, teclado y cabecera de marca. */
 export function Pantalla({
@@ -52,7 +52,7 @@ export function Pantalla({
 export function Cabecera() {
   return (
     <View style={{ alignItems: "center", marginBottom: 20 }}>
-      <Text style={{ fontFamily: F.heavy, fontSize: 12, letterSpacing: 2, color: C.sky }}>
+      <Text style={{ fontFamily: F.heavy, fontSize: 12, letterSpacing: espaciado(2), color: C.sky }}>
         {tr("EL CAMINO SE COMPARTE")}
       </Text>
       <Text style={{ fontFamily: F.display, fontSize: 28, color: C.text, marginTop: 4 }}>

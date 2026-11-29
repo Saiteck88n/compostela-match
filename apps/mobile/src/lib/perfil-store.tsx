@@ -113,7 +113,12 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    sb.auth.getSession().then(({ data }) => alCambiarSesion(data.session));
+    // Si no se puede leer la sesión guardada (almacén dañado), se entra sin
+    // sesión en vez de quedarse en blanco para siempre.
+    sb.auth
+      .getSession()
+      .then(({ data }) => alCambiarSesion(data.session))
+      .catch(() => alCambiarSesion(null));
     const { data: sub } = sb.auth.onAuthStateChange((evento, sesion) => {
       // El refresco del token no cambia el perfil: evitamos recargarlo.
       if (evento === "SIGNED_IN" || evento === "SIGNED_OUT") {

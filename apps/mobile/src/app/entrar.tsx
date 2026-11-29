@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { Pantalla } from "@/components/Pantalla";
+import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { Boton, Campo, Pregunta } from "@/components/ui";
 import { t } from "@/lib/estilo";
 import { usePerfil } from "@/lib/perfil-store";
@@ -61,6 +62,7 @@ export default function Entrar() {
 
   return (
     <Pantalla>
+      <SelectorIdioma />
       <ConsejoInstalar />
       <View style={{ gap: 24 }}>
         <View style={{ alignItems: "center", gap: 8 }}>

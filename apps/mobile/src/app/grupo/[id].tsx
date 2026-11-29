@@ -4,8 +4,9 @@ import {
   type MensajeGrupo,
   type MotivoDenuncia,
   tr,
+  localeApp,
 } from "@compostela/core";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
@@ -28,10 +29,16 @@ import { supabase } from "@/lib/supabase";
 const REFRESCO_MS = 4000;
 
 const hora = (iso: string) =>
-  new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" });
 
 /** Chat de un grupo. Mantén pulsado un mensaje de otra persona para denunciarlo. */
+/** Sin servidor (modo local) no hay chats ni moderación: vuelta al inicio. */
 export default function ChatGrupo() {
+  if (!supabase) return <Redirect href="/" />;
+  return <ChatGrupoServidor />;
+}
+
+function ChatGrupoServidor() {
   const { id: idTexto } = useLocalSearchParams<{ id: string }>();
   const id = Number(idTexto);
   const sb = supabase!;
@@ -124,10 +131,10 @@ export default function ChatGrupo() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
-        <Text style={t.titulo}>{nombre || "Grupo"}</Text>
+        <Text style={t.titulo}>{nombre || tr("Grupo")}</Text>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -147,6 +154,8 @@ export default function ChatGrupo() {
               onLongPress={() => !item.mio && setADenunciar(item)}
               accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
               accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
+              accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
+              onAccessibilityAction={() => !item.mio && setADenunciar(item)}
               style={{
                 alignSelf: item.mio ? "flex-end" : "flex-start",
                 maxWidth: "80%",

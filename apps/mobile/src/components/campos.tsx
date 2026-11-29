@@ -64,8 +64,8 @@ export function CampoNumero({
         accessibilityLabel={delta > 0 ? tr("Sumar {etiqueta}", { etiqueta }) : tr("Restar {etiqueta}", { etiqueta })}
         hitSlop={6}
         style={{
-          width: 36,
-          height: 36,
+          width: 44,
+          height: 44,
           borderRadius: 12,
           backgroundColor: C.card,
           borderWidth: 1,
