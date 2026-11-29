@@ -1,4 +1,4 @@
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { ChevronLeft, ChevronRight, Mail } from "lucide-react-native";
 import { useState } from "react";
@@ -40,11 +40,11 @@ export default function Entrar() {
     // No distinguimos "no existe" de "sí existe": no revelamos qué emails
     // tienen cuenta. Solo avisamos de límites o fallos de red.
     if (e && e.status === 429) {
-      setError("Has pedido demasiados códigos. Espera unos minutos y vuelve a probar.");
+      setError(tr("Has pedido demasiados códigos. Espera unos minutos y vuelve a probar."));
       return;
     }
     if (e) {
-      setError("No hemos podido enviar el código. Revisa el email y tu conexión.");
+      setError(tr("No hemos podido enviar el código. Revisa el email y tu conexión."));
       return;
     }
     setEnviado(true);
@@ -55,7 +55,7 @@ export default function Entrar() {
     setOcupado(true);
     const { error: e } = await sb.auth.verifyOtp({ email: emailLimpio, token: codigo, type: "email" });
     setOcupado(false);
-    if (e) setError("El código no es correcto o ha caducado. Pide uno nuevo si hace falta.");
+    if (e) setError(tr("El código no es correcto o ha caducado. Pide uno nuevo si hace falta."));
     // Si va bien, el cambio de sesión nos lleva solo a la bienvenida o a la app.
   }
 
@@ -66,28 +66,28 @@ export default function Entrar() {
         <View style={{ alignItems: "center", gap: 8 }}>
           <Mail size={28} color={C.sky} />
           <Text style={[t.titulo, { textAlign: "center" }]}>
-            {enviado ? "Mira tu correo" : "Entra o crea tu cuenta"}
+            {enviado ? tr("Mira tu correo") : tr("Entra o crea tu cuenta")}
           </Text>
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {enviado
-              ? `Te hemos mandado un código de ${LARGO_CODIGO} dígitos a ${emailLimpio}.`
-              : "Sin contraseñas: te mandamos un código al correo cada vez que entres."}
+              ? tr("Te hemos mandado un código de {LARGO_CODIGO} dígitos a {emailLimpio}.", { LARGO_CODIGO, emailLimpio })
+              : tr("Sin contraseñas: te mandamos un código al correo cada vez que entres.")}
           </Text>
         </View>
 
         {!enviado ? (
           <>
-            <Pregunta titulo="Tu email">
+            <Pregunta titulo={tr("Tu email")}>
               <Campo
                 value={email}
                 onChangeText={setEmail}
-                placeholder="tu@email.com"
+                placeholder={tr("tu@email.com")}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="email"
                 textContentType="emailAddress"
-                accessibilityLabel="Email"
+                accessibilityLabel={tr("Email")}
                 onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && pedirCodigo()}
               />
             </Pregunta>
@@ -96,12 +96,12 @@ export default function Entrar() {
               onPress={pedirCodigo}
               disabled={ocupado || !EMAIL_VALIDO.test(emailLimpio)}
             >
-              {ocupado ? "Enviando…" : "Enviarme el código"}
+              {ocupado ? tr("Enviando…") : tr("Enviarme el código")}
             </Boton>
           </>
         ) : (
           <>
-            <Pregunta titulo="Código">
+            <Pregunta titulo={tr("Código")}>
               <Campo
                 value={codigo}
                 onChangeText={(v) => setCodigo(v.replace(/\D/g, "").slice(0, LARGO_CODIGO))}
@@ -110,7 +110,7 @@ export default function Entrar() {
                 autoComplete="one-time-code"
                 textContentType="oneTimeCode"
                 maxLength={LARGO_CODIGO}
-                accessibilityLabel="Código de verificación"
+                accessibilityLabel={tr("Código de verificación")}
                 style={{ fontSize: 22, letterSpacing: 8, textAlign: "center" }}
               />
             </Pregunta>
@@ -120,7 +120,7 @@ export default function Entrar() {
               onPress={verificar}
               disabled={ocupado || codigo.length !== LARGO_CODIGO}
             >
-              {ocupado ? "Comprobando…" : "Entrar"}
+              {ocupado ? tr("Comprobando…") : tr("Entrar")}
             </Boton>
             <Boton
               variante="texto"
@@ -130,7 +130,7 @@ export default function Entrar() {
                 setCodigo("");
               }}
             >
-              Usar otro email o pedir otro código
+              {tr("Usar otro email o pedir otro código")}
             </Boton>
           </>
         )}
@@ -138,7 +138,7 @@ export default function Entrar() {
         {error ? <Text style={[t.ayuda, { color: C.coral, textAlign: "center" }]}>{error}</Text> : null}
 
         <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5 }]}>
-          Solo para mayores de 18 años. Tu email nunca se muestra a otros peregrinos.
+          {tr("Solo para mayores de 18 años. Tu email nunca se muestra a otros peregrinos.")}
         </Text>
       </View>
     </Pantalla>

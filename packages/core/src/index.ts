@@ -12,3 +12,4 @@ export * from "./perfil-db";
 export * from "./enlaces";
 export * from "./comunidad";
 export * from "./geo";
+export * from "./i18n";

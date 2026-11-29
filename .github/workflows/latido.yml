@@ -1,0 +1,24 @@
+name: Latido diario
+
+# El plan gratuito de Supabase pausa el proyecto tras una semana sin
+# actividad. Una consulta diaria a la base de datos lo mantiene despierto.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar la base de datos
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          CLAVE: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 \
+            -X POST "$URL/rest/v1/rpc/latido" \
+            -H "apikey: $CLAVE" -H "Content-Type: application/json" -d '{}'

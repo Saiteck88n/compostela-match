@@ -7,7 +7,7 @@ import {
   type MotivoDenuncia,
   type NuevoGrupo,
   type SolicitudGrupo,
-} from "@compostela/core";
+  tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -17,29 +17,30 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export class ErrorGrupo extends Error {}
 
-const ERRORES: Record<string, string> = {
-  "42501": "Ese grupo ya no está disponible.",
-  "23514": "Revisa los datos.",
-  "23505": "Ya habías denunciado a esta persona. Lo estamos revisando.",
-};
+/** Se construye al usarlo, para que salga en el idioma actual. */
+const errores = (): Record<string, string> => ({
+  "42501": tr("Ese grupo ya no está disponible."),
+  "23514": tr("Revisa los datos."),
+  "23505": tr("Ya habías denunciado a esta persona. Lo estamos revisando."),
+});
 
 type ErrorSupabase = { code?: string; message?: string };
 
 function fallo(error: ErrorSupabase, porDefecto: string): never {
   // Los límites (P0001) traen un mensaje pensado para la persona.
-  if (error.code === "P0001" && error.message) throw new ErrorGrupo(error.message);
-  throw new ErrorGrupo((error.code && ERRORES[error.code]) || porDefecto);
+  if (error.code === "P0001" && error.message) throw new ErrorGrupo(trServidor(error.message));
+  throw new ErrorGrupo((error.code && errores()[error.code]) || porDefecto);
 }
 
 export async function misGrupos(sb: SupabaseClient): Promise<MiGrupo[]> {
   const { data, error } = await sb.rpc("mis_grupos");
-  if (error) fallo(error, "No se han podido cargar tus grupos.");
+  if (error) fallo(error, tr("No se han podido cargar tus grupos."));
   return (data ?? []) as MiGrupo[];
 }
 
 export async function descubrirGrupos(sb: SupabaseClient): Promise<GrupoDescubrir[]> {
   const { data, error } = await sb.rpc("descubrir_grupos", { p_limite: 30 });
-  if (error) fallo(error, "No se han podido cargar los grupos de tu ruta.");
+  if (error) fallo(error, tr("No se han podido cargar los grupos de tu ruta."));
   return (data ?? []) as GrupoDescubrir[];
 }
 
@@ -52,34 +53,34 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
     p_fecha: g.fecha || null,
     p_plazas: g.plazas,
   });
-  if (error) fallo(error, "No se ha podido crear el grupo.");
+  if (error) fallo(error, tr("No se ha podido crear el grupo."));
   return Number(data);
 }
 
 export async function solicitarUnirse(sb: SupabaseClient, grupo: number) {
   const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo });
-  if (error) fallo(error, "No se ha podido enviar la solicitud.");
+  if (error) fallo(error, tr("No se ha podido enviar la solicitud."));
 }
 
 export async function solicitudesGrupo(sb: SupabaseClient, grupo: number): Promise<SolicitudGrupo[]> {
   const { data, error } = await sb.rpc("solicitudes_grupo", { p_grupo: grupo });
-  if (error) fallo(error, "No se han podido cargar las solicitudes.");
+  if (error) fallo(error, tr("No se han podido cargar las solicitudes."));
   return (data ?? []) as SolicitudGrupo[];
 }
 
 export async function responderSolicitud(sb: SupabaseClient, grupo: number, usuario: string, aceptar: boolean) {
   const { error } = await sb.rpc("responder_solicitud", { p_grupo: grupo, p_usuario: usuario, p_aceptar: aceptar });
-  if (error) fallo(error, "No se ha podido responder.");
+  if (error) fallo(error, tr("No se ha podido responder."));
 }
 
 export async function salirGrupo(sb: SupabaseClient, grupo: number) {
   const { error } = await sb.rpc("salir_grupo", { p_grupo: grupo });
-  if (error) fallo(error, "No se ha podido salir del grupo.");
+  if (error) fallo(error, tr("No se ha podido salir del grupo."));
 }
 
 export async function quitarMiembro(sb: SupabaseClient, grupo: number, usuario: string) {
   const { error } = await sb.rpc("quitar_miembro", { p_grupo: grupo, p_usuario: usuario });
-  if (error) fallo(error, "No se ha podido sacar a esa persona del grupo.");
+  if (error) fallo(error, tr("No se ha podido sacar a esa persona del grupo."));
 }
 
 // ---------- Chat de grupo ----------
@@ -87,8 +88,8 @@ export async function quitarMiembro(sb: SupabaseClient, grupo: number, usuario: 
 export async function leerGrupo(sb: SupabaseClient, grupo: number): Promise<MensajeGrupo[]> {
   const { data, error } = await sb.rpc("conversacion_grupo", { p_grupo: grupo, p_limite: 50 });
   if (error) {
-    if (error.code === "42501") throw new ErrorGrupo("Ya no estás en este grupo.");
-    fallo(error, "No se ha podido cargar el chat.");
+    if (error.code === "42501") throw new ErrorGrupo(tr("Ya no estás en este grupo."));
+    fallo(error, tr("No se ha podido cargar el chat."));
   }
   return (data ?? []) as MensajeGrupo[];
 }
@@ -100,9 +101,9 @@ export async function marcarLeidosGrupo(sb: SupabaseClient, grupo: number, hasta
 export async function enviarMensajeGrupo(sb: SupabaseClient, grupo: number, texto: string) {
   const { error } = await sb.rpc("enviar_mensaje_grupo", { p_grupo: grupo, p_texto: texto.slice(0, MAX_MENSAJE) });
   if (error) {
-    if (error.code === "42501") throw new ErrorGrupo("Ya no estás en este grupo.");
-    if (error.code === "23514") throw new ErrorGrupo("El mensaje tiene que tener entre 1 y 1000 caracteres.");
-    fallo(error, "No se ha podido enviar. Comprueba tu conexión.");
+    if (error.code === "42501") throw new ErrorGrupo(tr("Ya no estás en este grupo."));
+    if (error.code === "23514") throw new ErrorGrupo(tr("El mensaje tiene que tener entre 1 y 1000 caracteres."));
+    fallo(error, tr("No se ha podido enviar. Comprueba tu conexión."));
   }
 }
 
@@ -112,5 +113,5 @@ export async function denunciarMensajeGrupo(sb: SupabaseClient, id: number, moti
     p_motivo: motivo,
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
-  if (error) fallo(error, "No se ha podido enviar la denuncia.");
+  if (error) fallo(error, tr("No se ha podido enviar la denuncia."));
 }

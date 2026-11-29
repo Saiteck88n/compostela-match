@@ -7,6 +7,7 @@ import {
   type Conexion,
   type MotivoDenuncia,
   type TarjetaDescubrir,
+  tr,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
@@ -33,7 +34,7 @@ import { nombreEtapa } from "./HoyEstoy";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
 
-const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : "Algo ha fallado. Inténtalo de nuevo.");
+const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
 /** Descubre con perfiles reales del servidor. */
 /** Los bots de prueba siempre se ven como tales, nunca como personas. */
@@ -41,7 +42,7 @@ function EtiquetaBot() {
   return (
     <View style={{ flexDirection: "row", marginVertical: 3 }}>
       <Etiqueta fondo={C.goldDark} color="#fff">
-        🤖 Bot de prueba
+        {tr("🤖 Bot de prueba")}
       </Etiqueta>
     </View>
   );
@@ -117,7 +118,7 @@ export function DescubreServidor() {
       }
       siguiente();
     } catch (e) {
-      avisar("No se ha podido guardar", msg(e));
+      avisar(tr("No se ha podido guardar"), msg(e));
       if (e instanceof ErrorDescubrir) siguiente();
     } finally {
       setOcupado(false);
@@ -131,11 +132,11 @@ export function DescubreServidor() {
     setOcupado(true);
     try {
       const { error: e } = await sb.from("interacciones").delete().eq("de_id", yo).eq("a_id", u.id);
-      if (e) throw new ErrorDescubrir("No se ha podido deshacer. Inténtalo de nuevo.");
+      if (e) throw new ErrorDescubrir(tr("No se ha podido deshacer. Inténtalo de nuevo."));
       setMazo((m) => [u, ...m]);
       setUltimoPasado(null);
     } catch (e) {
-      avisar("No se ha podido deshacer", msg(e));
+      avisar(tr("No se ha podido deshacer"), msg(e));
     } finally {
       setOcupado(false);
     }
@@ -143,16 +144,16 @@ export function DescubreServidor() {
 
   function bloquearA(id: string, usuario: string, conexion: boolean) {
     confirmar({
-      titulo: `Bloquear a ${usuario}`,
-      texto: "Dejaréis de veros los dos y se deshará cualquier conexión. No se lo notificaremos.",
-      boton: "Bloquear",
+      titulo: tr("Bloquear a {usuario}", { usuario }),
+      texto: tr("Dejaréis de veros los dos y se deshará cualquier conexión. No se lo notificaremos."),
+      boton: tr("Bloquear"),
       alAceptar: async () => {
         try {
           await bloquear(sb, yo, id);
           if (conexion) setConexiones((cs) => cs.filter((c) => c.id !== id));
           else siguiente();
         } catch (e) {
-          avisar("No se ha podido bloquear", msg(e));
+          avisar(tr("No se ha podido bloquear"), msg(e));
         }
       },
     });
@@ -160,15 +161,15 @@ export function DescubreServidor() {
 
   function deshacer(c: Conexion) {
     confirmar({
-      titulo: `Dejar de caminar con ${c.usuario}`,
-      texto: "Dejaréis de ver vuestras fechas. No se lo notificaremos.",
-      boton: "Deshacer",
+      titulo: tr("Dejar de caminar con {usuario}", { usuario: c.usuario }),
+      texto: tr("Dejaréis de ver vuestras fechas. No se lo notificaremos."),
+      boton: tr("Deshacer"),
       alAceptar: async () => {
         try {
           await deshacerConexion(sb, yo, c.id);
           setConexiones((cs) => cs.filter((x) => x.id !== c.id));
         } catch (e) {
-          avisar("No se ha podido deshacer", msg(e));
+          avisar(tr("No se ha podido deshacer"), msg(e));
         }
       },
     });
@@ -184,7 +185,7 @@ export function DescubreServidor() {
       }
       if (!denunciado.conexion) siguiente();
       setDenunciado(null);
-      avisar("Denuncia enviada", "Gracias. La revisaremos lo antes posible.");
+      avisar(tr("Denuncia enviada"), tr("Gracias. La revisaremos lo antes posible."));
       return null;
     } catch (e) {
       return msg(e);
@@ -197,13 +198,13 @@ export function DescubreServidor() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <View>
-          <Text style={t.etiqueta}>DESCUBRE</Text>
-          <Text style={t.titulo}>Gente de tu ruta</Text>
+          <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
+          <Text style={t.titulo}>{tr("Gente de tu ruta")}</Text>
         </View>
         <Pressable
           onPress={() => setVerConexiones(true)}
           accessibilityRole="button"
-          accessibilityLabel={`${conexiones.length} ${conexiones.length === 1 ? "conexión" : "conexiones"}`}
+          accessibilityLabel={conexiones.length === 1 ? tr("1 conexión") : tr("{n} conexiones", { n: conexiones.length })}
           style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 8, borderRadius: 12, backgroundColor: C.skySoft }}
         >
           <Handshake size={16} color={C.sky} />
@@ -217,20 +218,20 @@ export function DescubreServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 12 }]}>
           <Text style={[t.ayuda, { textAlign: "center" }]}>{error}</Text>
           <Boton icon={RefreshCw} onPress={cargar}>
-            Reintentar
+            {tr("Reintentar")}
           </Boton>
         </View>
       ) : !actual ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>
-            No hay más peregrinos de tu ruta por ahora.
+            {tr("No hay más peregrinos de tu ruta por ahora.")}
           </Text>
           <Text style={[t.ayuda, { textAlign: "center" }]}>
-            Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.
+            {tr("Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.")}
           </Text>
           <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
-            Buscar de nuevo
+            {tr("Buscar de nuevo")}
           </Boton>
         </View>
       ) : (
@@ -240,13 +241,13 @@ export function DescubreServidor() {
               {fotos[actual.id] ? (
                 <Image
                   source={{ uri: fotos[actual.id] }}
-                  accessibilityLabel={`Foto de ${actual.usuario}`}
+                  accessibilityLabel={tr("Foto de {usuario}", { usuario: actual.usuario })}
                   style={{ width: 72, height: 72, borderRadius: 36 }}
                 />
               ) : (
                 <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: actual.es_bot ? C.goldDark : C.sky, alignItems: "center", justifyContent: "center" }}>
                   {actual.es_bot ? (
-                    <Bot size={34} color="#fff" accessibilityLabel="Bot" />
+                    <Bot size={34} color="#fff" accessibilityLabel={tr("Bot")} />
                   ) : (
                     <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 26 }}>
                       {actual.usuario[0]?.toUpperCase()}
@@ -261,7 +262,7 @@ export function DescubreServidor() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
                   <ModoIcon modo={actual.modo} color={C.textDim} />
                   <Text style={t.dim}>
-                    {actual.modo === "pie" ? "A pie" : "Bicicleta"} · {RITMO_LABEL[actual.ritmo]}
+                    {actual.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[actual.ritmo]}
                   </Text>
                 </View>
                 <Text style={[t.etiqueta, { letterSpacing: 0, marginTop: 2 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
@@ -278,11 +279,11 @@ export function DescubreServidor() {
             <Fila>
               {actual.cerca_hoy && (
                 <Etiqueta fondo={C.sky} color="#fff">
-                  Cerca de ti hoy
+                  {tr("Cerca de ti hoy")}
                 </Etiqueta>
               )}
               {razones.map((r) => (
-                <Etiqueta key={r} fondo={r.startsWith("Sin") ? C.coralSoft : C.goldSoft} color={r.startsWith("Sin") ? C.coral : C.goldDark}>
+                <Etiqueta key={r} fondo={r === tr("Sin idioma en común") ? C.coralSoft : C.goldSoft} color={r === tr("Sin idioma en común") ? C.coral : C.goldDark}>
                   {r}
                 </Etiqueta>
               ))}
@@ -292,14 +293,14 @@ export function DescubreServidor() {
 
             <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
               <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
-                Bloquear
+                {tr("Bloquear")}
               </Boton>
               <Boton
                 variante="texto"
                 icon={Flag}
                 onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
               >
-                Denunciar
+                {tr("Denunciar")}
               </Boton>
             </View>
           </View>
@@ -309,7 +310,7 @@ export function DescubreServidor() {
               onPress={() => elegir("pasar")}
               disabled={ocupado}
               accessibilityRole="button"
-              accessibilityLabel="Pasar"
+              accessibilityLabel={tr("Pasar")}
               style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.coralSoft, alignItems: "center", justifyContent: "center" }}
             >
               <X color={C.coral} />
@@ -318,14 +319,14 @@ export function DescubreServidor() {
               onPress={() => elegir("juntos")}
               disabled={ocupado}
               accessibilityRole="button"
-              accessibilityLabel="Caminar juntos"
+              accessibilityLabel={tr("Caminar juntos")}
               style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}
             >
               <Handshake color={C.onGold} />
             </Pressable>
           </View>
           <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5, marginTop: 10 }]}>
-            Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.
+            {tr("Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.")}
           </Text>
 
         </>
@@ -335,7 +336,7 @@ export function DescubreServidor() {
       {ultimoPasado && !cargando && (
         <View style={{ alignItems: "center", marginTop: 4 }}>
           <Boton variante="texto" icon={RotateCcw} onPress={recuperarPasado} disabled={ocupado}>
-            {`Volver a ver a ${ultimoPasado.usuario}`}
+            {tr("Volver a ver a {usuario}", { usuario: ultimoPasado.usuario })}
           </Boton>
         </View>
       )}
@@ -346,9 +347,9 @@ export function DescubreServidor() {
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}>
               <Handshake color={C.onGold} size={30} />
             </View>
-            <Text style={[t.titulo, { textAlign: "center" }]}>¡Vais a caminar juntos!</Text>
+            <Text style={[t.titulo, { textAlign: "center" }]}>{tr("¡Vais a caminar juntos!")}</Text>
             <Text style={[t.cuerpo, { textAlign: "center" }]}>
-              {conectado?.usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.
+              {tr("{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.", { usuario: conectado?.usuario ?? "" })}
             </Text>
             <Boton
               variante="oro"
@@ -360,10 +361,10 @@ export function DescubreServidor() {
               }}
               style={{ alignSelf: "stretch" }}
             >
-              Escribir ahora
+              {tr("Escribir ahora")}
             </Boton>
             <Boton variante="texto" onPress={() => setConectado(null)}>
-              Seguir descubriendo
+              {tr("Seguir descubriendo")}
             </Boton>
           </View>
         </View>
@@ -379,15 +380,15 @@ export function DescubreServidor() {
       <Modal visible={verConexiones && denunciado === null} animationType="slide" onRequestClose={() => setVerConexiones(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
           <View style={s.modalCabecera}>
-            <Text style={t.titulo}>Tus conexiones</Text>
+            <Text style={t.titulo}>{tr("Tus conexiones")}</Text>
             <Boton variante="texto" onPress={() => setVerConexiones(false)}>
-              Cerrar
+              {tr("Cerrar")}
             </Boton>
           </View>
           <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
             {conexiones.length === 0 ? (
               <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>
-                Cuando alguien a quien le has dado «Caminar juntos» también te elija, aparecerá aquí.
+                {tr("Cuando alguien a quien le has dado «Caminar juntos» también te elija, aparecerá aquí.")}
               </Text>
             ) : (
               conexiones.map((c) => (
@@ -397,11 +398,11 @@ export function DescubreServidor() {
                   </Text>
                   {c.es_bot && <EtiquetaBot />}
                   <Text style={t.dim}>
-                    {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? "a pie" : "en bici"} · {RITMO_LABEL[c.ritmo].toLowerCase()}
+                    {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? tr("a pie") : tr("en bici")} · {RITMO_LABEL[c.ritmo].toLowerCase()}
                   </Text>
                   {c.fecha_inicio ? (
                     <Text style={[t.ayuda, { marginTop: 4 }]}>
-                      Sale el {formatFecha(c.fecha_inicio)} · {c.dias} días
+                      {tr("Sale el {fecha_inicio} · {dias} días", { fecha_inicio: formatFecha(c.fecha_inicio), dias: c.dias })}
                     </Text>
                   ) : null}
                   {c.etapa_hoy ? (
@@ -422,28 +423,28 @@ export function DescubreServidor() {
                       }}
                     >
                       {sinLeerPor[c.id]
-                        ? `Escribir (${sinLeerPor[c.id]} ${sinLeerPor[c.id] === 1 ? "nuevo" : "nuevos"})`
+                        ? (sinLeerPor[c.id] === 1 ? tr("Escribir (1 nuevo)") : tr("Escribir ({n} nuevos)", { n: sinLeerPor[c.id] }))
                         : "Escribir"}
                     </Boton>
                     <Boton variante="texto" onPress={() => deshacer(c)}>
-                      Deshacer
+                      {tr("Deshacer")}
                     </Boton>
                     <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(c.id, c.usuario, true)}>
-                      Bloquear
+                      {tr("Bloquear")}
                     </Boton>
                     <Boton
                       variante="texto"
                       icon={Flag}
                       onPress={() => setDenunciado({ id: c.id, usuario: c.usuario, conexion: true })}
                     >
-                      Denunciar
+                      {tr("Denunciar")}
                     </Boton>
                   </View>
                 </View>
               ))
             )}
             <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center" }]}>
-              Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.
+              {tr("Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.")}
             </Text>
           </ScrollView>
         </SafeAreaView>

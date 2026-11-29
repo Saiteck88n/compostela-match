@@ -1,4 +1,10 @@
-import { C, MAX_DETALLE_DENUNCIA, MOTIVOS_DENUNCIA, type MotivoDenuncia } from "@compostela/core";
+import {
+  C,
+  MAX_DETALLE_DENUNCIA,
+  MOTIVOS_DENUNCIA,
+  type MotivoDenuncia,
+  tr,
+} from "@compostela/core";
 import { useState } from "react";
 import { Modal, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -46,12 +52,12 @@ export function Denunciar({
         <View style={s.modalCabecera}>
           <Text style={t.titulo}>Denunciar a {usuario}</Text>
           <Boton variante="texto" onPress={onCerrar}>
-            Cancelar
+            {tr("Cancelar")}
           </Boton>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }} keyboardShouldPersistTaps="handled">
           <Text style={t.ayuda}>
-            Nadie sabrá que has sido tú. Revisamos todas las denuncias. Si estás en peligro, llama al 112.
+            {tr("Nadie sabrá que has sido tú. Revisamos todas las denuncias. Si estás en peligro, llama al 112.")}
           </Text>
           {MOTIVOS_DENUNCIA.map((m) => (
             <OpcionCard key={m.k} titulo={m.l} descripcion={m.d} active={motivo === m.k} onPress={() => setMotivo(m.k)} />
@@ -61,19 +67,19 @@ export function Denunciar({
             onChangeText={setDetalle}
             multiline
             maxLength={MAX_DETALLE_DENUNCIA}
-            placeholder="Cuéntanos qué ha pasado (opcional)"
-            accessibilityLabel="Detalle de la denuncia"
+            placeholder={tr("Cuéntanos qué ha pasado (opcional)")}
+            accessibilityLabel={tr("Detalle de la denuncia")}
             style={{ marginTop: 8 }}
           />
           <OpcionCard
-            titulo="Bloquear también"
-            descripcion="Dejaréis de veros los dos."
+            titulo={tr("Bloquear también")}
+            descripcion={tr("Dejaréis de veros los dos.")}
             active={bloquear}
             onPress={() => setBloquear((b) => !b)}
           />
           {error ? <Text style={[t.ayuda, { color: C.coral }]}>{error}</Text> : null}
           <Boton variante="oscuro" onPress={enviar} disabled={!motivo || enviando} style={{ marginTop: 8 }}>
-            {enviando ? "Enviando…" : "Enviar denuncia"}
+            {enviando ? tr("Enviando…") : tr("Enviar denuncia")}
           </Boton>
         </ScrollView>
       </SafeAreaView>

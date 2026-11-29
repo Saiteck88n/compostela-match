@@ -1,4 +1,10 @@
-import { C, type IconoPoi, type Modo, type Parada } from "@compostela/core";
+import {
+  C,
+  type IconoPoi,
+  type Modo,
+  type Parada,
+  tr,
+} from "@compostela/core";
 import {
   Bike,
   Camera,
@@ -275,7 +281,7 @@ export function Selector<T extends string | number>({
           <View style={s.modalCabecera}>
             <Text style={t.titulo}>{titulo}</Text>
             <Pressable onPress={() => setAbierto(false)} accessibilityRole="button" hitSlop={12} style={{ minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" }}>
-              <Text style={{ fontFamily: F.heavy, color: C.sky, fontSize: 15 }}>Cerrar</Text>
+              <Text style={{ fontFamily: F.heavy, color: C.sky, fontSize: 15 }}>{tr("Cerrar")}</Text>
             </Pressable>
           </View>
           <FlatList

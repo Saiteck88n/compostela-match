@@ -10,6 +10,7 @@ import {
   etapasDeRuta,
   rutaPorId,
   type TipoEnlace,
+  tr,
 } from "@compostela/core";
 import {
   Bed,
@@ -55,11 +56,11 @@ function DormirYComer({ localidad }: { localidad: string }) {
             key={e.tipo}
             onPress={() =>
               Linking.openURL(e.url).catch(() =>
-                avisar("No se ha podido abrir el enlace", `Prueba a buscar "${e.etiqueta}" en ${localidad} desde tu navegador.`),
+                avisar(tr("No se ha podido abrir el enlace"), tr("Prueba a buscar \"{etiqueta}\" en {localidad} desde tu navegador.", { etiqueta: e.etiqueta, localidad })),
               )
             }
             accessibilityRole="link"
-            accessibilityLabel={`${e.etiqueta} en ${localidad}, abre ${e.destino}`}
+            accessibilityLabel={tr("{etiqueta} en {localidad}, abre {destino}", { etiqueta: e.etiqueta, localidad, destino: e.destino })}
             style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
@@ -79,7 +80,7 @@ function DormirYComer({ localidad }: { localidad: string }) {
         );
       })}
       <Text style={[t.ayuda, { fontSize: 11 }]}>
-        Se abre fuera de la app. Precios, disponibilidad y reseñas los da cada web.
+        {tr("Se abre fuera de la app. Precios, disponibilidad y reseñas los da cada web.")}
       </Text>
     </View>
   );
@@ -106,9 +107,9 @@ export default function RutaTab() {
     try {
       await marcarEtapaHoy(sb, orden);
       setRecargaHoy((n) => n + 1);
-      avisar("Etapa marcada", `Hoy estás en la etapa ${orden}. Tus conexiones lo verán y quien esté cerca te encontrará.`);
+      avisar(tr("Etapa marcada"), tr("Hoy estás en la etapa {orden}. Tus conexiones lo verán y quien esté cerca te encontrará.", { orden }));
     } catch (e) {
-      avisar("No se ha marcado", e instanceof ErrorHoy ? e.message : "Inténtalo de nuevo.");
+      avisar(tr("No se ha marcado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
     }
   }
 
@@ -116,9 +117,9 @@ export default function RutaTab() {
     <Pantalla>
       <HoyEstoy recarga={recargaHoy} />
       <View style={{ marginBottom: 20 }}>
-        <Text style={[t.etiqueta, { marginBottom: 8 }]}>TU RUTA</Text>
+        <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("TU RUTA")}</Text>
         <Selector
-          titulo="Tu ruta"
+          titulo={tr("Tu ruta")}
           valor={ruta.id}
           opciones={RUTAS.map((r) => ({ valor: r.id, etiqueta: r.nombre }))}
           onCambio={(nueva) => {
@@ -130,23 +131,23 @@ export default function RutaTab() {
         />
         <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`~${formatNum(ruta.km, 0)} km`}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.etapas} etapas`}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${dias} días a tu ritmo`}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("~{km0} km", { km0: formatNum(ruta.km, 0) })}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{n} etapas", { n: ruta.etapas })}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{dias} días a tu ritmo", { dias })}</Etiqueta>
           {ruta.cuota !== undefined && (
-            <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${formatNum(ruta.cuota)} % de los peregrinos`}</Etiqueta>
+            <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{cuota} % de los peregrinos", { cuota: formatNum(ruta.cuota) })}</Etiqueta>
           )}
         </Fila>
         {perfil.dias < dias && (
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10, color: C.goldDark }]}>
-            {`Con ${perfil.dias} días cubres unos ${formatNum(kmEnDias(perfil.ritmo, perfil.dias), 0)} km a tu ritmo: elige abajo desde dónde empezar.`}
+            {tr("Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.", { dias: perfil.dias, dias0: formatNum(kmEnDias(perfil.ritmo, perfil.dias), 0) })}
           </Text>
         )}
       </View>
 
       {puntos.length > 1 && (
         <View style={{ marginBottom: 20 }}>
-          <Text style={[t.etiqueta, { marginBottom: 8 }]}>EL RECORRIDO</Text>
+          <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("EL RECORRIDO")}</Text>
           <MapaRuta rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
         </View>
       )}
@@ -154,18 +155,17 @@ export default function RutaTab() {
       {etapas.length === 0 ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, borderStyle: "dashed" }]}>
           <Route color={C.sky} />
-          <Text style={{ fontFamily: F.heavy, fontSize: 13.5, color: C.text }}>Etapas en preparación</Text>
+          <Text style={{ fontFamily: F.heavy, fontSize: 13.5, color: C.text }}>{tr("Etapas en preparación")}</Text>
           <Text style={[t.ayuda, { textAlign: "center" }]}>
-            Todavía no hemos cargado las etapas del {ruta.nombre}. Preferimos no mostrarte kilómetros y
-            pueblos sin verificar. Empieza en <Text style={{ fontFamily: F.heavy }}>{ruta.desde}</Text>.
+            {tr("Todavía no hemos cargado las etapas del {ruta}. Preferimos no mostrarte kilómetros y pueblos sin verificar. Empieza en {desde}.", { ruta: ruta.nombre, desde: ruta.desde })}
           </Text>
         </View>
       ) : (
         <>
           <View style={{ marginBottom: 20 }}>
-            <Text style={[t.etiqueta, { marginBottom: 8 }]}>DESDE DÓNDE EMPIEZAS</Text>
+            <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("DESDE DÓNDE EMPIEZAS")}</Text>
             <Selector
-              titulo="Desde dónde empiezas"
+              titulo={tr("Desde dónde empiezas")}
               valor={perfil.etapa}
               opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: `${e.orden}. ${e.from}` }))}
               onCambio={(v) => {
@@ -177,11 +177,11 @@ export default function RutaTab() {
 
           <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, marginBottom: 4 }}>
             {visibles.length === etapas.length
-              ? `Las ${etapas.length} etapas`
-              : `Tus ${visibles.length} etapas desde ${visibles[0]?.from}`}
+              ? tr("Las {length} etapas", { length: etapas.length })
+              : tr("Tus {length} etapas desde {from}", { length: visibles.length, from: visibles[0]?.from })}
           </Text>
           <Text style={[t.ayuda, { marginBottom: 14 }]}>
-            {`${Math.round(visibles.reduce((a, e) => a + e.km, 0))} km · en dorado, las que encajan con tu ritmo (~${RITMO_KMDIA[perfil.ritmo]} km/día)`}
+            {tr("{km0} km · en dorado, las que encajan con tu ritmo (~{ritmo} km/día)", { km0: Math.round(visibles.reduce((a, e) => a + e.km, 0)), ritmo: RITMO_KMDIA[perfil.ritmo] })}
           </Text>
 
           <View>
@@ -195,7 +195,7 @@ export default function RutaTab() {
                   {/* Línea del Camino con el número de etapa, como en una guía */}
                   <View style={{ alignItems: "center", width: 34 }}>
                     <View
-                      accessibilityLabel={`Etapa ${e.orden}${encaja ? ", encaja con tu ritmo" : ""}`}
+                      accessibilityLabel={encaja ? tr("Etapa {n}, encaja con tu ritmo", { n: e.orden }) : tr("Etapa {n}", { n: e.orden })}
                       style={{
                         width: 30,
                         height: 30,
@@ -229,7 +229,7 @@ export default function RutaTab() {
                     >
                       <Bed size={13} color={C.sky} />
                       <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.sky, flexShrink: 1 }}>
-                        Dónde dormir y comer en {e.to}
+                        {tr("Dónde dormir y comer en {to}", { to: e.to })}
                       </Text>
                       <ChevronDown size={14} color={C.sky} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
                     </Pressable>

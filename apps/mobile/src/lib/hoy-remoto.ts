@@ -1,3 +1,4 @@
+import { tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** «Hoy estoy en…»: la etapa en la que estás hoy (nunca GPS). */
@@ -13,7 +14,7 @@ export async function miEtapaHoy(sb: SupabaseClient): Promise<number | null> {
 export async function marcarEtapaHoy(sb: SupabaseClient, etapa: number | null) {
   const { error } = await sb.rpc("marcar_etapa_hoy", { p_etapa: etapa });
   if (error) {
-    if (error.code === "P0001" && error.message) throw new ErrorHoy(error.message);
-    throw new ErrorHoy("No se ha podido guardar tu etapa. Inténtalo de nuevo.");
+    if (error.code === "P0001" && error.message) throw new ErrorHoy(trServidor(error.message));
+    throw new ErrorHoy(tr("No se ha podido guardar tu etapa. Inténtalo de nuevo."));
   }
 }

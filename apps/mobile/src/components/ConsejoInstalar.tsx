@@ -1,4 +1,4 @@
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import { Smartphone } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -28,7 +28,7 @@ export function ConsejoInstalar() {
           setConsejo(null);
         }}
       >
-        Entendido
+        {tr("Entendido")}
       </Boton>
     </View>
   );

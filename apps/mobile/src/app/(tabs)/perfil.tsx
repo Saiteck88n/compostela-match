@@ -15,6 +15,8 @@ import {
   diasEstimados,
   formatFecha,
   rutaPorId,
+  tr,
+  IDIOMAS_APP,
 } from "@compostela/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -28,6 +30,7 @@ import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { avisar, confirmar } from "@/lib/dialogos";
+import { useIdioma } from "@/lib/idioma";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { soyModerador } from "@/lib/moderacion-remoto";
 import { exportarDatos } from "@/lib/perfil-remoto";
@@ -39,6 +42,7 @@ export default function PerfilTab() {
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
   const [editando, setEditando] = useState(false);
+  const { idioma, cambiarIdioma } = useIdioma();
   // Solo para moderadores (el servidor responde sobre ti, nunca sobre otros).
   const [modera, setModera] = useState(false);
   useEffect(() => {
@@ -54,18 +58,18 @@ export default function PerfilTab() {
 
   function salir() {
     confirmar({
-      titulo: "Cerrar sesión",
-      texto: "Tu perfil y tus conversaciones se quedan guardados. Para volver, entra con tu email.",
-      boton: "Cerrar sesión",
+      titulo: tr("Cerrar sesión"),
+      texto: tr("Tu perfil y tus conversaciones se quedan guardados. Para volver, entra con tu email."),
+      boton: tr("Cerrar sesión"),
       alAceptar: () => cerrarSesion(),
     });
   }
 
   function rehacer() {
     confirmar({
-      titulo: "Rehacer perfil",
-      texto: "Se borrará tu perfil de este móvil y volverás a la bienvenida.",
-      boton: "Borrar",
+      titulo: tr("Rehacer perfil"),
+      texto: tr("Se borrará tu perfil de este móvil y volverás a la bienvenida."),
+      boton: tr("Borrar"),
       alAceptar: () => borrar(),
     });
   }
@@ -73,13 +77,13 @@ export default function PerfilTab() {
   // Derecho de supresión (RGPD art. 17): borra cuenta, perfil, foto y consentimientos.
   function borrarCuentaEntera() {
     confirmar({
-      titulo: "Borrar mi cuenta",
+      titulo: tr("Borrar mi cuenta"),
       texto:
-        "Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer.",
-      boton: "Borrar todo",
+        tr("Se borrarán para siempre tu cuenta, tu perfil, tu foto y tus consentimientos. No se puede deshacer."),
+      boton: tr("Borrar todo"),
       alAceptar: async () => {
         const r = await borrar();
-        if (!r.ok) avisar("No se ha podido borrar", r.error);
+        if (!r.ok) avisar(tr("No se ha podido borrar"), r.error);
       },
     });
   }
@@ -98,10 +102,10 @@ export default function PerfilTab() {
         // Revocar en el mismo instante cancela la descarga en Safari y Firefox.
         setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
       } else {
-        await Share.share({ title: "Mis datos de Compostela Match", message: json });
+        await Share.share({ title: tr("Mis datos de Compostela Match"), message: json });
       }
     } catch {
-      avisar("No se han podido exportar", "Comprueba tu conexión e inténtalo de nuevo.");
+      avisar(tr("No se han podido exportar"), tr("Comprueba tu conexión e inténtalo de nuevo."));
     }
   }
 
@@ -115,7 +119,7 @@ export default function PerfilTab() {
             style={{ backgroundColor: C.coralSoft, borderRadius: 16, padding: 12 }}
           >
             <Text style={[t.cuerpo, { color: C.coral, fontSize: 13 }]}>
-              Tu último cambio no se ha guardado. {errorGuardado}
+              {tr("Tu último cambio no se ha guardado. {errorGuardado}", { errorGuardado })}
             </Text>
           </View>
         ) : null}
@@ -125,7 +129,7 @@ export default function PerfilTab() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
             <Image
               source={{ uri: perfil.foto }}
-              accessibilityLabel={`Foto de ${perfil.usuario}`}
+              accessibilityLabel={tr("Foto de {usuario}", { usuario: perfil.usuario })}
               style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: C.gold }}
             />
             <View style={{ flex: 1 }}>
@@ -146,7 +150,7 @@ export default function PerfilTab() {
           </View>
           <Text style={[t.cuerpo, { fontSize: 13.5, marginTop: 12, lineHeight: 20 }]}>{perfil.descripcion}</Text>
           <Boton variante="suave" icon={Pencil} onPress={() => setEditando(true)} style={{ marginTop: 12 }}>
-            Cambiar nombre o foto
+            {tr("Cambiar nombre o foto")}
           </Boton>
           <Fila style={{ marginTop: 12 }}>
             <Etiqueta>{MOTIVO_LABEL[perfil.motivo]}</Etiqueta>
@@ -157,7 +161,7 @@ export default function PerfilTab() {
         </View>
 
         <View>
-          <Text style={t.etiqueta}>¿QUÉ BUSCAS?</Text>
+          <Text style={t.etiqueta}>{tr("¿QUÉ BUSCAS?")}</Text>
           <Fila style={{ marginTop: 12 }}>
             {BUSCAS.map((b) => (
               <Chip key={b.k} active={perfil.busca === b.k} onPress={() => actualizar((p) => ({ ...p, busca: b.k }))}>
@@ -168,19 +172,19 @@ export default function PerfilTab() {
         </View>
 
         <View>
-          <Text style={t.etiqueta}>TU MODO</Text>
+          <Text style={t.etiqueta}>{tr("TU MODO")}</Text>
           <Fila style={{ marginTop: 12 }}>
             <Chip icon={Footprints} active={perfil.modo === "pie"} onPress={() => actualizar((p) => ({ ...p, modo: "pie" }))}>
-              A pie
+              {tr("A pie")}
             </Chip>
             <Chip icon={Bike} active={perfil.modo === "bici"} onPress={() => actualizar((p) => ({ ...p, modo: "bici" }))}>
-              Bicicleta
+              {tr("Bicicleta")}
             </Chip>
           </Fila>
         </View>
 
         <View>
-          <Text style={t.etiqueta}>TU RITMO</Text>
+          <Text style={t.etiqueta}>{tr("TU RITMO")}</Text>
           <Fila style={{ marginTop: 12 }}>
             {RITMOS.map((r) => (
               <Chip key={r} active={perfil.ritmo === r} onPress={() => actualizar((p) => ({ ...p, ritmo: r }))}>
@@ -189,13 +193,13 @@ export default function PerfilTab() {
             ))}
           </Fila>
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-            ~{RITMO_KMDIA[perfil.ritmo]} km/día · terminarías la ruta en{" "}
-            <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{dias} días</Text>
+            {tr("~{km} km/día · terminarías la ruta en", { km: RITMO_KMDIA[perfil.ritmo] })}{" "}
+            <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{tr("{n} días", { n: dias })}</Text>
           </Text>
         </View>
 
         <View>
-          <Text style={t.etiqueta}>TUS PARADAS FAVORITAS</Text>
+          <Text style={t.etiqueta}>{tr("TUS PARADAS FAVORITAS")}</Text>
           <Fila style={{ marginTop: 12 }}>
             {PARADAS.map((k) => (
               <Chip
@@ -216,14 +220,14 @@ export default function PerfilTab() {
         </View>
 
         <View>
-          <Text style={t.etiqueta}>CUÁNDO SALES</Text>
+          <Text style={t.etiqueta}>{tr("CUÁNDO SALES")}</Text>
           <View style={{ marginTop: 8 }}>
             <FechaSalida valor={perfil.fechaInicio} onCambio={(v) => actualizar((p) => ({ ...p, fechaInicio: v }))} />
           </View>
         </View>
 
         <View>
-          <Text style={t.etiqueta}>DÍAS DISPONIBLES</Text>
+          <Text style={t.etiqueta}>{tr("DÍAS DISPONIBLES")}</Text>
           <View style={{ marginTop: 8 }}>
             <CampoDias
               valor={perfil.dias}
@@ -234,33 +238,44 @@ export default function PerfilTab() {
           </View>
         </View>
 
+        <View>
+          <Text style={t.etiqueta}>{tr("IDIOMA DE LA APP")}</Text>
+          <Fila style={{ marginTop: 12 }}>
+            {IDIOMAS_APP.map((i) => (
+              <Chip key={i.k} active={idioma === i.k} onPress={() => cambiarIdioma(i.k)}>
+                {i.nombre}
+              </Chip>
+            ))}
+          </Fila>
+        </View>
+
         <View style={{ gap: 4 }}>
           <Boton iconDerecha={ChevronRight} onPress={() => router.navigate("/ruta")}>
-            Ver mi ruta
+            {tr("Ver mi ruta")}
           </Boton>
           {modo === "local" ? (
             <Boton variante="texto" onPress={rehacer}>
-              Rehacer mi perfil desde cero
+              {tr("Rehacer mi perfil desde cero")}
             </Boton>
           ) : (
             <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
-              <Text style={t.etiqueta}>TU CUENTA</Text>
+              <Text style={t.etiqueta}>{tr("TU CUENTA")}</Text>
               <OpcionCard
-                titulo="Mostrar mi perfil en Descubre"
+                titulo={tr("Mostrar mi perfil en Descubre")}
                 descripcion={
                   perfil.visible
-                    ? "Otros peregrinos pueden encontrarte. Desmárcalo para desaparecer al instante."
-                    : "Estás oculto: nadie te ve en Descubre, y tú tampoco puedes ver a los demás."
+                    ? tr("Otros peregrinos pueden encontrarte. Desmárcalo para desaparecer al instante.")
+                    : tr("Estás oculto: nadie te ve en Descubre, y tú tampoco puedes ver a los demás.")
                 }
                 active={perfil.visible}
                 onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
               />
               <OpcionCard
-                titulo="Confirmaciones de lectura"
+                titulo={tr("Confirmaciones de lectura")}
                 descripcion={
                   perfil.confirmarLectura
-                    ? "Tus conexiones ven cuándo has leído sus mensajes, y tú los suyos."
-                    : "Nadie ve cuándo lees, y tú tampoco lo ves de los demás."
+                    ? tr("Tus conexiones ven cuándo has leído sus mensajes, y tú los suyos.")
+                    : tr("Nadie ve cuándo lees, y tú tampoco lo ves de los demás.")
                 }
                 active={perfil.confirmarLectura}
                 onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
@@ -270,36 +285,36 @@ export default function PerfilTab() {
                   variante="texto"
                   onPress={() =>
                     confirmar({
-                      titulo: "Retirar consentimiento",
-                      texto: "Se borrará tu motivo religioso o espiritual de nuestros servidores.",
-                      boton: "Retirar",
+                      titulo: tr("Retirar consentimiento"),
+                      texto: tr("Se borrará tu motivo religioso o espiritual de nuestros servidores."),
+                      boton: tr("Retirar"),
                       alAceptar: async () => {
                         const r = await retirarSensible();
-                        if (!r.ok) avisar("No se ha podido retirar", r.error);
+                        if (!r.ok) avisar(tr("No se ha podido retirar"), r.error);
                       },
                     })
                   }
                 >
-                  Retirar mi consentimiento sobre el motivo religioso
+                  {tr("Retirar mi consentimiento sobre el motivo religioso")}
                 </Boton>
               )}
               <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
               {modera && (
                 <Boton variante="oscuro" onPress={() => router.push("/moderacion")}>
-                  Moderación
+                  {tr("Moderación")}
                 </Boton>
               )}
               <Boton variante="suave" onPress={descargarDatos}>
-                Descargar mis datos
+                {tr("Descargar mis datos")}
               </Boton>
               <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
-                Privacidad y términos
+                {tr("Privacidad y términos")}
               </Boton>
               <Boton variante="suave" icon={LogOut} onPress={salir}>
-                Cerrar sesión
+                {tr("Cerrar sesión")}
               </Boton>
               <Boton variante="texto" onPress={borrarCuentaEntera}>
-                Borrar mi cuenta
+                {tr("Borrar mi cuenta")}
               </Boton>
             </View>
           )}

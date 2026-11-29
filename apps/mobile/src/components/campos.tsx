@@ -1,5 +1,5 @@
 import Slider from "@react-native-community/slider";
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import { Pressable, Text, View } from "react-native";
 import { F } from "@/lib/estilo";
 import { s } from "./ui";
@@ -30,10 +30,10 @@ export function CampoDias({
         minimumTrackTintColor={C.gold}
         maximumTrackTintColor={C.line}
         thumbTintColor={C.gold}
-        accessibilityLabel="Días disponibles"
+        accessibilityLabel={tr("Días disponibles")}
       />
       <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text, width: 66, textAlign: "right" }}>
-        {valor} días
+        {tr("{n} días", { n: valor })}
       </Text>
     </View>
   );
@@ -61,7 +61,7 @@ export function CampoNumero({
         onPress={() => onCambio(siguiente)}
         disabled={deshabilitado}
         accessibilityRole="button"
-        accessibilityLabel={`${delta > 0 ? "Sumar" : "Restar"} ${etiqueta}`}
+        accessibilityLabel={delta > 0 ? tr("Sumar {etiqueta}", { etiqueta }) : tr("Restar {etiqueta}", { etiqueta })}
         hitSlop={6}
         style={{
           width: 36,

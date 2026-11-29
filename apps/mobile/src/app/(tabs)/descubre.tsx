@@ -10,6 +10,7 @@ import {
   type Grupo,
   type PerfilUsuario,
   type Persona,
+  tr,
 } from "@compostela/core";
 import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
@@ -50,7 +51,7 @@ const MODOS: { k: DeckMode; l: string; i: LucideIcon }[] = [
 
 function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario }) {
   const score = esPersona(item) ? compatPersona(perfil, item) : compatGrupo(perfil, item);
-  const modoTxt = `${item.modo === "pie" ? "A pie" : "Bicicleta"} · ${RITMO_LABEL[item.ritmo]}`;
+  const modoTxt = `${item.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · ${RITMO_LABEL[item.ritmo]}`;
   return (
     <>
       {esPersona(item) ? (
@@ -94,9 +95,9 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
         </View>
       )}
 
-      <View accessibilityLabel={`Compatibilidad ${score} por ciento`}>
+      <View accessibilityLabel={tr("Compatibilidad {score} por ciento", { score })}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
-          <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.textDim }}>COMPATIBILIDAD</Text>
+          <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.textDim }}>{tr("COMPATIBILIDAD")}</Text>
           <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.goldDark }}>{score}%</Text>
         </View>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: C.cardSoft }}>
@@ -159,10 +160,10 @@ function DescubreDemo() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <View>
-          <Text style={t.etiqueta}>DESCUBRE</Text>
-          <Text style={t.titulo}>Encuentra tu compañía</Text>
+          <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
+          <Text style={t.titulo}>{tr("Encuentra tu compañía")}</Text>
         </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }} accessibilityLabel={`${matches.length} ${matches.length === 1 ? "conexión" : "conexiones"}`}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }} accessibilityLabel={matches.length === 1 ? tr("1 conexión") : tr("{n} conexiones", { n: matches.length })}>
           <Handshake size={14} color={C.sky} />
           <Text style={t.dim}>{matches.length}</Text>
         </View>
@@ -170,7 +171,7 @@ function DescubreDemo() {
 
       <View style={{ backgroundColor: C.goldSoft, borderRadius: 12, padding: 10, marginBottom: 14 }}>
         <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: C.goldDark }}>
-          Datos de ejemplo: así se verá cuando haya peregrinos reales en tu ruta.
+          {tr("Datos de ejemplo: así se verá cuando haya peregrinos reales en tu ruta.")}
         </Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 20, padding: 4, borderRadius: 16, backgroundColor: C.cardSoft, alignSelf: "flex-start" }}>
@@ -197,7 +198,7 @@ function DescubreDemo() {
           <View style={[s.tarjeta, { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, borderStyle: "dashed" }]}>
             <Sparkles color={C.gold} />
             <Text style={[t.ayuda, { fontSize: 14 }]}>
-              No hay más {modo === "personas" ? "peregrinos" : "grupos"} por ahora.
+              {modo === "personas" ? tr("No hay más peregrinos por ahora.") : tr("No hay más grupos por ahora.")}
             </Text>
           </View>
         )}
@@ -250,7 +251,7 @@ function DescubreDemo() {
             onPress={() => retirar("pass")}
             disabled={animando}
             accessibilityRole="button"
-            accessibilityLabel="Pasar"
+            accessibilityLabel={tr("Pasar")}
             style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.coralSoft, alignItems: "center", justifyContent: "center" }}
           >
             <X color={C.coral} />
@@ -259,7 +260,7 @@ function DescubreDemo() {
             onPress={() => retirar("like")}
             disabled={animando}
             accessibilityRole="button"
-            accessibilityLabel="Caminar juntos"
+            accessibilityLabel={tr("Caminar juntos")}
             style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}
           >
             <Handshake color={C.onGold} />

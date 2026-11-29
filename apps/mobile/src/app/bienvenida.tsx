@@ -35,6 +35,7 @@ import {
   normalizarPerfil,
   rutaPorId,
   type PerfilUsuario,
+  tr,
 } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { Bike, Camera, ChevronLeft, ChevronRight, Footprints, Image as ImageIcon } from "lucide-react-native";
@@ -100,10 +101,10 @@ export default function Bienvenida() {
   const faltas = faltasPaso(paso, p);
   // Dato de categoría especial (RGPD art. 9): pedimos consentimiento expreso.
   if (paso === 2 && motivoEsSensible(p.motivo) && !aceptaSensible) {
-    faltas.push("tu consentimiento para guardar el motivo religioso");
+    faltas.push(tr("tu consentimiento para guardar el motivo religioso"));
   }
   if (ultimo(paso) && modo === "servidor" && !aceptaLegal) {
-    faltas.push("aceptar los términos y la privacidad");
+    faltas.push(tr("aceptar los términos y la privacidad"));
   }
   const puedeSeguir = faltas.length === 0;
   const esUltimo = ultimo(paso);
@@ -135,7 +136,7 @@ export default function Bienvenida() {
       <View style={{ flexDirection: "row", gap: 12 }}>
         {paso > 0 && (
           <Boton variante="suave" icon={ChevronLeft} onPress={() => setPaso(paso - 1)}>
-            Atrás
+            {tr("Atrás")}
           </Boton>
         )}
         <Boton
@@ -145,7 +146,7 @@ export default function Bienvenida() {
           disabled={!puedeSeguir || guardando}
           style={{ flex: 1 }}
         >
-          {guardando ? "Guardando…" : esUltimo ? "Empezar el Camino" : "Siguiente"}
+          {guardando ? tr("Guardando…") : esUltimo ? tr("Empezar el Camino") : tr("Siguiente")}
         </Boton>
       </View>
     </View>
@@ -156,12 +157,12 @@ export default function Bienvenida() {
       {/* Progreso: cuántos pasos quedan y en cuál estás. */}
       <View style={{ marginBottom: 24 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-          <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{PASOS[paso]}</Text>
+          <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{PASOS[paso].titulo}</Text>
           <Text style={t.dim}>
-            Paso {paso + 1} de {PASOS.length}
+            {tr("Paso {paso1} de {length}", { paso1: paso + 1, length: PASOS.length })}
           </Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 6 }} accessibilityLabel={`Paso ${paso + 1} de ${PASOS.length}`}>
+        <View style={{ flexDirection: "row", gap: 6 }} accessibilityLabel={tr("Paso {paso1} de {length}", { paso1: paso + 1, length: PASOS.length })}>
           {PASOS.map((_, i) => (
             <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= paso ? C.gold : C.line }} />
           ))}
@@ -172,8 +173,8 @@ export default function Bienvenida() {
         {paso === 0 && (
           <>
             <Pregunta
-              titulo="Tu foto"
-              ayuda="Obligatoria. En una app de conocer gente, un perfil sin cara no genera confianza."
+              titulo={tr("Tu foto")}
+              ayuda={tr("Obligatoria. En una app de conocer gente, un perfil sin cara no genera confianza.")}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
                 <View
@@ -196,7 +197,7 @@ export default function Bienvenida() {
                     <Image
                       source={{ uri: p.foto }}
                       style={{ width: "100%", height: "100%" }}
-                      accessibilityLabel="Tu foto de perfil"
+                      accessibilityLabel={tr("Tu foto de perfil")}
                     />
                   ) : (
                     <Camera size={26} color={C.textDim} />
@@ -204,55 +205,55 @@ export default function Bienvenida() {
                 </View>
                 <View style={{ flex: 1, gap: 8 }}>
                   <Boton icon={ImageIcon} onPress={() => foto("galeria")} disabled={cargandoFoto}>
-                    {p.foto ? "Cambiar foto" : "Elegir foto"}
+                    {p.foto ? tr("Cambiar foto") : tr("Elegir foto")}
                   </Boton>
                   <Boton variante="suave" icon={Camera} onPress={() => foto("camara")} disabled={cargandoFoto}>
-                    Hacer foto
+                    {tr("Hacer foto")}
                   </Boton>
                 </View>
               </View>
               <Text style={[t.ayuda, { marginTop: 8 }]}>
-                Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.
+                {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}
               </Text>
               {errorFoto ? <Text style={[t.ayuda, { color: C.coral, marginTop: 8 }]}>{errorFoto}</Text> : null}
             </Pregunta>
 
-            <Pregunta titulo="Nombre de usuario" ayuda="Es lo que verán los demás. No hace falta tu nombre real.">
+            <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Es lo que verán los demás. No hace falta tu nombre real.")}>
               <Campo
                 value={p.usuario}
                 onChangeText={(v) => set("usuario", v)}
-                placeholder="Ej: peregrino_del_norte"
+                placeholder={tr("Ej: peregrino_del_norte")}
                 maxLength={MAX_USUARIO}
                 autoCapitalize="none"
                 autoCorrect={false}
-                accessibilityLabel="Nombre de usuario"
+                accessibilityLabel={tr("Nombre de usuario")}
               />
             </Pregunta>
 
             <Pregunta
-              titulo="Fecha de nacimiento"
-              ayuda={`Solo para mayores de ${EDAD_MINIMA} años. Los demás solo verán tu edad.`}
+              titulo={tr("Fecha de nacimiento")}
+              ayuda={tr("Solo para mayores de {EDAD_MINIMA} años. Los demás solo verán tu edad.", { EDAD_MINIMA })}
             >
               <CampoFecha
                 valor={p.fechaNacimiento}
                 onCambio={(v) => set("fechaNacimiento", v)}
-                etiqueta="Fecha de nacimiento"
+                etiqueta={tr("Fecha de nacimiento")}
                 minimo={`${new Date().getFullYear() - EDAD_MAXIMA}-01-01`}
                 maximo={nacimientoMaximo()}
               />
             </Pregunta>
 
-            <Pregunta titulo="De dónde eres">
+            <Pregunta titulo={tr("De dónde eres")}>
               <Campo
                 value={p.origen}
                 onChangeText={(v) => set("origen", v)}
-                placeholder="Opcional. Nunca se muestra a otros peregrinos."
+                placeholder={tr("Opcional. Nunca se muestra a otros peregrinos.")}
                 maxLength={MAX_ORIGEN}
-                accessibilityLabel="De dónde eres"
+                accessibilityLabel={tr("De dónde eres")}
               />
             </Pregunta>
 
-            <Pregunta titulo="Género">
+            <Pregunta titulo={tr("Género")}>
               <Fila>
                 {GENEROS.map((g) => (
                   <Chip key={g.k} active={p.genero === g.k} onPress={() => set("genero", g.k)}>
@@ -262,7 +263,7 @@ export default function Bienvenida() {
               </Fila>
             </Pregunta>
 
-            <Pregunta titulo="Idiomas" ayuda="Los que hablas lo bastante para charlar caminando.">
+            <Pregunta titulo={tr("Idiomas")} ayuda={tr("Los que hablas lo bastante para charlar caminando.")}>
               <Fila>
                 {IDIOMAS.map((i) => (
                   <Chip
@@ -281,14 +282,14 @@ export default function Bienvenida() {
         {paso === 1 && (
           <>
             <Pregunta
-              titulo="Qué ruta vas a hacer"
-              ayuda="Es lo que más pesa al buscarte compañía: en rutas distintas no os cruzáis."
+              titulo={tr("Qué ruta vas a hacer")}
+              ayuda={tr("Es lo que más pesa al buscarte compañía: en rutas distintas no os cruzáis.")}
             >
               <View style={{ gap: 8 }}>
                 {RUTAS.map((r) => (
                   <OpcionCard
                     key={r.id}
-                    titulo={`${r.nombre} · ~${r.km} km`}
+                    titulo={tr("{nombre} · ~{km} km", { nombre: r.nombre, km: r.km })}
                     descripcion={r.descripcion}
                     active={p.rutaId === r.id}
                     onPress={() => cambiarRuta(r.id)}
@@ -297,18 +298,18 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
-            <Pregunta titulo="¿A pie o en bici?">
+            <Pregunta titulo={tr("¿A pie o en bici?")}>
               <Fila>
                 <Chip icon={Footprints} active={p.modo === "pie"} onPress={() => set("modo", "pie")}>
-                  A pie
+                  {tr("A pie")}
                 </Chip>
                 <Chip icon={Bike} active={p.modo === "bici"} onPress={() => set("modo", "bici")}>
-                  Bicicleta
+                  {tr("Bicicleta")}
                 </Chip>
               </Fila>
             </Pregunta>
 
-            <Pregunta titulo="Tu ritmo">
+            <Pregunta titulo={tr("Tu ritmo")}>
               <Fila>
                 {RITMOS.map((r) => (
                   <Chip key={r} active={p.ritmo === r} onPress={() => set("ritmo", r)}>
@@ -317,38 +318,37 @@ export default function Bienvenida() {
                 ))}
               </Fila>
               <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-                ~{RITMO_KMDIA[p.ritmo]} km/día · la ruta entera en{" "}
+                {tr("~{km} km/día · la ruta entera en", { km: RITMO_KMDIA[p.ritmo] })}{" "}
                 <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>
-                  {diasEstimados(p.ritmo, ruta.km)} días
+                  {tr("{n} días", { n: diasEstimados(p.ritmo, ruta.km) })}
                 </Text>
               </Text>
             </Pregunta>
 
-            <Pregunta titulo="Cuándo empiezas">
+            <Pregunta titulo={tr("Cuándo empiezas")}>
               <FechaSalida valor={p.fechaInicio} onCambio={(v) => set("fechaInicio", v)} />
             </Pregunta>
 
-            <Pregunta titulo="Días disponibles">
+            <Pregunta titulo={tr("Días disponibles")}>
               <CampoDias valor={p.dias} min={DIAS_MIN} max={DIAS_MAX} onCambio={(n) => set("dias", n)} />
             </Pregunta>
 
-            <Pregunta titulo="Dónde empiezas">
+            <Pregunta titulo={tr("Dónde empiezas")}>
               {etapas.length > 0 ? (
                 <Selector
-                  titulo="Dónde empiezas"
+                  titulo={tr("Dónde empiezas")}
                   valor={p.etapa}
                   opciones={etapas.map((s) => ({ valor: s.id, etiqueta: s.from }))}
                   onCambio={(v) => set("etapa", v)}
                 />
               ) : (
                 <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
-                  Todavía no tenemos las etapas de esta ruta cargadas. Empezarás en{" "}
-                  <Text style={{ fontFamily: F.heavy }}>{ruta.desde}</Text>, su punto de partida habitual.
+                  {tr("Todavía no tenemos las etapas de esta ruta cargadas. Empezarás en {desde}, su punto de partida habitual.", { desde: ruta.desde })}
                 </Text>
               )}
             </Pregunta>
 
-            <Pregunta titulo="Dónde prefieres dormir">
+            <Pregunta titulo={tr("Dónde prefieres dormir")}>
               <Fila>
                 {ALOJAMIENTOS.map((a) => (
                   <Chip key={a.k} active={p.alojamiento === a.k} onPress={() => set("alojamiento", a.k)}>
@@ -362,7 +362,7 @@ export default function Bienvenida() {
 
         {paso === 2 && (
           <>
-            <Pregunta titulo="¿Por qué haces el Camino?">
+            <Pregunta titulo={tr("¿Por qué haces el Camino?")}>
               <Fila>
                 {MOTIVOS.map((m) => (
                   <Chip key={m.k} active={p.motivo === m.k} onPress={() => set("motivo", m.k)}>
@@ -373,8 +373,8 @@ export default function Bienvenida() {
               {motivoEsSensible(p.motivo) && (
                 <View style={{ marginTop: 12 }}>
                   <OpcionCard
-                    titulo="Acepto que se guarde este dato"
-                    descripcion="Las creencias religiosas son un dato especialmente protegido. Solo lo usamos para emparejarte, nunca se muestra a otros peregrinos y puedes retirarlo cuando quieras."
+                    titulo={tr("Acepto que se guarde este dato")}
+                    descripcion={tr("Las creencias religiosas son un dato especialmente protegido. Solo lo usamos para emparejarte, nunca se muestra a otros peregrinos y puedes retirarlo cuando quieras.")}
                     active={aceptaSensible}
                     onPress={() => setAceptaSensible((a) => !a)}
                   />
@@ -382,7 +382,7 @@ export default function Bienvenida() {
               )}
             </Pregunta>
 
-            <Pregunta titulo="Caminando, ¿eres de hablar?">
+            <Pregunta titulo={tr("Caminando, ¿eres de hablar?")}>
               <View style={{ gap: 8 }}>
                 {SOCIABILIDADES.map((o) => (
                   <OpcionCard key={o.k} titulo={o.l} descripcion={o.d} active={p.sociabilidad === o.k} onPress={() => set("sociabilidad", o.k)} />
@@ -390,7 +390,7 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
-            <Pregunta titulo="¿A qué hora arrancas?">
+            <Pregunta titulo={tr("¿A qué hora arrancas?")}>
               <View style={{ gap: 8 }}>
                 {MADRUGARES.map((o) => (
                   <OpcionCard key={o.k} titulo={o.l} descripcion={o.d} active={p.madrugar === o.k} onPress={() => set("madrugar", o.k)} />
@@ -398,7 +398,7 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
-            <Pregunta titulo="Al terminar la etapa">
+            <Pregunta titulo={tr("Al terminar la etapa")}>
               <View style={{ gap: 8 }}>
                 {NOCHES.map((o) => (
                   <OpcionCard key={o.k} titulo={o.l} descripcion={o.d} active={p.noche === o.k} onPress={() => set("noche", o.k)} />
@@ -406,14 +406,14 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
-            <Pregunta titulo="Cuéntate en dos líneas" ayuda="Lo que leerá la gente antes de decidir si camina contigo.">
+            <Pregunta titulo={tr("Cuéntate en dos líneas")} ayuda={tr("Lo que leerá la gente antes de decidir si camina contigo.")}>
               <Campo
                 value={p.descripcion}
                 onChangeText={(v) => set("descripcion", v.slice(0, MAX_DESCRIPCION))}
                 multiline
                 maxLength={MAX_DESCRIPCION}
-                placeholder="Ej: Tercera vez en el Camino. Salgo temprano, paro a comer donde huela bien y me gusta llegar sin prisa."
-                accessibilityLabel="Descripción"
+                placeholder={tr("Ej: Tercera vez en el Camino. Salgo temprano, paro a comer donde huela bien y me gusta llegar sin prisa.")}
+                accessibilityLabel={tr("Descripción")}
               />
               <Text style={[t.ayuda, { textAlign: "right", marginTop: 4, fontSize: 11.5 }]}>
                 {p.descripcion.length}/{MAX_DESCRIPCION}
@@ -424,7 +424,7 @@ export default function Bienvenida() {
 
         {paso === 3 && (
           <>
-            <Pregunta titulo="¿Qué buscas?">
+            <Pregunta titulo={tr("¿Qué buscas?")}>
               <View style={{ gap: 8 }}>
                 {BUSCAS.map((b) => (
                   <OpcionCard key={b.k} titulo={b.l} descripcion={b.d} active={p.busca === b.k} onPress={() => set("busca", b.k)} />
@@ -433,8 +433,8 @@ export default function Bienvenida() {
             </Pregunta>
 
             <Pregunta
-              titulo="Tus paradas favoritas"
-              ayuda="Elige al menos una. Se usa para emparejarte con gente que para donde tú."
+              titulo={tr("Tus paradas favoritas")}
+              ayuda={tr("Elige al menos una. Se usa para emparejarte con gente que para donde tú.")}
             >
               <Fila>
                 {PARADAS.map((k) => (
@@ -453,19 +453,19 @@ export default function Bienvenida() {
             {modo === "servidor" ? (
               <View style={{ gap: 8 }}>
               <OpcionCard
-                titulo="Acepto las normas de la comunidad, los términos y la privacidad"
-                descripcion="Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad, foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil."
+                titulo={tr("Acepto las normas de la comunidad, los términos y la privacidad")}
+                descripcion={tr("Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad, foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.")}
                 active={aceptaLegal}
                 onPress={() => setAceptaLegal((a) => !a)}
               />
               <Boton variante="texto" onPress={() => Linking.openURL(URL_NORMAS).catch(() => {})}>
-                Leer las normas de la comunidad
+                {tr("Leer las normas de la comunidad")}
               </Boton>
               <Boton variante="texto" onPress={() => Linking.openURL(URL_TERMINOS).catch(() => {})}>
-                Leer los términos de uso
+                {tr("Leer los términos de uso")}
               </Boton>
               <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
-                Leer la política de privacidad
+                {tr("Leer la política de privacidad")}
               </Boton>
               </View>
             ) : (

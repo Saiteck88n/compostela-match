@@ -1,3 +1,4 @@
+import { tr } from "@compostela/core";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
@@ -26,8 +27,8 @@ export async function elegirFoto(origen: "galeria" | "camara"): Promise<Resultad
       cancelada: false,
       error:
         origen === "camara"
-          ? "Sin permiso para usar la cámara. Puedes darlo en los ajustes del móvil."
-          : "Sin permiso para ver tus fotos. Puedes darlo en los ajustes del móvil.",
+          ? tr("Sin permiso para usar la cámara. Puedes darlo en los ajustes del móvil.")
+          : tr("Sin permiso para ver tus fotos. Puedes darlo en los ajustes del móvil."),
     };
   }
 
@@ -69,6 +70,6 @@ export async function elegirFoto(origen: "galeria" | "camara"): Promise<Resultad
     if (!guardada.base64) throw new Error("sin datos");
     return { ok: true, dataUrl: `data:image/jpeg;base64,${guardada.base64}` };
   } catch {
-    return { ok: false, cancelada: false, error: "No se pudo procesar la imagen." };
+    return { ok: false, cancelada: false, error: tr("No se pudo procesar la imagen.") };
   }
 }

@@ -10,6 +10,7 @@ import type {
   PerfilUsuario,
   Sociabilidad,
 } from "./types";
+import { tr } from "./i18n";
 
 /**
  * La app permite conocer a desconocidos y quedar con ellos en persona, así que
@@ -21,86 +22,102 @@ export const EDAD_MAXIMA = 99;
 
 export const MAX_DESCRIPCION = 240;
 
+/**
+ * Registro de etiquetas que se traducen al leerlas (getters): siempre en el
+ * idioma actual de la app.
+ */
+export function registro<K extends string>(claves: readonly K[], etiqueta: (k: K) => string): Record<K, string> {
+  const o = {} as Record<K, string>;
+  for (const k of claves) Object.defineProperty(o, k, { get: () => etiqueta(k), enumerable: true });
+  return o;
+}
+
 // ---------- Catálogos de opciones ----------
 
 export const GENEROS: { k: Genero; l: string }[] = [
-  { k: "mujer", l: "Mujer" },
-  { k: "hombre", l: "Hombre" },
-  { k: "no-binario", l: "No binario" },
-  { k: "sin-decir", l: "Prefiero no decirlo" },
+  { k: "mujer", get l() { return tr("Mujer"); } },
+  { k: "hombre", get l() { return tr("Hombre"); } },
+  { k: "no-binario", get l() { return tr("No binario"); } },
+  { k: "sin-decir", get l() { return tr("Prefiero no decirlo"); } },
 ];
 
 export const IDIOMAS: { k: Idioma; l: string }[] = [
-  { k: "es", l: "Español" },
-  { k: "en", l: "Inglés" },
-  { k: "fr", l: "Francés" },
-  { k: "de", l: "Alemán" },
-  { k: "it", l: "Italiano" },
-  { k: "pt", l: "Portugués" },
-  { k: "gl", l: "Galego" },
-  { k: "eu", l: "Euskara" },
-  { k: "ca", l: "Català" },
+  { k: "es", get l() { return tr("Español"); } },
+  { k: "en", get l() { return tr("Inglés"); } },
+  { k: "fr", get l() { return tr("Francés"); } },
+  { k: "de", get l() { return tr("Alemán"); } },
+  { k: "it", get l() { return tr("Italiano"); } },
+  { k: "pt", get l() { return tr("Portugués"); } },
+  { k: "gl", get l() { return tr("Galego"); } },
+  { k: "eu", get l() { return tr("Euskara"); } },
+  { k: "ca", get l() { return tr("Català"); } },
+  { k: "nl", get l() { return tr("Neerlandés"); } },
+  { k: "pl", get l() { return tr("Polaco"); } },
+  { k: "zh", get l() { return tr("Chino"); } },
+  { k: "ko", get l() { return tr("Coreano"); } },
+  { k: "ja", get l() { return tr("Japonés"); } },
 ];
 
 export const MOTIVOS: { k: Motivo; l: string }[] = [
-  { k: "espiritual", l: "Espiritual o religioso" },
-  { k: "deporte", l: "Por deporte" },
-  { k: "desconectar", l: "Desconectar de todo" },
-  { k: "cultura", l: "Historia y cultura" },
-  { k: "reto", l: "Un reto personal" },
-  { k: "social", l: "Conocer gente" },
-  { k: "proceso", l: "Estoy pasando página" },
+  { k: "espiritual", get l() { return tr("Espiritual o religioso"); } },
+  { k: "deporte", get l() { return tr("Por deporte"); } },
+  { k: "desconectar", get l() { return tr("Desconectar de todo"); } },
+  { k: "cultura", get l() { return tr("Historia y cultura"); } },
+  { k: "reto", get l() { return tr("Un reto personal"); } },
+  { k: "social", get l() { return tr("Conocer gente"); } },
+  { k: "proceso", get l() { return tr("Estoy pasando página"); } },
 ];
 
 export const SOCIABILIDADES: { k: Sociabilidad; l: string; d: string }[] = [
-  { k: "charlar", l: "Hablo por los codos", d: "Las etapas se me pasan charlando" },
-  { k: "equilibrio", l: "Depende del día", d: "A ratos converso, a ratos callo" },
-  { k: "silencio", l: "Prefiero el silencio", d: "Camino a mi bola, sin forzar" },
+  { k: "charlar", get l() { return tr("Hablo por los codos"); }, get d() { return tr("Las etapas se me pasan charlando"); } },
+  { k: "equilibrio", get l() { return tr("Depende del día"); }, get d() { return tr("A ratos converso, a ratos callo"); } },
+  { k: "silencio", get l() { return tr("Prefiero el silencio"); }, get d() { return tr("Camino a mi bola, sin forzar"); } },
 ];
 
 export const MADRUGARES: { k: Madrugar; l: string; d: string }[] = [
-  { k: "amanecer", l: "Al amanecer", d: "En marcha antes de que salga el sol" },
-  { k: "normal", l: "Sin prisa", d: "Desayuno tranquilo y salgo a media mañana" },
-  { k: "tarde", l: "Me cuesta arrancar", d: "Salgo cuando el cuerpo dice" },
+  { k: "amanecer", get l() { return tr("Al amanecer"); }, get d() { return tr("En marcha antes de que salga el sol"); } },
+  { k: "normal", get l() { return tr("Sin prisa"); }, get d() { return tr("Desayuno tranquilo y salgo a media mañana"); } },
+  { k: "tarde", get l() { return tr("Me cuesta arrancar"); }, get d() { return tr("Salgo cuando el cuerpo dice"); } },
 ];
 
 export const NOCHES: { k: Noche; l: string; d: string }[] = [
-  { k: "cama", l: "Ducha, cena y cama", d: "Recuperar para la etapa siguiente" },
-  { k: "cana", l: "Una caña en la plaza", d: "Sentarse a ver pasar el pueblo" },
-  { k: "explorar", l: "A patear el pueblo", d: "Aprovechar cada rincón del destino" },
+  { k: "cama", get l() { return tr("Ducha, cena y cama"); }, get d() { return tr("Recuperar para la etapa siguiente"); } },
+  { k: "cana", get l() { return tr("Una caña en la plaza"); }, get d() { return tr("Sentarse a ver pasar el pueblo"); } },
+  { k: "explorar", get l() { return tr("A patear el pueblo"); }, get d() { return tr("Aprovechar cada rincón del destino"); } },
 ];
 
 export const ALOJAMIENTOS: { k: Alojamiento; l: string }[] = [
-  { k: "albergue-municipal", l: "Albergue municipal" },
-  { k: "albergue-privado", l: "Albergue privado" },
-  { k: "hostal", l: "Hostal u hotel" },
-  { k: "indiferente", l: "Me da igual" },
+  { k: "albergue-municipal", get l() { return tr("Albergue municipal"); } },
+  { k: "albergue-privado", get l() { return tr("Albergue privado"); } },
+  { k: "hostal", get l() { return tr("Hostal u hotel"); } },
+  { k: "indiferente", get l() { return tr("Me da igual"); } },
 ];
 
 export const BUSCAS: { k: Busca; l: string; d: string }[] = [
-  { k: "personas", l: "Personas", d: "Compañía para caminar, de uno en uno" },
-  { k: "grupo", l: "Un grupo", d: "Unirme a gente que ya tiene plan" },
-  { k: "ambos", l: "Las dos cosas", d: "Lo que surja por el camino" },
+  { k: "personas", get l() { return tr("Personas"); }, get d() { return tr("Compañía para caminar, de uno en uno"); } },
+  { k: "grupo", get l() { return tr("Un grupo"); }, get d() { return tr("Unirme a gente que ya tiene plan"); } },
+  { k: "ambos", get l() { return tr("Las dos cosas"); }, get d() { return tr("Lo que surja por el camino"); } },
 ];
 
-export const PARADAS_LABEL: Record<Parada, string> = {
-  comer: "Comer",
-  beber: "Café / bar",
-  fotos: "Miradores",
-  historia: "Historia",
-};
+export const PARADAS_LABEL: Record<Parada, string> = registro(
+  ["comer", "beber", "fotos", "historia"],
+  (k) => ({ comer: tr("Comer"), beber: tr("Café / bar"), fotos: tr("Miradores"), historia: tr("Historia") })[k],
+);
 
-export const GENERO_LABEL = Object.fromEntries(
-  GENEROS.map((g) => [g.k, g.l]),
-) as Record<Genero, string>;
+export const GENERO_LABEL = registro(
+  GENEROS.map((g) => g.k),
+  (k) => GENEROS.find((g) => g.k === k)!.l,
+);
 
-export const IDIOMA_LABEL = Object.fromEntries(
-  IDIOMAS.map((i) => [i.k, i.l]),
-) as Record<Idioma, string>;
+export const IDIOMA_LABEL = registro(
+  IDIOMAS.map((i) => i.k),
+  (k) => IDIOMAS.find((i) => i.k === k)!.l,
+);
 
-export const MOTIVO_LABEL = Object.fromEntries(
-  MOTIVOS.map((m) => [m.k, m.l]),
-) as Record<Motivo, string>;
+export const MOTIVO_LABEL = registro(
+  MOTIVOS.map((m) => m.k),
+  (k) => MOTIVOS.find((m) => m.k === k)!.l,
+);
 
 /**
  * Perfil de partida del asistente de bienvenida. También sirve de red de

@@ -1,4 +1,10 @@
-import { C, MAX_MENSAJE, rompehielos, type MotivoDenuncia } from "@compostela/core";
+import {
+  C,
+  MAX_MENSAJE,
+  rompehielos,
+  type MotivoDenuncia,
+  tr,
+} from "@compostela/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -71,7 +77,7 @@ export default function Chat() {
           const ultimoRecibido = m.find((x) => !x.mio)?.id;
           if (ultimoRecibido && visible()) marcarLeidos(sb, id, ultimoRecibido).catch(() => {});
         })
-        .catch((e) => vivo && setError(e instanceof ErrorChat ? e.message : "No se ha podido cargar."));
+        .catch((e) => vivo && setError(e instanceof ErrorChat ? e.message : tr("No se ha podido cargar.")));
     cargar();
     const intervalo = setInterval(cargar, REFRESCO_MS);
     return () => {
@@ -89,7 +95,7 @@ export default function Chat() {
       setTexto("");
       setRecarga((n) => n + 1);
     } catch (e) {
-      avisar("No se ha enviado", e instanceof ErrorChat ? e.message : "Inténtalo de nuevo.");
+      avisar(tr("No se ha enviado"), e instanceof ErrorChat ? e.message : tr("Inténtalo de nuevo."));
     } finally {
       setEnviando(false);
     }
@@ -109,22 +115,22 @@ export default function Chat() {
       }
       setADenunciar(null);
       avisar(
-        "Denuncia enviada",
+        tr("Denuncia enviada"),
         bloqueado
-          ? "Gracias. La revisaremos lo antes posible."
-          : "Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo desde Conexiones.",
+          ? tr("Gracias. La revisaremos lo antes posible.")
+          : tr("Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo desde Conexiones."),
       );
       if (tambienBloquear) router.back();
       return null;
     } catch (e) {
-      return e instanceof ErrorChat ? e.message : "No se ha podido enviar la denuncia.";
+      return e instanceof ErrorChat ? e.message : tr("No se ha podido enviar la denuncia.");
     }
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10}>
           <ChevronLeft color={C.text} />
         </Pressable>
         <Text style={t.titulo}>{nombre || "Conversación"}</Text>
@@ -141,15 +147,15 @@ export default function Chat() {
             // La lista está invertida: se le da la vuelta para que se lea bien.
             <View style={{ gap: 10, transform: [{ scaleY: -1 }] }}>
               <Text style={[t.ayuda, { textAlign: "center" }]}>
-                Saluda y proponed dónde empezar a caminar. La primera vez, quedad en un sitio público.
+                {tr("Saluda y proponed dónde empezar a caminar. La primera vez, quedad en un sitio público.")}
               </Text>
-              {ideas.length > 0 && <Text style={[t.etiqueta, { textAlign: "center", marginTop: 6 }]}>IDEAS PARA EMPEZAR</Text>}
+              {ideas.length > 0 && <Text style={[t.etiqueta, { textAlign: "center", marginTop: 6 }]}>{tr("IDEAS PARA EMPEZAR")}</Text>}
               {ideas.map((idea) => (
                 <Pressable
                   key={idea}
                   onPress={() => setTexto(idea)}
                   accessibilityRole="button"
-                  accessibilityHint="Escribe esta idea en el mensaje para que la edites o la envíes"
+                  accessibilityHint={tr("Escribe esta idea en el mensaje para que la edites o la envíes")}
                   style={{ alignSelf: "center", maxWidth: "90%", backgroundColor: C.goldSoft, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}
                 >
                   <Text style={{ fontFamily: F.body, fontSize: 14, color: C.text }}>{idea}</Text>
@@ -160,8 +166,8 @@ export default function Chat() {
           renderItem={({ item }) => (
             <Pressable
               onLongPress={() => !item.mio && setADenunciar(item)}
-              accessibilityLabel={`${item.mio ? "Tú" : nombre}: ${item.texto}`}
-              accessibilityHint={item.mio ? undefined : "Mantén pulsado para denunciar"}
+              accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
+              accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
               style={{
                 alignSelf: item.mio ? "flex-end" : "flex-start",
                 maxWidth: "80%",
@@ -176,7 +182,7 @@ export default function Chat() {
               <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? "#fff" : C.text }}>{item.texto}</Text>
               <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
                 {hora(item.creado_en)}
-                {item.mio ? (item.leido ? " · leído" : " · enviado") : ""}
+                {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
               </Text>
             </Pressable>
           )}
@@ -185,17 +191,17 @@ export default function Chat() {
           <Campo
             value={texto}
             onChangeText={setTexto}
-            placeholder="Escribe un mensaje"
+            placeholder={tr("Escribe un mensaje")}
             multiline
             maxLength={MAX_MENSAJE}
-            accessibilityLabel="Mensaje"
+            accessibilityLabel={tr("Mensaje")}
             style={{ flex: 1, maxHeight: 120 }}
           />
           <Pressable
             onPress={enviar}
             disabled={!texto.trim() || enviando}
             accessibilityRole="button"
-            accessibilityLabel="Enviar"
+            accessibilityLabel={tr("Enviar")}
             style={{
               width: 44,
               height: 44,

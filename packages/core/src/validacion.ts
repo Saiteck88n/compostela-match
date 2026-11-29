@@ -1,4 +1,5 @@
 import { EDAD_MAXIMA, EDAD_MINIMA, MAX_DESCRIPCION } from "./catalogos";
+import { tr } from "./i18n";
 import type { Modo, PerfilUsuario, Ritmo } from "./types";
 
 /**
@@ -26,9 +27,9 @@ export function limpiarUsuario(v: string): string {
 /** Qué le pasa al nombre de usuario, o null si vale. */
 export function problemaUsuario(v: string): string | null {
   const u = limpiarUsuario(v);
-  if (u.length < MIN_USUARIO) return "un nombre de usuario";
-  if (u.length > MAX_USUARIO) return `un nombre de usuario de ${MAX_USUARIO} caracteres como mucho`;
-  if (!USUARIO_VALIDO.test(u)) return "un nombre de usuario con letras, números, espacios, _ . o -";
+  if (u.length < MIN_USUARIO) return tr("un nombre de usuario");
+  if (u.length > MAX_USUARIO) return tr("un nombre de usuario de {max} caracteres como mucho", { max: MAX_USUARIO });
+  if (!USUARIO_VALIDO.test(u)) return tr("un nombre de usuario con letras, números, espacios, _ . o -");
   return null;
 }
 export const MAX_USUARIO = 24;
@@ -37,33 +38,39 @@ export const MAX_ORIGEN = 40;
 export const DIAS_MIN = 5;
 export const DIAS_MAX = 45;
 
-export const PASOS = ["Quién eres", "Cómo caminas", "Cómo eres", "Qué buscas"] as const;
+/** Pasos del asistente de bienvenida (los títulos se traducen al leerlos). */
+export const PASOS = [
+  { get titulo() { return tr("Quién eres"); } },
+  { get titulo() { return tr("Cómo caminas"); } },
+  { get titulo() { return tr("Cómo eres"); } },
+  { get titulo() { return tr("Qué buscas"); } },
+] as const;
 
 /** Qué le falta al perfil para poder pasar del paso `paso` del asistente. */
 export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
   const faltas: string[] = [];
   if (paso === 0) {
-    if (!p.foto) faltas.push("una foto");
+    if (!p.foto) faltas.push(tr("una foto"));
     const problema = problemaUsuario(p.usuario);
     if (problema) faltas.push(problema);
-    if (!p.fechaNacimiento) faltas.push("tu fecha de nacimiento");
+    if (!p.fechaNacimiento) faltas.push(tr("tu fecha de nacimiento"));
     else if (!edadValida(edadDesde(p.fechaNacimiento))) {
-      faltas.push(`una fecha de nacimiento válida (mayores de ${EDAD_MINIMA})`);
+      faltas.push(tr("una fecha de nacimiento válida (mayores de {edad})", { edad: EDAD_MINIMA }));
     }
-    if (p.idiomas.length === 0) faltas.push("al menos un idioma");
+    if (p.idiomas.length === 0) faltas.push(tr("al menos un idioma"));
   }
   // La fecha de salida es opcional: se puede entrar solo a mirar.
   if (paso === 2 && p.descripcion.trim().length < MIN_DESCRIPCION) {
-    faltas.push("una descripción algo más larga");
+    faltas.push(tr("una descripción algo más larga"));
   }
-  if (paso === 3 && p.paradas.length === 0) faltas.push("alguna parada favorita");
+  if (paso === 3 && p.paradas.length === 0) faltas.push(tr("alguna parada favorita"));
   return faltas;
 }
 
-/** "a", "a y b", "a, b y c": la lista de faltas en buen español. */
+/** "a", "a y b", "a, b y c": la lista de faltas en el idioma de la app. */
 export function enumerar(items: string[]): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+  return tr("{lista} y {ultimo}", { lista: items.slice(0, -1).join(", "), ultimo: items[items.length - 1] });
 }
 
 /** Un perfil está completo cuando ningún paso tiene faltas. */

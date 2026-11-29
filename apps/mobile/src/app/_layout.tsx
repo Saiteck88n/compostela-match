@@ -9,12 +9,14 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { IdiomaProvider, useIdioma } from "@/lib/idioma";
 import { PerfilProvider, usePerfil } from "@/lib/perfil-store";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Navegacion() {
   const { cargando } = usePerfil();
+  const { idioma, listo: idiomaListo } = useIdioma();
   const [fuentes, errorFuentes] = useFonts({
     Fraunces_400Regular,
     Nunito_400Regular,
@@ -22,7 +24,7 @@ function Navegacion() {
     Nunito_800ExtraBold,
   });
   // Sin fuentes por un error, mejor seguir con las del sistema que bloquearse.
-  const listo = !cargando && (fuentes || !!errorFuentes);
+  const listo = !cargando && idiomaListo && (fuentes || !!errorFuentes);
 
   useEffect(() => {
     if (listo) SplashScreen.hideAsync().catch(() => {});
@@ -31,7 +33,8 @@ function Navegacion() {
   if (!listo) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+    // Al cambiar de idioma se vuelve a montar todo con los textos nuevos.
+    <Stack key={idioma} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="entrar" options={{ gestureEnabled: false }} />
       <Stack.Screen name="bienvenida" options={{ gestureEnabled: false }} />
@@ -43,16 +46,15 @@ function Navegacion() {
   );
 }
 
-// En la web, que el navegador y los lectores de pantalla sepan que es español.
-if (typeof document !== "undefined") document.documentElement.lang = "es";
-
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <PerfilProvider>
-        <StatusBar style="dark" />
-        <Navegacion />
-      </PerfilProvider>
+      <IdiomaProvider>
+        <PerfilProvider>
+          <StatusBar style="dark" />
+          <Navegacion />
+        </PerfilProvider>
+      </IdiomaProvider>
     </SafeAreaProvider>
   );
 }

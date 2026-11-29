@@ -1,4 +1,4 @@
-import { enlaceGoogleMaps, puntosDeRuta } from "@compostela/core";
+import { enlaceGoogleMaps, puntosDeRuta, tr } from "@compostela/core";
 import { Map as IconoMapa } from "lucide-react-native";
 import { Linking, Text, View } from "react-native";
 import { t } from "@/lib/estilo";
@@ -24,9 +24,9 @@ export function MapaRuta({
         icon={IconoMapa}
         onPress={() => Linking.openURL(enlaceGoogleMaps(puntos[0], puntos[puntos.length - 1])).catch(() => {})}
       >
-        Ver el recorrido en Google Maps
+        {tr("Ver el recorrido en Google Maps")}
       </Boton>
-      <Text style={[t.ayuda, { fontSize: 11.5 }]}>Se abre Google Maps con la ruta a pie.</Text>
+      <Text style={[t.ayuda, { fontSize: 11.5 }]}>{tr("Se abre Google Maps con la ruta a pie.")}</Text>
     </View>
   );
 }

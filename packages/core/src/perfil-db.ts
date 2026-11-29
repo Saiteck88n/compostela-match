@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { PERFIL_VACIO } from "./catalogos";
 import type { PerfilUsuario } from "./types";
 
@@ -131,12 +132,12 @@ export function motivoEsSensible(motivo: PerfilUsuario["motivo"]): boolean {
 export function mensajeErrorPerfil(codigo: string | undefined): string {
   switch (codigo) {
     case "23505":
-      return "Ese nombre de usuario (o uno casi igual) ya está cogido. Prueba con otro.";
+      return tr("Ese nombre de usuario (o uno casi igual) ya está cogido. Prueba con otro.");
     case "23514":
-      return "Algún dato no es válido. Revisa el perfil.";
+      return tr("Algún dato no es válido. Revisa el perfil.");
     case "42501":
-      return "No tienes permiso para hacer eso. Vuelve a iniciar sesión.";
+      return tr("No tienes permiso para hacer eso. Vuelve a iniciar sesión.");
     default:
-      return "No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.";
+      return tr("No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.");
   }
 }

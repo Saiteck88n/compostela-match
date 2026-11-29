@@ -8,6 +8,7 @@ import {
   type PerfilFila,
   type PerfilUsuario,
   type TipoConsentimiento,
+  tr,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "expo-crypto";
@@ -89,7 +90,7 @@ export async function guardarPerfilRemoto(
     const { error } = await sb.storage
       .from(BUCKET)
       .upload(fotoNueva, bytesDesdeDataUrl(p.foto), { contentType: "image/jpeg", upsert: false });
-    if (error) throw new ErrorPerfil("No se ha podido subir la foto. Inténtalo de nuevo.");
+    if (error) throw new ErrorPerfil(tr("No se ha podido subir la foto. Inténtalo de nuevo."));
   }
 
   // Nada de upsert: la base de datos no deja actualizar la columna `id` (ni
@@ -138,7 +139,7 @@ export async function retirarConsentimientoSensible(sb: SupabaseClient, uid: str
  * fotos huérfanas que la persona ya no podría eliminar.
  */
 export async function borrarCuenta(sb: SupabaseClient, uid: string) {
-  const fallo = new ErrorPerfil("No se ha podido borrar la cuenta. Comprueba tu conexión e inténtalo de nuevo.");
+  const fallo = new ErrorPerfil(tr("No se ha podido borrar la cuenta. Comprueba tu conexión e inténtalo de nuevo."));
   const lista = await sb.storage.from(BUCKET).list(uid, { limit: 100 });
   if (lista.error) throw fallo;
   const rutas = (lista.data ?? []).map((f) => `${uid}/${f.name}`);
@@ -154,6 +155,6 @@ export async function borrarCuenta(sb: SupabaseClient, uid: string) {
 /** Derecho de acceso y portabilidad: todos los datos propios en JSON. */
 export async function exportarDatos(sb: SupabaseClient): Promise<string> {
   const { data, error } = await sb.rpc("exportar_mis_datos");
-  if (error) throw new ErrorPerfil("No se han podido exportar los datos.");
+  if (error) throw new ErrorPerfil(tr("No se han podido exportar los datos."));
   return JSON.stringify(data, null, 2);
 }

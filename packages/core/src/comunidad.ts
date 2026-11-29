@@ -1,5 +1,7 @@
 import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, formatFecha, rutaPorId } from "./data";
+import { idiomaApp, tr } from "./i18n";
+import { enumerar } from "./validacion";
 import type { Busca, Idioma, Modo, Parada, Ritmo } from "./types";
 
 /**
@@ -56,16 +58,21 @@ export function razonesCompatibilidad(
   const razones: string[] = [];
   if (t.semanas_coincidencia > 0) {
     razones.push(
-      t.semanas_coincidencia === 1 ? "Coincidís 1 semana" : `Coincidís ${t.semanas_coincidencia} semanas`,
+      t.semanas_coincidencia === 1
+        ? tr("Coincidís 1 semana")
+        : tr("Coincidís {n} semanas", { n: t.semanas_coincidencia }),
     );
   }
   if (t.idiomas_comunes.length > 0) {
-    razones.push(`Habláis ${t.idiomas_comunes.map((i) => IDIOMA_LABEL[i].toLowerCase()).join(" y ")}`);
+    // En español, francés, italiano y portugués los idiomas van en minúscula.
+    const minusculas = ["es", "fr", "it", "pt"].includes(idiomaApp());
+    const nombres = t.idiomas_comunes.map((i) => (minusculas ? IDIOMA_LABEL[i].toLowerCase() : IDIOMA_LABEL[i]));
+    razones.push(tr("Habláis {idiomas}", { idiomas: enumerar(nombres) }));
   } else {
-    razones.push("Sin idioma en común");
+    razones.push(tr("Sin idioma en común"));
   }
-  if (t.ritmo === yo.ritmo) razones.push(`Mismo ritmo (${RITMO_LABEL[t.ritmo].toLowerCase()})`);
-  if (t.modo === yo.modo) razones.push(t.modo === "pie" ? "Los dos a pie" : "Los dos en bici");
+  if (t.ritmo === yo.ritmo) razones.push(tr("Mismo ritmo ({ritmo})", { ritmo: RITMO_LABEL[t.ritmo].toLowerCase() }));
+  if (t.modo === yo.modo) razones.push(t.modo === "pie" ? tr("Los dos a pie") : tr("Los dos en bici"));
   return razones;
 }
 
@@ -84,20 +91,23 @@ export function rompehielos(
   if (otro.fecha_inicio && yo.fechaInicio) {
     ideas.push(
       otro.fecha_inicio === yo.fechaInicio
-        ? `¡Hola! Salimos el mismo día, el ${formatFecha(otro.fecha_inicio)}. ¿Desde dónde empiezas?`
-        : `¡Hola! Tú sales el ${formatFecha(otro.fecha_inicio)} y yo el ${formatFecha(yo.fechaInicio)}. ¿Coincidimos en alguna etapa?`,
+        ? tr("¡Hola! Salimos el mismo día, el {fecha}. ¿Desde dónde empiezas?", { fecha: formatFecha(otro.fecha_inicio) })
+        : tr("¡Hola! Tú sales el {suya} y yo el {mia}. ¿Coincidimos en alguna etapa?", {
+            suya: formatFecha(otro.fecha_inicio),
+            mia: formatFecha(yo.fechaInicio),
+          }),
     );
   } else {
-    ideas.push(`¡Hola! ¿Desde dónde empiezas el ${ruta.nombre}?`);
+    ideas.push(tr("¡Hola! ¿Desde dónde empiezas el {ruta}?", { ruta: ruta.nombre }));
   }
   ideas.push(
     otro.modo === "bici"
-      ? "¿Cuántos kilómetros sueles hacer al día en bici?"
-      : "¿Cuántos kilómetros te gusta hacer al día?",
+      ? tr("¿Cuántos kilómetros sueles hacer al día en bici?")
+      : tr("¿Cuántos kilómetros te gusta hacer al día?"),
   );
-  ideas.push("¿Es tu primer Camino? ¿Qué te ha animado a hacerlo?");
+  ideas.push(tr("¿Es tu primer Camino? ¿Qué te ha animado a hacerlo?"));
   if (otro.modo === yo.modo) {
-    ideas.push("¿Dormimos en albergues o prefieres reservar alojamiento?");
+    ideas.push(tr("¿Dormimos en albergues o prefieres reservar alojamiento?"));
   }
   return ideas;
 }
@@ -114,13 +124,13 @@ export type MotivoDenuncia =
   | "otro";
 
 export const MOTIVOS_DENUNCIA: { k: MotivoDenuncia; l: string; d: string }[] = [
-  { k: "menor", l: "Puede ser menor de edad", d: "Se oculta al momento hasta que lo revisemos." },
-  { k: "acoso", l: "Acoso o insistencia", d: "Mensajes que no quieres recibir, amenazas o insultos." },
-  { k: "contenido_sexual", l: "Contenido sexual", d: "Fotos o mensajes sexuales." },
-  { k: "suplantacion", l: "Perfil falso", d: "Se hace pasar por otra persona o la foto no es suya." },
-  { k: "spam", l: "Publicidad o estafa", d: "Vende algo, pide dinero o te lleva a otra web." },
-  { k: "peligro", l: "Me ha hecho sentir en peligro", d: "Si es una emergencia, llama al 112." },
-  { k: "otro", l: "Otro motivo", d: "Cuéntanoslo en el detalle." },
+  { k: "menor", get l() { return tr("Puede ser menor de edad"); }, get d() { return tr("Se oculta al momento hasta que lo revisemos."); } },
+  { k: "acoso", get l() { return tr("Acoso o insistencia"); }, get d() { return tr("Mensajes que no quieres recibir, amenazas o insultos."); } },
+  { k: "contenido_sexual", get l() { return tr("Contenido sexual"); }, get d() { return tr("Fotos o mensajes sexuales."); } },
+  { k: "suplantacion", get l() { return tr("Perfil falso"); }, get d() { return tr("Se hace pasar por otra persona o la foto no es suya."); } },
+  { k: "spam", get l() { return tr("Publicidad o estafa"); }, get d() { return tr("Vende algo, pide dinero o te lleva a otra web."); } },
+  { k: "peligro", get l() { return tr("Me ha hecho sentir en peligro"); }, get d() { return tr("Si es una emergencia, llama al 112."); } },
+  { k: "otro", get l() { return tr("Otro motivo"); }, get d() { return tr("Cuéntanoslo en el detalle."); } },
 ];
 
 export const MAX_DETALLE_DENUNCIA = 500;
@@ -194,5 +204,5 @@ export type MensajeGrupo = {
 
 /** "3/5 plazas" o "Completo". */
 export function textoPlazas(ocupadas: number, plazas: number): string {
-  return ocupadas >= plazas ? "Completo" : `${ocupadas}/${plazas} plazas`;
+  return ocupadas >= plazas ? tr("Completo") : tr("{ocupadas}/{plazas} plazas", { ocupadas, plazas });
 }

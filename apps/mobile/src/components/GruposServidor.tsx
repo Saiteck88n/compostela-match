@@ -10,6 +10,7 @@ import {
   type MiGrupo,
   type NuevoGrupo,
   type SolicitudGrupo,
+  tr,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Calendar, MessageCircle, Plus, RefreshCw, Users } from "lucide-react-native";
@@ -34,7 +35,7 @@ import { FormGrupo } from "./FormGrupo";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
 
-const msg = (e: unknown) => (e instanceof ErrorGrupo ? e.message : "Algo ha fallado. Inténtalo de nuevo.");
+const msg = (e: unknown) => (e instanceof ErrorGrupo ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
 /** Línea con ruta, modo, ritmo y fecha de un grupo. */
 function Detalles({ g, fecha, semana }: { g: { ruta_id: string; modo: MiGrupo["modo"]; ritmo: MiGrupo["ritmo"] }; fecha: string | null; semana: boolean }) {
@@ -43,12 +44,12 @@ function Detalles({ g, fecha, semana }: { g: { ruta_id: string; modo: MiGrupo["m
       <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(g.ruta_id).nombre}</Text>
       <ModoIcon modo={g.modo} color={C.textDim} />
       <Text style={t.dim}>
-        {g.modo === "pie" ? "A pie" : "Bicicleta"} · {RITMO_LABEL[g.ritmo]}
+        {g.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[g.ritmo]}
       </Text>
       {fecha ? (
         <>
           <Calendar size={12} color={C.textDim} />
-          <Text style={t.dim}>{semana ? `Semana del ${formatFecha(fecha)}` : formatFecha(fecha)}</Text>
+          <Text style={t.dim}>{semana ? tr("Semana del {formatFecha}", { formatFecha: formatFecha(fecha) }) : formatFecha(fecha)}</Text>
         </>
       ) : null}
     </View>
@@ -96,7 +97,7 @@ export function GruposServidor() {
       await accion();
       if (exito) avisar(exito[0], exito[1]);
     } catch (e) {
-      avisar("No se ha podido", msg(e));
+      avisar(tr("No se ha podido"), msg(e));
     } finally {
       setOcupado(false);
       cargar();
@@ -117,7 +118,7 @@ export function GruposServidor() {
       setSolicitudes(await solicitudesGrupo(sb, g.id));
       setRevisando(g);
     } catch (e) {
-      avisar("No se ha podido", msg(e));
+      avisar(tr("No se ha podido"), msg(e));
     }
   }
 
@@ -128,7 +129,7 @@ export function GruposServidor() {
       await responderSolicitud(sb, revisando.id, usuario, aceptar);
       setSolicitudes((l) => l.filter((x) => x.usuario_id !== usuario));
     } catch (e) {
-      avisar("No se ha podido", msg(e));
+      avisar(tr("No se ha podido"), msg(e));
     } finally {
       setOcupado(false);
       cargar();
@@ -138,12 +139,12 @@ export function GruposServidor() {
   function salir(g: MiGrupo) {
     const pendiente = g.estado === "pendiente";
     confirmar({
-      titulo: pendiente ? "¿Retirar la solicitud?" : `¿Salir de ${g.nombre}?`,
+      titulo: pendiente ? tr("¿Retirar la solicitud?") : tr("¿Salir de {nombre}?", { nombre: g.nombre }),
       texto: pendiente
-        ? "Podrás volver a pedir plaza mientras el grupo tenga sitio."
+        ? tr("Podrás volver a pedir plaza mientras el grupo tenga sitio.")
         : g.soy_creador
-          ? "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra."
-          : "Dejarás de ver el chat del grupo.",
+          ? tr("Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.")
+          : tr("Dejarás de ver el chat del grupo."),
       boton: pendiente ? "Retirar" : "Salir",
       alAceptar: () => hacer(() => salirGrupo(sb, g.id)),
     });
@@ -163,7 +164,7 @@ export function GruposServidor() {
                 {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
                 {g.semanas_coincidencia > 0 && (
                   <Text style={[t.dim, { marginTop: 6 }]}>
-                    Coincidís {g.semanas_coincidencia} {g.semanas_coincidencia === 1 ? "semana" : "semanas"}
+                    {g.semanas_coincidencia === 1 ? tr("Coincidís 1 semana") : tr("Coincidís {n} semanas", { n: g.semanas_coincidencia })}
                   </Text>
                 )}
                 <Boton
@@ -172,12 +173,12 @@ export function GruposServidor() {
                   disabled={ocupado}
                   onPress={() =>
                     hacer(() => solicitarUnirse(sb, g.id), [
-                      "Solicitud enviada",
-                      "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».",
+                      tr("Solicitud enviada"),
+                      tr("Quien organiza el grupo la revisará. Lo verás en «Tus grupos»."),
                     ])
                   }
                 >
-                  Pedir plaza
+                  {tr("Pedir plaza")}
                 </Boton>
               </View>
     );
@@ -187,8 +188,8 @@ export function GruposServidor() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
         <View>
-          <Text style={t.etiqueta}>GRUPOS</Text>
-          <Text style={t.titulo}>Tus grupos</Text>
+          <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
+          <Text style={t.titulo}>{tr("Tus grupos")}</Text>
         </View>
         <Boton
           variante={creando ? "suave" : "oscuro"}
@@ -196,7 +197,7 @@ export function GruposServidor() {
           onPress={() => setCreando((c) => !c)}
           style={{ paddingVertical: 10 }}
         >
-          {creando ? "Cancelar" : "Crear grupo"}
+          {creando ? tr("Cancelar") : tr("Crear grupo")}
         </Boton>
       </View>
 
@@ -208,7 +209,7 @@ export function GruposServidor() {
         <View style={[s.tarjeta, { gap: 12, alignItems: "center", marginBottom: 20 }]}>
           <Text style={[t.ayuda, { color: C.coral, textAlign: "center" }]}>{error}</Text>
           <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
-            Reintentar
+            {tr("Reintentar")}
           </Boton>
         </View>
       ) : null}
@@ -217,7 +218,7 @@ export function GruposServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-            Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.
+            {tr("Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.")}
           </Text>
         </View>
       )}
@@ -227,16 +228,16 @@ export function GruposServidor() {
           <View key={g.id} style={[s.tarjeta, { borderRadius: 16, borderColor: g.estado === "miembro" ? C.gold : C.line }]}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
-              <Etiqueta>{g.estado === "pendiente" ? "Solicitud enviada" : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
+              <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
             </View>
             <Detalles g={g} fecha={g.fecha_inicio} semana={g.estado === "pendiente"} />
             {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
             {g.miembros.length > 0 && (
               <Text style={[t.dim, { marginTop: 8 }]}>
-                {g.miembros.map((m) => (m.organiza ? `${m.usuario} (organiza)` : m.usuario)).join(" · ")}
+                {g.miembros.map((m) => (m.organiza ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · ")}
               </Text>
             )}
-            {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>El viaje de este grupo ya ha terminado.</Text>}
+            {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>{tr("El viaje de este grupo ya ha terminado.")}</Text>}
             <Fila style={{ marginTop: 12 }}>
               {g.estado === "miembro" && g.vigente && (
                 <Boton
@@ -244,36 +245,36 @@ export function GruposServidor() {
                   icon={MessageCircle}
                   onPress={() => router.push({ pathname: "/grupo/[id]", params: { id: String(g.id) } })}
                 >
-                  {g.sin_leer > 0 ? `Chat (${g.sin_leer} ${g.sin_leer === 1 ? "nuevo" : "nuevos"})` : "Chat"}
+                  {g.sin_leer > 0 ? (g.sin_leer === 1 ? tr("Chat (1 nuevo)") : tr("Chat ({n} nuevos)", { n: g.sin_leer })) : tr("Chat")}
                 </Boton>
               )}
               {g.soy_creador && g.solicitudes > 0 && (
                 <Boton variante="oscuro" onPress={() => abrirSolicitudes(g)}>
-                  {`Solicitudes (${g.solicitudes})`}
+                  {tr("Solicitudes ({solicitudes})", { solicitudes: g.solicitudes })}
                 </Boton>
               )}
               <Boton variante="texto" onPress={() => salir(g)} disabled={ocupado}>
-                {g.estado === "pendiente" ? "Retirar solicitud" : "Salir"}
+                {g.estado === "pendiente" ? tr("Retirar solicitud") : tr("Salir")}
               </Boton>
             </Fila>
           </View>
         ))}
       </View>
 
-      <Text style={t.etiqueta}>EN TU RUTA</Text>
-      <Text style={[t.titulo, { marginBottom: 12 }]}>Grupos con plazas</Text>
+      <Text style={t.etiqueta}>{tr("EN TU RUTA")}</Text>
+      <Text style={[t.titulo, { marginBottom: 12 }]}>{tr("Grupos con plazas")}</Text>
       {!cargando && deMiRuta.length === 0 && (
         <Text style={[t.ayuda, { marginBottom: 20 }]}>
-          No hay grupos con plazas en tu ruta ahora mismo. ¡Crea el primero!
+          {tr("No hay grupos con plazas en tu ruta ahora mismo. ¡Crea el primero!")}
         </Text>
       )}
       <View style={{ gap: 12 }}>{deMiRuta.map(tarjeta)}</View>
 
       {otras.length > 0 && (
         <>
-          <Text style={[t.etiqueta, { marginTop: 28 }]}>EN OTRAS RUTAS</Text>
+          <Text style={[t.etiqueta, { marginTop: 28 }]}>{tr("EN OTRAS RUTAS")}</Text>
           <Text style={[t.ayuda, { marginBottom: 12 }]}>
-            Por si te lo estás pensando: puedes pedir plaza en cualquiera.
+            {tr("Por si te lo estás pensando: puedes pedir plaza en cualquiera.")}
           </Text>
           <View style={{ gap: 12 }}>{otras.map(tarjeta)}</View>
         </>
@@ -282,14 +283,14 @@ export function GruposServidor() {
       <Modal visible={revisando !== null} animationType="slide" onRequestClose={() => setRevisando(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
           <View style={s.modalCabecera}>
-            <Text style={t.titulo}>Solicitudes</Text>
+            <Text style={t.titulo}>{tr("Solicitudes")}</Text>
             <Boton variante="texto" onPress={() => setRevisando(null)}>
-              Cerrar
+              {tr("Cerrar")}
             </Boton>
           </View>
           <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
             {solicitudes.length === 0 ? (
-              <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>No quedan solicitudes por responder.</Text>
+              <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>{tr("No quedan solicitudes por responder.")}</Text>
             ) : (
               solicitudes.map((x) => (
                 <View key={x.usuario_id} style={[s.tarjeta, { gap: 6 }]}>
@@ -297,18 +298,18 @@ export function GruposServidor() {
                     {x.usuario} · {x.edad_tramo}
                   </Text>
                   <Text style={t.dim}>
-                    {x.modo === "pie" ? "A pie" : "Bicicleta"} · {RITMO_LABEL[x.ritmo]}
+                    {x.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[x.ritmo]}
                     {x.semanas_coincidencia > 0
-                      ? ` · Coincidís ${x.semanas_coincidencia} ${x.semanas_coincidencia === 1 ? "semana" : "semanas"}`
+                      ? (x.semanas_coincidencia === 1 ? tr(" · Coincidís 1 semana") : tr(" · Coincidís {n} semanas", { n: x.semanas_coincidencia }))
                       : ""}
                   </Text>
                   {x.descripcion ? <Text style={[t.cuerpo, { fontSize: 13 }]}>{x.descripcion}</Text> : null}
                   <Fila style={{ marginTop: 6 }}>
                     <Boton variante="oro" disabled={ocupado} onPress={() => responder(x.usuario_id, true)}>
-                      Aceptar
+                      {tr("Aceptar")}
                     </Boton>
                     <Boton variante="suave" disabled={ocupado} onPress={() => responder(x.usuario_id, false)}>
-                      Rechazar
+                      {tr("Rechazar")}
                     </Boton>
                   </Fila>
                 </View>

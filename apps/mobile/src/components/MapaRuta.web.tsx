@@ -1,5 +1,11 @@
 import "leaflet/dist/leaflet.css";
-import { C, puntoMasCercano, puntosDeRuta, type PuntoRuta } from "@compostela/core";
+import {
+  C,
+  puntoMasCercano,
+  puntosDeRuta,
+  type PuntoRuta,
+  tr,
+} from "@compostela/core";
 import L from "leaflet";
 import { LocateFixed } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +44,7 @@ export function MapaRuta({
     const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{tr("OpenStreetMap")}</a>',
     }).addTo(m);
     const linea = L.polyline(
       puntos.map((p) => [p.lat, p.lon] as [number, number]),
@@ -53,7 +59,7 @@ export function MapaRuta({
         fillColor: es ? C.gold : "#fff",
         fillOpacity: 1,
       })
-        .bindTooltip(p.orden === 0 ? `Salida: ${p.nombre}` : `Etapa ${p.orden}: ${p.nombre}`)
+        .bindTooltip(p.orden === 0 ? tr("Salida: {nombre}", { nombre: p.nombre }) : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }))
         .addTo(m);
     }
     m.fitBounds(linea.getBounds(), { padding: [10, 10] });
@@ -67,10 +73,10 @@ export function MapaRuta({
 
   function localizar() {
     if (!("geolocation" in navigator)) {
-      setAviso("Tu navegador no permite saber dónde estás.");
+      setAviso(tr("Tu navegador no permite saber dónde estás."));
       return;
     }
-    setAviso("Buscando dónde estás…");
+    setAviso(tr("Buscando dónde estás…"));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude: lat, longitude: lon } = pos.coords;
@@ -78,20 +84,20 @@ export function MapaRuta({
         if (m) {
           yo.current?.remove();
           yo.current = L.circleMarker([lat, lon], { radius: 8, color: C.onGold, weight: 3, fillColor: C.gold, fillOpacity: 1 })
-            .bindTooltip("Estás aquí")
+            .bindTooltip(tr("Estás aquí"))
             .addTo(m);
           m.setView([lat, lon], 11);
         }
         const c = puntoMasCercano(puntos, lat, lon);
         if (c && c.km < 30) {
           setCercana(c.punto);
-          setAviso(`Estás a unos ${Math.round(c.km)} km de ${c.punto.nombre}.`);
+          setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));
         } else {
           setCercana(null);
-          setAviso("Ahora mismo no estás cerca de esta ruta.");
+          setAviso(tr("Ahora mismo no estás cerca de esta ruta."));
         }
       },
-      () => setAviso("No se ha podido saber dónde estás. Revisa el permiso de ubicación."),
+      () => setAviso(tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación.")),
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
     );
   }
@@ -101,21 +107,21 @@ export function MapaRuta({
   return (
     <View style={{ gap: 10 }}>
       <View style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.line }}>
-        <div ref={caja} style={{ height: 320, width: "100%" }} role="region" aria-label="Mapa del recorrido" />
+        <div ref={caja} style={{ height: 320, width: "100%" }} role="region" aria-label={tr("Mapa del recorrido")} />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Boton variante="suave" icon={LocateFixed} onPress={localizar}>
-          Dónde estoy
+          {tr("Dónde estoy")}
         </Boton>
         {cercana && onSugerirEtapa && cercana.orden > 0 ? (
           <Boton variante="oro" onPress={() => onSugerirEtapa(cercana.orden)}>
-            {`Hoy estoy en la etapa ${cercana.orden}`}
+            {tr("Hoy estoy en la etapa {orden}", { orden: cercana.orden })}
           </Boton>
         ) : null}
       </View>
       {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
       <Text style={[t.ayuda, { fontSize: 11.5 }]}>
-        Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.
+        {tr("Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.")}
       </Text>
     </View>
   );

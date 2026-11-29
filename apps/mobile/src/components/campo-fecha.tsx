@@ -1,5 +1,10 @@
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { C, formatFecha, hoyISO } from "@compostela/core";
+import {
+  C,
+  formatFecha,
+  hoyISO,
+  tr,
+} from "@compostela/core";
 import { Calendar } from "lucide-react-native";
 import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
@@ -28,7 +33,7 @@ function dateDesde(iso: string): Date {
 export function CampoFecha({
   valor,
   onCambio,
-  etiqueta = "Elegir fecha",
+  etiqueta = tr("Elegir fecha"),
   minimo,
   maximo,
 }: {
