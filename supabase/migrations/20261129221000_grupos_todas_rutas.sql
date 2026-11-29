@@ -50,7 +50,7 @@ as $$
   where c.n < c.plazas
   -- Primero los de mi ruta; luego los de las demás, por afinidad.
   order by c.misma_ruta desc, puntuacion desc, c.creado_en desc
-  limit least(greatest(coalesce(p_limite, 50), 1), 100);
+  limit least(greatest(coalesce(p_limite, 50), 1), 50);
 $$;
 revoke all on function public.descubrir_grupos(int) from public, anon;
 grant execute on function public.descubrir_grupos(int) to authenticated;

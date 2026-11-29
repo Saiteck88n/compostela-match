@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(50);
+select plan(59);
 
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
@@ -90,6 +90,34 @@ select throws_ok($$
   update perfiles set usuario = ' Ana' where id = '00000000-0000-0000-0000-00000000000a'
 $$, '23514', null, 'nombre con espacio al principio');
 
+select throws_ok($$
+  update perfiles set usuario = 'Ana ' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con espacio al final');
+
+select throws_ok($$
+  update perfiles set usuario = E'Ana	Camino' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con tabulador');
+
+select throws_ok($$
+  update perfiles set usuario = E'Ana Camino' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con espacio duro');
+
+select throws_ok($$
+  update perfiles set usuario = E'José' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con tilde descompuesta (NFD)');
+
+select throws_ok($$
+  update perfiles set usuario = E'Ana😀' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con emoji');
+
+select throws_ok($$
+  update perfiles set usuario = E'Ana×' where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'nombre con signo de multiplicar');
+
+select lives_ok($$
+  update perfiles set usuario = 'ana_camino.88-x' where id = '00000000-0000-0000-0000-00000000000a'
+$$, 'guion, punto y guion bajo valen');
+
 select lives_ok($$
   update perfiles set usuario = 'ana_camino' where id = '00000000-0000-0000-0000-00000000000a'
 $$, 'se restaura el nombre de prueba');
@@ -119,6 +147,14 @@ $$, 'Bea crea su perfil');
 select throws_ok($$
   update perfiles set usuario = 'ANA_CAMINO' where id = '00000000-0000-0000-0000-00000000000b'
 $$, '23505', null, 'no se repite un nombre de usuario aunque cambien las mayúsculas');
+
+select throws_ok($$
+  update perfiles set usuario = 'Ana Camino' where id = '00000000-0000-0000-0000-00000000000b'
+$$, '23505', null, 'ni cambiando _ por un espacio');
+
+select throws_ok($$
+  update perfiles set usuario = 'ÁNA.CAMINO' where id = '00000000-0000-0000-0000-00000000000b'
+$$, '23505', null, 'ni con tildes y puntos (suplantación)');
 
 -- ---------------------------------------------------------------------------
 -- Aislamiento entre usuarios

@@ -131,7 +131,7 @@ export function motivoEsSensible(motivo: PerfilUsuario["motivo"]): boolean {
 export function mensajeErrorPerfil(codigo: string | undefined): string {
   switch (codigo) {
     case "23505":
-      return "Ese nombre de usuario ya está cogido. Prueba con otro.";
+      return "Ese nombre de usuario (o uno casi igual) ya está cogido. Prueba con otro.";
     case "23514":
       return "Algún dato no es válido. Revisa el perfil.";
     case "42501":

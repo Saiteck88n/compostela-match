@@ -25,3 +25,24 @@ alter table public.perfiles
     usuario ~ '^[A-Za-z0-9_.\-À-ÖØ-öø-ÿ]+( [A-Za-z0-9_.\-À-ÖØ-öø-ÿ]+)*$'
     and usuario = normalize(usuario, NFC)
   );
+
+-- Contra la suplantación: "José Luis", "jose luis", "Jose_Luis" o "jose.luis"
+-- son el mismo nombre. El esqueleto quita tildes (con translate, que es
+-- inmutable, a diferencia de unaccent), pasa a minúsculas solo ASCII y quita
+-- los separadores; dos perfiles no pueden compartir esqueleto.
+create or replace function public.esqueleto_usuario(u text)
+returns text
+language sql
+immutable
+strict
+parallel safe
+set search_path = ''
+as $$
+  select pg_catalog.regexp_replace(
+    pg_catalog.lower(pg_catalog.translate(u,
+      'ÀÁÂÃÄÅàáâãäåÈÉÊËèéêëÌÍÎÏìíîïÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿÑñÇçÆæÐðÞþß',
+      'AAAAAAaaaaaaEEEEeeeeIIIIiiiiOOOOOOooooooUUUUuuuuYyyNnCcAaDdTts')),
+    '[_. -]', '', 'g');
+$$;
+
+create unique index perfiles_usuario_esqueleto on public.perfiles (public.esqueleto_usuario(usuario));
