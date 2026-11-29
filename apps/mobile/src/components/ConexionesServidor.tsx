@@ -1,0 +1,286 @@
+import { C, RITMO_LABEL, formatFecha, rutaPorId, tr, type Conexion, type MotivoDenuncia } from "@compostela/core";
+import { router, useFocusEffect } from "expo-router";
+import { Bot, ChevronRight, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles } from "lucide-react-native";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { sinLeer } from "@/lib/chat-remoto";
+import { avisar, confirmar } from "@/lib/dialogos";
+import { ErrorDescubrir, bloquear, denunciar, deshacerConexion, fotosDe, misConexiones } from "@/lib/descubrir-remoto";
+import { F, t } from "@/lib/estilo";
+import { usePerfilSeguro } from "@/lib/perfil-store";
+import { supabase } from "@/lib/supabase";
+import { Denunciar } from "./Denunciar";
+import { nombreEtapa } from "./HoyEstoy";
+import { Pantalla } from "./Pantalla";
+import { Boton, Etiqueta, s } from "./ui";
+
+const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
+
+/** Chats: la gente con la que has conectado, con quien te ha escrito arriba. */
+export function ConexionesServidor() {
+  const { sesion } = usePerfilSeguro();
+  const sb = supabase!;
+  const yo = sesion?.user.id ?? "";
+  const [conexiones, setConexiones] = useState<Conexion[]>([]);
+  const [pendientes, setPendientes] = useState<Record<string, number>>({});
+  const [fotos, setFotos] = useState<Record<string, string>>({});
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  /** Conexión con las opciones abiertas (deshacer, bloquear, denunciar). */
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const [denunciado, setDenunciado] = useState<{ id: string; usuario: string } | null>(null);
+  const [recarga, setRecarga] = useState(0);
+
+  // Cada vez que se vuelve a la pestaña (p. ej. desde un chat).
+  useFocusEffect(
+    useCallback(() => {
+      let vivo = true;
+      void recarga; // «Reintentar» vuelve a lanzar la carga.
+      Promise.all([misConexiones(sb), sinLeer(sb)])
+        .then(async ([conex, sinLeerPor]) => {
+          if (!vivo) return;
+          setConexiones(conex);
+          setPendientes(sinLeerPor);
+          setError("");
+          const ids = conex.map((c) => c.id).slice(0, 50);
+          if (ids.length) {
+            const f = await fotosDe(sb, ids).catch(() => ({}) as Record<string, string>);
+            if (vivo) setFotos(f);
+          }
+        })
+        .catch((e) => vivo && setError(msg(e)))
+        .finally(() => vivo && setCargando(false));
+      return () => {
+        vivo = false;
+      };
+    }, [sb, recarga]),
+  );
+
+  // Primero quien te ha escrito; luego, las conexiones más recientes.
+  const ordenadas = [...conexiones].sort(
+    (a, b) =>
+      (pendientes[b.id] ?? 0) - (pendientes[a.id] ?? 0) ||
+      (b.conectados_desde ?? "").localeCompare(a.conectados_desde ?? ""),
+  );
+
+  function deshacer(c: Conexion) {
+    confirmar({
+      titulo: tr("Dejar de caminar con {usuario}", { usuario: c.usuario }),
+      texto: tr("Dejaréis de ver vuestras fechas. No se lo notificaremos."),
+      boton: tr("Deshacer"),
+      alAceptar: async () => {
+        try {
+          await deshacerConexion(sb, yo, c.id);
+          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
+        } catch (e) {
+          avisar(tr("No se ha podido deshacer"), msg(e));
+        }
+      },
+    });
+  }
+
+  function bloquearA(c: Conexion) {
+    confirmar({
+      titulo: tr("Bloquear a {usuario}", { usuario: c.usuario }),
+      texto: tr("Dejaréis de veros los dos y se deshará cualquier conexión. No se lo notificaremos."),
+      boton: tr("Bloquear"),
+      alAceptar: async () => {
+        try {
+          await bloquear(sb, yo, c.id);
+          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
+        } catch (e) {
+          avisar(tr("No se ha podido bloquear"), msg(e));
+        }
+      },
+    });
+  }
+
+  async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
+    if (!denunciado) return null;
+    try {
+      await denunciar(sb, yo, denunciado.id, motivo, detalle);
+      if (tambienBloquear) {
+        await bloquear(sb, yo, denunciado.id);
+        setConexiones((cs) => cs.filter((c) => c.id !== denunciado.id));
+      }
+      setDenunciado(null);
+      avisar(tr("Denuncia enviada"), tr("Gracias. La revisaremos lo antes posible."));
+      return null;
+    } catch (e) {
+      return msg(e);
+    }
+  }
+
+  return (
+    <Pantalla>
+      <View style={{ marginBottom: 16 }}>
+        <Text style={t.etiqueta}>{tr("CHATS")}</Text>
+        <Text style={t.titulo}>{tr("Tus conexiones")}</Text>
+        <Text style={t.ayuda}>{tr("La gente con la que has decidido caminar. Toca para escribir.")}</Text>
+      </View>
+
+      {cargando ? (
+        <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
+      ) : error ? (
+        <View style={[s.tarjeta, { alignItems: "center", gap: 12 }]}>
+          <Text style={[t.ayuda, { textAlign: "center" }]}>{error}</Text>
+          <Boton
+            icon={RefreshCw}
+            onPress={() => {
+              setCargando(true);
+              setRecarga((n) => n + 1);
+            }}
+          >
+            {tr("Reintentar")}
+          </Boton>
+        </View>
+      ) : ordenadas.length === 0 ? (
+        <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
+          <Handshake color={C.gold} />
+          <Text style={[t.cuerpo, { textAlign: "center" }]}>{tr("Aún no tienes conexiones.")}</Text>
+          <Text style={[t.ayuda, { textAlign: "center" }]}>
+            {tr("Cuando alguien a quien le has dado «Caminar juntos» también te elija, aparecerá aquí.")}
+          </Text>
+          <Boton variante="suave" icon={Sparkles} onPress={() => router.navigate("/descubre")}>
+            {tr("Ir a Descubre")}
+          </Boton>
+        </View>
+      ) : (
+        <View style={{ gap: 10 }}>
+          {ordenadas.map((c) => {
+            const nuevos = pendientes[c.id] ?? 0;
+            const abiertaEsta = abierta === c.id;
+            return (
+              <View key={c.id} style={[s.tarjeta, { padding: 0, overflow: "hidden" }]}>
+                <Pressable
+                  onPress={() => router.push({ pathname: "/chat/[id]", params: { id: c.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    nuevos === 1
+                      ? tr("Abrir chat con {usuario}, 1 mensaje nuevo", { usuario: c.usuario })
+                      : nuevos
+                      ? tr("Abrir chat con {usuario}, {n} mensajes nuevos", { usuario: c.usuario, n: nuevos })
+                      : tr("Abrir chat con {usuario}", { usuario: c.usuario })
+                  }
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    padding: 14,
+                    backgroundColor: pressed ? C.skySoft : "transparent",
+                  })}
+                >
+                  {fotos[c.id] ? (
+                    <Image source={{ uri: fotos[c.id] }} style={{ width: 52, height: 52, borderRadius: 26 }} />
+                  ) : (
+                    <View
+                      style={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: 26,
+                        backgroundColor: c.es_bot ? C.goldDark : C.sky,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {c.es_bot ? (
+                        <Bot size={26} color="#fff" />
+                      ) : (
+                        <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 20 }}>{c.usuario[0]?.toUpperCase()}</Text>
+                      )}
+                    </View>
+                  )}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text }} numberOfLines={1}>
+                      {c.usuario}, {c.edad}
+                    </Text>
+                    <Text style={t.dim} numberOfLines={1}>
+                      {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? tr("a pie") : tr("en bici")} ·{" "}
+                      {RITMO_LABEL[c.ritmo].toLowerCase()}
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
+                      {c.es_bot && (
+                        <Etiqueta fondo={C.goldDark} color="#fff">
+                          {tr("🤖 Bot de prueba")}
+                        </Etiqueta>
+                      )}
+                      {c.etapa_hoy ? (
+                        <Etiqueta fondo={C.goldSoft} color={C.goldDark}>
+                          {tr("Hoy: {etapa}", { etapa: nombreEtapa(c.ruta_id, c.etapa_hoy) })}
+                        </Etiqueta>
+                      ) : c.fecha_inicio ? (
+                        <Etiqueta fondo={C.cardSoft} color={C.textDim}>
+                          {tr("Sale el {fecha_inicio} · {dias} días", { fecha_inicio: formatFecha(c.fecha_inicio), dias: c.dias })}
+                        </Etiqueta>
+                      ) : null}
+                    </View>
+                  </View>
+                  {nuevos > 0 ? (
+                    <View
+                      style={{
+                        minWidth: 24,
+                        height: 24,
+                        borderRadius: 12,
+                        paddingHorizontal: 6,
+                        backgroundColor: C.coral,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: "#fff" }}>{nuevos > 9 ? "9+" : nuevos}</Text>
+                    </View>
+                  ) : (
+                    <MessageCircle size={20} color={C.sky} />
+                  )}
+                </Pressable>
+                <Pressable
+                  onPress={() => setAbierta(abiertaEsta ? null : c.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: abiertaEsta }}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 4,
+                    paddingHorizontal: 14,
+                    minHeight: 36,
+                    borderTopWidth: 1,
+                    borderTopColor: C.line,
+                  }}
+                >
+                  <Text style={[t.ayuda, { fontSize: 12, flex: 1 }]}>{tr("Más opciones")}</Text>
+                  <ChevronRight size={14} color={C.textDim} style={{ transform: [{ rotate: abiertaEsta ? "90deg" : "0deg" }] }} />
+                </Pressable>
+                {abiertaEsta && (
+                  <View style={{ paddingHorizontal: 14, paddingBottom: 10, gap: 4 }}>
+                    {c.descripcion ? <Text style={[t.cuerpo, { marginBottom: 4 }]}>{c.descripcion}</Text> : null}
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
+                      <Boton variante="texto" onPress={() => deshacer(c)}>
+                        {tr("Deshacer")}
+                      </Boton>
+                      <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(c)}>
+                        {tr("Bloquear")}
+                      </Boton>
+                      <Boton variante="texto" icon={Flag} onPress={() => setDenunciado({ id: c.id, usuario: c.usuario })}>
+                        {tr("Denunciar")}
+                      </Boton>
+                    </View>
+                  </View>
+                )}
+              </View>
+            );
+          })}
+          <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center", marginTop: 4 }]}>
+            {tr("Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.")}
+          </Text>
+        </View>
+      )}
+
+      <Denunciar
+        usuario={denunciado?.usuario ?? ""}
+        visible={denunciado !== null}
+        onCerrar={() => setDenunciado(null)}
+        onEnviar={enviarDenuncia}
+      />
+    </Pantalla>
+  );
+}
