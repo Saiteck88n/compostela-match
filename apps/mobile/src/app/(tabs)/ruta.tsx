@@ -12,6 +12,7 @@ import {
   type TipoEnlace,
   tr,
   idiomaApp,
+  lugaresDeEtapa,
 } from "@compostela/core";
 import {
   Bed,
@@ -221,6 +222,15 @@ export default function RutaTab() {
                         {formatNum(e.km)} km
                       </Text>
                     </View>
+                    {lugaresDeEtapa(ruta.id, e).length > 0 ? (
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+                        {lugaresDeEtapa(ruta.id, e).map((l) => (
+                          <Etiqueta key={l.id} fondo={C.goldSoft} color={C.goldDark}>
+                            {tr("Qué ver: {lugar}", { lugar: l.nombre })}
+                          </Etiqueta>
+                        ))}
+                      </View>
+                    ) : null}
                     {e.terrain && idiomaApp() === "es" ? <Text style={[t.ayuda, { fontSize: 12, marginTop: 2 }]}>{e.terrain}</Text> : null}
                     <Pressable
                       onPress={() => setAbierta(open ? null : e.orden)}

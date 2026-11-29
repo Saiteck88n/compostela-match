@@ -1,7 +1,7 @@
 import { C, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
-import { MapPin, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react-native";
+import { BookOpen, MapPin, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
 import { useAvisos } from "@/lib/avisos";
@@ -12,6 +12,7 @@ const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
   { name: "ruta", get title() { return tr("Ruta"); }, icon: MapPin },
   { name: "descubre", get title() { return tr("Descubre"); }, icon: Sparkles },
   { name: "grupos", get title() { return tr("Grupos"); }, icon: Users },
+  { name: "guia", get title() { return tr("Guía"); }, icon: BookOpen },
 ];
 
 const ALTO_PESTANAS = 58;

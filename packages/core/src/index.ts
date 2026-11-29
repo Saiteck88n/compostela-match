@@ -13,3 +13,4 @@ export * from "./enlaces";
 export * from "./comunidad";
 export * from "./geo";
 export * from "./i18n";
+export * from "./guia";

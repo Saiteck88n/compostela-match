@@ -79,7 +79,7 @@ export async function completarBienvenida(
 }
 
 /** Pulsa una pestaña de la barra de navegación inferior. */
-export async function irA(page: Page, pestana: "perfil" | "ruta" | "descubre" | "grupos") {
+export async function irA(page: Page, pestana: "perfil" | "ruta" | "descubre" | "grupos" | "guia") {
   await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/${pestana}$`));
 }
