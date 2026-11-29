@@ -9,6 +9,7 @@ import {
   type SolicitudGrupo,
   tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { avisar } from "./avisos-push";
 
 /**
  * Grupos con datos reales. Quién ve qué grupo, las plazas, los bloqueos y los
@@ -67,6 +68,7 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
 export async function solicitarUnirse(sb: SupabaseClient, grupo: number) {
   const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo });
   if (error) fallo(error, tr("No se ha podido enviar la solicitud."));
+  avisar(sb, { tipo: "solicitud", ref: grupo });
 }
 
 export async function solicitudesGrupo(sb: SupabaseClient, grupo: number): Promise<SolicitudGrupo[]> {
@@ -78,6 +80,7 @@ export async function solicitudesGrupo(sb: SupabaseClient, grupo: number): Promi
 export async function responderSolicitud(sb: SupabaseClient, grupo: number, usuario: string, aceptar: boolean) {
   const { error } = await sb.rpc("responder_solicitud", { p_grupo: grupo, p_usuario: usuario, p_aceptar: aceptar });
   if (error) fallo(error, tr("No se ha podido responder."));
+  if (aceptar) avisar(sb, { tipo: "aceptado", ref: grupo, otro: usuario });
 }
 
 export async function salirGrupo(sb: SupabaseClient, grupo: number) {
@@ -112,6 +115,7 @@ export async function enviarMensajeGrupo(sb: SupabaseClient, grupo: number, text
     if (error.code === "23514") throw new ErrorGrupo(tr("El mensaje tiene que tener entre 1 y 1000 caracteres."));
     fallo(error, tr("No se ha podido enviar. Comprueba tu conexión."));
   }
+  avisar(sb, { tipo: "mensaje_grupo", ref: grupo });
 }
 
 export async function denunciarMensajeGrupo(sb: SupabaseClient, id: number, motivo: MotivoDenuncia, detalle: string) {

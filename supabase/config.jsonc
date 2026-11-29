@@ -463,6 +463,9 @@
   "functions": {
     "fotos": {
       "verify_jwt": true
+    },
+    "avisar": {
+      "verify_jwt": true
     }
   },
 

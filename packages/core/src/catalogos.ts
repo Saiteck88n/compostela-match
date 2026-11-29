@@ -148,6 +148,9 @@ export const PERFIL_VACIO: PerfilUsuario = {
   busca: "ambos",
   visible: true,
   confirmarLectura: true,
+  avisoMensajes: true,
+  avisoGrupos: true,
+  avisoConexiones: true,
 };
 
 /** Paradas favoritas, en el orden en que se muestran. */

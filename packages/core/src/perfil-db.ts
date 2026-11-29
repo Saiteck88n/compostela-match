@@ -31,6 +31,9 @@ export type PerfilFila = {
   busca: PerfilUsuario["busca"];
   visible: boolean;
   confirmar_lectura: boolean;
+  aviso_mensajes?: boolean;
+  aviso_grupos?: boolean;
+  aviso_conexiones?: boolean;
 };
 
 /** Lo que la app puede escribir (sin id ni fechas de control). */
@@ -75,6 +78,9 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
     busca: p.busca,
     visible: p.visible,
     confirmar_lectura: p.confirmarLectura,
+    aviso_mensajes: p.avisoMensajes,
+    aviso_grupos: p.avisoGrupos,
+    aviso_conexiones: p.avisoConexiones,
   };
 }
 
@@ -108,6 +114,9 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     busca: f.busca,
     visible: f.visible,
     confirmarLectura: f.confirmar_lectura ?? true,
+    avisoMensajes: f.aviso_mensajes ?? true,
+    avisoGrupos: f.aviso_grupos ?? true,
+    avisoConexiones: f.aviso_conexiones ?? true,
   };
 }
 

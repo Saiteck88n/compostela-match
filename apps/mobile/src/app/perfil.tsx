@@ -22,6 +22,7 @@ import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
+import { AjustesAvisos } from "@/components/AjustesAvisos";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
@@ -274,6 +275,10 @@ function PerfilConDatos() {
               {tr("Rehacer mi perfil desde cero")}
             </Boton>
           ) : (
+            <>
+              <View style={{ marginTop: 12 }}>
+                <AjustesAvisos />
+              </View>
             <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
               <Text style={t.etiqueta}>{tr("TU CUENTA")}</Text>
               <OpcionCard
@@ -333,6 +338,7 @@ function PerfilConDatos() {
                 {tr("Borrar mi cuenta")}
               </Boton>
             </View>
+            </>
           )}
         </View>
       </View>
