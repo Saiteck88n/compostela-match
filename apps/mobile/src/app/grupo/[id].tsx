@@ -1,4 +1,10 @@
-import { C, MAX_MENSAJE, type MensajeGrupo, type MotivoDenuncia } from "@compostela/core";
+import {
+  C,
+  MAX_MENSAJE,
+  type MensajeGrupo,
+  type MotivoDenuncia,
+  tr,
+} from "@compostela/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -61,7 +67,7 @@ export default function ChatGrupo() {
           const ultimo = m[0]?.id;
           if (ultimo && visible()) marcarLeidosGrupo(sb, id, ultimo).catch(() => {});
         })
-        .catch((e) => vivo && setError(e instanceof ErrorGrupo ? e.message : "No se ha podido cargar."));
+        .catch((e) => vivo && setError(e instanceof ErrorGrupo ? e.message : tr("No se ha podido cargar.")));
     cargar();
     const intervalo = setInterval(cargar, REFRESCO_MS);
     return () => {
@@ -79,7 +85,7 @@ export default function ChatGrupo() {
       setTexto("");
       setRecarga((n) => n + 1);
     } catch (e) {
-      avisar("No se ha enviado", e instanceof ErrorGrupo ? e.message : "Inténtalo de nuevo.");
+      avisar(tr("No se ha enviado"), e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
     } finally {
       setEnviando(false);
     }
@@ -102,23 +108,23 @@ export default function ChatGrupo() {
       setADenunciar(null);
       setRecarga((n) => n + 1);
       avisar(
-        "Denuncia enviada",
+        tr("Denuncia enviada"),
         bloqueado
           ? tambienBloquear
-            ? "Gracias. La revisaremos. Ya no verás sus mensajes."
-            : "Gracias. La revisaremos lo antes posible."
-          : "Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo de nuevo.",
+            ? tr("Gracias. La revisaremos. Ya no verás sus mensajes.")
+            : tr("Gracias. La revisaremos lo antes posible.")
+          : tr("Gracias. La revisaremos, pero no se ha podido bloquear: inténtalo de nuevo."),
       );
       return null;
     } catch (e) {
-      return e instanceof ErrorGrupo ? e.message : "No se ha podido enviar la denuncia.";
+      return e instanceof ErrorGrupo ? e.message : tr("No se ha podido enviar la denuncia.");
     }
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10}>
           <ChevronLeft color={C.text} />
         </Pressable>
         <Text style={t.titulo}>{nombre || "Grupo"}</Text>
@@ -133,14 +139,14 @@ export default function ChatGrupo() {
           contentContainerStyle={{ padding: 16, gap: 8 }}
           ListEmptyComponent={
             <Text style={[t.ayuda, { textAlign: "center", transform: [{ scaleY: -1 }] }]}>
-              Presentaos y quedad en un sitio público para la primera etapa.
+              {tr("Presentaos y quedad en un sitio público para la primera etapa.")}
             </Text>
           }
           renderItem={({ item }) => (
             <Pressable
               onLongPress={() => !item.mio && setADenunciar(item)}
-              accessibilityLabel={`${item.mio ? "Tú" : item.autor}: ${item.texto}`}
-              accessibilityHint={item.mio ? undefined : "Mantén pulsado para denunciar"}
+              accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
+              accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
               style={{
                 alignSelf: item.mio ? "flex-end" : "flex-start",
                 maxWidth: "80%",
@@ -166,17 +172,17 @@ export default function ChatGrupo() {
           <Campo
             value={texto}
             onChangeText={setTexto}
-            placeholder="Escribe al grupo"
+            placeholder={tr("Escribe al grupo")}
             multiline
             maxLength={MAX_MENSAJE}
-            accessibilityLabel="Mensaje"
+            accessibilityLabel={tr("Mensaje")}
             style={{ flex: 1, maxHeight: 120 }}
           />
           <Pressable
             onPress={enviar}
             disabled={!texto.trim() || enviando}
             accessibilityRole="button"
-            accessibilityLabel="Enviar"
+            accessibilityLabel={tr("Enviar")}
             style={{
               width: 44,
               height: 44,

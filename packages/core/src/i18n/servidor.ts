@@ -1,0 +1,28 @@
+import { tr } from ".";
+
+/**
+ * Mensajes que la base de datos devuelve pensados para la persona (límites,
+ * código P0001). Llegan en español; aquí se traducen. Esta lista existe para
+ * que el test de traducciones los encuentre.
+ */
+export function catalogoServidor(): string[] {
+  return [
+    tr("El grupo está completo."),
+    tr("El grupo ya está completo."),
+    tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
+    tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),
+    tr("Ya organizas 3 grupos. Cierra alguno antes de crear otro."),
+    tr("Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana."),
+    tr("Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje)."),
+    tr("Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana."),
+    tr("Has elegido a mucha gente hoy. Vuelve mañana."),
+    tr("Vas muy rápido. Espera un poco antes de seguir escribiendo."),
+    tr("Has enviado muchas denuncias hoy. Si es urgente, llama al 112."),
+    tr("Ya has aportado muchas pruebas a esta denuncia."),
+  ];
+}
+
+/** Traduce un mensaje del servidor (si no lo conocemos, se queda tal cual). */
+export function trServidor(mensaje: string): string {
+  return tr(mensaje);
+}

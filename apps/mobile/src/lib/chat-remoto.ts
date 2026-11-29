@@ -1,4 +1,9 @@
-import { MAX_DETALLE_DENUNCIA, MAX_MENSAJE, type MotivoDenuncia } from "@compostela/core";
+import {
+  MAX_DETALLE_DENUNCIA,
+  MAX_MENSAJE,
+  type MotivoDenuncia,
+  tr,
+} from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -17,20 +22,21 @@ export type Mensaje = {
 export class ErrorChat extends Error {}
 
 
-const ERRORES: Record<string, string> = {
-  "42501": "Ya no podéis escribiros.",
-  "23514": "El mensaje tiene que tener entre 1 y 1000 caracteres.",
-  P0001: "Vas muy rápido. Espera un poco antes de seguir escribiendo.",
-};
+/** Se construye al usarlo, para que salga en el idioma actual. */
+const errores = (): Record<string, string> => ({
+  "42501": tr("Ya no podéis escribiros."),
+  "23514": tr("El mensaje tiene que tener entre 1 y 1000 caracteres."),
+  P0001: tr("Vas muy rápido. Espera un poco antes de seguir escribiendo."),
+});
 
 function fallo(codigo: string | undefined, porDefecto: string): never {
-  throw new ErrorChat((codigo && ERRORES[codigo]) || porDefecto);
+  throw new ErrorChat((codigo && errores()[codigo]) || porDefecto);
 }
 
 /** Últimos mensajes, del más nuevo al más antiguo. No los marca como leídos. */
 export async function leerConversacion(sb: SupabaseClient, con: string): Promise<Mensaje[]> {
   const { data, error } = await sb.rpc("conversacion", { p_con: con, p_limite: 50 });
-  if (error) fallo(error.code, "No se ha podido cargar la conversación.");
+  if (error) fallo(error.code, tr("No se ha podido cargar la conversación."));
   return (data ?? []) as Mensaje[];
 }
 
@@ -47,7 +53,7 @@ export async function nombreConexion(sb: SupabaseClient, con: string): Promise<s
 
 export async function enviarMensaje(sb: SupabaseClient, a: string, texto: string) {
   const { error } = await sb.rpc("enviar_mensaje", { p_a: a, p_texto: texto.slice(0, MAX_MENSAJE) });
-  if (error) fallo(error.code, "No se ha podido enviar. Comprueba tu conexión.");
+  if (error) fallo(error.code, tr("No se ha podido enviar. Comprueba tu conexión."));
 }
 
 /** Mensajes sin leer por persona. */
@@ -64,7 +70,7 @@ export async function denunciarMensaje(sb: SupabaseClient, id: number, motivo: M
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) {
-    if (error.code === "23505") throw new ErrorChat("Ya habías denunciado a esta persona. Lo estamos revisando.");
-    fallo(error.code, "No se ha podido enviar la denuncia.");
+    if (error.code === "23505") throw new ErrorChat(tr("Ya habías denunciado a esta persona. Lo estamos revisando."));
+    fallo(error.code, tr("No se ha podido enviar la denuncia."));
   }
 }

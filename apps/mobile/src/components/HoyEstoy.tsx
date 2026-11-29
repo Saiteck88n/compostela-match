@@ -1,4 +1,11 @@
-import { C, etapasDeRuta, hoyISO, rutaPorId, viajeEnCurso } from "@compostela/core";
+import {
+  C,
+  etapasDeRuta,
+  hoyISO,
+  rutaPorId,
+  viajeEnCurso,
+  tr,
+} from "@compostela/core";
 import { Navigation } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
@@ -12,7 +19,7 @@ import { Boton, Selector, s } from "./ui";
 /** Nombre de una etapa por su número: con pueblos si los tenemos cargados. */
 export function nombreEtapa(rutaId: string, orden: number): string {
   const e = etapasDeRuta(rutaId).find((x) => x.orden === orden);
-  return e ? `Etapa ${orden}: ${e.from} → ${e.to}` : `Etapa ${orden}`;
+  return e ? tr("Etapa {orden}: {from} → {to}", { orden, from: e.from, to: e.to }) : tr("Etapa {n}", { n: orden });
 }
 
 /**
@@ -52,7 +59,7 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
       await marcarEtapaHoy(sb, etapa);
       setHoy(etapa);
     } catch (e) {
-      avisar("No se ha guardado", e instanceof ErrorHoy ? e.message : "Inténtalo de nuevo.");
+      avisar(tr("No se ha guardado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
     } finally {
       setOcupado(false);
     }
@@ -63,7 +70,7 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
       <View style={[s.tarjeta, { gap: 6, marginBottom: 20, flexDirection: "row", alignItems: "center" }]}>
         <Navigation size={18} color={C.textDim} />
         <Text style={[t.ayuda, { flex: 1 }]}>
-          Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver quién camina cerca de ti.
+          {tr("Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver quién camina cerca de ti.")}
         </Text>
       </View>
     );
@@ -78,23 +85,23 @@ export function HoyEstoy({ recarga = 0 }: { recarga?: number }) {
     <View style={[s.tarjeta, { gap: 12, marginBottom: 20, borderColor: hoy ? C.gold : C.line }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Navigation size={18} color={C.sky} />
-        <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>¿Dónde estás hoy?</Text>
+        <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("¿Dónde estás hoy?")}</Text>
       </View>
       {hoy ? (
         <Text style={t.cuerpo}>
           Hoy estás en la <Text style={{ fontFamily: F.heavy }}>{nombreEtapa(ruta.id, hoy).replace("Etapa", "etapa")}</Text>.
         </Text>
       ) : (
-        <Text style={t.ayuda}>Márcalo cuando estés caminando y verás quién está cerca de ti hoy.</Text>
+        <Text style={t.ayuda}>{tr("Márcalo cuando estés caminando y verás quién está cerca de ti hoy.")}</Text>
       )}
-      <Selector titulo="Etapa de hoy" valor={eleccion} opciones={opciones} onCambio={setEleccion} />
+      <Selector titulo={tr("Etapa de hoy")} valor={eleccion} opciones={opciones} onCambio={setEleccion} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         <Boton variante="oro" onPress={() => guardar(eleccion)} disabled={ocupado || hoy === eleccion}>
-          {hoy ? "Cambiar etapa" : "Estoy aquí hoy"}
+          {hoy ? tr("Cambiar etapa") : tr("Estoy aquí hoy")}
         </Boton>
         {hoy ? (
           <Boton variante="texto" onPress={() => guardar(null)} disabled={ocupado}>
-            Quitar
+            {tr("Quitar")}
           </Boton>
         ) : null}
       </View>

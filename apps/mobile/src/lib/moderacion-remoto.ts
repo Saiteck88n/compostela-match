@@ -1,3 +1,4 @@
+import { tr } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Cola de denuncias para moderadores. Todo lo comprueba la base de datos. */
@@ -23,7 +24,7 @@ export async function soyModerador(sb: SupabaseClient): Promise<boolean> {
 
 export async function denunciasPendientes(sb: SupabaseClient): Promise<DenunciaPendiente[]> {
   const { data, error } = await sb.rpc("denuncias_pendientes");
-  if (error) throw new ErrorModeracion("No se ha podido cargar la cola de denuncias.");
+  if (error) throw new ErrorModeracion(tr("No se ha podido cargar la cola de denuncias."));
   return (data ?? []) as DenunciaPendiente[];
 }
 
@@ -34,5 +35,5 @@ export async function moderar(
   suspender: boolean,
 ) {
   const { error } = await sb.rpc("moderar_denuncia", { p_id: id, p_estado: estado, p_suspender: suspender });
-  if (error) throw new ErrorModeracion("No se ha podido guardar la decisión. Inténtalo de nuevo.");
+  if (error) throw new ErrorModeracion(tr("No se ha podido guardar la decisión. Inténtalo de nuevo."));
 }

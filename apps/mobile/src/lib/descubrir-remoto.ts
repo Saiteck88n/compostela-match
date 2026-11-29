@@ -3,6 +3,7 @@ import {
   type Conexion,
   type MotivoDenuncia,
   type TarjetaDescubrir,
+  tr,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { urlServidor } from "./supabase";
@@ -15,19 +16,20 @@ import { urlServidor } from "./supabase";
 
 export class ErrorDescubrir extends Error {}
 
-const ERRORES: Record<string, string> = {
-  "42501": "Ese perfil ya no está disponible.",
-  "23505": "Ya habías denunciado a esta persona. Lo estamos revisando.",
-  P0001: "Has enviado muchas denuncias hoy. Si es urgente, llama al 112.",
-};
+/** Se construye al usarlo, para que salga en el idioma actual. */
+const errores = (): Record<string, string> => ({
+  "42501": tr("Ese perfil ya no está disponible."),
+  "23505": tr("Ya habías denunciado a esta persona. Lo estamos revisando."),
+  P0001: tr("Has enviado muchas denuncias hoy. Si es urgente, llama al 112."),
+});
 
 function fallo(codigo: string | undefined, porDefecto: string): never {
-  throw new ErrorDescubrir((codigo && ERRORES[codigo]) || porDefecto);
+  throw new ErrorDescubrir((codigo && errores()[codigo]) || porDefecto);
 }
 
 export async function cargarDescubrir(sb: SupabaseClient): Promise<TarjetaDescubrir[]> {
   const { data, error } = await sb.rpc("descubrir_perfiles", { p_limite: 30 });
-  if (error) fallo(error.code, "No se ha podido cargar Descubre. Comprueba tu conexión.");
+  if (error) fallo(error.code, tr("No se ha podido cargar Descubre. Comprueba tu conexión."));
   return (data ?? []) as TarjetaDescubrir[];
 }
 
@@ -56,13 +58,13 @@ export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record
 /** Devuelve true si con esta decisión hay conexión mutua. */
 export async function decidir(sb: SupabaseClient, otro: string, tipo: "juntos" | "pasar"): Promise<boolean> {
   const { data, error } = await sb.rpc("decidir", { p_otro: otro, p_tipo: tipo });
-  if (error) fallo(error.code, "No se ha podido guardar. Inténtalo de nuevo.");
+  if (error) fallo(error.code, tr("No se ha podido guardar. Inténtalo de nuevo."));
   return data === true;
 }
 
 export async function misConexiones(sb: SupabaseClient): Promise<Conexion[]> {
   const { data, error } = await sb.rpc("mis_conexiones");
-  if (error) fallo(error.code, "No se han podido cargar tus conexiones.");
+  if (error) fallo(error.code, tr("No se han podido cargar tus conexiones."));
   return (data ?? []) as Conexion[];
 }
 
@@ -75,13 +77,13 @@ export async function deshacerConexion(sb: SupabaseClient, yo: string, otro: str
   const { error: errorPasar } = await sb.rpc("decidir", { p_otro: otro, p_tipo: "pasar" });
   if (!errorPasar) return;
   const { error } = await sb.from("interacciones").delete().eq("de_id", yo).eq("a_id", otro);
-  if (error) fallo(error.code, "No se ha podido deshacer. Inténtalo de nuevo.");
+  if (error) fallo(error.code, tr("No se ha podido deshacer. Inténtalo de nuevo."));
 }
 
 export async function bloquear(sb: SupabaseClient, yo: string, otro: string) {
   const { error } = await sb.from("bloqueos").insert({ bloqueador_id: yo, bloqueado_id: otro });
   // Ya bloqueado: el resultado es el mismo.
-  if (error && error.code !== "23505") fallo(error.code, "No se ha podido bloquear. Inténtalo de nuevo.");
+  if (error && error.code !== "23505") fallo(error.code, tr("No se ha podido bloquear. Inténtalo de nuevo."));
 }
 
 export async function denunciar(
@@ -97,5 +99,5 @@ export async function denunciar(
     motivo,
     detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
-  if (error) fallo(error.code, "No se ha podido enviar la denuncia. Inténtalo de nuevo.");
+  if (error) fallo(error.code, tr("No se ha podido enviar la denuncia. Inténtalo de nuevo."));
 }

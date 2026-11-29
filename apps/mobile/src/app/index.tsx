@@ -1,4 +1,4 @@
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { CloudOff } from "lucide-react-native";
 import { Text, View } from "react-native";
@@ -24,9 +24,9 @@ export default function Inicio() {
         <View style={{ alignItems: "center", gap: 12, marginTop: 24 }}>
           <CloudOff color={C.sky} />
           <Text style={[t.ayuda, { textAlign: "center", fontSize: 14 }]}>{errorCarga}</Text>
-          <Boton onPress={reintentar}>Reintentar</Boton>
+          <Boton onPress={reintentar}>{tr("Reintentar")}</Boton>
           <Boton variante="texto" onPress={cerrarSesion}>
-            Cerrar sesión
+            {tr("Cerrar sesión")}
           </Boton>
         </View>
       </Pantalla>

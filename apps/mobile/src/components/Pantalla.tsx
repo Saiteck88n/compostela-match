@@ -1,4 +1,4 @@
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -53,10 +53,10 @@ export function Cabecera() {
   return (
     <View style={{ alignItems: "center", marginBottom: 20 }}>
       <Text style={{ fontFamily: F.heavy, fontSize: 12, letterSpacing: 2, color: C.sky }}>
-        EL CAMINO SE COMPARTE
+        {tr("EL CAMINO SE COMPARTE")}
       </Text>
       <Text style={{ fontFamily: F.display, fontSize: 28, color: C.text, marginTop: 4 }}>
-        Compostela Match
+        {tr("Compostela Match")}
       </Text>
     </View>
   );

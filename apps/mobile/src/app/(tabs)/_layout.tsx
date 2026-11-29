@@ -1,4 +1,4 @@
-import { C } from "@compostela/core";
+import { C, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { MapPin, Sparkles, UserRound, Users, type LucideIcon } from "lucide-react-native";
@@ -8,10 +8,10 @@ import { useAvisos } from "@/lib/avisos";
 import { usePerfil } from "@/lib/perfil-store";
 
 const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
-  { name: "perfil", title: "Perfil", icon: UserRound },
-  { name: "ruta", title: "Ruta", icon: MapPin },
-  { name: "descubre", title: "Descubre", icon: Sparkles },
-  { name: "grupos", title: "Grupos", icon: Users },
+  { name: "perfil", title: tr("Perfil"), icon: UserRound },
+  { name: "ruta", title: tr("Ruta"), icon: MapPin },
+  { name: "descubre", title: tr("Descubre"), icon: Sparkles },
+  { name: "grupos", title: tr("Grupos"), icon: Users },
 ];
 
 const ALTO_PESTANAS = 58;

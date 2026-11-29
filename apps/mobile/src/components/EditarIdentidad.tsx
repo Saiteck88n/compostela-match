@@ -1,4 +1,10 @@
-import { C, MAX_USUARIO, limpiarUsuario, problemaUsuario } from "@compostela/core";
+import {
+  C,
+  MAX_USUARIO,
+  limpiarUsuario,
+  problemaUsuario,
+  tr,
+} from "@compostela/core";
 import { Camera, ImageIcon } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Image, Modal, ScrollView, Text, View } from "react-native";
@@ -53,16 +59,16 @@ export function EditarIdentidad({ visible, onCerrar }: { visible: boolean; onCer
     <Modal visible={visible} animationType="slide" onRequestClose={cerrar}>
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
         <View style={s.modalCabecera}>
-          <Text style={t.titulo}>Tu nombre y tu foto</Text>
+          <Text style={t.titulo}>{tr("Tu nombre y tu foto")}</Text>
           <Boton variante="texto" onPress={cerrar}>
-            Cancelar
+            {tr("Cancelar")}
           </Boton>
         </View>
         <ScrollView
           contentContainerStyle={{ padding: 16, gap: 20, width: "100%", maxWidth: 640, alignSelf: "center" }}
           keyboardShouldPersistTaps="handled"
         >
-          <Pregunta titulo="Tu foto">
+          <Pregunta titulo={tr("Tu foto")}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
               <View
                 style={{
@@ -80,34 +86,34 @@ export function EditarIdentidad({ visible, onCerrar }: { visible: boolean; onCer
                 {cargandoFoto ? (
                   <ActivityIndicator color={C.sky} />
                 ) : (
-                  <Image source={{ uri: foto }} style={{ width: "100%", height: "100%" }} accessibilityLabel="Tu foto de perfil" />
+                  <Image source={{ uri: foto }} style={{ width: "100%", height: "100%" }} accessibilityLabel={tr("Tu foto de perfil")} />
                 )}
               </View>
               <View style={{ flex: 1, gap: 8 }}>
                 <Boton icon={ImageIcon} onPress={() => cambiarFoto("galeria")} disabled={cargandoFoto || guardando}>
-                  Elegir otra foto
+                  {tr("Elegir otra foto")}
                 </Boton>
                 <Boton variante="suave" icon={Camera} onPress={() => cambiarFoto("camara")} disabled={cargandoFoto || guardando}>
-                  Hacer foto
+                  {tr("Hacer foto")}
                 </Boton>
               </View>
             </View>
             <Text style={[t.ayuda, { marginTop: 8 }]}>
-              Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.
+              {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}
             </Text>
           </Pregunta>
 
-          <Pregunta titulo="Nombre de usuario" ayuda="Es lo que verán los demás. Puede llevar espacios y tildes.">
+          <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Es lo que verán los demás. Puede llevar espacios y tildes.")}>
             <Campo
               value={usuario}
               onChangeText={setUsuario}
-              placeholder="Ej: José Luis"
+              placeholder={tr("Ej: José Luis")}
               maxLength={MAX_USUARIO + 4}
               autoCorrect={false}
-              accessibilityLabel="Nombre de usuario"
+              accessibilityLabel={tr("Nombre de usuario")}
             />
             {problema && usuario.trim() ? (
-              <Text style={[t.ayuda, { color: C.coral, marginTop: 6 }]}>{`Falta ${problema}.`}</Text>
+              <Text style={[t.ayuda, { color: C.coral, marginTop: 6 }]}>{tr("Falta {problema}.", { problema })}</Text>
             ) : null}
           </Pregunta>
 
@@ -122,7 +128,7 @@ export function EditarIdentidad({ visible, onCerrar }: { visible: boolean; onCer
             onPress={guardarCambios}
             disabled={guardando || cargandoFoto || !!problema || sinCambios}
           >
-            {guardando ? "Guardando…" : "Guardar cambios"}
+            {guardando ? tr("Guardando…") : tr("Guardar cambios")}
           </Boton>
         </ScrollView>
       </SafeAreaView>

@@ -1,3 +1,4 @@
+import { tr } from "@compostela/core";
 import { Platform } from "react-native";
 
 /**
@@ -54,25 +55,25 @@ export function consejoInstalar(): ConsejoWeb | null {
   if (Platform.OS !== "web" || typeof window === "undefined" || abiertaComoApp()) return null;
   if (!almacenDisponible()) {
     return {
-      titulo: "Tu navegador no guarda la sesión",
-      texto: "Parece que estás en modo privado o con las cookies bloqueadas. Ábrela en una pestaña normal para no tener que entrar cada vez.",
+      titulo: tr("Tu navegador no guarda la sesión"),
+      texto: tr("Parece que estás en modo privado o con las cookies bloqueadas. Ábrela en una pestaña normal para no tener que entrar cada vez."),
     };
   }
   if (!esMovil()) return null;
   if (navegadorInterno()) {
     return {
-      titulo: "Ábrela en tu navegador",
+      titulo: tr("Ábrela en tu navegador"),
       texto: esIOS()
-        ? "La has abierto desde otra app, que borra la sesión al cerrarla. Ábrela en Safari (menú ··· › Abrir en Safari) y añádela a la pantalla de inicio."
-        : "La has abierto desde otra app, que borra la sesión al cerrarla. Ábrela en Chrome (menú ⋮ › Abrir en Chrome) y añádela a la pantalla de inicio.",
+        ? tr("La has abierto desde otra app, que borra la sesión al cerrarla. Ábrela en Safari (menú ··· › Abrir en Safari) y añádela a la pantalla de inicio.")
+        : tr("La has abierto desde otra app, que borra la sesión al cerrarla. Ábrela en Chrome (menú ⋮ › Abrir en Chrome) y añádela a la pantalla de inicio."),
     };
   }
   if (window.localStorage.getItem(CLAVE_AVISO)) return null;
   return {
-    titulo: "Tenla como una app",
+    titulo: tr("Tenla como una app"),
     texto: esIOS()
-      ? "En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio». Se abrirá a pantalla completa y sin tener que entrar cada vez."
-      : "En Chrome, abre el menú ⋮ y pulsa «Añadir a pantalla de inicio» o «Instalar aplicación». Se abrirá a pantalla completa y sin tener que entrar cada vez.",
+      ? tr("En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio». Se abrirá a pantalla completa y sin tener que entrar cada vez.")
+      : tr("En Chrome, abre el menú ⋮ y pulsa «Añadir a pantalla de inicio» o «Instalar aplicación». Se abrirá a pantalla completa y sin tener que entrar cada vez."),
   };
 }
 

@@ -1,4 +1,8 @@
-import { C, hoyISO } from "@compostela/core";
+import {
+  C,
+  hoyISO,
+  tr,
+} from "@compostela/core";
 import { F } from "@/lib/estilo";
 
 /**
@@ -9,7 +13,7 @@ import { F } from "@/lib/estilo";
 export function CampoFecha({
   valor,
   onCambio,
-  etiqueta = "Elegir fecha",
+  etiqueta = tr("Elegir fecha"),
   minimo,
   maximo,
 }: {

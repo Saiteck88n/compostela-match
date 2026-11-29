@@ -3,7 +3,7 @@ export type Ritmo = "tranquilo" | "moderado" | "rapido";
 export type Parada = "comer" | "beber" | "fotos" | "historia";
 
 export type Genero = "hombre" | "mujer" | "no-binario" | "sin-decir";
-export type Idioma = "es" | "gl" | "en" | "fr" | "de" | "it" | "pt" | "eu" | "ca";
+export type Idioma = "es" | "gl" | "en" | "fr" | "de" | "it" | "pt" | "eu" | "ca" | "nl" | "pl" | "zh" | "ko" | "ja";
 
 /** Por qué haces el Camino. */
 export type Motivo =

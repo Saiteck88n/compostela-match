@@ -1,4 +1,5 @@
 import { STAGES } from "./etapas";
+import { localeApp, tr } from "./i18n";
 import { AVATARES } from "./tokens";
 import type {
   Grupo,
@@ -25,80 +26,80 @@ import type {
 export const RUTAS: Ruta[] = [
   {
     id: "frances",
-    nombre: "Camino Francés",
+    get nombre() { return tr("Camino Francés"); },
     desde: "Saint-Jean-Pied-de-Port",
     km: 764,
     etapas: 33,
     cuota: 45.7,
-    descripcion: "El clásico. El más señalizado, el más social y el que más albergues tiene.",
+    get descripcion() { return tr("El clásico. El más señalizado, el más social y el que más albergues tiene."); },
   },
   {
     id: "portugues",
-    nombre: "Camino Portugués Central",
+    get nombre() { return tr("Camino Portugués Central"); },
     desde: "Lisboa (o Porto)",
     km: 608,
     etapas: 25,
     cuota: 19,
-    descripcion: "En pleno auge. Llano, cómodo y con pueblos cada pocos kilómetros.",
+    get descripcion() { return tr("En pleno auge. Llano, cómodo y con pueblos cada pocos kilómetros."); },
   },
   {
     id: "portugues-costa",
-    nombre: "Camino Portugués de la Costa",
+    get nombre() { return tr("Camino Portugués de la Costa"); },
     desde: "Porto",
     km: 271,
     etapas: 13,
     cuota: 16.9,
-    descripcion: "Junto al Atlántico casi todo el tiempo. La ruta que más crece.",
+    get descripcion() { return tr("Junto al Atlántico casi todo el tiempo. La ruta que más crece."); },
   },
   {
     id: "ingles",
-    nombre: "Camino Inglés",
+    get nombre() { return tr("Camino Inglés"); },
     desde: "Ferrol",
     km: 112,
     etapas: 5,
     cuota: 5.7,
-    descripcion: "Corto y gallego de principio a fin. Válido para la Compostela.",
+    get descripcion() { return tr("Corto y gallego de principio a fin. Válido para la Compostela."); },
   },
   {
     id: "primitivo",
-    nombre: "Camino Primitivo",
+    get nombre() { return tr("Camino Primitivo"); },
     desde: "Oviedo",
     km: 306,
     etapas: 14,
     cuota: 4.1,
-    descripcion: "El más antiguo y el más duro: montaña asturiana casi sin descanso.",
+    get descripcion() { return tr("El más antiguo y el más duro: montaña asturiana casi sin descanso."); },
   },
   {
     id: "norte",
-    nombre: "Camino del Norte",
+    get nombre() { return tr("Camino del Norte"); },
     desde: "Irún",
     km: 821,
     etapas: 36,
-    descripcion: "Por la cornisa cantábrica. Exigente, verde y con mar constante.",
+    get descripcion() { return tr("Por la cornisa cantábrica. Exigente, verde y con mar constante."); },
   },
   {
     id: "plata",
-    nombre: "Vía de la Plata",
+    get nombre() { return tr("Vía de la Plata"); },
     desde: "Sevilla",
     km: 970,
     etapas: 37,
-    descripcion: "La más larga. Soledad, dehesa y calor: para peregrinos veteranos.",
+    get descripcion() { return tr("La más larga. Soledad, dehesa y calor: para peregrinos veteranos."); },
   },
   {
     id: "invierno",
-    nombre: "Camino de Invierno",
+    get nombre() { return tr("Camino de Invierno"); },
     desde: "Ponferrada",
     km: 266,
     etapas: 12,
-    descripcion: "La alternativa histórica a O Cebreiro cuando la nieve lo cerraba.",
+    get descripcion() { return tr("La alternativa histórica a O Cebreiro cuando la nieve lo cerraba."); },
   },
   {
     id: "finisterre",
-    nombre: "Camino de Finisterre y Muxía",
+    get nombre() { return tr("Camino de Finisterre y Muxía"); },
     desde: "Santiago de Compostela",
     km: 114,
     etapas: 5,
-    descripcion: "El único que empieza en Santiago. Termina en el fin del mundo.",
+    get descripcion() { return tr("El único que empieza en Santiago. Termina en el fin del mundo."); },
   },
 ];
 
@@ -122,9 +123,9 @@ export const RITMO_KMDIA: Record<Ritmo, number> = {
 };
 
 export const RITMO_LABEL: Record<Ritmo, string> = {
-  tranquilo: "Tranquilo",
-  moderado: "Moderado",
-  rapido: "Rápido",
+  get tranquilo() { return tr("Tranquilo"); },
+  get moderado() { return tr("Moderado"); },
+  get rapido() { return tr("Rápido"); },
 };
 
 export const RITMOS: Ritmo[] = ["tranquilo", "moderado", "rapido"];
@@ -184,7 +185,7 @@ export function formatFecha(iso: string): string {
   if (!iso) return "";
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("es-ES", {
+  return new Intl.DateTimeFormat(localeApp(), {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
@@ -196,9 +197,9 @@ export function diasEstimados(ritmo: Ritmo, km: number = TOTAL_KM): number {
   return Math.ceil(km / RITMO_KMDIA[ritmo]);
 }
 
-/** Número con formato español: 45,7 · 1.000 · 21,9. */
+/** Número con el formato del idioma de la app (en español: 45,7 · 1.000 · 21,9). */
 export function formatNum(n: number, decimales = 1): string {
-  return n.toLocaleString("es-ES", { maximumFractionDigits: decimales, minimumFractionDigits: 0 });
+  return n.toLocaleString(localeApp(), { maximumFractionDigits: decimales, minimumFractionDigits: 0 });
 }
 
 /** Kilómetros que cubres en `dias` a tu ritmo. */

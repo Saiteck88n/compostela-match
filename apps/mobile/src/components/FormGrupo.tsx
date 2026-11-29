@@ -1,4 +1,13 @@
-import { PLAZAS_MAX, PLAZAS_MIN, RITMO_LABEL, RITMOS, grupoValido, hoyISO, type NuevoGrupo } from "@compostela/core";
+import {
+  PLAZAS_MAX,
+  PLAZAS_MIN,
+  RITMO_LABEL,
+  RITMOS,
+  grupoValido,
+  hoyISO,
+  type NuevoGrupo,
+  tr,
+} from "@compostela/core";
 import { Bike, Footprints } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { CampoFecha, CampoNumero } from "./campos";
@@ -22,24 +31,24 @@ export function FormGrupo({
       <Campo
         value={nuevo.nombre}
         onChangeText={(v) => setNuevo((n) => ({ ...n, nombre: v }))}
-        placeholder="Nombre del grupo"
+        placeholder={tr("Nombre del grupo")}
         maxLength={40}
-        accessibilityLabel="Nombre del grupo"
+        accessibilityLabel={tr("Nombre del grupo")}
       />
       <Campo
         value={nuevo.descripcion}
         onChangeText={(v) => setNuevo((n) => ({ ...n, descripcion: v }))}
-        placeholder="¿Qué buscáis? Ej: gente tranquila, con ganas de fotos y buena mesa"
+        placeholder={tr("¿Qué buscáis? Ej: gente tranquila, con ganas de fotos y buena mesa")}
         multiline
         maxLength={240}
-        accessibilityLabel="Descripción del grupo"
+        accessibilityLabel={tr("Descripción del grupo")}
       />
       <Fila>
         <Chip icon={Footprints} active={nuevo.modo === "pie"} onPress={() => setNuevo((n) => ({ ...n, modo: "pie" }))}>
-          A pie
+          {tr("A pie")}
         </Chip>
         <Chip icon={Bike} active={nuevo.modo === "bici"} onPress={() => setNuevo((n) => ({ ...n, modo: "bici" }))}>
-          Bicicleta
+          {tr("Bicicleta")}
         </Chip>
       </Fila>
       <Fila>
@@ -50,21 +59,21 @@ export function FormGrupo({
         ))}
       </Fila>
       <View style={{ gap: 6 }}>
-        <Text style={t.dim}>Fecha de inicio</Text>
-        <CampoFecha valor={nuevo.fecha} minimo={hoyISO()} etiqueta="Fecha de inicio del grupo" onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
+        <Text style={t.dim}>{tr("Fecha de inicio")}</Text>
+        <CampoFecha valor={nuevo.fecha} minimo={hoyISO()} etiqueta={tr("Fecha de inicio del grupo")} onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
       </View>
       <View style={{ gap: 6, alignSelf: "flex-start" }}>
-        <Text style={t.dim}>Plazas</Text>
+        <Text style={t.dim}>{tr("Plazas")}</Text>
         <CampoNumero
           valor={nuevo.plazas}
           min={PLAZAS_MIN}
           max={PLAZAS_MAX}
           onCambio={(n) => setNuevo((g) => ({ ...g, plazas: n }))}
-          etiqueta="plazas"
+          etiqueta={tr("plazas")}
         />
       </View>
       <Boton variante="oro" onPress={onPublicar} disabled={!grupoValido(nuevo) || publicando}>
-        {publicando ? "Publicando…" : "Publicar grupo"}
+        {publicando ? tr("Publicando…") : tr("Publicar grupo")}
       </Boton>
     </View>
   );

@@ -8,6 +8,7 @@ import {
   rutaPorId,
   type Grupo,
   type NuevoGrupo,
+  tr,
 } from "@compostela/core";
 import { Calendar, Plus, Users } from "lucide-react-native";
 import { useState } from "react";
@@ -56,8 +57,8 @@ function GruposDemo() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
         <View>
-          <Text style={t.etiqueta}>GRUPOS</Text>
-          <Text style={t.titulo}>Tus grupos</Text>
+          <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
+          <Text style={t.titulo}>{tr("Tus grupos")}</Text>
         </View>
         <Boton
           variante={creando ? "suave" : "oscuro"}
@@ -65,7 +66,7 @@ function GruposDemo() {
           onPress={() => setCreando((c) => !c)}
           style={{ paddingVertical: 10 }}
         >
-          {creando ? "Cancelar" : "Crear grupo"}
+          {creando ? tr("Cancelar") : tr("Crear grupo")}
         </Boton>
       </View>
 
@@ -75,7 +76,7 @@ function GruposDemo() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-            Aún no has creado ningún grupo. Es una demostración: los grupos se borran al cerrar la app.
+            {tr("Aún no has creado ningún grupo. Es una demostración: los grupos se borran al cerrar la app.")}
           </Text>
         </View>
       )}
@@ -95,7 +96,7 @@ function GruposDemo() {
               <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(g.rutaId).nombre}</Text>
               <ModoIcon modo={g.modo} color={C.textDim} />
               <Text style={t.dim}>
-                {g.modo === "pie" ? "A pie" : "Bicicleta"} · {RITMO_LABEL[g.ritmo]}
+                {g.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[g.ritmo]}
               </Text>
               {g.fecha ? (
                 <>

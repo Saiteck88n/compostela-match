@@ -8,6 +8,8 @@
  * solo hay que añadir su identificador aquí.
  */
 
+import { tr } from "./i18n";
+
 /** Páginas públicas de la web enlazadas desde la app. */
 export const WEB_PUBLICA = "https://compostela-match.vercel.app";
 export const URL_NORMAS = `${WEB_PUBLICA}/normas`;
@@ -40,25 +42,25 @@ export function enlacesLocalidad(localidad: string): EnlaceLocalidad[] {
   return [
     {
       tipo: "albergues",
-      etiqueta: "Albergues",
+      etiqueta: tr("Albergues"),
       destino: "Google Maps",
       url: mapsBusqueda(`albergue de peregrinos ${lugar}`),
     },
     {
       tipo: "alojamiento",
-      etiqueta: "Hoteles y hostales",
+      etiqueta: tr("Hoteles y hostales"),
       destino: "Booking.com",
       url: `https://www.booking.com/searchresults.es.html?ss=${encodeURIComponent(lugar)}&group_adults=1&no_rooms=1`,
     },
     {
       tipo: "comer",
-      etiqueta: "Dónde comer",
+      etiqueta: tr("Dónde comer"),
       destino: "Google Maps",
       url: mapsBusqueda(`restaurantes ${lugar}`),
     },
     {
       tipo: "mapa",
-      etiqueta: "Ver en el mapa",
+      etiqueta: tr("Ver en el mapa"),
       destino: "Google Maps",
       url: mapsBusqueda(lugar),
     },

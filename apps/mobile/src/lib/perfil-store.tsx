@@ -1,3 +1,4 @@
+import { tr } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
 import type { PerfilUsuario } from "@compostela/core";
@@ -65,7 +66,7 @@ const ESPERA_GUARDADO_MS = 600;
 const RENOVAR_FOTO_MS = 45 * 60 * 1000;
 
 function mensaje(e: unknown): string {
-  return e instanceof ErrorPerfil ? e.message : "Algo ha fallado. Inténtalo de nuevo.";
+  return e instanceof ErrorPerfil ? e.message : tr("Algo ha fallado. Inténtalo de nuevo.");
 }
 
 export function PerfilProvider({ children }: { children: ReactNode }) {
@@ -157,7 +158,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
           return { ok: true };
         }
         const uid = estado.sesion?.user.id;
-        if (!uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+        if (!uid) return { ok: false, error: tr("Tu sesión ha caducado. Vuelve a entrar.") };
         // `p` ya lleva lo último: un guardado automático pendiente lo pisaría
         // después con datos anteriores (p. ej. el nombre de antes). Si este
         // guardado falla, el pendiente se reenvía para no perder sus cambios.
@@ -238,7 +239,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
 
   const retirarSensible = useCallback<PerfilContexto["retirarSensible"]>(async () => {
     const uid = estado.sesion?.user.id;
-    if (!supabase || !uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+    if (!supabase || !uid) return { ok: false, error: tr("Tu sesión ha caducado. Vuelve a entrar.") };
     // Un guardado automático pendiente llevaría aún el motivo religioso y la
     // base de datos lo rechazaría tras la retirada: lo paramos y lo reenviamos
     // ya corregido.
