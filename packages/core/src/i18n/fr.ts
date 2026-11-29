@@ -496,4 +496,10 @@ export const fr: Diccionario = {
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "Tu as modifié ton voyage de nombreuses fois aujourd'hui. Réessaie demain.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "Tu as choisi beaucoup de personnes aujourd'hui. Reviens demain.",
   "Ya has aportado muchas pruebas a esta denuncia.": "Tu as déjà ajouté beaucoup de preuves à ce signalement.",
+  "~{km} km/día · terminarías la ruta en": "~{km} km/jour · tu finirais la route en",
+  "{n} días": "{n} jours",
+  "{n} etapas": "{n} étapes",
+  "~{km} km/día · la ruta entera en": "~{km} km/jour · la route entière en",
+  "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario} a aussi choisi de marcher avec toi. Vous pouvez maintenant voir vos dates et vous écrire.",
+  "{usuario} (organiza)": "{usuario} (organise)",
 };

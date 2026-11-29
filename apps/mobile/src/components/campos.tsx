@@ -33,7 +33,7 @@ export function CampoDias({
         accessibilityLabel={tr("Días disponibles")}
       />
       <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text, width: 66, textAlign: "right" }}>
-        {valor} días
+        {tr("{n} días", { n: valor })}
       </Text>
     </View>
   );

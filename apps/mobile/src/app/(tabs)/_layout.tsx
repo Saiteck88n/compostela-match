@@ -8,10 +8,10 @@ import { useAvisos } from "@/lib/avisos";
 import { usePerfil } from "@/lib/perfil-store";
 
 const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
-  { name: "perfil", title: tr("Perfil"), icon: UserRound },
-  { name: "ruta", title: tr("Ruta"), icon: MapPin },
-  { name: "descubre", title: tr("Descubre"), icon: Sparkles },
-  { name: "grupos", title: tr("Grupos"), icon: Users },
+  { name: "perfil", get title() { return tr("Perfil"); }, icon: UserRound },
+  { name: "ruta", get title() { return tr("Ruta"); }, icon: MapPin },
+  { name: "descubre", get title() { return tr("Descubre"); }, icon: Sparkles },
+  { name: "grupos", get title() { return tr("Grupos"); }, icon: Users },
 ];
 
 const ALTO_PESTANAS = 58;

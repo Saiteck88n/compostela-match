@@ -349,7 +349,7 @@ export function DescubreServidor() {
             </View>
             <Text style={[t.titulo, { textAlign: "center" }]}>{tr("¡Vais a caminar juntos!")}</Text>
             <Text style={[t.cuerpo, { textAlign: "center" }]}>
-              {conectado?.usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.
+              {tr("{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.", { usuario: conectado?.usuario ?? "" })}
             </Text>
             <Boton
               variante="oro"

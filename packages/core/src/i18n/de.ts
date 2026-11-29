@@ -496,4 +496,10 @@ export const de: Diccionario = {
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "Du hast deine Reise heute oft geändert. Versuch es morgen noch einmal.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "Du hast heute viele Leute ausgewählt. Komm morgen wieder.",
   "Ya has aportado muchas pruebas a esta denuncia.": "Du hast dieser Meldung schon viele Beweise hinzugefügt.",
+  "~{km} km/día · terminarías la ruta en": "~{km} km/Tag · du wärst mit der Route fertig in",
+  "{n} días": "{n} Tage",
+  "{n} etapas": "{n} Etappen",
+  "~{km} km/día · la ruta entera en": "~{km} km/Tag · die ganze Route in",
+  "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario} möchte auch mit dir gehen. Ihr könnt jetzt eure Daten sehen und euch schreiben.",
+  "{usuario} (organiza)": "{usuario} (organisiert)",
 };

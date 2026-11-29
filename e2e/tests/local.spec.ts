@@ -106,3 +106,23 @@ async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Pa
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByText("Cómo eres", { exact: true })).toBeVisible();
 }
+
+test("cambiar el idioma de la app desde el perfil", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "probador_idioma", legal: false });
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("tab", { name: /Discover/ })).toBeVisible();
+  await expect(page.getByText("APP LANGUAGE")).toBeVisible();
+  // Se recuerda al recargar.
+  await page.reload();
+  await expect(page.getByText("APP LANGUAGE")).toBeVisible();
+  await page.getByRole("button", { name: "Español" }).click();
+  await expect(page.getByText("IDIOMA DE LA APP")).toBeVisible();
+});
+
+test.describe("navegador en coreano", () => {
+  test.use({ locale: "ko-KR" });
+  test("la app sale en el idioma del dispositivo", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("1단계", { exact: false })).toBeVisible();
+  });
+});

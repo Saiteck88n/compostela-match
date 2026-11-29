@@ -132,7 +132,7 @@ export default function RutaTab() {
         <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("~{km0} km", { km0: formatNum(ruta.km, 0) })}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{`${ruta.etapas} etapas`}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{n} etapas", { n: ruta.etapas })}</Etiqueta>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{dias} días a tu ritmo", { dias })}</Etiqueta>
           {ruta.cuota !== undefined && (
             <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{cuota} % de los peregrinos", { cuota: formatNum(ruta.cuota) })}</Etiqueta>

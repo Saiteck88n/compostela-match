@@ -318,9 +318,9 @@ export default function Bienvenida() {
                 ))}
               </Fila>
               <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-                ~{RITMO_KMDIA[p.ritmo]} km/día · la ruta entera en{" "}
+                {tr("~{km} km/día · la ruta entera en", { km: RITMO_KMDIA[p.ritmo] })}{" "}
                 <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>
-                  {diasEstimados(p.ritmo, ruta.km)} días
+                  {tr("{n} días", { n: diasEstimados(p.ritmo, ruta.km) })}
                 </Text>
               </Text>
             </Pregunta>

@@ -193,8 +193,8 @@ export default function PerfilTab() {
             ))}
           </Fila>
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-            ~{RITMO_KMDIA[perfil.ritmo]} km/día · terminarías la ruta en{" "}
-            <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{dias} días</Text>
+            {tr("~{km} km/día · terminarías la ruta en", { km: RITMO_KMDIA[perfil.ritmo] })}{" "}
+            <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{tr("{n} días", { n: dias })}</Text>
           </Text>
         </View>
 

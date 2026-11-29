@@ -496,4 +496,10 @@ export const en: Diccionario = {
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "You've changed your trip many times today. Try again tomorrow.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "You've chosen a lot of people today. Come back tomorrow.",
   "Ya has aportado muchas pruebas a esta denuncia.": "You've already added a lot of evidence to this report.",
+  "~{km} km/día · terminarías la ruta en": "~{km} km/day · you'd finish the route in",
+  "{n} días": "{n} days",
+  "{n} etapas": "{n} stages",
+  "~{km} km/día · la ruta entera en": "~{km} km/day · the whole route in",
+  "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario} has also chosen to walk with you. You can now see each other's dates and write to each other.",
+  "{usuario} (organiza)": "{usuario} (organiser)",
 };
