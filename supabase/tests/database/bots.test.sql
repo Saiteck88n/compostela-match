@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a6', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -31,11 +31,16 @@ select ok((select es_bot from perfiles where id = '00000000-0000-0000-0000-00000
 
 -- Ana intenta marcarse como bot al crear su perfil: no cuela.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a6');
-select lives_ok($$
+select throws_ok($$
   insert into perfiles (id, usuario, edad, fecha_nacimiento, ruta_id, fecha_inicio, dias, es_bot)
   values ('00000000-0000-0000-0000-0000000000a6', 'ana', 30, current_date - interval '30 years',
           'frances', current_date + 10, 20, true)
-$$, 'Ana crea su perfil');
+$$, '42501', null, 'Ana no puede crear su perfil marcado como bot');
+select lives_ok($$
+  insert into perfiles (id, usuario, edad, fecha_nacimiento, ruta_id, fecha_inicio, dias)
+  values ('00000000-0000-0000-0000-0000000000a6', 'ana', 30, current_date - interval '30 years',
+          'frances', current_date + 10, 20)
+$$, 'Ana crea su perfil normal');
 insert into consentimientos (usuario_id, tipo, version, aceptado)
 values ('00000000-0000-0000-0000-0000000000a6', 'terminos', '1', true);
 select ok(not (select es_bot from perfiles where id = '00000000-0000-0000-0000-0000000000a6'),
