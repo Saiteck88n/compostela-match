@@ -126,3 +126,18 @@ test.describe("navegador en coreano", () => {
     await expect(page.getByText("1단계", { exact: false })).toBeVisible();
   });
 });
+
+test("guía: la mochila se recuerda y se ve qué visitar en tu ruta", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "probador_guia", legal: false });
+  await irA(page, "guia");
+  await expect(page.getByText("Mochila lista")).toBeVisible();
+  const credencial = page.getByRole("checkbox", { name: "Credencial del peregrino" });
+  await credencial.click();
+  await expect(credencial).toHaveAttribute("aria-checked", "true");
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Credencial del peregrino" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("tab", { name: "Qué visitar" }).click();
+  await expect(page.getByText("Real Colegiata de Santa María")).toBeVisible();
+  await page.getByRole("tab", { name: "Consejos" }).click();
+  await expect(page.getByText("Consigue la credencial antes de salir")).toBeVisible();
+});
