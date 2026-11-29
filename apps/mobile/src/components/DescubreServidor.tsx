@@ -9,7 +9,7 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +36,17 @@ import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
 const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : "Algo ha fallado. Inténtalo de nuevo.");
 
 /** Descubre con perfiles reales del servidor. */
+/** Los bots de prueba siempre se ven como tales, nunca como personas. */
+function EtiquetaBot() {
+  return (
+    <View style={{ flexDirection: "row", marginVertical: 3 }}>
+      <Etiqueta fondo={C.goldDark} color="#fff">
+        🤖 Bot de prueba
+      </Etiqueta>
+    </View>
+  );
+}
+
 export function DescubreServidor() {
   const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase!;
@@ -233,14 +244,19 @@ export function DescubreServidor() {
                   style={{ width: 72, height: 72, borderRadius: 36 }}
                 />
               ) : (
-                <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.sky, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 26 }}>
-                    {actual.usuario[0]?.toUpperCase()}
-                  </Text>
+                <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: actual.es_bot ? C.goldDark : C.sky, alignItems: "center", justifyContent: "center" }}>
+                  {actual.es_bot ? (
+                    <Bot size={34} color="#fff" accessibilityLabel="Bot" />
+                  ) : (
+                    <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 26 }}>
+                      {actual.usuario[0]?.toUpperCase()}
+                    </Text>
+                  )}
                 </View>
               )}
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
+                {actual.es_bot && <EtiquetaBot />}
                 <Text style={t.dim}>{actual.edad_tramo} años</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
                   <ModoIcon modo={actual.modo} color={C.textDim} />
@@ -379,6 +395,7 @@ export function DescubreServidor() {
                   <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>
                     {c.usuario}, {c.edad}
                   </Text>
+                  {c.es_bot && <EtiquetaBot />}
                   <Text style={t.dim}>
                     {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? "a pie" : "en bici"} · {RITMO_LABEL[c.ritmo].toLowerCase()}
                   </Text>

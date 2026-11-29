@@ -26,6 +26,8 @@ export type TarjetaDescubrir = {
   puntuacion: number;
   /** Los dos habéis marcado hoy vuestra etapa y estáis a una o menos. */
   cerca_hoy: boolean;
+  /** Perfil de ejemplo creado por el equipo: se etiqueta siempre como bot. */
+  es_bot: boolean;
 };
 
 /** Una conexión mutua, con el detalle que solo ven las conexiones. */
@@ -43,6 +45,7 @@ export type Conexion = {
   conectados_desde: string;
   /** Etapa en la que está hoy, si la ha marcado hoy. */
   etapa_hoy: number | null;
+  es_bot: boolean;
 };
 
 /** Razones legibles de la compatibilidad, de más a menos importante. */
