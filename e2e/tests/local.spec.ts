@@ -182,3 +182,12 @@ test("el idioma se puede cambiar varias veces desde la bienvenida", async ({ pag
   await page.getByText("Español", { exact: true }).last().click();
   await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
 });
+
+test("los campos de texto miden 16 px o más (si no, el iPhone amplía la página)", async ({ page }) => {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  const tamanos = await page.locator("input, textarea").evaluateAll((els) =>
+    els.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+  );
+  expect(tamanos.length).toBeGreaterThan(0);
+  for (const t of tamanos) expect(t).toBeGreaterThanOrEqual(16);
+});
