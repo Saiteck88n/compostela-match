@@ -107,7 +107,8 @@ select is_empty($$ select 1 from interacciones where de_id <> '00000000-0000-000
   'Bea no puede ver lo que otros han decidido sobre ella');
 delete from interacciones where de_id = '00000000-0000-0000-0000-0000000000a2';
 reset role;
-select is((select count(*) from interacciones where de_id = '00000000-0000-0000-0000-0000000000a2')::int, 2,
+-- (3: las dos de su ruta y el «pasar» a Fede, de otra ruta.)
+select is((select count(*) from interacciones where de_id = '00000000-0000-0000-0000-0000000000a2')::int, 3,
   'Bea no puede borrar las decisiones de Ana');
 select pg_temp.como('00000000-0000-0000-0000-0000000000b2');
 
