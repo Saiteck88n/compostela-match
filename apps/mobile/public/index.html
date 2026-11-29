@@ -19,26 +19,28 @@
       html,
       body {
         height: 100%;
-        background-color: #f2f5fb;
-      }
-      /* En Safari (iPhone), 100% incluye la zona tapada por la barra del
-         navegador: dvh es la altura que de verdad se ve. */
-      @supports (height: 100dvh) {
-        html,
-        body {
-          height: 100dvh;
-        }
-      }
-      body {
         margin: 0;
+        background-color: #f2f5fb;
         overflow: hidden;
         overscroll-behavior: none;
         -webkit-text-size-adjust: 100%;
       }
+      /* La app ocupa exactamente la zona visible. Con alturas calculadas
+         (100%, 100vh, 100dvh) Safari en el iPhone, y sobre todo la app
+         abierta desde el icono de inicio, deja zonas cortadas o tapadas. */
       #root {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
         display: flex;
-        height: 100%;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #root > div {
         flex: 1;
+        min-height: 0;
       }
     </style>
   </head>
