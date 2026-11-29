@@ -4,6 +4,7 @@ import {
   type MotivoDenuncia,
   type TarjetaDescubrir,
   tr,
+  type RecuentoRuta,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { urlServidor } from "./supabase";
@@ -34,6 +35,13 @@ export async function cargarDescubrir(sb: SupabaseClient): Promise<TarjetaDescub
 }
 
 /** URLs firmadas (10 minutos) de las fotos que se pueden ver, por id. */
+/** Cuántas personas hay en tu ruta y cuántas coinciden con tus fechas (sin bots). */
+export async function recuentoRuta(sb: SupabaseClient): Promise<RecuentoRuta | null> {
+  const { data, error } = await sb.rpc("recuento_ruta");
+  if (error || !Array.isArray(data) || !data[0]) return null;
+  return data[0] as RecuentoRuta;
+}
+
 export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
   const { data, error } = await sb.functions.invoke<{ fotos: Record<string, string> }>("fotos", {
