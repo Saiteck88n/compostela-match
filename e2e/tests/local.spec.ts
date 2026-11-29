@@ -53,8 +53,12 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
   // Las pestañas de abajo muestran su texto entero (en móvil se llegaba a cortar).
+  await irA(page, "hoy");
+  // La pantalla de inicio: tu etapa, quién camina cerca y tu credencial.
+  await expect(page.getByText("Saint-Jean-Pied-de-Port → Roncesvalles").first()).toBeVisible();
+  await expect(page.getByText("Tu credencial", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const nombre of ["Perfil", "Ruta", "Descubre", "Grupos"]) {
+  for (const nombre of ["Hoy", "Ruta", "Descubre", "Grupos", "Guía"]) {
     const caja = await page.getByRole("tab").filter({ hasText: nombre }).getByText(nombre, { exact: true }).boundingBox();
     expect(caja?.height ?? 0, `texto de la pestaña ${nombre}`).toBeGreaterThanOrEqual(13);
   }
@@ -63,9 +67,11 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await irA(page, "ruta");
   await expect(page.getByText("Las 33 etapas")).toBeVisible();
   // Mapa del recorrido (OpenStreetMap) y aviso de que la ubicación no sale del móvil.
-  await expect(page.getByRole("region", { name: "Mapa del recorrido" })).toBeVisible();
-  await expect(page.locator(".leaflet-interactive").first()).toBeVisible();
-  await expect(page.getByText(/no se guarda ni se comparte/)).toBeVisible();
+  // (La pestaña Hoy tiene su propio mapa pequeño: aquí miramos el de Ruta, el último.)
+  const mapa = page.getByRole("region", { name: "Mapa del recorrido" }).last();
+  await expect(mapa).toBeVisible();
+  await expect(mapa.locator(".leaflet-interactive").first()).toBeVisible();
+  await expect(page.getByText(/no se guarda ni se comparte/).last()).toBeVisible();
   await page.getByRole("button", { name: /Dónde dormir y comer en Roncesvalles/ }).click();
   // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.
   await expect(page.getByRole("link", { name: /Albergues en Roncesvalles, abre Google Maps/ })).toBeVisible();
@@ -110,8 +116,11 @@ async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Pa
 test("cambiar el idioma de la app desde el perfil", async ({ page }) => {
   await completarBienvenida(page, { usuario: "probador_idioma", legal: false });
   await page.getByRole("button", { name: "English" }).click();
-  await expect(page.getByRole("tab", { name: /Discover/ })).toBeVisible();
   await expect(page.getByText("APP LANGUAGE")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).first().click();
+  await expect(page.getByRole("tab", { name: /Discover/ })).toBeVisible();
+  await page.getByRole("button", { name: "Your profile" }).first().click();
+  await expect(page).toHaveURL(/\/perfil$/);
   // Se recuerda al recargar.
   await page.reload();
   await expect(page.getByText("APP LANGUAGE")).toBeVisible();
@@ -140,4 +149,36 @@ test("guía: la mochila se recuerda y se ve qué visitar en tu ruta", async ({ p
   await expect(page.getByText("Real Colegiata de Santa María")).toBeVisible();
   await page.getByRole("tab", { name: "Consejos" }).click();
   await expect(page.getByText("Consigue la credencial antes de salir")).toBeVisible();
+});
+
+test("acepta fotos muy grandes (móviles de muchos megapíxeles)", async ({ page }) => {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  const grande = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 4000;
+    c.height = 6000;
+    const x = c.getContext("2d")!;
+    x.fillStyle = "#2E6B4F";
+    x.fillRect(0, 0, 4000, 6000);
+    return c.toDataURL("image/jpeg", 0.8);
+  });
+  const elegir = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir foto" }).click();
+  await (await elegir).setFiles({ name: "grande.jpg", mimeType: "image/jpeg", buffer: Buffer.from(grande.split(",")[1], "base64") });
+  await expect(page.getByLabel("Tu foto de perfil")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/No se pudo procesar/)).toHaveCount(0);
+});
+
+test("el idioma se puede cambiar varias veces desde la bienvenida", async ({ page }) => {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  // Lo ya rellenado no se pierde al cambiar de idioma.
+  await page.getByLabel("Nombre de usuario").fill("probador_borrador");
+  await page.getByRole("button", { name: /Idioma de la app/ }).click();
+  await page.getByText("English", { exact: true }).last().click();
+  await expect(page.getByText("Who you are", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Username")).toHaveValue("probador_borrador");
+  // Antes, al reabrir la lista, las opciones de arriba (Español) ya no salían.
+  await page.getByRole("button", { name: /App language/ }).click();
+  await page.getByText("Español", { exact: true }).last().click();
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
 });

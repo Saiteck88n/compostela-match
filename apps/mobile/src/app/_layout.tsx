@@ -42,6 +42,7 @@ function Navegacion() {
       <Stack.Screen name="chat/[id]" />
       <Stack.Screen name="grupo/[id]" />
       <Stack.Screen name="moderacion" />
+      <Stack.Screen name="perfil" />
     </Stack>
   );
 }

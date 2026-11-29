@@ -15,6 +15,31 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Compostela" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // Tras publicar una versión nueva, quien tenía la app abierta puede pedir
+      // un trozo de código de la versión anterior que ya no existe. En ese
+      // caso se recarga una vez (como mucho cada 30 s) y carga la nueva.
+      (function () {
+        function recargar() {
+          try {
+            var ultima = Number(sessionStorage.getItem("compostela:recarga") || 0);
+            if (Date.now() - ultima < 30000) return;
+            sessionStorage.setItem("compostela:recarga", String(Date.now()));
+          } catch (e) {}
+          location.reload();
+        }
+        function esFalloDeCarga(e) {
+          var t = String((e && (e.name || "")) + " " + (e && (e.message || e)));
+          return /AsyncRequireError|ChunkLoadError|Loading module|Failed to fetch dynamically imported module/.test(t);
+        }
+        window.addEventListener("error", function (ev) {
+          if (esFalloDeCarga(ev.error || ev.message)) recargar();
+        });
+        window.addEventListener("unhandledrejection", function (ev) {
+          if (esFalloDeCarga(ev.reason)) recargar();
+        });
+      })();
+    </script>
     <style id="expo-reset">
       html,
       body {

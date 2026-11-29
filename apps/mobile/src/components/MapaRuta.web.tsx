@@ -21,11 +21,14 @@ import { Boton } from "./ui";
 export function MapaRuta({
   rutaId,
   destacada,
+  alto = 320,
   onSugerirEtapa,
 }: {
   rutaId: string;
   /** Etapa a resaltar (la de hoy o la de salida). */
   destacada?: number | null;
+  /** Alto del mapa en píxeles (320 por defecto). */
+  alto?: number;
   /** Si se pasa, al localizarte se ofrece marcar la etapa más cercana. */
   onSugerirEtapa?: (orden: number) => void;
 }) {
@@ -107,7 +110,7 @@ export function MapaRuta({
   return (
     <View style={{ gap: 10 }}>
       <View style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.line }}>
-        <div ref={caja} style={{ height: 320, width: "100%" }} role="region" aria-label={tr("Mapa del recorrido")} />
+        <div ref={caja} style={{ height: alto, width: "100%" }} role="region" aria-label={tr("Mapa del recorrido")} />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Boton variante="suave" icon={LocateFixed} onPress={localizar}>

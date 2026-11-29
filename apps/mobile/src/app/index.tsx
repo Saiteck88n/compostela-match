@@ -33,5 +33,5 @@ export default function Inicio() {
     );
   }
 
-  return <Redirect href={perfil ? "/perfil" : "/bienvenida"} />;
+  return <Redirect href={perfil ? "/hoy" : "/bienvenida"} />;
 }
