@@ -21,16 +21,17 @@ import {
   Hotel,
   MapPin,
   Route,
+  Users,
   Utensils,
   type LucideIcon,
 } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
 import { MapaRuta } from "@/components/MapaRuta";
 import { Etiqueta, Fila, Selector, s } from "@/components/ui";
-import { ErrorHoy, marcarEtapaHoy } from "@/lib/hoy-remoto";
+import { ErrorHoy, marcarEtapaHoy, peregrinosHoyPorEtapa } from "@/lib/hoy-remoto";
 import { supabase } from "@/lib/supabase";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -102,6 +103,18 @@ export default function RutaTab() {
   const visibles = etapas.filter((e) => e.orden >= desdeOrden);
   const puntos = puntosDeRuta(ruta.id);
   const sb = supabase;
+  /** Peregrinos que han marcado hoy cada etapa de tu ruta (agregado, 3 o más). */
+  const [enEtapa, setEnEtapa] = useState<Map<number, number>>(new Map());
+  useEffect(() => {
+    if (!sb) return;
+    let vivo = true;
+    peregrinosHoyPorEtapa(sb).then((m) => vivo && setEnEtapa(m));
+    return () => {
+      vivo = false;
+    };
+  }, [sb, ruta.id, recargaHoy]);
+  const textoEnEtapa = (n: number) =>
+    n >= 50 ? tr("Más de 50 peregrinos hoy") : n >= 5 ? tr("Unos {n} peregrinos hoy", { n }) : tr("{n} peregrinos hoy", { n });
 
   /** Desde el mapa: «Hoy estoy en la etapa N» con la etapa más cercana a ti. */
   async function sugerirEtapa(orden: number) {
@@ -182,6 +195,14 @@ export default function RutaTab() {
               ? tr("Las {length} etapas", { length: etapas.length })
               : tr("Tus {length} etapas desde {from}", { length: visibles.length, from: visibles[0]?.from })}
           </Text>
+          {enEtapa.size > 0 && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
+              <Users size={14} color={C.sky} />
+              <Text style={[t.ayuda, { flex: 1 }]}>
+                {tr("Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).", { n: enEtapa.size })}
+              </Text>
+            </View>
+          )}
           <Text style={[t.ayuda, { marginBottom: 14 }]}>
             {tr("{km0} km · en dorado, las que encajan con tu ritmo (~{ritmo} km/día)", { km0: Math.round(visibles.reduce((a, e) => a + e.km, 0)), ritmo: RITMO_KMDIA[perfil.ritmo] })}
           </Text>
@@ -222,6 +243,13 @@ export default function RutaTab() {
                         {formatNum(e.km)} km
                       </Text>
                     </View>
+                    {enEtapa.has(e.orden) && (
+                      <View style={{ flexDirection: "row", marginTop: 6 }}>
+                        <Etiqueta fondo={C.skySoft} color={C.skyDark}>
+                          {textoEnEtapa(enEtapa.get(e.orden) ?? 0)}
+                        </Etiqueta>
+                      </View>
+                    )}
                     {lugaresDeEtapa(ruta.id, e).length > 0 ? (
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                         {lugaresDeEtapa(ruta.id, e).map((l) => (

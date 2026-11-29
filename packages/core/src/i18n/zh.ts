@@ -635,4 +635,8 @@ export const zh: Diccionario = {
   "Conexiones": "同行者",
   "Cuando alguien también quiere caminar contigo": "当有人也想和你同行时",
   "Desactivar avisos en este móvil": "在此手机上关闭通知",
+  "Más de 50 peregrinos hoy": "今天超过 50 位朝圣者",
+  "Unos {n} peregrinos hoy": "今天约 {n} 位朝圣者",
+  "{n} peregrinos hoy": "今天 {n} 位朝圣者",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "今天你的路线上有 {n} 个赛段有朝圣者在走（只统计 3 人及以上的赛段）。",
 };

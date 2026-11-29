@@ -635,4 +635,8 @@ export const ja: Diccionario = {
   "Conexiones": "つながり",
   "Cuando alguien también quiere caminar contigo": "誰かがあなたと歩きたいとき",
   "Desactivar avisos en este móvil": "このスマホで通知をオフにする",
+  "Más de 50 peregrinos hoy": "今日は50人以上の巡礼者",
+  "Unos {n} peregrinos hoy": "今日は約{n}人の巡礼者",
+  "{n} peregrinos hoy": "今日は{n}人の巡礼者",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "今日はあなたのルートの{n}区間で巡礼者が歩いています（3人以上の区間のみ数えます）。",
 };

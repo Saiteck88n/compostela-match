@@ -635,4 +635,8 @@ export const pt: Diccionario = {
   "Conexiones": "Ligações",
   "Cuando alguien también quiere caminar contigo": "Quando alguém também quer caminhar contigo",
   "Desactivar avisos en este móvil": "Desativar notificações neste telemóvel",
+  "Más de 50 peregrinos hoy": "Mais de 50 peregrinos hoje",
+  "Unos {n} peregrinos hoy": "Cerca de {n} peregrinos hoje",
+  "{n} peregrinos hoy": "{n} peregrinos hoje",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "Hoje há peregrinos a caminhar em {n} etapas da tua rota (só contamos etapas com 3 ou mais).",
 };

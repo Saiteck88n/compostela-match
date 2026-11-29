@@ -635,4 +635,8 @@ export const ko: Diccionario = {
   "Conexiones": "연결",
   "Cuando alguien también quiere caminar contigo": "누군가 함께 걷고 싶어할 때",
   "Desactivar avisos en este móvil": "이 휴대폰에서 알림 끄기",
+  "Más de 50 peregrinos hoy": "오늘 50명 이상의 순례자",
+  "Unos {n} peregrinos hoy": "오늘 약 {n}명의 순례자",
+  "{n} peregrinos hoy": "오늘 {n}명의 순례자",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "오늘 내 경로의 {n}개 구간에서 순례자들이 걷고 있어요 (3명 이상인 구간만 셉니다).",
 };
