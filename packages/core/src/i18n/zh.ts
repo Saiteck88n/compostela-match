@@ -650,4 +650,8 @@ export const zh: Diccionario = {
   "Desliza a la derecha para caminar juntos o a la izquierda para pasar.": "向右滑一起走，向左滑跳过。",
   "JUNTOS": "同行",
   "PASAR": "跳过",
+  "Más de 50 peregrinos hoy": "今天超过 50 位朝圣者",
+  "Unos {n} peregrinos hoy": "今天约 {n} 位朝圣者",
+  "{n} peregrinos hoy": "今天 {n} 位朝圣者",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "今天你的路线上有 {n} 个赛段有朝圣者在走（只统计 3 人及以上的赛段）。",
 };

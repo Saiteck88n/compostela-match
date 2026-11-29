@@ -650,4 +650,8 @@ export const pt: Diccionario = {
   "Desliza a la derecha para caminar juntos o a la izquierda para pasar.": "Desliza para a direita para caminhar juntos ou para a esquerda para passar.",
   "JUNTOS": "JUNTOS",
   "PASAR": "PASSAR",
+  "Más de 50 peregrinos hoy": "Mais de 50 peregrinos hoje",
+  "Unos {n} peregrinos hoy": "Cerca de {n} peregrinos hoje",
+  "{n} peregrinos hoy": "{n} peregrinos hoje",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "Hoje há peregrinos a caminhar em {n} etapas da tua rota (só contamos etapas com 3 ou mais).",
 };

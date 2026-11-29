@@ -18,3 +18,13 @@ export async function marcarEtapaHoy(sb: SupabaseClient, etapa: number | null) {
     throw new ErrorHoy(tr("No se ha podido guardar tu etapa. Inténtalo de nuevo."));
   }
 }
+
+/**
+ * Cuántos peregrinos hay hoy en cada etapa de mi ruta (sin contarme). El
+ * servidor solo da etapas con 3 o más personas y por tramos (3, 4, 5, 10…, 50).
+ */
+export async function peregrinosHoyPorEtapa(sb: SupabaseClient): Promise<Map<number, number>> {
+  const { data, error } = await sb.rpc("peregrinos_hoy_por_etapa");
+  if (error || !Array.isArray(data)) return new Map();
+  return new Map((data as { etapa: number; cuantos: number }[]).map((f) => [Number(f.etapa), Number(f.cuantos)]));
+}

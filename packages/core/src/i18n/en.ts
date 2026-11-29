@@ -650,4 +650,8 @@ export const en: Diccionario = {
   "Desliza a la derecha para caminar juntos o a la izquierda para pasar.": "Swipe right to walk together or left to pass.",
   "JUNTOS": "TOGETHER",
   "PASAR": "PASS",
+  "Más de 50 peregrinos hoy": "50+ pilgrims today",
+  "Unos {n} peregrinos hoy": "About {n} pilgrims today",
+  "{n} peregrinos hoy": "{n} pilgrims today",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "Today there are pilgrims walking on {n} stages of your route (we only count stages with 3 or more).",
 };

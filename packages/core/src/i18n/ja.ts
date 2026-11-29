@@ -650,4 +650,8 @@ export const ja: Diccionario = {
   "Desliza a la derecha para caminar juntos o a la izquierda para pasar.": "右にスワイプで一緒に歩く、左でスキップ。",
   "JUNTOS": "一緒に",
   "PASAR": "スキップ",
+  "Más de 50 peregrinos hoy": "今日は50人以上の巡礼者",
+  "Unos {n} peregrinos hoy": "今日は約{n}人の巡礼者",
+  "{n} peregrinos hoy": "今日は{n}人の巡礼者",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "今日はあなたのルートの{n}区間で巡礼者が歩いています（3人以上の区間のみ数えます）。",
 };

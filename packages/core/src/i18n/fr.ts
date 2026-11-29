@@ -650,4 +650,8 @@ export const fr: Diccionario = {
   "Desliza a la derecha para caminar juntos o a la izquierda para pasar.": "Glisse à droite pour marcher ensemble ou à gauche pour passer.",
   "JUNTOS": "ENSEMBLE",
   "PASAR": "PASSER",
+  "Más de 50 peregrinos hoy": "Plus de 50 pèlerins aujourd'hui",
+  "Unos {n} peregrinos hoy": "Environ {n} pèlerins aujourd'hui",
+  "{n} peregrinos hoy": "{n} pèlerins aujourd'hui",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "Aujourd'hui, des pèlerins marchent sur {n} étapes de ta route (on ne compte que les étapes avec 3 personnes ou plus).",
 };
