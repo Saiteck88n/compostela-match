@@ -1,14 +1,16 @@
 import { C, tr } from "@compostela/core";
 import { Smartphone } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { F, t } from "@/lib/estilo";
-import { consejoInstalar, ocultarConsejoInstalar } from "@/lib/instalar-web";
+import { alCambiarInstalable, consejoInstalar, instalarApp, ocultarConsejoInstalar, puedeInstalar } from "@/lib/instalar-web";
 import { Boton } from "./ui";
 
 /** Solo en la web del móvil: cómo instalarla para no tener que entrar cada vez. */
 export function ConsejoInstalar() {
   const [consejo, setConsejo] = useState(consejoInstalar);
+  const [instalable, setInstalable] = useState(puedeInstalar);
+  useEffect(() => alCambiarInstalable(() => setInstalable(puedeInstalar())), []);
   if (!consejo) return null;
   return (
     <View
@@ -20,6 +22,19 @@ export function ConsejoInstalar() {
         <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.skyDark, flex: 1 }}>{consejo.titulo}</Text>
       </View>
       <Text style={[t.cuerpo, { fontSize: 13 }]}>{consejo.texto}</Text>
+      {instalable ? (
+        <Boton
+          variante="oro"
+          onPress={async () => {
+            if (await instalarApp()) {
+              ocultarConsejoInstalar();
+              setConsejo(null);
+            }
+          }}
+        >
+          {tr("Instalar la app")}
+        </Boton>
+      ) : null}
       <Boton
         variante="texto"
         style={{ alignSelf: "flex-end" }}
