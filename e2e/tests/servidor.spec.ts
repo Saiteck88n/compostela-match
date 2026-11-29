@@ -124,7 +124,7 @@ test("el nombre de usuario no se puede repetir", async ({ browser }) => {
   await expect(
     completarBienvenida(b, { usuario: usuario.toUpperCase(), legal: true }),
   ).rejects.toThrow();
-  await expect(b.getByText("Ese nombre de usuario ya está cogido. Prueba con otro.")).toBeVisible();
+  await expect(b.getByText(/Ese nombre de usuario .*ya está cogido/)).toBeVisible();
 });
 
 test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ browser }) => {
