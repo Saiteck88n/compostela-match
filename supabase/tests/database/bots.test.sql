@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a6', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -28,6 +28,7 @@ insert into grupo_miembros (grupo_id, usuario_id, estado)
 select id, '00000000-0000-0000-0000-0000000000b6', 'miembro' from grupos where nombre = 'Grupo de bots';
 select ok((select es_bot from perfiles where id = '00000000-0000-0000-0000-0000000000b6'),
   'la administración puede crear un bot');
+select set_config('prueba.g', (select id from grupos where nombre = 'Grupo de bots')::text, false);
 
 -- Ana intenta marcarse como bot al crear su perfil: no cuela.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a6');
@@ -59,13 +60,15 @@ select is((select es_bot from mis_conexiones() where id = '00000000-0000-0000-00
   'y en conexiones también se ve que es un bot');
 select is((select count(*) from conversacion('00000000-0000-0000-0000-0000000000b6'))::int, 1, 'el bot saluda');
 
--- Mensaje al bot: contesta (una vez cada 30 s como mucho).
+-- Mensaje al bot: contesta (una vez por turno).
 select lives_ok($$ select enviar_mensaje('00000000-0000-0000-0000-0000000000b6', 'Hola') $$, 'Ana le escribe');
 select is((select count(*) from conversacion('00000000-0000-0000-0000-0000000000b6'))::int, 3,
   'el bot contesta');
 select lives_ok($$ select enviar_mensaje('00000000-0000-0000-0000-0000000000b6', 'Otra vez') $$, 'Ana insiste');
+select is((select count(*) from conversacion('00000000-0000-0000-0000-0000000000b6'))::int, 4,
+  'y el bot no repite la respuesta');
 -- Grupo del bot: acepta la solicitud si hay plazas.
-select solicitar_unirse((select id from grupos where nombre = 'Grupo de bots'));
+select solicitar_unirse(current_setting('prueba.g')::bigint);
 select is((select estado from mis_grupos() where nombre = 'Grupo de bots'), 'miembro',
   'el grupo del bot acepta la solicitud');
 

@@ -73,7 +73,8 @@ create trigger interacciones_bot_responde
   for each row execute function public.bot_responde_juntos();
 
 -- ---------------------------------------------------------------------------
--- Mensajes a un bot: respuesta automática (como mucho una cada 30 s).
+-- Mensajes a un bot: respuesta automática, una por «turno»: si ya contestó
+-- después de tu mensaje anterior, no repite (escribir 5 seguidos = 1 respuesta).
 -- ---------------------------------------------------------------------------
 create or replace function public.bot_contesta()
 returns trigger
@@ -81,15 +82,21 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  respuesta constant text := '🤖 Soy un bot de prueba y no leo los mensajes. ¡Buen Camino! Cuando haya peregrinos de verdad en tu ruta, aparecerán en Descubre.';
+  anterior bigint;
 begin
-  if public.es_bot(new.a_id) and not public.es_bot(new.de_id)
-     and not exists (
-       select 1 from public.mensajes m
-       where m.de_id = new.a_id and m.a_id = new.de_id and m.creado_en > now() - interval '30 seconds'
-     ) then
-    insert into public.mensajes (de_id, a_id, texto)
-    values (new.a_id, new.de_id,
-      '🤖 Soy un bot de prueba y no leo los mensajes. ¡Buen Camino! Cuando haya peregrinos de verdad en tu ruta, aparecerán en Descubre.');
+  if not public.es_bot(new.a_id) or public.es_bot(new.de_id) then
+    return new;
+  end if;
+  select max(m.id) into anterior from public.mensajes m
+  where m.de_id = new.de_id and m.a_id = new.a_id and m.id < new.id;
+  if not exists (
+    select 1 from public.mensajes m
+    where m.de_id = new.a_id and m.a_id = new.de_id and m.texto = respuesta
+      and m.id > coalesce(anterior, 0)
+  ) then
+    insert into public.mensajes (de_id, a_id, texto) values (new.a_id, new.de_id, respuesta);
   end if;
   return new;
 end;
