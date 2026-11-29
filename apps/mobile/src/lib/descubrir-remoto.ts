@@ -70,6 +70,12 @@ export async function decidir(sb: SupabaseClient, otro: string, tipo: "juntos" |
   return data === true;
 }
 
+/** Vuelve a poner en Descubre a quien pasaste (borra tus «pasar»; la RLS solo deja borrar los tuyos). */
+export async function repasarPasados(sb: SupabaseClient, yo: string) {
+  const { error } = await sb.from("interacciones").delete().eq("de_id", yo).eq("tipo", "pasar");
+  if (error) fallo(error.code, tr("No se ha podido. Inténtalo de nuevo."));
+}
+
 export async function misConexiones(sb: SupabaseClient): Promise<Conexion[]> {
   const { data, error } = await sb.rpc("mis_conexiones");
   if (error) fallo(error.code, tr("No se han podido cargar tus conexiones."));

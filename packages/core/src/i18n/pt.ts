@@ -598,4 +598,6 @@ export const pt: Diccionario = {
   "Tu perfil": "O teu perfil",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Não foi possível processar a imagem. Experimenta outra foto ou uma captura de ecrã dela.",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "Essa foto está em formato HEIC/HEIF e o navegador não a consegue abrir. Escolhe outra, faz uma captura de ecrã dela ou muda a câmara para «JPEG / mais compatível».",
+  "Volver a ver a quien pasé": "Voltar a ver quem passei",
+  "No se ha podido. Inténtalo de nuevo.": "Não foi possível. Tenta de novo.",
 };

@@ -26,6 +26,7 @@ import {
   fotosDe,
   misConexiones,
   recuentoRuta,
+  repasarPasados,
 } from "@/lib/descubrir-remoto";
 import { sinLeer } from "@/lib/chat-remoto";
 import { F, t } from "@/lib/estilo";
@@ -277,6 +278,20 @@ export function DescubreServidor() {
           </Text>
           <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
             {tr("Buscar de nuevo")}
+          </Boton>
+          <Boton
+            variante="texto"
+            icon={RotateCcw}
+            onPress={async () => {
+              try {
+                await repasarPasados(sb, sesion!.user.id);
+                cargar();
+              } catch (e) {
+                avisar(tr("No se ha podido"), msg(e));
+              }
+            }}
+          >
+            {tr("Volver a ver a quien pasé")}
           </Boton>
         </View>
       ) : (

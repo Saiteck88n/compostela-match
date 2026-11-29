@@ -598,4 +598,6 @@ export const ko: Diccionario = {
   "Tu perfil": "내 프로필",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "이미지를 처리하지 못했어요. 다른 사진이나 그 사진의 스크린샷으로 해 보세요.",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "이 사진은 HEIC/HEIF 형식이라 브라우저에서 열 수 없어요. 다른 사진을 고르거나, 스크린샷을 쓰거나, 카메라를 「JPEG / 높은 호환성」으로 바꿔 주세요.",
+  "Volver a ver a quien pasé": "넘긴 사람 다시 보기",
+  "No se ha podido. Inténtalo de nuevo.": "하지 못했어요. 다시 시도하세요.",
 };
