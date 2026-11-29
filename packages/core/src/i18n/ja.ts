@@ -566,6 +566,8 @@ export const ja: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "WhatsAppの招待リンクではありません（https://chat.whatsapp.com/…）。",
   "No se ha podido guardar el enlace.": "リンクを保存できませんでした。",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "グループのメンバーだけに表示されます。メンバーが変わったら、WhatsAppでリンクをリセットしてここで更新してください。空にすると削除されます。",
+  "Gente del Camino": "巡礼路の人たち",
+  "Otra ruta": "別のルート",
   "TU CAMINO": "あなたの巡礼",
   "DÍA {n} DE {total}": "{total}日中{n}日目",
   "Hoy caminas": "今日歩く道",
@@ -596,4 +598,6 @@ export const ja: Diccionario = {
   "Tu perfil": "プロフィール",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "画像を処理できませんでした。別の写真か、その写真のスクリーンショットで試してください。",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "この写真はHEIC/HEIF形式のため、ブラウザで開けません。別の写真を選ぶか、スクリーンショットを使うか、カメラを「JPEG / 互換性優先」に設定してください。",
+  "Volver a ver a quien pasé": "スキップした人をもう一度見る",
+  "No se ha podido. Inténtalo de nuevo.": "できませんでした。もう一度お試しください。",
 };

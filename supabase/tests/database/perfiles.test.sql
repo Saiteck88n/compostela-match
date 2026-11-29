@@ -195,8 +195,8 @@ select ok(pg_get_function_result('public.descubrir_perfiles(int)'::regprocedure)
   'Descubrir no expone origen, motivo, fecha exacta, alojamiento, etapa ni edad exacta');
 
 update perfiles set ruta_id = 'primitivo' where id = '00000000-0000-0000-0000-00000000000b';
-select is((select count(*) from descubrir_perfiles())::int, 0,
-  'Descubrir solo muestra gente de tu misma ruta');
+select is((select count(*) from descubrir_perfiles())::int, 1,
+  'Descubrir también muestra gente de otras rutas');
 update perfiles set ruta_id = 'frances' where id = '00000000-0000-0000-0000-00000000000b';
 
 update perfiles set visible = false where id = '00000000-0000-0000-0000-00000000000b';

@@ -566,6 +566,8 @@ export const zh: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "这不是 WhatsApp 邀请链接（https://chat.whatsapp.com/…）。",
   "No se ha podido guardar el enlace.": "无法保存链接。",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "只有团队成员能看到。如果成员有变动，请在 WhatsApp 中重置链接并在这里更新。留空即可删除。",
+  "Gente del Camino": "朝圣路上的人",
+  "Otra ruta": "其他路线",
   "TU CAMINO": "你的朝圣之路",
   "DÍA {n} DE {total}": "第 {n} 天，共 {total} 天",
   "Hoy caminas": "今天的行程",
@@ -596,4 +598,6 @@ export const zh: Diccionario = {
   "Tu perfil": "你的资料",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "无法处理这张图片。请换一张照片，或使用它的截图。",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "这张照片是 HEIC/HEIF 格式，浏览器无法打开。请换一张、截图后上传，或把相机设置为“JPEG / 兼容性最佳”。",
+  "Volver a ver a quien pasé": "重新查看跳过的人",
+  "No se ha podido. Inténtalo de nuevo.": "操作失败，请重试。",
 };

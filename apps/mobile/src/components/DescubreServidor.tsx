@@ -26,6 +26,7 @@ import {
   fotosDe,
   misConexiones,
   recuentoRuta,
+  repasarPasados,
 } from "@/lib/descubrir-remoto";
 import { sinLeer } from "@/lib/chat-remoto";
 import { F, t } from "@/lib/estilo";
@@ -233,7 +234,7 @@ export function DescubreServidor() {
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <View>
           <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
-          <Text style={t.titulo}>{tr("Gente de tu ruta")}</Text>
+          <Text style={t.titulo}>{tr("Gente del Camino")}</Text>
           {recuento ? (
             <Text style={t.ayuda}>
               {recuento.en_ruta === 1
@@ -270,13 +271,27 @@ export function DescubreServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>
-            {tr("No hay más peregrinos de tu ruta por ahora.")}
+            {tr("No hay más peregrinos por ahora.")}
           </Text>
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {tr("Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.")}
           </Text>
           <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
             {tr("Buscar de nuevo")}
+          </Boton>
+          <Boton
+            variante="texto"
+            icon={RotateCcw}
+            onPress={async () => {
+              try {
+                await repasarPasados(sb, sesion!.user.id);
+                cargar();
+              } catch (e) {
+                avisar(tr("No se ha podido"), msg(e));
+              }
+            }}
+          >
+            {tr("Volver a ver a quien pasé")}
           </Boton>
         </View>
       ) : (
@@ -310,7 +325,14 @@ export function DescubreServidor() {
                     {actual.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[actual.ritmo]}
                   </Text>
                 </View>
-                <Text style={[t.etiqueta, { letterSpacing: 0, marginTop: 2 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2, flexWrap: "wrap" }}>
+                  <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
+                  {actual.ruta_id !== perfil.rutaId ? (
+                    <Etiqueta fondo={C.cardSoft} color={C.textDim}>
+                      {tr("Otra ruta")}
+                    </Etiqueta>
+                  ) : null}
+                </View>
               </View>
             </View>
 

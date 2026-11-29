@@ -566,6 +566,8 @@ export const de: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "Das ist kein WhatsApp-Einladungslink (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Der Link konnte nicht gespeichert werden.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Nur Gruppenmitglieder sehen ihn. Wenn sich die Mitglieder ändern, setz den Link in WhatsApp zurück und aktualisiere ihn hier. Leer lassen, um ihn zu entfernen.",
+  "Gente del Camino": "Leute auf dem Camino",
+  "Otra ruta": "Andere Route",
   "TU CAMINO": "DEIN CAMINO",
   "DÍA {n} DE {total}": "TAG {n} VON {total}",
   "Hoy caminas": "Heute gehst du",
@@ -596,4 +598,6 @@ export const de: Diccionario = {
   "Tu perfil": "Dein Profil",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Das Bild konnte nicht verarbeitet werden. Versuch ein anderes Foto oder einen Screenshot davon.",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "Das Foto ist im HEIC/HEIF-Format und der Browser kann es nicht öffnen. Wähle ein anderes, mach einen Screenshot davon oder stell die Kamera auf „JPEG / maximale Kompatibilität“.",
+  "Volver a ver a quien pasé": "Übersprungene wieder anzeigen",
+  "No se ha podido. Inténtalo de nuevo.": "Das hat nicht geklappt. Versuch es noch einmal.",
 };
