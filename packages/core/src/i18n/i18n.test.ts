@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DICCIONARIOS, idiomaDesdeLocales, setIdiomaApp, tr } from ".";
@@ -9,9 +9,10 @@ function textosDelCodigo(): Set<string> {
   const textos = new Set<string>();
   const patron = /\btr\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
   const recorrer = (dir: string) => {
-    for (const nombre of readdirSync(dir)) {
+    for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+      const nombre = entrada.name;
       const ruta = join(dir, nombre);
-      if (statSync(ruta).isDirectory()) {
+      if (entrada.isDirectory()) {
         if (nombre !== "node_modules" && nombre !== "i18n") recorrer(ruta);
       } else if (/\.(ts|tsx)$/.test(nombre) && !/\.test\./.test(nombre)) {
         for (const m of readFileSync(ruta, "utf8").matchAll(patron)) {
