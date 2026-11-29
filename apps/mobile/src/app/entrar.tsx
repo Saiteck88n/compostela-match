@@ -8,6 +8,7 @@ import { Pantalla } from "@/components/Pantalla";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { Boton, Campo, Pregunta } from "@/components/ui";
 import { t } from "@/lib/estilo";
+import { useBorrador } from "@/lib/borrador";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -20,9 +21,10 @@ const LARGO_CODIGO = 6;
  */
 export default function Entrar() {
   const { sesion } = usePerfil();
-  const [email, setEmail] = useState("");
+  // Sobreviven a cambiar el idioma (que vuelve a pintar la app).
+  const [email, setEmail] = useBorrador("entrar.email", "");
   const [codigo, setCodigo] = useState("");
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useBorrador("entrar.enviado", false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
 

@@ -162,9 +162,12 @@ test("acepta fotos muy grandes (móviles de muchos megapíxeles)", async ({ page
 
 test("el idioma se puede cambiar varias veces desde la bienvenida", async ({ page }) => {
   await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  // Lo ya rellenado no se pierde al cambiar de idioma.
+  await page.getByLabel("Nombre de usuario").fill("probador_borrador");
   await page.getByRole("button", { name: /Idioma de la app/ }).click();
   await page.getByText("English", { exact: true }).last().click();
   await expect(page.getByText("Who you are", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Username")).toHaveValue("probador_borrador");
   // Antes, al reabrir la lista, las opciones de arriba (Español) ya no salían.
   await page.getByRole("button", { name: /App language/ }).click();
   await page.getByText("Español", { exact: true }).last().click();

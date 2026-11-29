@@ -57,6 +57,7 @@ import {
 } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { elegirFoto } from "@/lib/foto";
+import { limpiarBorradores, useBorrador } from "@/lib/borrador";
 import { usePerfil } from "@/lib/perfil-store";
 
 const ultimo = (paso: number) => paso === PASOS.length - 1;
@@ -64,11 +65,12 @@ const ultimo = (paso: number) => paso === PASOS.length - 1;
 /** Asistente de bienvenida en 4 pasos. Al terminar guarda el perfil y entra. */
 export default function Bienvenida() {
   const { guardar, modo, sesion, perfil } = usePerfil();
-  const [aceptaSensible, setAceptaSensible] = useState(false);
-  const [aceptaLegal, setAceptaLegal] = useState(false);
+  // Lo rellenado sobrevive a cambiar el idioma (que vuelve a pintar la app).
+  const [aceptaSensible, setAceptaSensible] = useBorrador("bienvenida.sensible", false);
+  const [aceptaLegal, setAceptaLegal] = useBorrador("bienvenida.legal", false);
   const [guardando, setGuardando] = useState(false);
-  const [paso, setPaso] = useState(0);
-  const [p, setP] = useState<PerfilUsuario>(PERFIL_VACIO);
+  const [paso, setPaso] = useBorrador("bienvenida.paso", 0);
+  const [p, setP] = useBorrador<PerfilUsuario>("bienvenida.perfil", PERFIL_VACIO);
   const [errorFoto, setErrorFoto] = useState("");
   const [cargandoFoto, setCargandoFoto] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState("");
@@ -124,6 +126,7 @@ export default function Bienvenida() {
     setGuardando(false);
     // Si va bien, el perfil ya existe y la redirección de arriba nos lleva a la app.
     if (!r.ok) setErrorGuardado(r.error);
+    else limpiarBorradores();
   }
 
   const pie = (
@@ -155,7 +158,7 @@ export default function Bienvenida() {
 
   return (
     <Pantalla pie={pie}>
-      {paso === 0 && <SelectorIdioma />}
+      <SelectorIdioma />
       {/* Progreso: cuántos pasos quedan y en cuál estás. */}
       <View style={{ marginBottom: 24 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
