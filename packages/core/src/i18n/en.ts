@@ -566,4 +566,6 @@ export const en: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "That link isn't a WhatsApp invite (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Couldn't save the link.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Only group members will see it. If the group's members change, reset the link in WhatsApp and update it here. Leave it empty to remove it.",
+  "Gente del Camino": "People on the Camino",
+  "Otra ruta": "Another route",
 };

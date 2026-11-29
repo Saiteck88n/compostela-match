@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(40);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a2', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -64,7 +64,8 @@ select is(semanas_coincidencia(date '2027-03-01', 20::smallint, date '2027-09-01
 -- ---------------------------------------------------------------------------
 select pg_temp.como('00000000-0000-0000-0000-0000000000a2');
 
-select is((select count(*) from descubrir_perfiles())::int, 3, 'Ana ve a las tres personas de su ruta (no a Fede)');
+select is((select count(*) from descubrir_perfiles())::int, 4, 'Ana ve a las tres personas de su ruta y también a Fede, de otra');
+select is((select usuario from descubrir_perfiles() offset 3 limit 1), 'fede', 'quien va por otra ruta sale después');
 select is((select usuario from descubrir_perfiles() limit 1), 'bea', 'primero quien coincide y habla un idioma común');
 select ok((select semanas_coincidencia from descubrir_perfiles() where usuario = 'bea') >= 2,
   'cuenta las semanas que coinciden');
@@ -83,8 +84,8 @@ select ok((select puntuacion from descubrir_perfiles() where usuario = 'bea')
 -- ---------------------------------------------------------------------------
 -- Decidir
 -- ---------------------------------------------------------------------------
-select throws_ok($$ select decidir('00000000-0000-0000-0000-0000000000f2', 'juntos') $$,
-  '42501', null, 'no se puede elegir a alguien de otra ruta');
+select is((select decidir('00000000-0000-0000-0000-0000000000f2', 'pasar')), false,
+  'se puede decidir sobre alguien de otra ruta');
 select throws_ok($$ select decidir('00000000-0000-0000-0000-0000000000b2', 'odio') $$,
   '23514', null, 'solo existen juntos y pasar');
 select is((select decidir('00000000-0000-0000-0000-0000000000b2', 'juntos')), false,
@@ -141,8 +142,8 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000b2');
 select is((select count(*) from fotos_visibles(array[
   '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000c2']::uuid[]))::int, 2,
   'fotos de su ruta y de sus conexiones, sí');
-select is((select count(*) from fotos_visibles(array['00000000-0000-0000-0000-0000000000f2']::uuid[]))::int, 0,
-  'fotos de otra ruta, no');
+select is((select count(*) from fotos_visibles(array['00000000-0000-0000-0000-0000000000f2']::uuid[]))::int, 1,
+  'y también las de otras rutas (Descubre las enseña todas)');
 
 -- ---------------------------------------------------------------------------
 -- Un bloqueo lo deshace todo

@@ -566,4 +566,6 @@ export const ja: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "WhatsAppの招待リンクではありません（https://chat.whatsapp.com/…）。",
   "No se ha podido guardar el enlace.": "リンクを保存できませんでした。",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "グループのメンバーだけに表示されます。メンバーが変わったら、WhatsAppでリンクをリセットしてここで更新してください。空にすると削除されます。",
+  "Gente del Camino": "巡礼路の人たち",
+  "Otra ruta": "別のルート",
 };

@@ -190,9 +190,11 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });
 
-  // Quien ya has decidido no se repite: a Bruno no le queda nadie más.
+  // Quien ya has decidido no se repite: Alba no vuelve a salir en el mazo de Bruno
+  // (puede haber gente de otras rutas, que ahora también se ve).
   await b.goto("/descubre");
-  await expect(b.getByText(/No hay más peregrinos de tu ruta/)).toBeVisible({ timeout: 20_000 });
+  await expect(b.getByText(/peregrinos? más en tu ruta|No hay más peregrinos|Otra ruta/).first()).toBeVisible({ timeout: 20_000 });
+  await expect(b.getByText(nombreA, { exact: true })).toHaveCount(0);
   await a.close();
   await b.close();
 });

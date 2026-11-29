@@ -566,4 +566,6 @@ export const de: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "Das ist kein WhatsApp-Einladungslink (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Der Link konnte nicht gespeichert werden.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Nur Gruppenmitglieder sehen ihn. Wenn sich die Mitglieder ändern, setz den Link in WhatsApp zurück und aktualisiere ihn hier. Leer lassen, um ihn zu entfernen.",
+  "Gente del Camino": "Leute auf dem Camino",
+  "Otra ruta": "Andere Route",
 };
