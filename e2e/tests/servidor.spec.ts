@@ -263,7 +263,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
 
   // Carmen ve la solicitud y la acepta.
-  await irA(a, "perfil");
+  await irA(a, "hoy"); // ir y volver refresca la lista de grupos
   await irA(a, "grupos");
   await a.getByRole("button", { name: "Solicitudes (1)" }).click();
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
@@ -273,7 +273,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(a.getByText("2/4 plazas").first()).toBeVisible({ timeout: 20_000 });
 
   // Dani ya es miembro y escribe en el chat del grupo.
-  await irA(b, "perfil");
+  await irA(b, "hoy"); // ir y volver refresca la lista de grupos
   await irA(b, "grupos");
   await b.getByRole("button", { name: /^Chat/ }).click();
   await expect(b.getByLabel("Mensaje")).toBeVisible({ timeout: 20_000 });
@@ -282,7 +282,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(b.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible();
 
   // Carmen tiene un mensaje nuevo y lo lee con el nombre de Dani.
-  await irA(a, "perfil");
+  await irA(a, "hoy"); // ir y volver refresca la lista de grupos
   await irA(a, "grupos");
   await a.getByRole("button", { name: "Chat (1 nuevo)" }).click({ timeout: 20_000 });
   await expect(a.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible({ timeout: 20_000 });
