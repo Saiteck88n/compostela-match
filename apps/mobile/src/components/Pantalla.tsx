@@ -58,7 +58,7 @@ function AvatarPerfil() {
   if (!perfil || ruta === "/perfil" || ruta.startsWith("/bienvenida") || ruta.startsWith("/entrar")) return null;
   return (
     <Pressable
-      onPress={() => router.push("/perfil")}
+      onPress={() => router.navigate("/perfil")}
       accessibilityRole="button"
       accessibilityLabel={tr("Tu perfil")}
       style={{ position: "absolute", right: 0, top: 0, zIndex: 2, minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" }}
