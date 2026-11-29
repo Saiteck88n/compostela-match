@@ -141,3 +141,32 @@ test("guía: la mochila se recuerda y se ve qué visitar en tu ruta", async ({ p
   await page.getByRole("tab", { name: "Consejos" }).click();
   await expect(page.getByText("Consigue la credencial antes de salir")).toBeVisible();
 });
+
+test("acepta fotos muy grandes (móviles de muchos megapíxeles)", async ({ page }) => {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  const grande = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 4000;
+    c.height = 6000;
+    const x = c.getContext("2d")!;
+    x.fillStyle = "#2E6B4F";
+    x.fillRect(0, 0, 4000, 6000);
+    return c.toDataURL("image/jpeg", 0.8);
+  });
+  const elegir = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir foto" }).click();
+  await (await elegir).setFiles({ name: "grande.jpg", mimeType: "image/jpeg", buffer: Buffer.from(grande.split(",")[1], "base64") });
+  await expect(page.getByLabel("Tu foto de perfil")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/No se pudo procesar/)).toHaveCount(0);
+});
+
+test("el idioma se puede cambiar varias veces desde la bienvenida", async ({ page }) => {
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Idioma de la app/ }).click();
+  await page.getByText("English", { exact: true }).last().click();
+  await expect(page.getByText("Who you are", { exact: true })).toBeVisible();
+  // Antes, al reabrir la lista, las opciones de arriba (Español) ya no salían.
+  await page.getByRole("button", { name: /App language/ }).click();
+  await page.getByText("Español", { exact: true }).last().click();
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+});
