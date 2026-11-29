@@ -89,6 +89,8 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/entrar$/, { timeout: 20_000 });
   await entrar(page, email);
+  await expect(page).toHaveURL(/\/hoy$/, { timeout: 20_000 });
+  await irA(page, "perfil");
   await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
 
   // 4. Derecho de acceso: descargar mis datos.
@@ -144,7 +146,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await completarBienvenida(b, { usuario: nombreB, legal: true, ruta: /Camino Inglés/ });
 
   // Bruno ve a Alba en Descubre con las razones de compatibilidad.
-  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await irA(b, "descubre");
   await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(b.getByText(/Coincidís \d+ semanas?/)).toBeVisible();
   await expect(b.getByText(/Habláis español/)).toBeVisible();
@@ -158,7 +160,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await b.getByRole("button", { name: "Caminar juntos" }).click();
 
   // Alba elige a Bruno: conexión mutua.
-  await a.locator('a[role="tab"][href="/descubre"]').click();
+  await irA(a, "descubre");
   await expect(a.getByText(nombreB, { exact: true })).toBeVisible({ timeout: 20_000 });
   await a.getByRole("button", { name: "Caminar juntos" }).click();
   // La conexión se celebra con su propia pantalla.
@@ -183,7 +185,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await expect(a.getByText(mensaje)).toBeVisible();
 
   await b.reload();
-  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await irA(b, "descubre");
   await b.getByLabel("1 conexión").click({ timeout: 20_000 });
   await b.getByRole("button", { name: /Escribir \(1 nuevo\)/ }).click();
   await expect(b.getByText(mensaje)).toBeVisible();
@@ -206,7 +208,7 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   const b = await browser.newPage();
   await entrar(b, emailUnico("diego"));
   await completarBienvenida(b, { usuario: `diego_${Date.now() % 1_000_000}`, legal: true, ruta: /Camino Primitivo/ });
-  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await irA(b, "descubre");
   await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
 
   await b.getByRole("button", { name: "Denunciar" }).click();
@@ -221,7 +223,7 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
 
   // Denunciar también bloquea: Carmen no vuelve a aparecer.
   await b.reload();
-  await b.locator('a[role="tab"][href="/descubre"]').click();
+  await irA(b, "descubre");
   await expect(b.getByText(nombreA, { exact: true })).toHaveCount(0, { timeout: 20_000 });
   await a.close();
   await b.close();
@@ -244,7 +246,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await a.getByLabel("Nombre del grupo").fill(grupo);
   await a.getByRole("button", { name: "Publicar grupo" }).click();
   await expect(a.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(a.getByText("1/4 plazas")).toBeVisible();
+  await expect(a.getByText("1/4 plazas").first()).toBeVisible(); // el primero es «Tus grupos»
 
   // Dani lo encuentra en su ruta y pide plaza.
   const b = await browser.newPage();
@@ -261,17 +263,17 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
 
   // Carmen ve la solicitud y la acepta.
-  await irA(a, "perfil");
+  await irA(a, "hoy"); // ir y volver refresca la lista de grupos
   await irA(a, "grupos");
   await a.getByRole("button", { name: "Solicitudes (1)" }).click();
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
   await a.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await expect(a.getByText("2/4 plazas")).toBeVisible({ timeout: 20_000 });
+  await expect(a.getByText("2/4 plazas").first()).toBeVisible({ timeout: 20_000 });
 
   // Dani ya es miembro y escribe en el chat del grupo.
-  await irA(b, "perfil");
+  await irA(b, "hoy"); // ir y volver refresca la lista de grupos
   await irA(b, "grupos");
   await b.getByRole("button", { name: /^Chat/ }).click();
   await expect(b.getByLabel("Mensaje")).toBeVisible({ timeout: 20_000 });
@@ -280,7 +282,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(b.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible();
 
   // Carmen tiene un mensaje nuevo y lo lee con el nombre de Dani.
-  await irA(a, "perfil");
+  await irA(a, "hoy"); // ir y volver refresca la lista de grupos
   await irA(a, "grupos");
   await a.getByRole("button", { name: "Chat (1 nuevo)" }).click({ timeout: 20_000 });
   await expect(a.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible({ timeout: 20_000 });
