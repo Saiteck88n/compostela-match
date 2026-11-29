@@ -359,7 +359,9 @@ export const s = StyleSheet.create({
   campo: {
     backgroundColor: C.cardSoft,
     fontFamily: F.body,
-    fontSize: 14,
+    // 16 px como mínimo: con menos, Safari en el iPhone amplía la página al escribir
+    // y la pantalla queda cortada por la derecha.
+    fontSize: 16,
     color: C.text,
     borderWidth: 1,
     borderColor: C.line,

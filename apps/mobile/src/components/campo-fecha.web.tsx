@@ -35,7 +35,7 @@ export function CampoFecha({
       style={{
         backgroundColor: C.cardSoft,
         fontFamily: F.body,
-        fontSize: 14,
+        fontSize: 16, // 16 px: evita el zoom de Safari en el iPhone
         color: valor ? C.text : C.textDim,
         border: `1px solid ${C.line}`,
         borderRadius: 12,
