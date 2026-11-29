@@ -32,7 +32,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.gold,
         tabBarActiveBackgroundColor: C.sky,
         tabBarInactiveTintColor: C.textDim,
-        tabBarLabelStyle: { fontFamily: F.bold, fontSize: 11, lineHeight: 15, marginBottom: 2 },
+        tabBarLabelStyle: { fontFamily: F.bold, fontSize: 11, lineHeight: 15 },
         // Altura propia (la estándar de 49 corta el texto en el iPhone) más la
         // franja de la barra de inicio, que queda por debajo de las pestañas.
         tabBarStyle: {
@@ -41,7 +41,7 @@ export default function TabsLayout() {
           height: ALTO_PESTANAS + bottom,
           paddingBottom: bottom,
         },
-        tabBarItemStyle: { height: ALTO_PESTANAS, paddingTop: 6, paddingBottom: 4 },
+        tabBarItemStyle: { height: ALTO_PESTANAS },
         sceneStyle: { backgroundColor: C.bg },
       }}
     >

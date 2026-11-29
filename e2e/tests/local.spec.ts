@@ -52,6 +52,13 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await page.reload();
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
+  // Las pestañas de abajo muestran su texto entero (en móvil se llegaba a cortar).
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const nombre of ["Perfil", "Ruta", "Descubre", "Grupos"]) {
+    const caja = await page.getByRole("tab").filter({ hasText: nombre }).getByText(nombre, { exact: true }).boundingBox();
+    expect(caja?.height ?? 0, `texto de la pestaña ${nombre}`).toBeGreaterThanOrEqual(13);
+  }
+
   // Ruta.
   await irA(page, "ruta");
   await expect(page.getByText("Las 33 etapas")).toBeVisible();
