@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(11);
+select plan(14);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a7', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -40,6 +40,14 @@ insert into consentimientos (usuario_id, tipo, version, aceptado) values ('00000
 select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
 select is((select en_ruta from recuento_ruta()), 2, 'Ana ve a 2 personas en su ruta (sin contar el bot)');
 select is((select coinciden from recuento_ruta()), 2, 'y las dos coinciden en fechas');
+-- Si Bea bloquea a Ana, el recuento de Ana no cambia (no delata el bloqueo).
+reset role;
+insert into bloqueos (bloqueador_id, bloqueado_id) values ('00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000a7');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
+select is((select en_ruta from recuento_ruta()), 2, 'un bloqueo no cambia el recuento');
+reset role;
+delete from bloqueos where bloqueador_id = '00000000-0000-0000-0000-0000000000b7';
+select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
 
 -- Ana crea un grupo; Bea entra; Carla solo pide plaza.
 select set_config('prueba.g', crear_grupo('Grupo WA', '', 'pie', 'moderado', null, 4)::text, false);
@@ -74,6 +82,14 @@ select lives_ok(format($$ select poner_enlace_grupo(%s, '  ') $$, current_settin
   'dejarlo en blanco lo quita');
 select is((select enlace_whatsapp from mis_grupos() where id = current_setting('prueba.g')::bigint),
   null, 'y ya no aparece');
+
+-- Si quien organiza se va, su enlace deja de repartirse.
+select lives_ok(format($$ select poner_enlace_grupo(%s, 'https://chat.whatsapp.com/AbCdEf123456') $$, current_setting('prueba.g')),
+  'Ana vuelve a poner el enlace');
+select salir_grupo(current_setting('prueba.g')::bigint);
+select pg_temp.como('00000000-0000-0000-0000-0000000000b7');
+select is((select enlace_whatsapp from mis_grupos() where id = current_setting('prueba.g')::bigint),
+  null, 'tras irse quien organiza, el enlace se borra');
 
 select * from finish();
 rollback;

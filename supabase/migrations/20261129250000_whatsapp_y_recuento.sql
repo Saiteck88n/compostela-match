@@ -94,7 +94,8 @@ as $$
         and (p.id = yo.usuario_id or (p.visible and not p.oculto_por_moderacion
                                       and not public.hay_bloqueo(yo.usuario_id, p.id)))
     ), '[]'::jsonb) else '[]'::jsonb end,
-    case when yo.estado = 'miembro' and public.puede_participar(yo.usuario_id) then g.enlace_whatsapp end
+    case when yo.estado = 'miembro' and public.puede_participar(yo.usuario_id) and public.grupo_vigente(g)
+      then g.enlace_whatsapp end
   from public.grupo_miembros yo
   join public.grupos g on g.id = yo.grupo_id
   where yo.usuario_id = (select auth.uid()) and yo.estado in ('pendiente', 'miembro')
@@ -102,6 +103,19 @@ as $$
 $$;
 revoke all on function public.mis_grupos() from public, anon;
 grant execute on function public.mis_grupos() to authenticated;
+
+-- Recuento en tramos (exacto hasta 4, luego de 5 en 5 y «50» = 50 o más) y
+-- sin depender de bloqueos: si alguien te bloquea, el número no cambia, así
+-- que no delata nada.
+create or replace function public.tramo_recuento(n bigint)
+returns int
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when n < 5 then n::int when n < 50 then ((n / 5) * 5)::int else 50 end;
+$$;
+revoke all on function public.tramo_recuento(bigint) from public, anon, authenticated;
 
 create or replace function public.recuento_ruta()
 returns table (en_ruta int, coinciden int)
@@ -111,17 +125,48 @@ security definer
 set search_path = ''
 as $$
   with yo as (
-    select * from public.perfiles where id = (select auth.uid())
+    select * from public.perfiles
+    where id = (select auth.uid()) and public.puede_participar(id)
   )
   select
-    count(*)::int,
-    count(*) filter (where public.semanas_coincidencia(yo.fecha_inicio, yo.dias, p.fecha_inicio, p.dias) > 0)::int
+    public.tramo_recuento(count(*)),
+    public.tramo_recuento(count(*) filter (
+      where public.semanas_coincidencia(yo.fecha_inicio, yo.dias, p.fecha_inicio, p.dias) > 0))
   from public.perfiles p, yo
   where p.ruta_id = yo.ruta_id
     and p.id <> yo.id
     and not p.es_bot
-    and public.puede_ver(yo.id, p.id)
+    and p.visible
+    and not p.oculto_por_moderacion
+    and public.tiene_consentimiento(p.id, 'terminos')
     and (p.fecha_inicio is null or p.fecha_inicio + p.dias >= current_date);
 $$;
 revoke all on function public.recuento_ruta() from public, anon;
 grant execute on function public.recuento_ruta() to authenticated;
+
+-- Al cambiar quien organiza, el enlace de WhatsApp del anterior deja de
+-- repartirse (es su grupo y su número): el nuevo organizador pone el suyo.
+create or replace function public.traspasar_grupo(p_grupo bigint, saliente uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  siguiente uuid;
+begin
+  perform public.bloquear_grupo(p_grupo);  -- reentrante: salir_grupo ya lo tiene
+  -- Prefiere a quien puede gestionar el grupo (no oculto ni moderado).
+  select m.usuario_id into siguiente
+  from public.grupo_miembros m
+  where m.grupo_id = p_grupo and m.estado = 'miembro' and m.usuario_id <> saliente
+  order by public.puede_participar(m.usuario_id) desc, m.creado_en, m.usuario_id
+  limit 1;
+  if siguiente is null then
+    delete from public.grupos where id = p_grupo;
+  else
+    update public.grupos set creador_id = siguiente, enlace_whatsapp = null where id = p_grupo;
+  end if;
+end;
+$$;
+revoke all on function public.traspasar_grupo(bigint, uuid) from public, anon, authenticated;

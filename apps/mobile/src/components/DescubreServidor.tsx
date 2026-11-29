@@ -237,8 +237,12 @@ export function DescubreServidor() {
           {recuento ? (
             <Text style={t.ayuda}>
               {recuento.en_ruta === 1
-                ? tr("1 peregrino más en tu ruta · {c} en tus fechas", { c: recuento.coinciden })
-                : tr("{n} peregrinos más en tu ruta · {c} en tus fechas", { n: recuento.en_ruta, c: recuento.coinciden })}
+                ? tr("1 peregrino más en tu ruta · {c} en tus fechas", { c: recuento.coinciden >= 50 ? "50+" : recuento.coinciden })
+                : tr("{n} peregrinos más en tu ruta · {c} en tus fechas", {
+                    // El servidor da tramos: 50 significa «50 o más».
+                    n: recuento.en_ruta >= 50 ? "50+" : recuento.en_ruta,
+                    c: recuento.coinciden >= 50 ? "50+" : recuento.coinciden,
+                  })}
             </Text>
           ) : null}
         </View>

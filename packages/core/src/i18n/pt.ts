@@ -565,4 +565,5 @@ export const pt: Diccionario = {
   "Guardar": "Guardar",
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "Essa ligação não é um convite do WhatsApp (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Não foi possível guardar a ligação.",
+  "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Só os membros do grupo a vão ver. Se mudarem os membros, repõe a ligação no WhatsApp e atualiza-a aqui. Deixa vazio para a retirar.",
 };

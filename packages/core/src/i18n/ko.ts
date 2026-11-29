@@ -565,4 +565,5 @@ export const ko: Diccionario = {
   "Guardar": "저장",
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "WhatsApp 초대 링크가 아니에요 (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "링크를 저장하지 못했어요.",
+  "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "그룹 멤버만 볼 수 있어요. 멤버가 바뀌면 WhatsApp에서 링크를 재설정하고 여기서 업데이트하세요. 비워 두면 삭제돼요.",
 };

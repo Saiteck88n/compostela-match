@@ -565,4 +565,5 @@ export const it: Diccionario = {
   "Guardar": "Salva",
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "Quel link non è un invito WhatsApp (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Impossibile salvare il link.",
+  "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Lo vedranno solo i membri del gruppo. Se cambiano i membri, reimposta il link in WhatsApp e aggiornalo qui. Lascialo vuoto per toglierlo.",
 };

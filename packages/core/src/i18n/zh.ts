@@ -565,4 +565,5 @@ export const zh: Diccionario = {
   "Guardar": "保存",
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "这不是 WhatsApp 邀请链接（https://chat.whatsapp.com/…）。",
   "No se ha podido guardar el enlace.": "无法保存链接。",
+  "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "只有团队成员能看到。如果成员有变动，请在 WhatsApp 中重置链接并在这里更新。留空即可删除。",
 };

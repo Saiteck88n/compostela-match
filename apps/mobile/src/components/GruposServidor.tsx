@@ -84,7 +84,7 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
 
   return (
     <View style={{ marginTop: 10, gap: 8 }}>
-      {g.enlace_whatsapp && !editando ? (
+      {g.enlace_whatsapp && ENLACE_WHATSAPP.test(g.enlace_whatsapp) && !editando ? (
         <Boton
           variante="suave"
           icon={MessageCircle}
@@ -111,7 +111,7 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
           />
           <Text style={[t.ayuda, { color: valido ? C.textDim : C.coral }]}>
             {valido
-              ? tr("Solo lo verán los miembros del grupo. Déjalo vacío para quitarlo.")
+              ? tr("Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.")
               : tr("Tiene que ser un enlace de invitación: https://chat.whatsapp.com/…")}
           </Text>
           <Fila>
