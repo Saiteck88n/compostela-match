@@ -51,7 +51,7 @@ test("un código incorrecto no deja entrar", async ({ page }) => {
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
-test("alta completa, sesión persistente, exportar datos y borrar la cuenta", async ({ page }) => {
+test("alta completa, sesión persistente, cambiar nombre, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
   const email = emailUnico("peregrino");
   const usuario = `peregrino_${Date.now() % 1_000_000}`;
 
@@ -75,12 +75,28 @@ test("alta completa, sesión persistente, exportar datos y borrar la cuenta", as
   await page.reload();
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
+  // 3b. Cambiar el nombre por uno compuesto, con espacio y tilde.
+  const nuevo = `José ${usuario.slice(-6)}`;
+  await page.getByRole("button", { name: "Cambiar nombre o foto" }).click();
+  await page.getByLabel("Nombre de usuario").fill(nuevo);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
+
+  // 3c. Cerrar sesión y volver a entrar: el perfil sigue ahí.
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/entrar$/, { timeout: 20_000 });
+  await entrar(page, email);
+  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
+
   // 4. Derecho de acceso: descargar mis datos.
   const descarga = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar mis datos" }).click();
   const fichero = await descarga;
   const datos = JSON.parse(await (await fichero.createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
-  expect(datos.perfil.usuario).toBe(usuario);
+  expect(datos.perfil.usuario).toBe(nuevo);
   expect(datos.cuenta.email).toBe(email);
   expect(datos.consentimientos.map((c: { tipo: string }) => c.tipo).sort()).toEqual(["privacidad", "terminos"]);
 
@@ -108,7 +124,7 @@ test("el nombre de usuario no se puede repetir", async ({ browser }) => {
   await expect(
     completarBienvenida(b, { usuario: usuario.toUpperCase(), legal: true }),
   ).rejects.toThrow();
-  await expect(b.getByText("Ese nombre de usuario ya está cogido. Prueba con otro.")).toBeVisible();
+  await expect(b.getByText(/Ese nombre de usuario .*ya está cogido/)).toBeVisible();
 });
 
 test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ browser }) => {

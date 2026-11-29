@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(56);
+select plan(58);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a4', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -64,9 +64,14 @@ select ok(exists (select 1 from descubrir_grupos() where id = current_setting('p
 select is((select semana_inicio from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
   date_trunc('week', current_date + 21)::date, 'con la semana de salida, no el día');
 select pg_temp.como('00000000-0000-0000-0000-0000000000d4');
-select is((select count(*) from descubrir_grupos())::int, 0, 'Dani (otra ruta) no ve grupos del Francés');
-select throws_ok(format('select solicitar_unirse(%s)', current_setting('prueba.g')), '42501', null,
-  'ni puede pedir plaza');
+select ok(exists (select 1 from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
+  'Dani (otra ruta) también ve los grupos del Francés');
+select is((select ruta_id from descubrir_grupos() where id = current_setting('prueba.g')::bigint), 'frances',
+  'con su ruta, para saber de qué Camino es');
+select lives_ok(format('select solicitar_unirse(%s)', current_setting('prueba.g')),
+  'Dani (otra ruta) puede pedir plaza');
+select lives_ok(format('select salir_grupo(%s)', current_setting('prueba.g')),
+  'y retirar la solicitud');
 
 -- ---------------------------------------------------------------------------
 -- Pedir plaza y responder

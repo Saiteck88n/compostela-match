@@ -18,9 +18,11 @@ import {
 } from "@compostela/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Bike, ChevronRight, Footprints, MapPin } from "lucide-react-native";
+import { Bike, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View } from "react-native";
 import { CampoDias } from "@/components/campos";
+import { ConsejoInstalar } from "@/components/ConsejoInstalar";
+import { EditarIdentidad } from "@/components/EditarIdentidad";
 import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
@@ -36,6 +38,7 @@ export default function PerfilTab() {
     usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
+  const [editando, setEditando] = useState(false);
   // Solo para moderadores (el servidor responde sobre ti, nunca sobre otros).
   const [modera, setModera] = useState(false);
   useEffect(() => {
@@ -48,6 +51,15 @@ export default function PerfilTab() {
       vivo = false;
     };
   }, [sesion]);
+
+  function salir() {
+    confirmar({
+      titulo: "Cerrar sesión",
+      texto: "Tu perfil y tus conversaciones se quedan guardados. Para volver, entra con tu email.",
+      boton: "Cerrar sesión",
+      alAceptar: () => cerrarSesion(),
+    });
+  }
 
   function rehacer() {
     confirmar({
@@ -95,6 +107,7 @@ export default function PerfilTab() {
 
   return (
     <Pantalla>
+      <ConsejoInstalar />
       <View style={{ gap: 28 }}>
         {errorGuardado ? (
           <View
@@ -132,6 +145,9 @@ export default function PerfilTab() {
             </View>
           </View>
           <Text style={[t.cuerpo, { fontSize: 13.5, marginTop: 12, lineHeight: 20 }]}>{perfil.descripcion}</Text>
+          <Boton variante="suave" icon={Pencil} onPress={() => setEditando(true)} style={{ marginTop: 12 }}>
+            Cambiar nombre o foto
+          </Boton>
           <Fila style={{ marginTop: 12 }}>
             <Etiqueta>{MOTIVO_LABEL[perfil.motivo]}</Etiqueta>
             {perfil.idiomas.map((i) => (
@@ -279,7 +295,7 @@ export default function PerfilTab() {
               <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
                 Privacidad y términos
               </Boton>
-              <Boton variante="texto" onPress={cerrarSesion}>
+              <Boton variante="suave" icon={LogOut} onPress={salir}>
                 Cerrar sesión
               </Boton>
               <Boton variante="texto" onPress={borrarCuentaEntera}>
@@ -289,6 +305,7 @@ export default function PerfilTab() {
           )}
         </View>
       </View>
+      {editando && <EditarIdentidad visible onCerrar={() => setEditando(false)} />}
     </Pantalla>
   );
 }

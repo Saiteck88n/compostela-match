@@ -10,6 +10,7 @@ import {
 } from "./catalogos";
 import type { PerfilUsuario } from "./types";
 import {
+  limpiarUsuario,
   viajeEnCurso,
   DIAS_MAX,
   DIAS_MIN,
@@ -94,9 +95,19 @@ describe("faltasPaso", () => {
   });
 
   it("el nombre solo admite lo que acepta la base de datos", () => {
-    expect(faltasPaso(0, { ...completo, usuario: "ana camino" })[0]).toMatch(/sin espacios/);
-    expect(faltasPaso(0, { ...completo, usuario: "peña" })[0]).toMatch(/sin espacios/);
+    expect(faltasPaso(0, { ...completo, usuario: "José Luis" })).toEqual([]);
+    expect(faltasPaso(0, { ...completo, usuario: "  Ana   del Camino " })).toEqual([]);
+    expect(faltasPaso(0, { ...completo, usuario: "peña" })).toEqual([]);
     expect(faltasPaso(0, { ...completo, usuario: "ana_camino.88-x" })).toEqual([]);
+    expect(faltasPaso(0, { ...completo, usuario: "ana😀" })[0]).toMatch(/letras, números, espacios/);
+    expect(faltasPaso(0, { ...completo, usuario: "ana/camino" })[0]).toMatch(/letras, números, espacios/);
+    expect(faltasPaso(0, { ...completo, usuario: "x".repeat(25) })[0]).toMatch(/24 caracteres/);
+  });
+
+  it("limpia el nombre como lo guarda la base de datos", () => {
+    expect(limpiarUsuario("  José \t  Luis ")).toBe("José Luis");
+    // "é" escrita como e + tilde combinada pasa a un solo carácter.
+    expect(limpiarUsuario("Jose\u0301")).toBe("José");
   });
 
   it("los espacios no cuentan como nombre", () => {

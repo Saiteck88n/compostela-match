@@ -80,6 +80,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Perfil del guardado automático que aún no se ha enviado. */
   const pendiente = useRef<PerfilUsuario | null>(null);
+  /** Guardado automático ya enviado y aún sin respuesta. */
+  const enVuelo = useRef<Promise<unknown> | null>(null);
 
   // ---------- Carga inicial ----------
   useEffect(() => {
@@ -156,9 +158,27 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         }
         const uid = estado.sesion?.user.id;
         if (!uid) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
-        const guardado = await guardarPerfilRemoto(supabase, uid, p, opciones);
-        setEstado((e) => ({ ...e, perfil: guardado }));
-        return { ok: true };
+        // `p` ya lleva lo último: un guardado automático pendiente lo pisaría
+        // después con datos anteriores (p. ej. el nombre de antes). Si este
+        // guardado falla, el pendiente se reenvía para no perder sus cambios.
+        const aplazado = pendiente.current;
+        if (temporizador.current) clearTimeout(temporizador.current);
+        pendiente.current = null;
+        // Uno ya enviado tiene que terminar antes, para no llegar después.
+        await enVuelo.current?.catch(() => {});
+        try {
+          const guardado = await guardarPerfilRemoto(supabase, uid, p, opciones);
+          setEstado((e) => ({ ...e, perfil: guardado }));
+          return { ok: true };
+        } catch (e) {
+          if (aplazado) {
+            const sb = supabase;
+            enVuelo.current = guardarPerfilRemoto(sb, uid, aplazado).catch((err) =>
+              setEstado((st) => ({ ...st, errorGuardado: mensaje(err) })),
+            );
+          }
+          throw e;
+        }
       } catch (e) {
         return { ok: false, error: mensaje(e) };
       }
@@ -181,7 +201,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         pendiente.current = nuevo;
         temporizador.current = setTimeout(() => {
           pendiente.current = null;
-          guardarPerfilRemoto(sb, uid, nuevo)
+          enVuelo.current = guardarPerfilRemoto(sb, uid, nuevo)
             .then(() => setEstado((e) => ({ ...e, errorGuardado: "" })))
             .catch((e) => setEstado((st) => ({ ...st, errorGuardado: mensaje(e) })));
         }, ESPERA_GUARDADO_MS);
