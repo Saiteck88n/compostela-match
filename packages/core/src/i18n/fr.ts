@@ -635,4 +635,8 @@ export const fr: Diccionario = {
   "Conexiones": "Connexions",
   "Cuando alguien también quiere caminar contigo": "Quand quelqu'un veut aussi marcher avec toi",
   "Desactivar avisos en este móvil": "Désactiver les notifications sur ce téléphone",
+  "Más de 50 peregrinos hoy": "Plus de 50 pèlerins aujourd'hui",
+  "Unos {n} peregrinos hoy": "Environ {n} pèlerins aujourd'hui",
+  "{n} peregrinos hoy": "{n} pèlerins aujourd'hui",
+  "Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).": "Aujourd'hui, des pèlerins marchent sur {n} étapes de ta route (on ne compte que les étapes avec 3 personnes ou plus).",
 };
