@@ -17,10 +17,12 @@ const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion"];
 
-let cabeceras: Record<string, string> = {};
+/** Solo servicios de push de los navegadores (igual que el check de la tabla). */
+const SERVICIO_PUSH =
+  /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com|([a-z0-9-]+\.)*push\.apple\.com)\//;
 
-function prepararCors(req: Request) {
-  cabeceras = {
+function cabecerasCors(req: Request): Record<string, string> {
+  return {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -55,8 +57,6 @@ function registrar(paso: string, detalle?: unknown) {
   }));
 }
 
-const responder = (cuerpo: unknown, estado = 200) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
 
 type Destino = {
   endpoint: string;
@@ -70,7 +70,9 @@ type Destino = {
 };
 
 Deno.serve(async (req) => {
-  prepararCors(req);
+  const cabeceras = cabecerasCors(req);
+  const responder = (cuerpo: unknown, estado = 200) =>
+    new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
   if (req.method === "OPTIONS") return new Response(null, { headers: cabeceras });
   if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
 
@@ -136,7 +138,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(vapidSujeto, vapidPublica, vapidPrivada);
   const caducados: string[] = [];
   let enviados = 0;
-  await Promise.all(destinos.map(async (d) => {
+  await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
     const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
     const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
       : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";

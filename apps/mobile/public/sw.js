@@ -4,6 +4,9 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+const rutaPropia = (u) =>
+  typeof u === "string" && u.startsWith("/") && !u.startsWith("//") && !u.startsWith("/\\");
+
 self.addEventListener("push", (e) => {
   let d = {};
   try {
@@ -19,14 +22,17 @@ self.addEventListener("push", (e) => {
       badge: "/icono-192.png",
       tag: typeof d.etiqueta === "string" ? d.etiqueta : undefined,
       renotify: true,
-      data: { url: typeof d.url === "string" && d.url.startsWith("/") ? d.url : "/" },
+      // Solo rutas de la propia app («/x», nunca «//otro.sitio»).
+      data: { url: rutaPropia(d.url) ? d.url : "/" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const destino = new URL(e.notification.data?.url || "/", self.location.origin).href;
+  let url = new URL(e.notification.data?.url || "/", self.location.origin);
+  if (url.origin !== self.location.origin) url = new URL("/", self.location.origin);
+  const destino = url.href;
   e.waitUntil(
     (async () => {
       const ventanas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

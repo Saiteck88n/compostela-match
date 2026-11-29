@@ -92,6 +92,13 @@ const SECCIONES: Seccion[] = [
           Open-Meteo: da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
           la etapa, nunca las tuyas.
         </li>
+        <li>
+          Avisos (solo si los activas en Perfil → Avisos): el servicio de avisos de tu navegador (Google, Apple,
+          Mozilla o Microsoft) entrega la notificación cifrada. Guardamos la dirección de ese servicio para tu
+          dispositivo, sus claves públicas, el idioma y la fecha, hasta que desactives los avisos, cierres sesión o
+          borres la cuenta. El aviso dice quién te escribe o qué grupo, nunca el texto del mensaje, y puede verse
+          en la pantalla de bloqueo.
+        </li>
       </ul>
     ),
   },

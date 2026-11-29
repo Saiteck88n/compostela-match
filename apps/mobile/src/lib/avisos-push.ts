@@ -10,8 +10,8 @@ import { Platform } from "react-native";
  * navegador la usa para saber que los avisos vienen de nuestro servidor).
  * La privada solo está en los secretos de Supabase.
  */
-const VAPID_PUBLICA =
-  "BOf3jeiAmzGGT6nMMC-eWKIh73G-5FYYxzN3W7MRBZTb2N-TPEWNyvFI1H1lXvwGF7b3lmgjHQGmWvHyJQU1z_c";
+// prettier-ignore
+const VAPID_PUBLICA = "BOf3jeiAmzGGT6nMMC-eWKIh73G-5FYYxzN3W7MRBZTb2N-TPEWNyvFI1H1lXvwGF7b3lmgjHQGmWvHyJQU1z_c"; // gitleaks:allow (clave pública)
 
 export type EstadoAvisos =
   /** El navegador no los soporta (o es la app nativa, aún sin avisos). */
@@ -116,9 +116,16 @@ export async function olvidarEsteDispositivo(sb: SupabaseClient) {
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
     const sus = await reg?.pushManager.getSubscription();
-    if (sus) await sb.rpc("borrar_aviso_push", { p_endpoint: sus.endpoint });
+    if (!sus) return;
+    await sb.rpc("borrar_aviso_push", { p_endpoint: sus.endpoint }).then(
+      () => {},
+      () => {},
+    );
+    // Siempre se da de baja en el navegador: aunque no haya conexión, los
+    // avisos de esta cuenta dejan de llegar (el servidor limpiará la fila).
+    await sus.unsubscribe().catch(() => false);
   } catch {
-    // Sin conexión: el servidor lo limpiará cuando el aviso falle.
+    // Nada más que hacer.
   }
 }
 

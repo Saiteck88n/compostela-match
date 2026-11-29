@@ -13,7 +13,9 @@
 create table public.suscripciones_push (
   id         bigint generated always as identity primary key,
   usuario_id uuid not null references auth.users (id) on delete cascade,
-  endpoint   text not null unique check (char_length(endpoint) <= 1000 and endpoint like 'https://%'),
+  -- Solo servicios de push de los navegadores (Chrome/Android, Firefox, Edge, Safari):
+  -- así la función nunca hace peticiones a otros sitios.
+  endpoint   text not null unique check (char_length(endpoint) <= 1000 and endpoint ~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com|([a-z0-9-]+\.)*push\.apple\.com)/'),
   p256dh     text not null check (char_length(p256dh) between 20 and 200),
   auth       text not null check (char_length(auth) between 8 and 100),
   idioma     text not null default 'es' check (idioma ~ '^[a-z]{2}$'),
@@ -40,7 +42,14 @@ begin
   if (select count(*) from public.suscripciones_push where usuario_id = yo and endpoint <> p_endpoint) >= 10 then
     raise exception 'Demasiados dispositivos con avisos' using errcode = 'P0001';
   end if;
-  delete from public.suscripciones_push where endpoint = p_endpoint;
+  -- Si el endpoint ya era de otra cuenta, solo se reasigna desde el mismo
+  -- navegador (mismas claves); así nadie puede quedarse con el de otro.
+  delete from public.suscripciones_push s
+  where s.endpoint = p_endpoint
+    and (s.usuario_id = yo or (s.p256dh = p_p256dh and s.auth = p_auth));
+  if exists (select 1 from public.suscripciones_push s where s.endpoint = p_endpoint) then
+    raise exception 'Dispositivo no válido' using errcode = 'insufficient_privilege';
+  end if;
   insert into public.suscripciones_push (usuario_id, endpoint, p256dh, auth, idioma)
   values (yo, p_endpoint, p_p256dh, p_auth, coalesce(nullif(p_idioma, ''), 'es'));
 end;
@@ -106,6 +115,7 @@ create table public.avisos_enviados (
   creado_en timestamptz not null default now()
 );
 create index avisos_enviados_de on public.avisos_enviados (de_id, creado_en);
+create index avisos_enviados_antiguedad on public.avisos_enviados (creado_en);
 alter table public.avisos_enviados enable row level security;
 revoke all on public.avisos_enviados from anon, authenticated;
 
@@ -146,9 +156,11 @@ declare
   d uuid;
   nuevos uuid[] := '{}';
 begin
-  if p_de is null then
+  if p_de is null or not public.puede_participar(p_de) then
     return;
   end if;
+  -- Retención: los avisos enviados se olvidan a los 7 días (también sin pg_cron).
+  delete from public.avisos_enviados a where a.creado_en < now() - interval '7 days';
   -- Límite: 60 avisos por hora de quien actúa.
   if (select count(*) from public.avisos_enviados a where a.de_id = p_de and a.creado_en > now() - interval '1 hour') >= 60 then
     return;
@@ -180,7 +192,8 @@ begin
     join public.grupo_miembros x on x.grupo_id = g.id
     where g.id = p_ref and g.creador_id = p_de and x.usuario_id = p_otro and x.estado = 'miembro';
   elsif p_tipo = 'conexion' then
-    if exists (select 1 from public.interacciones i where i.de_id = p_de and i.a_id = p_otro and i.tipo = 'juntos')
+    if exists (select 1 from public.interacciones i where i.de_id = p_de and i.a_id = p_otro and i.tipo = 'juntos'
+               and i.creado_en > now() - interval '2 minutes')
        and exists (select 1 from public.interacciones i where i.de_id = p_otro and i.a_id = p_de and i.tipo = 'juntos') then
       destinos := array[p_otro];
     end if;
@@ -207,13 +220,14 @@ begin
            else pf.aviso_conexiones end);
     continue when not exists (select 1 from public.suscripciones_push s where s.usuario_id = d);
     -- No repetir.
+    -- La clave se guarda como hash: no deja ids de quien recibe en claro.
     insert into public.avisos_enviados (clave, de_id)
-    values (case p_tipo
+    values (md5(case p_tipo
               when 'mensaje' then claves[1]
               when 'mensaje_grupo' then 'g:' || v_grupo || ':' || d || ':' || franja
               when 'solicitud' then 's:' || v_grupo || ':' || p_de
               when 'aceptado' then 'a:' || v_grupo || ':' || d
-              else 'c:' || least(p_de, d) || ':' || greatest(p_de, d) end, p_de)
+              else 'c:' || least(p_de, d) || ':' || greatest(p_de, d) end), p_de)
     on conflict do nothing;
     if found then
       nuevos := nuevos || d;
