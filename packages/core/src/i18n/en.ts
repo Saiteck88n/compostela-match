@@ -566,4 +566,6 @@ export const en: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "That link isn't a WhatsApp invite (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Couldn't save the link.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Only group members will see it. If the group's members change, reset the link in WhatsApp and update it here. Leave it empty to remove it.",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Couldn't process the image. Try another photo or a screenshot of it.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "That photo is in HEIC/HEIF format and the browser can't open it. Choose another, take a screenshot of it or set your camera to \"JPEG / most compatible\".",
 };

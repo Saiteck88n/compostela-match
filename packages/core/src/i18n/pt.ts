@@ -566,4 +566,6 @@ export const pt: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "Essa ligação não é um convite do WhatsApp (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "Não foi possível guardar a ligação.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "Só os membros do grupo a vão ver. Se mudarem os membros, repõe a ligação no WhatsApp e atualiza-a aqui. Deixa vazio para a retirar.",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Não foi possível processar a imagem. Experimenta outra foto ou uma captura de ecrã dela.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "Essa foto está em formato HEIC/HEIF e o navegador não a consegue abrir. Escolhe outra, faz uma captura de ecrã dela ou muda a câmara para «JPEG / mais compatível».",
 };

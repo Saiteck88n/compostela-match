@@ -566,4 +566,6 @@ export const ko: Diccionario = {
   "Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…).": "WhatsApp 초대 링크가 아니에요 (https://chat.whatsapp.com/…).",
   "No se ha podido guardar el enlace.": "링크를 저장하지 못했어요.",
   "Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.": "그룹 멤버만 볼 수 있어요. 멤버가 바뀌면 WhatsApp에서 링크를 재설정하고 여기서 업데이트하세요. 비워 두면 삭제돼요.",
+  "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "이미지를 처리하지 못했어요. 다른 사진이나 그 사진의 스크린샷으로 해 보세요.",
+  "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "이 사진은 HEIC/HEIF 형식이라 브라우저에서 열 수 없어요. 다른 사진을 고르거나, 스크린샷을 쓰거나, 카메라를 「JPEG / 높은 호환성」으로 바꿔 주세요.",
 };
