@@ -11,11 +11,12 @@ import {
   type NuevoGrupo,
   type SolicitudGrupo,
   tr,
+  ENLACE_WHATSAPP,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Calendar, MessageCircle, Plus, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -28,12 +29,13 @@ import {
   salirGrupo,
   solicitarUnirse,
   solicitudesGrupo,
+  ponerEnlaceGrupo,
 } from "@/lib/grupos-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { FormGrupo } from "./FormGrupo";
 import { Pantalla } from "./Pantalla";
-import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
+import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
 
 const msg = (e: unknown) => (e instanceof ErrorGrupo ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
@@ -51,6 +53,76 @@ function Detalles({ g, fecha, semana }: { g: { ruta_id: string; modo: MiGrupo["m
           <Calendar size={12} color={C.textDim} />
           <Text style={t.dim}>{semana ? tr("Semana del {formatFecha}", { formatFecha: formatFecha(fecha) }) : formatFecha(fecha)}</Text>
         </>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Puente con WhatsApp: quien organiza puede poner el enlace de invitación de su
+ * grupo y los miembros lo abren desde aquí. Quien solo ha pedido plaza no lo ve.
+ */
+function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void }) {
+  const sb = supabase!;
+  const [editando, setEditando] = useState(false);
+  const [enlace, setEnlace] = useState(g.enlace_whatsapp ?? "");
+  const [guardando, setGuardando] = useState(false);
+  const valido = enlace.trim() === "" || ENLACE_WHATSAPP.test(enlace.trim());
+
+  async function guardar() {
+    setGuardando(true);
+    try {
+      await ponerEnlaceGrupo(sb, g.id, enlace.trim());
+      setEditando(false);
+      onGuardado();
+    } catch (e) {
+      avisar(tr("No se ha guardado"), e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <View style={{ marginTop: 10, gap: 8 }}>
+      {g.enlace_whatsapp && ENLACE_WHATSAPP.test(g.enlace_whatsapp) && !editando ? (
+        <Boton
+          variante="suave"
+          icon={MessageCircle}
+          onPress={() => Linking.openURL(g.enlace_whatsapp!).catch(() => avisar(tr("No se ha podido abrir el enlace"), g.enlace_whatsapp!))}
+        >
+          {tr("Abrir el grupo de WhatsApp")}
+        </Boton>
+      ) : null}
+      {g.soy_creador && !editando ? (
+        <Boton variante="texto" onPress={() => setEditando(true)}>
+          {g.enlace_whatsapp ? tr("Cambiar el enlace de WhatsApp") : tr("Añadir un enlace de WhatsApp")}
+        </Boton>
+      ) : null}
+      {editando ? (
+        <View style={{ gap: 8 }}>
+          <Campo
+            value={enlace}
+            onChangeText={setEnlace}
+            placeholder="https://chat.whatsapp.com/…"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            accessibilityLabel={tr("Enlace de invitación de WhatsApp")}
+          />
+          <Text style={[t.ayuda, { color: valido ? C.textDim : C.coral }]}>
+            {valido
+              ? tr("Solo lo verán los miembros del grupo. Si cambia quién está en el grupo, restablece el enlace en WhatsApp y actualízalo aquí. Déjalo vacío para quitarlo.")
+              : tr("Tiene que ser un enlace de invitación: https://chat.whatsapp.com/…")}
+          </Text>
+          <Fila>
+            <Boton variante="oro" onPress={guardar} disabled={!valido || guardando}>
+              {guardando ? tr("Guardando…") : tr("Guardar")}
+            </Boton>
+            <Boton variante="texto" onPress={() => setEditando(false)}>
+              {tr("Cancelar")}
+            </Boton>
+          </Fila>
+        </View>
       ) : null}
     </View>
   );
@@ -257,6 +329,7 @@ export function GruposServidor() {
                 {g.estado === "pendiente" ? tr("Retirar solicitud") : tr("Salir")}
               </Boton>
             </Fila>
+            {g.estado === "miembro" && g.vigente && <EnlaceWhatsApp g={g} onGuardado={cargar} />}
           </View>
         ))}
       </View>

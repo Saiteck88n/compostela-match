@@ -38,6 +38,13 @@ export async function misGrupos(sb: SupabaseClient): Promise<MiGrupo[]> {
   return (data ?? []) as MiGrupo[];
 }
 
+/** Quien organiza pone (o quita, con texto vacío) el enlace al grupo de WhatsApp. */
+export async function ponerEnlaceGrupo(sb: SupabaseClient, grupo: number, enlace: string) {
+  const { error } = await sb.rpc("poner_enlace_grupo", { p_grupo: grupo, p_enlace: enlace });
+  if (error?.code === "23514") throw new ErrorGrupo(tr("Ese enlace no es una invitación de WhatsApp (https://chat.whatsapp.com/…)."));
+  if (error) fallo(error, tr("No se ha podido guardar el enlace."));
+}
+
 export async function descubrirGrupos(sb: SupabaseClient): Promise<GrupoDescubrir[]> {
   const { data, error } = await sb.rpc("descubrir_grupos", { p_limite: 30 });
   if (error) fallo(error, tr("No se han podido cargar los grupos de tu ruta."));

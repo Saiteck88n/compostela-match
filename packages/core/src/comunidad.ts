@@ -178,7 +178,15 @@ export type MiGrupo = {
   sin_leer: number;
   /** Solo se rellena si soy miembro. */
   miembros: MiembroGrupo[];
+  /** Enlace de invitación al grupo de WhatsApp (solo lo ven los miembros). */
+  enlace_whatsapp: string | null;
 };
+
+/** Enlace de invitación de WhatsApp válido (la misma regla que la base de datos). */
+export const ENLACE_WHATSAPP = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;
+
+/** Recuento honesto de tu ruta: cuántas personas hay y cuántas coinciden contigo. */
+export type RecuentoRuta = { en_ruta: number; coinciden: number };
 
 /** Una petición de plaza, para quien organiza. */
 export type SolicitudGrupo = {

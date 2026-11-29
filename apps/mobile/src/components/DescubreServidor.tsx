@@ -8,6 +8,7 @@ import {
   type MotivoDenuncia,
   type TarjetaDescubrir,
   tr,
+  type RecuentoRuta,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
@@ -24,6 +25,7 @@ import {
   deshacerConexion,
   fotosDe,
   misConexiones,
+  recuentoRuta,
 } from "@/lib/descubrir-remoto";
 import { sinLeer } from "@/lib/chat-remoto";
 import { F, t } from "@/lib/estilo";
@@ -88,6 +90,17 @@ export function DescubreServidor() {
 
   // Trae tarjetas, conexiones y fotos. `recarga` vuelve a lanzarlo.
   const [recarga, setRecarga] = useState(0);
+  /** Recuento honesto de la ruta (solo números): da contexto cuando hay pocas tarjetas. */
+  const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    recuentoRuta(sb)
+      .then((r) => vivo && setRecuento(r))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [sb, recarga]);
   useEffect(() => {
     let vivo = true;
     Promise.all([cargarDescubrir(sb), misConexiones(sb), sinLeer(sb)])
@@ -221,6 +234,17 @@ export function DescubreServidor() {
         <View>
           <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
           <Text style={t.titulo}>{tr("Gente de tu ruta")}</Text>
+          {recuento ? (
+            <Text style={t.ayuda}>
+              {recuento.en_ruta === 1
+                ? tr("1 peregrino más en tu ruta · {c} en tus fechas", { c: recuento.coinciden >= 50 ? "50+" : recuento.coinciden })
+                : tr("{n} peregrinos más en tu ruta · {c} en tus fechas", {
+                    // El servidor da tramos: 50 significa «50 o más».
+                    n: recuento.en_ruta >= 50 ? "50+" : recuento.en_ruta,
+                    c: recuento.coinciden >= 50 ? "50+" : recuento.coinciden,
+                  })}
+            </Text>
+          ) : null}
         </View>
         <Pressable
           onPress={() => setVerConexiones(true)}
