@@ -1,6 +1,6 @@
 import { C, tr } from "@compostela/core";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Animated, PanResponder, Platform, Text } from "react-native";
+import { Animated, PanResponder, Platform, Text, type ViewStyle } from "react-native";
 import { F } from "@/lib/estilo";
 
 /** A partir de cuánto desplazamiento (px) cuenta como decisión. */
@@ -86,7 +86,8 @@ export function TarjetaDeslizable({
   return (
     <Animated.View
       {...gesto.panHandlers}
-      style={{ transform: [{ translateX: x }, { rotate: giro }] }}
+      // En el navegador, arrastrar con el ratón no debe seleccionar el texto.
+      style={[{ transform: [{ translateX: x }, { rotate: giro }] }, SIN_SELECCION]}
     >
       {children}
       <Animated.View
@@ -120,6 +121,9 @@ export function TarjetaDeslizable({
     </Animated.View>
   );
 }
+
+/** Solo existe en la web; React Native no lo tipa. */
+const SIN_SELECCION = (Platform.OS === "web" ? { userSelect: "none" } : {}) as unknown as ViewStyle;
 
 const sello = {
   position: "absolute" as const,
