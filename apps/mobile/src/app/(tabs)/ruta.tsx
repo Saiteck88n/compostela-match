@@ -25,6 +25,7 @@ import {
   Utensils,
   type LucideIcon,
 } from "lucide-react-native";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { HoyEstoy } from "@/components/HoyEstoy";
@@ -162,7 +163,17 @@ export default function RutaTab() {
 
       {puntos.length > 1 && (
         <View style={{ marginBottom: 20 }}>
-          <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("EL RECORRIDO")}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+            <Text style={t.etiqueta}>{tr("EL RECORRIDO")}</Text>
+            <Pressable
+              onPress={() => router.push("/mapa")}
+              accessibilityRole="button"
+              style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, paddingHorizontal: 4 }}
+            >
+              <Users size={14} color={C.sky} />
+              <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Mapa vivo")}</Text>
+            </Pressable>
+          </View>
           <MapaRuta key={ruta.id} rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
         </View>
       )}

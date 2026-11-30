@@ -15,6 +15,7 @@ export function MapaRuta({
   destacada?: number | null;
   alto?: number;
   onSugerirEtapa?: (orden: number) => void;
+  recuentos?: Map<number, number>;
 }) {
   const puntos = puntosDeRuta(rutaId);
   if (puntos.length < 2) return null;

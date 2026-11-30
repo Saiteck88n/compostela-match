@@ -6,10 +6,10 @@ import type { TextStyle } from "react-native";
  * (no en fontWeight), porque Android no sintetiza pesos de fuentes propias.
  */
 export const F = {
-  display: "Fraunces_400Regular",
-  body: "Nunito_400Regular",
-  bold: "Nunito_700Bold",
-  heavy: "Nunito_800ExtraBold",
+  display: "SpaceGrotesk_700Bold",
+  body: "Inter_400Regular",
+  bold: "Inter_600SemiBold",
+  heavy: "Inter_700Bold",
 } as const;
 
 /** En chino, coreano y japonés el espaciado entre letras separa los caracteres. */

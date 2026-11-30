@@ -390,7 +390,7 @@ export function DescubreServidor() {
       )}
 
       <Modal visible={conectado !== null} transparent animationType="fade" onRequestClose={() => setConectado(null)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(0, 20, 70, 0.55)", alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <View style={{ flex: 1, backgroundColor: "rgba(10, 30, 22, 0.55)", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <View style={[s.tarjeta, { width: "100%", maxWidth: 380, alignItems: "center", gap: 14, padding: 24 }]}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}>
               <Handshake color={C.onGold} size={30} />

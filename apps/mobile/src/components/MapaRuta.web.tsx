@@ -23,6 +23,7 @@ export function MapaRuta({
   destacada,
   alto = 320,
   onSugerirEtapa,
+  recuentos,
 }: {
   rutaId: string;
   /** Etapa a resaltar (la de hoy o la de salida). */
@@ -31,6 +32,8 @@ export function MapaRuta({
   alto?: number;
   /** Si se pasa, al localizarte se ofrece marcar la etapa más cercana. */
   onSugerirEtapa?: (orden: number) => void;
+  /** Peregrinos hoy por etapa (solo etapas con 3 o más): se pintan como burbujas. */
+  recuentos?: Map<number, number>;
 }) {
   const caja = useRef<HTMLDivElement | null>(null);
   const mapa = useRef<L.Map | null>(null);
@@ -65,6 +68,24 @@ export function MapaRuta({
         .bindTooltip(p.orden === 0 ? tr("Salida: {nombre}", { nombre: p.nombre }) : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }))
         .addTo(m);
     }
+    // Burbuja con el número de peregrinos a mitad de cada etapa con gente hoy.
+    for (const [etapa, n] of recuentos ?? []) {
+      const fin = puntos.find((p) => p.orden === etapa);
+      const ini = puntos.find((p) => p.orden === etapa - 1) ?? fin;
+      if (!fin || !ini) continue;
+      const texto = n >= 50 ? "50+" : String(n);
+      L.marker([(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2], {
+        icon: L.divIcon({
+          className: "",
+          html: `<div style="min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:15px;background:${C.coral};color:#fff;border:3px solid #fff;font:700 13px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)">${texto}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+        }),
+        keyboard: false,
+      })
+        .bindTooltip(tr("Etapa {orden}: {n} peregrinos hoy", { orden: etapa, n: texto }))
+        .addTo(m);
+    }
     m.fitBounds(linea.getBounds(), { padding: [10, 10] });
     mapa.current = m;
     return () => {
@@ -72,7 +93,7 @@ export function MapaRuta({
       mapa.current = null;
       yo.current = null;
     };
-  }, [rutaId, destacada]);
+  }, [rutaId, destacada, recuentos]);
 
   function localizar() {
     if (!("geolocation" in navigator)) {
