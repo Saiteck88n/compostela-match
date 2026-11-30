@@ -86,7 +86,8 @@ export function TarjetaDeslizable({
   return (
     <Animated.View
       {...gesto.panHandlers}
-      style={{ transform: [{ translateX: x }, { rotate: giro }] }}
+      // En el navegador, arrastrar con el ratón no debe seleccionar el texto.
+      style={{ transform: [{ translateX: x }, { rotate: giro }], userSelect: "none" }}
     >
       {children}
       <Animated.View
