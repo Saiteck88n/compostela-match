@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "compostelamatch",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F2F5FB",
+    "backgroundColor": "#F6F7F4",
     "ios": {
       "bundleIdentifier": "app.compostelamatch",
       "supportsTablet": false,
@@ -20,7 +20,7 @@
     "android": {
       "package": "app.compostelamatch",
       "adaptiveIcon": {
-        "backgroundColor": "#003399",
+        "backgroundColor": "#0F3D2E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F2F5FB",
+          "backgroundColor": "#F6F7F4",
           "image": "./assets/splash-icon.png",
           "imageWidth": 120
         }
