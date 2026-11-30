@@ -11,31 +11,30 @@
  * Vive en el núcleo para que web y móvil compartan exactamente los mismos colores.
  */
 export const C = {
-  bg: "#F6F7F4",
+  bg: "#F2F5FB",
   card: "#FFFFFF",
-  cardSoft: "#F0F3EF",
-  text: "#111A16",
-  textDim: "#55605B",
+  cardSoft: "#EDF1FA",
+  text: "#14224D",
+  textDim: "#4E5C85",
 
   /** Amarillo flecha: acciones principales y realces. */
-  gold: "#F5C400",
-  goldSoft: "#FFF4C2",
+  gold: "#FFCC00",
+  goldSoft: "#FFF3C9",
   /** Amarillo oscurecido, para texto pequeño sobre fondo claro. */
-  goldDark: "#7A5C00",
+  goldDark: "#8A6100",
   /** Lo que va ENCIMA del amarillo. */
-  onGold: "#111A16",
+  onGold: "#14224D",
 
-  /** Verde bosque (propuesta «Flecha amarilla»): etiquetas de sección y
-   *  estados activos. El nombre «sky» se mantiene por compatibilidad. */
-  sky: "#0F3D2E",
-  skySoft: "#E3EDE8",
-  skyDark: "#0A2A20",
+  /** Azul señal: etiquetas de sección y estados activos. */
+  sky: "#003399",
+  skySoft: "#DCE4F7",
+  skyDark: "#002673",
 
   /** Rojo de "pasar" en el swipe. */
   coral: "#C6483A",
   coralSoft: "#FAE3E0",
 
-  line: "#E1E5E0",
+  line: "#DCE2EF",
 } as const;
 
 /**
