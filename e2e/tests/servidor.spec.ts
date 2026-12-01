@@ -183,12 +183,12 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await expect(a.getByLabel("Mensaje")).toHaveValue(/primer Camino/);
   await a.getByLabel("Mensaje").fill(mensaje);
   await a.getByRole("button", { name: "Enviar" }).click();
-  await expect(a.getByText(mensaje)).toBeVisible();
+  await expect(a.getByText(mensaje, { exact: true })).toBeVisible();
 
   await b.reload();
   await irA(b, "chats");
   await b.getByRole("button", { name: `Abrir chat con ${nombreA}, 1 mensaje nuevo` }).click({ timeout: 20_000 });
-  await expect(b.getByText(mensaje)).toBeVisible();
+  await expect(b.getByText(mensaje, { exact: true })).toBeVisible();
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });
 
@@ -214,7 +214,7 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
 
   await b.getByRole("button", { name: "Más opciones: bloquear o denunciar" }).click();
-  await b.getByRole("button", { name: "Denunciar" }).click();
+  await b.getByRole("button", { name: "Denunciar", exact: true }).click();
   await expect(b.getByRole("button", { name: "Enviar denuncia" })).toBeDisabled();
   await b.getByRole("radio", { name: /Publicidad o estafa/ }).click();
   await b.getByLabel("Detalle de la denuncia").fill("Me ha ofrecido un tour de pago.");
