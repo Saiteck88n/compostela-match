@@ -1,5 +1,5 @@
 import { IDIOMA_LABEL } from "./catalogos";
-import { RITMO_LABEL, formatFecha, rutaPorId } from "./data";
+import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
 import { enumerar } from "./validacion";
 import type { Busca, Idioma, Modo, Parada, Ritmo } from "./types";
@@ -83,11 +83,16 @@ export function razonesCompatibilidad(
  * común. Se ofrecen para rellenar el mensaje, nunca se envían solos.
  */
 export function rompehielos(
-  otro: Pick<Conexion, "ruta_id" | "modo" | "fecha_inicio">,
+  otro: Pick<Conexion, "ruta_id" | "modo" | "fecha_inicio"> & Partial<Pick<Conexion, "etapa_hoy" | "idiomas">>,
   yo: { fechaInicio?: string | null; modo: Modo },
 ): string[] {
   const ruta = rutaPorId(otro.ruta_id);
   const ideas: string[] = [];
+  // Si ya está caminando y ha marcado su etapa, eso es lo más natural para empezar.
+  const etapa = otro.etapa_hoy ? etapasDeRuta(otro.ruta_id).find((e) => e.orden === otro.etapa_hoy) : undefined;
+  if (etapa) {
+    ideas.push(tr("¡Hola! Veo que hoy vas de {desde} a {hasta}. ¿Qué tal la etapa?", { desde: etapa.from, hasta: etapa.to }));
+  }
   if (otro.fecha_inicio && yo.fechaInicio) {
     ideas.push(
       otro.fecha_inicio === yo.fechaInicio
@@ -108,6 +113,10 @@ export function rompehielos(
   ideas.push(tr("¿Es tu primer Camino? ¿Qué te ha animado a hacerlo?"));
   if (otro.modo === yo.modo) {
     ideas.push(tr("¿Dormimos en albergues o prefieres reservar alojamiento?"));
+  }
+  // Si no habla español pero sí inglés, una idea en inglés tal cual (es para enviársela).
+  if (otro.idiomas && !otro.idiomas.includes("es") && otro.idiomas.includes("en")) {
+    ideas.push("Hi! Where are you starting your Camino? 🙂");
   }
   return ideas;
 }
@@ -199,6 +208,8 @@ export type SolicitudGrupo = {
   ritmo: Ritmo;
   semanas_coincidencia: number;
   creado_en: string;
+  /** Unas líneas de quien pide plaza (puede ir vacía). */
+  presentacion: string;
 };
 
 export type MensajeGrupo = {

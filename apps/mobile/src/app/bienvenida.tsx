@@ -223,13 +223,12 @@ export default function Bienvenida() {
               {errorFoto ? <Text style={[t.ayuda, { color: C.coral, marginTop: 8 }]}>{errorFoto}</Text> : null}
             </Pregunta>
 
-            <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Es lo que verán los demás. No hace falta tu nombre real.")}>
+            <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Tu nombre o apodo, como quieras que te llamen en el Camino. Puede llevar espacios y tildes.")}>
               <Campo
                 value={p.usuario}
                 onChangeText={(v) => set("usuario", v)}
-                placeholder={tr("Ej: peregrino_del_norte")}
+                placeholder={tr("Ej: José Luis")}
                 maxLength={MAX_USUARIO}
-                autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={tr("Nombre de usuario")}
               />
@@ -237,7 +236,7 @@ export default function Bienvenida() {
 
             <Pregunta
               titulo={tr("Fecha de nacimiento")}
-              ayuda={tr("Solo para mayores de {EDAD_MINIMA} años. Los demás solo verán tu edad.", { EDAD_MINIMA })}
+              ayuda={tr("Solo para mayores de {EDAD_MINIMA} años. Antes de conectar, los demás ven tu tramo de edad (p. ej. 26-35); al conectar, tu edad. Nunca tu fecha de nacimiento.", { EDAD_MINIMA })}
             >
               <CampoFecha
                 valor={p.fechaNacimiento}
@@ -420,7 +419,7 @@ export default function Bienvenida() {
                 placeholder={tr("Ej: Tercera vez en el Camino. Salgo temprano, paro a comer donde huela bien y me gusta llegar sin prisa.")}
                 accessibilityLabel={tr("Descripción")}
               />
-              <Text style={[t.ayuda, { textAlign: "right", marginTop: 4, fontSize: 11.5 }]}>
+              <Text style={[t.ayuda, { textAlign: "right", marginTop: 4, fontSize: 13 }]}>
                 {p.descripcion.length}/{MAX_DESCRIPCION}
               </Text>
             </Pregunta>
@@ -459,7 +458,7 @@ export default function Bienvenida() {
               <View style={{ gap: 8 }}>
               <OpcionCard
                 titulo={tr("Acepto las normas de la comunidad, los términos y la privacidad")}
-                descripcion={tr("Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad, foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.")}
+                descripcion={tr("Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad (la edad exacta, solo tus conexiones), foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.")}
                 active={aceptaLegal}
                 onPress={() => setAceptaLegal((a) => !a)}
               />

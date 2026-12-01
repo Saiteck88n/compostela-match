@@ -26,6 +26,7 @@ import { misConexiones } from "@/lib/descubrir-remoto";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { supabase } from "@/lib/supabase";
 
 /** Cada cuánto se buscan mensajes nuevos con la conversación abierta. */
@@ -102,6 +103,7 @@ function ChatServidor() {
     try {
       await enviarMensaje(sb, id, limpio);
       setTexto("");
+      void ofrecerAvisos("mensaje");
       setRecarga((n) => n + 1);
     } catch (e) {
       avisar(tr("No se ha enviado"), e instanceof ErrorChat ? e.message : tr("Inténtalo de nuevo."));

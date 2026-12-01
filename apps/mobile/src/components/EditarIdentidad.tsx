@@ -103,7 +103,7 @@ export function EditarIdentidad({ visible, onCerrar }: { visible: boolean; onCer
             </Text>
           </Pregunta>
 
-          <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Es lo que verán los demás. Puede llevar espacios y tildes.")}>
+          <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Tu nombre o apodo, como quieras que te llamen en el Camino. Puede llevar espacios y tildes.")}>
             <Campo
               value={usuario}
               onChangeText={setUsuario}

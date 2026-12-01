@@ -11,7 +11,7 @@ import {
   type RecuentoRuta,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Bot, Calendar, Flag, Handshake, MessageCircle, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
@@ -27,9 +27,11 @@ import {
   repasarPasados,
 } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
+import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Denunciar } from "./Denunciar";
+import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
@@ -66,6 +68,8 @@ export function DescubreServidor() {
   const [conectado, setConectado] = useState<{ id: string; usuario: string } | null>(null);
   /** El último «Pasar», por si fue sin querer. */
   const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
+  /** Bloquear y denunciar, a mano pero sin estar siempre a la vista. */
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   // Al pasar tarjetas, trae las fotos de las siguientes (de 10 en 10).
   useEffect(() => {
@@ -132,6 +136,7 @@ export function DescubreServidor() {
   const actual = mazo[0];
 
   function siguiente() {
+    setMenuAbierto(false);
     setMazo((m) => m.slice(1));
   }
 
@@ -140,6 +145,7 @@ export function DescubreServidor() {
     setOcupado(true);
     try {
       const mutua = await decidir(sb, actual.id, tipo);
+      if (tipo === "juntos" && !mutua) void ofrecerAvisos("conexion");
       setUltimoPasado(tipo === "pasar" ? actual : null);
       if (mutua) {
         setConectado({ id: actual.id, usuario: actual.usuario });
@@ -271,6 +277,17 @@ export function DescubreServidor() {
           >
             {tr("Volver a ver a quien pasé")}
           </Boton>
+          <View style={{ alignSelf: "stretch", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12, gap: 8 }}>
+            <Text style={[t.ayuda, { textAlign: "center" }]}>
+              {tr("Mientras tanto, un grupo es la forma más fácil de no caminar solo.")}
+            </Text>
+            <Boton variante="oro" icon={Users} onPress={() => router.navigate("/grupos")}>
+              {tr("Ver grupos de tu ruta")}
+            </Boton>
+          </View>
+          <View style={{ alignSelf: "stretch" }}>
+            <InvitarAmigos />
+          </View>
         </View>
       ) : (
         <>
@@ -313,6 +330,16 @@ export function DescubreServidor() {
                   ) : null}
                 </View>
               </View>
+              <Pressable
+                onPress={() => setMenuAbierto((v) => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={tr("Más opciones: bloquear o denunciar")}
+                accessibilityState={{ expanded: menuAbierto }}
+                hitSlop={8}
+                style={{ alignSelf: "flex-start", width: 44, height: 44, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 }}
+              >
+                <MoreHorizontal size={20} color={C.textDim} />
+              </Pressable>
             </View>
 
             {actual.semana_inicio ? (
@@ -337,18 +364,20 @@ export function DescubreServidor() {
 
             {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
 
-            <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-              <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
-                {tr("Bloquear")}
-              </Boton>
-              <Boton
-                variante="texto"
-                icon={Flag}
-                onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
-              >
-                {tr("Denunciar")}
-              </Boton>
-            </View>
+            {menuAbierto && (
+              <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
+                <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
+                  {tr("Bloquear")}
+                </Boton>
+                <Boton
+                  variante="texto"
+                  icon={Flag}
+                  onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
+                >
+                  {tr("Denunciar")}
+                </Boton>
+              </View>
+            )}
           </View>
           </TarjetaDeslizable>
 
@@ -372,7 +401,7 @@ export function DescubreServidor() {
               <Handshake color={C.onGold} />
             </Pressable>
           </View>
-          <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5, marginTop: 10 }]}>
+          <Text style={[t.ayuda, { textAlign: "center", fontSize: 13, marginTop: 10 }]}>
             {tr("Desliza a la derecha para caminar juntos o a la izquierda para pasar.")}{" "}
             {tr("Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.")}
           </Text>

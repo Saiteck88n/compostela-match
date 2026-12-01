@@ -144,7 +144,7 @@ export function MapaRuta({
         ) : null}
       </View>
       {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
-      <Text style={[t.ayuda, { fontSize: 11.5 }]}>
+      <Text style={[t.ayuda, { fontSize: 13 }]}>
         {tr("Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.")}
       </Text>
     </View>

@@ -86,7 +86,7 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
               ? tr("Unos {n} peregrinos caminan hoy tu ruta", { n: total >= 50 ? "50+" : total })
               : tr("Hoy aún no hay etapas con gente marcada")}
           </Text>
-          {recuentos.size > 0 && <Text style={[t.dim, { fontSize: 11 }]}>{tr("ubicación aproximada")}</Text>}
+          {recuentos.size > 0 && <Text style={[t.dim, { fontSize: 13 }]}>{tr("ubicación aproximada")}</Text>}
         </View>
         <Text style={t.ayuda}>
           {tr("Los números del mapa cuentan a quien ha marcado «Hoy estoy en…» en esa etapa. Solo salen etapas con 3 o más personas, para que nadie pueda ser localizado.")}

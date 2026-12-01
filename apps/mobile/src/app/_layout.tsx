@@ -9,6 +9,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { OfertaAvisos } from "@/components/OfertaAvisos";
 import { IdiomaProvider, useIdioma } from "@/lib/idioma";
 import { PerfilProvider, usePerfil } from "@/lib/perfil-store";
 
@@ -55,6 +56,7 @@ export default function RootLayout() {
         <PerfilProvider>
           <StatusBar style="dark" />
           <Navegacion />
+          <OfertaAvisos />
         </PerfilProvider>
       </IdiomaProvider>
     </SafeAreaProvider>

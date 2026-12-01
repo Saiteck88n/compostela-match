@@ -141,7 +141,7 @@ export default function Entrar() {
 
         {error ? <Text style={[t.ayuda, { color: C.coral, textAlign: "center" }]}>{error}</Text> : null}
 
-        <Text style={[t.ayuda, { textAlign: "center", fontSize: 11.5 }]}>
+        <Text style={[t.ayuda, { textAlign: "center", fontSize: 13 }]}>
           {tr("Solo para mayores de 18 años. Tu email nunca se muestra a otros peregrinos.")}
         </Text>
       </View>

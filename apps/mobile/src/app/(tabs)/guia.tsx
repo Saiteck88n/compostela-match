@@ -76,7 +76,7 @@ function Fuente({ url }: { url: string }) {
       style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32 }}
     >
       <ExternalLink size={12} color={C.textDim} />
-      <Text style={[t.ayuda, { fontSize: 11.5 }]}>{tr("Fuente")}</Text>
+      <Text style={[t.ayuda, { fontSize: 13 }]}>{tr("Fuente")}</Text>
     </Pressable>
   );
 }
@@ -276,7 +276,7 @@ export default function GuiaTab() {
       {seccion === "llevar" && <QueLlevar modo={perfil.modo} />}
       {seccion === "visitar" && <QueVisitar rutaId={perfil.rutaId} />}
       {seccion === "consejos" && <Consejos />}
-      <Text style={[t.ayuda, { fontSize: 11, marginTop: 20 }]}>
+      <Text style={[t.ayuda, { fontSize: 13, marginTop: 20 }]}>
         {tr("Contenido revisado con las fuentes enlazadas. Si ves algo desactualizado, cuéntanoslo.")}
       </Text>
     </Pantalla>

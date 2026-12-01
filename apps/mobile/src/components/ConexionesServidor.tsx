@@ -1,9 +1,9 @@
-import { C, RITMO_LABEL, formatFecha, rutaPorId, tr, type Conexion, type MotivoDenuncia } from "@compostela/core";
+import { C, RITMO_LABEL, formatFecha, localeApp, rutaPorId, tr, type Conexion, type MotivoDenuncia } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, ChevronRight, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
-import { sinLeer } from "@/lib/chat-remoto";
+import { sinLeer, ultimosMensajes, type UltimoMensaje } from "@/lib/chat-remoto";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { ErrorDescubrir, bloquear, denunciar, deshacerConexion, fotosDe, misConexiones } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
@@ -14,6 +14,15 @@ import { nombreEtapa } from "./HoyEstoy";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, s } from "./ui";
 
+/** «14:05» si es de hoy; si no, la fecha corta. */
+function cuando(iso: string) {
+  const d = new Date(iso);
+  const hoy = new Date();
+  return d.toDateString() === hoy.toDateString()
+    ? d.toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(localeApp(), { day: "numeric", month: "short" });
+}
+
 const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
 /** Chats: la gente con la que has conectado, con quien te ha escrito arriba. */
@@ -23,6 +32,7 @@ export function ConexionesServidor() {
   const yo = sesion?.user.id ?? "";
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   const [pendientes, setPendientes] = useState<Record<string, number>>({});
+  const [ultimos, setUltimos] = useState<Record<string, UltimoMensaje>>({});
   const [fotos, setFotos] = useState<Record<string, string>>({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -36,11 +46,12 @@ export function ConexionesServidor() {
     useCallback(() => {
       let vivo = true;
       void recarga; // «Reintentar» vuelve a lanzar la carga.
-      Promise.all([misConexiones(sb), sinLeer(sb)])
-        .then(async ([conex, sinLeerPor]) => {
+      Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb)])
+        .then(async ([conex, sinLeerPor, ult]) => {
           if (!vivo) return;
           setConexiones(conex);
           setPendientes(sinLeerPor);
+          setUltimos(ult);
           setError("");
           const ids = conex.map((c) => c.id).slice(0, 50);
           if (ids.length) {
@@ -60,7 +71,7 @@ export function ConexionesServidor() {
   const ordenadas = [...conexiones].sort(
     (a, b) =>
       (pendientes[b.id] ?? 0) - (pendientes[a.id] ?? 0) ||
-      (b.conectados_desde ?? "").localeCompare(a.conectados_desde ?? ""),
+      (ultimos[b.id]?.creado_en ?? b.conectados_desde ?? "").localeCompare(ultimos[a.id]?.creado_en ?? a.conectados_desde ?? ""),
   );
 
   function deshacer(c: Conexion) {
@@ -198,6 +209,14 @@ export function ConexionesServidor() {
                       {rutaPorId(c.ruta_id).nombre} · {c.modo === "pie" ? tr("a pie") : tr("en bici")} ·{" "}
                       {RITMO_LABEL[c.ritmo].toLowerCase()}
                     </Text>
+                    <Text
+                      style={[t.cuerpo, { fontSize: 14, color: nuevos ? C.text : C.textDim, fontFamily: nuevos ? F.bold : F.body }]}
+                      numberOfLines={1}
+                    >
+                      {ultimos[c.id]
+                        ? `${ultimos[c.id].mio ? tr("Tú: ") : ""}${ultimos[c.id].texto} · ${cuando(ultimos[c.id].creado_en)}`
+                        : tr("Aún no habéis hablado: ¡saluda!")}
+                    </Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
                       {c.es_bot && (
                         <Etiqueta fondo={C.goldDark} color="#fff">
@@ -269,7 +288,7 @@ export function ConexionesServidor() {
               </View>
             );
           })}
-          <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center", marginTop: 4 }]}>
+          <Text style={[t.ayuda, { fontSize: 13, textAlign: "center", marginTop: 4 }]}>
             {tr("Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.")}
           </Text>
         </View>

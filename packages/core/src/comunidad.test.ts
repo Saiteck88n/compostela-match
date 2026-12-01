@@ -53,4 +53,12 @@ describe("rompehielos", () => {
     expect(ideas[1]).toContain("en bici");
     expect(ideas).toHaveLength(3);
   });
+  it("si ha marcado la etapa de hoy, empieza por ahí", () => {
+    const ideas = rompehielos({ ruta_id: "frances", modo: "pie", fecha_inicio: null, etapa_hoy: 2 }, { modo: "pie" });
+    expect(ideas[0]).toContain("hoy vas de");
+  });
+  it("si no habla español pero sí inglés, propone una frase en inglés", () => {
+    const ideas = rompehielos({ ruta_id: "frances", modo: "pie", fecha_inicio: null, idiomas: ["en", "de"] }, { modo: "pie" });
+    expect(ideas.at(-1)).toContain("Hi!");
+  });
 });

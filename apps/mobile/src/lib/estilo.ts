@@ -21,7 +21,7 @@ export const t = {
   get etiqueta(): TextStyle {
     return { fontFamily: F.heavy, fontSize: 12, color: C.sky, letterSpacing: espaciado(0.5) };
   },
-  ayuda: { fontFamily: F.body, fontSize: 12.5, color: C.textDim },
+  ayuda: { fontFamily: F.body, fontSize: 13, color: C.textDim },
   cuerpo: { fontFamily: F.body, fontSize: 14, color: C.text },
   dim: { fontFamily: F.bold, fontSize: 12, color: C.textDim },
   titulo: { fontFamily: F.display, fontSize: 21, color: C.text },
