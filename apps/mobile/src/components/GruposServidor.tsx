@@ -16,7 +16,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { Calendar, MessageCircle, Plus, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, Text, View, Linking } from "react-native";
+import { ActivityIndicator, Image, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -31,6 +31,8 @@ import {
   solicitudesGrupo,
   ponerEnlaceGrupo,
 } from "@/lib/grupos-remoto";
+import { fotosDe } from "@/lib/descubrir-remoto";
+import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { FormGrupo } from "./FormGrupo";
@@ -141,6 +143,10 @@ export function GruposServidor() {
   const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_GRUPO_VACIO);
   const [revisando, setRevisando] = useState<MiGrupo | null>(null);
   const [solicitudes, setSolicitudes] = useState<SolicitudGrupo[]>([]);
+  const [fotosSolicitudes, setFotosSolicitudes] = useState<Record<string, string>>({});
+  /** Grupo en el que se está escribiendo la presentación para pedir plaza. */
+  const [pidiendo, setPidiendo] = useState<number | null>(null);
+  const [presentacion, setPresentacion] = useState("");
 
   const cargar = useCallback(() => {
     let vivo = true;
@@ -187,8 +193,15 @@ export function GruposServidor() {
 
   async function abrirSolicitudes(g: MiGrupo) {
     try {
-      setSolicitudes(await solicitudesGrupo(sb, g.id));
+      const lista = await solicitudesGrupo(sb, g.id);
+      setSolicitudes(lista);
       setRevisando(g);
+      // Quien organiza ve la cara de quien pide plaza.
+      if (lista.length) {
+        fotosDe(sb, lista.map((x) => x.usuario_id))
+          .then(setFotosSolicitudes)
+          .catch(() => {});
+      }
     } catch (e) {
       avisar(tr("No se ha podido"), msg(e));
     }
@@ -239,19 +252,54 @@ export function GruposServidor() {
                     {g.semanas_coincidencia === 1 ? tr("Coincidís 1 semana") : tr("Coincidís {n} semanas", { n: g.semanas_coincidencia })}
                   </Text>
                 )}
-                <Boton
-                  variante="oscuro"
-                  style={{ marginTop: 12 }}
-                  disabled={ocupado}
-                  onPress={() =>
-                    hacer(() => solicitarUnirse(sb, g.id), [
-                      tr("Solicitud enviada"),
-                      tr("Quien organiza el grupo la revisará. Lo verás en «Tus grupos»."),
-                    ])
-                  }
-                >
-                  {tr("Pedir plaza")}
-                </Boton>
+                {pidiendo === g.id ? (
+                  <View style={{ marginTop: 12, gap: 8 }}>
+                    <Campo
+                      value={presentacion}
+                      onChangeText={setPresentacion}
+                      placeholder={tr("Preséntate: de dónde sales, tu ritmo, qué buscas… (opcional)")}
+                      multiline
+                      maxLength={280}
+                      accessibilityLabel={tr("Preséntate a quien organiza")}
+                      style={{ minHeight: 72 }}
+                    />
+                    <Text style={[t.ayuda, { textAlign: "right" }]}>{`${presentacion.length}/280`}</Text>
+                    <Fila>
+                      <Boton
+                        variante="oscuro"
+                        disabled={ocupado}
+                        onPress={() =>
+                          hacer(
+                            async () => {
+                              await solicitarUnirse(sb, g.id, presentacion);
+                              setPidiendo(null);
+                              setPresentacion("");
+                              void ofrecerAvisos("grupo");
+                            },
+                            [tr("Solicitud enviada"), tr("Quien organiza el grupo la revisará. Lo verás en «Tus grupos».")],
+                          )
+                        }
+                      >
+                        {tr("Enviar petición")}
+                      </Boton>
+                      <Boton variante="texto" onPress={() => setPidiendo(null)}>
+                        {tr("Cancelar")}
+                      </Boton>
+                    </Fila>
+                  </View>
+                ) : (
+                  <Boton
+                    variante="oscuro"
+                    style={{ marginTop: 12 }}
+                    disabled={ocupado}
+                    onPress={() => {
+                      setPresentacion("");
+                      setPidiendo(g.id);
+                    }}
+                  >
+                    {tr("Pedir plaza")}
+                  </Boton>
+                )}
               </View>
     );
   }
@@ -369,9 +417,27 @@ export function GruposServidor() {
             ) : (
               solicitudes.map((x) => (
                 <View key={x.usuario_id} style={[s.tarjeta, { gap: 6 }]}>
-                  <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text }}>
-                    {x.usuario} · {x.edad_tramo}
-                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                    {fotosSolicitudes[x.usuario_id] ? (
+                      <Image
+                        source={{ uri: fotosSolicitudes[x.usuario_id] }}
+                        accessibilityLabel={tr("Foto de {usuario}", { usuario: x.usuario })}
+                        style={{ width: 52, height: 52, borderRadius: 26 }}
+                      />
+                    ) : (
+                      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.skySoft, alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ fontFamily: F.display, fontSize: 20, color: C.skyDark }}>{x.usuario[0]?.toUpperCase()}</Text>
+                      </View>
+                    )}
+                    <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>
+                      {x.usuario} · {x.edad_tramo}
+                    </Text>
+                  </View>
+                  {x.presentacion ? (
+                    <View style={{ backgroundColor: C.goldSoft, borderRadius: 12, padding: 10 }}>
+                      <Text style={[t.cuerpo, { fontSize: 14 }]}>{`«${x.presentacion}»`}</Text>
+                    </View>
+                  ) : null}
                   <Text style={t.dim}>
                     {x.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[x.ritmo]}
                     {x.semanas_coincidencia > 0

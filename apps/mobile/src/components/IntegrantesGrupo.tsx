@@ -133,7 +133,7 @@ export function IntegrantesGrupo({
                 </View>
               );
             })}
-            <Text style={[t.ayuda, { fontSize: 11.5, textAlign: "center" }]}>
+            <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
               {tr("Para ver el perfil de alguien o escribirle en privado, conectad desde Descubre.")}
             </Text>
           </ScrollView>

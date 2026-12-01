@@ -12,16 +12,16 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import { router } from "expo-router";
-import { ChevronRight, MapPin, Navigation, Users } from "lucide-react-native";
+import { ChevronRight, MapPin, Navigation, Sparkles, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, s } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
-import { cargarDescubrir, recuentoRuta } from "@/lib/descubrir-remoto";
+import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
 import { ErrorHoy, marcarEtapaHoy, miEtapaHoy } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
@@ -51,6 +51,7 @@ export default function HoyTab() {
   const [marcada, setMarcada] = useState<number | null>(null);
   const [sellos, setSellos] = useState<number[]>([]);
   const [cerca, setCerca] = useState<TarjetaDescubrir[]>([]);
+  const [fotosCerca, setFotosCerca] = useState<Record<string, string>>({});
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
@@ -65,7 +66,15 @@ export default function HoyTab() {
       .then((x) => vivo && setSellos(x))
       .catch(() => {});
     cargarDescubrir(sb)
-      .then((ts) => vivo && setCerca(ts.filter((x) => x.cerca_hoy).slice(0, 3)))
+      .then(async (ts) => {
+        const c = ts.filter((x) => x.cerca_hoy).slice(0, 3);
+        if (!vivo) return;
+        setCerca(c);
+        if (c.length) {
+          const f = await fotosDe(sb, c.map((x) => x.id)).catch(() => ({}) as Record<string, string>);
+          if (vivo) setFotosCerca(f);
+        }
+      })
       .catch(() => {});
     recuentoRuta(sb)
       .then((r) => vivo && setRecuento(r))
@@ -173,6 +182,29 @@ export default function HoyTab() {
         </View>
       ) : null}
 
+      {/* Antes del viaje, lo social está en Descubre y Grupos: un primer paso claro. */}
+      {!deViaje && sb && (
+        <View style={[s.tarjeta, { gap: 10, marginBottom: 22, borderColor: C.gold, borderWidth: 2 }]}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Sparkles size={18} color={C.goldDark} />
+            <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>{tr("Tu primer paso")}</Text>
+          </View>
+          <Text style={t.ayuda}>
+            {recuento && recuento.coinciden > 0
+              ? tr("Hay peregrinos que salen en tus fechas. Elige con quién caminar o únete a un grupo.")
+              : tr("Aún nadie sale en tus fechas exactas, pero ya hay gente en el Camino. Echa un vistazo o crea un grupo.")}
+          </Text>
+          <Boton variante="oro" icon={Sparkles} onPress={() => router.navigate("/descubre")}>
+            {recuento && recuento.coinciden > 0
+              ? tr("Ver quién sale en tus fechas ({n})", { n: recuento.coinciden >= 50 ? "50+" : recuento.coinciden })
+              : tr("Ver peregrinos")}
+          </Boton>
+          <Boton variante="suave" icon={Users} onPress={() => router.navigate("/grupos")}>
+            {tr("Grupos de tu ruta")}
+          </Boton>
+        </View>
+      )}
+
       {/* Quién camina cerca hoy */}
       <View style={{ marginBottom: 22, gap: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
@@ -184,14 +216,24 @@ export default function HoyTab() {
         {cerca.length > 0 ? (
           <View style={{ flexDirection: "row", gap: 10 }}>
             {cerca.map((p) => (
-              <View key={p.id} style={[s.tarjeta, { flex: 1, alignItems: "center", gap: 6, padding: 12 }]}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldDark : C.skySoft, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? "#fff" : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
-                </View>
+              <Pressable
+                key={p.id}
+                onPress={() => router.navigate("/descubre")}
+                accessibilityRole="button"
+                accessibilityLabel={tr("Ver a {usuario} en Descubre", { usuario: p.usuario })}
+                style={({ pressed }) => [s.tarjeta, { flex: 1, alignItems: "center", gap: 6, padding: 12, backgroundColor: pressed ? C.skySoft : C.card }]}
+              >
+                {fotosCerca[p.id] ? (
+                  <Image source={{ uri: fotosCerca[p.id] }} style={{ width: 48, height: 48, borderRadius: 24 }} />
+                ) : (
+                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldDark : C.skySoft, alignItems: "center", justifyContent: "center" }}>
+                    <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? "#fff" : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
+                  </View>
+                )}
                 <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: C.text }}>
                   {p.usuario}
                 </Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         ) : (
@@ -266,7 +308,7 @@ export default function HoyTab() {
               );
             })}
           </View>
-          <Text style={[t.ayuda, { fontSize: 11.5 }]}>
+          <Text style={[t.ayuda, { fontSize: 13 }]}>
             {sb
               ? tr("Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.")
               : tr("Los sellos se guardan cuando entras con tu cuenta.")}

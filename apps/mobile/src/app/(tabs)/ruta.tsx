@@ -77,13 +77,13 @@ function DormirYComer({ localidad }: { localidad: string }) {
             <Icon size={16} color={C.sky} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.heavy, fontSize: 13.5, color: C.text }}>{e.etiqueta}</Text>
-              <Text style={[t.ayuda, { fontSize: 11.5 }]}>{e.destino}</Text>
+              <Text style={[t.ayuda, { fontSize: 13 }]}>{e.destino}</Text>
             </View>
             <ExternalLink size={14} color={C.textDim} />
           </Pressable>
         );
       })}
-      <Text style={[t.ayuda, { fontSize: 11 }]}>
+      <Text style={[t.ayuda, { fontSize: 13 }]}>
         {tr("Se abre fuera de la app. Precios, disponibilidad y reseñas los da cada web.")}
       </Text>
     </View>
@@ -289,7 +289,7 @@ export default function RutaTab() {
               );
             })}
           </View>
-          <Text style={[t.ayuda, { fontSize: 11, marginTop: 4 }]}>
+          <Text style={[t.ayuda, { fontSize: 13, marginTop: 4 }]}>
             {tr("Etapas y kilómetros de referencia según Gronze y otras guías; cambian algo según la variante.")}
           </Text>
         </>

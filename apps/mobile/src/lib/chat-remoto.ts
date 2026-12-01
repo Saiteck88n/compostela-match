@@ -76,3 +76,14 @@ export async function denunciarMensaje(sb: SupabaseClient, id: number, motivo: M
     fallo(error.code, tr("No se ha podido enviar la denuncia."));
   }
 }
+
+export type UltimoMensaje = { mio: boolean; texto: string; creado_en: string };
+
+/** El último mensaje de cada conversación (para la lista de Chats). */
+export async function ultimosMensajes(sb: SupabaseClient): Promise<Record<string, UltimoMensaje>> {
+  const { data, error } = await sb.rpc("ultimos_mensajes");
+  if (error || !Array.isArray(data)) return {};
+  return Object.fromEntries(
+    (data as ({ con: string } & UltimoMensaje)[]).map((f) => [f.con, { mio: f.mio, texto: f.texto, creado_en: f.creado_en }]),
+  );
+}

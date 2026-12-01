@@ -28,7 +28,7 @@ export function MapaRuta({
       >
         {tr("Ver el recorrido en Google Maps")}
       </Boton>
-      <Text style={[t.ayuda, { fontSize: 11.5 }]}>{tr("Se abre Google Maps con la ruta a pie.")}</Text>
+      <Text style={[t.ayuda, { fontSize: 13 }]}>{tr("Se abre Google Maps con la ruta a pie.")}</Text>
     </View>
   );
 }

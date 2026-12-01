@@ -28,6 +28,8 @@ async function leerCodigo(email: string, despuesDe: number): Promise<string> {
 }
 
 async function entrar(page: Page, email: string) {
+  // La ventana «¿Te avisamos?» ya se ofreció: no debe tapar los pasos de la prueba.
+  await page.addInitScript(() => window.localStorage.setItem("compostela:avisos-ofrecidos", "1"));
   await page.goto("/");
   await expect(page).toHaveURL(/\/entrar$/);
   await page.getByLabel("Email").fill(email);
@@ -211,6 +213,7 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await irA(b, "descubre");
   await expect(b.getByText(nombreA, { exact: true })).toBeVisible({ timeout: 20_000 });
 
+  await b.getByRole("button", { name: "Más opciones: bloquear o denunciar" }).click();
   await b.getByRole("button", { name: "Denunciar" }).click();
   await expect(b.getByRole("button", { name: "Enviar denuncia" })).toBeDisabled();
   await b.getByRole("radio", { name: /Publicidad o estafa/ }).click();
@@ -260,6 +263,9 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
     .locator('xpath=ancestor::div[.//*[@role="button" and normalize-space()="Pedir plaza"]][1]')
     .getByRole("button", { name: "Pedir plaza" })
     .click();
+  // Se puede presentar antes de enviar la petición.
+  await b.getByLabel("Preséntate a quien organiza").fill("Salgo de Ponferrada y voy tranquilo");
+  await b.getByRole("button", { name: "Enviar petición" }).click();
   await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
 
   // Carmen ve la solicitud y la acepta.
@@ -267,6 +273,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await irA(a, "grupos");
   await a.getByRole("button", { name: "Solicitudes (1)" }).click();
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
+  await expect(a.getByText("«Salgo de Ponferrada y voy tranquilo»")).toBeVisible();
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
   await a.getByRole("button", { name: "Cerrar", exact: true }).click();

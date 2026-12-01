@@ -65,8 +65,8 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
   return Number(data);
 }
 
-export async function solicitarUnirse(sb: SupabaseClient, grupo: number) {
-  const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo });
+export async function solicitarUnirse(sb: SupabaseClient, grupo: number, presentacion = "") {
+  const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo, p_presentacion: presentacion.trim().slice(0, 280) });
   if (error) fallo(error, tr("No se ha podido enviar la solicitud."));
   avisar(sb, { tipo: "solicitud", ref: grupo });
 }
