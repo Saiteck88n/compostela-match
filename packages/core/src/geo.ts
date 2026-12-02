@@ -40,6 +40,24 @@ export function puntoMasCercano(
   return mejor;
 }
 
+/** Radio para dar por llegada una etapa: el centro del pueblo y sus albergues. */
+export const RADIO_LLEGADA_KM = 1;
+
+/**
+ * Si la posición está a menos de `radioKm` del final de una etapa (no de la
+ * salida de la ruta), devuelve esa etapa. Solo se usa en el dispositivo para
+ * sellar la credencial; la posición no sale de él.
+ */
+export function etapaAlcanzada(
+  puntos: PuntoRuta[],
+  lat: number,
+  lon: number,
+  radioKm = RADIO_LLEGADA_KM,
+): PuntoRuta | null {
+  const c = puntoMasCercano(puntos.filter((p) => p.orden > 0), lat, lon);
+  return c && c.km <= radioKm ? c.punto : null;
+}
+
 /** Enlace a Google Maps con el recorrido a pie entre dos puntos (gratis, sin clave). */
 export function enlaceGoogleMaps(desde: PuntoRuta, hasta: PuntoRuta): string {
   const q = new URLSearchParams({

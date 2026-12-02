@@ -19,12 +19,18 @@ import { MapaRuta } from "@/components/MapaRuta";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
-import { Boton, Etiqueta, s } from "@/components/ui";
+import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
 import { ErrorHoy, marcarEtapaHoy, miEtapaHoy } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import {
+  pedirPermisoUbicacion,
+  selloAutomaticoDisponible,
+  useSelloAutomatico,
+  useSelloAutomaticoActivo,
+} from "@/lib/sello-automatico";
 import { misSellos } from "@/lib/sellos-remoto";
 import { supabase } from "@/lib/supabase";
 
@@ -89,6 +95,21 @@ export default function HoyTab() {
   const ordenHoy = marcada ?? sugerida;
   const etapaHoy = etapas.find((e) => e.orden === ordenHoy) ?? etapas.find((e) => e.orden === perfil.etapa) ?? etapas[0];
   const visibles = etapas.filter((e) => e.orden >= perfil.etapa);
+
+  // Sello automático al llegar al final de una etapa (opcional, solo en el dispositivo).
+  const [selloSolo, setSelloSolo] = useSelloAutomaticoActivo();
+  useSelloAutomatico(selloSolo && deViaje && !!sb, ruta.id, sellos, (p) => {
+    setRecarga((n) => n + 1);
+    avisar(tr("¡Sello conseguido!"), tr("Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.", { nombre: p.nombre, n: p.orden }));
+  });
+  async function cambiarSelloSolo() {
+    if (selloSolo) {
+      setSelloSolo(false);
+      return;
+    }
+    if (await pedirPermisoUbicacion()) setSelloSolo(true);
+    else avisar(tr("Sin permiso de ubicación"), tr("Permite la ubicación para esta app en el navegador y vuelve a intentarlo."));
+  }
   const kmSellados = visibles.filter((e) => sellos.includes(e.orden)).reduce((a, e) => a + e.km, 0);
   const lugares = etapaHoy ? lugaresDeEtapa(ruta.id, etapaHoy) : [];
 
@@ -313,6 +334,18 @@ export default function HoyTab() {
               ? tr("Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.")
               : tr("Los sellos se guardan cuando entras con tu cuenta.")}
           </Text>
+          {sb && selloAutomaticoDisponible && (
+            <OpcionCard
+              titulo={tr("Sellar sola al llegar")}
+              descripcion={
+                selloSolo
+                  ? tr("Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.")
+                  : tr("Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.")
+              }
+              active={selloSolo}
+              onPress={cambiarSelloSolo}
+            />
+          )}
         </View>
       </View>
       <View style={{ marginTop: 22 }}>

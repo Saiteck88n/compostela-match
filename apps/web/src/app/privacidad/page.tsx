@@ -60,8 +60,9 @@ const SECCIONES: Seccion[] = [
         <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
         <li>En un grupo, sus miembros ven tu nombre y lo que escribes.</li>
         <li>
-          Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa, se usa solo en tu móvil para
-          centrarlo y sugerirte la etapa, y no la guardamos ni la enviamos.
+          Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa o activas «Sellar sola al
+          llegar», se usa solo en tu móvil para centrar el mapa, sugerirte la etapa o sellarla al llegar a su final. No
+          la guardamos ni la enviamos: solo se guarda el número de etapa, como cuando la marcas a mano.
         </li>
         <li>
           Si marcas «Hoy estoy en…», tus conexiones ven en qué etapa estás hoy y el resto solo que estás cerca. Se

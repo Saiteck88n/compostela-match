@@ -736,4 +736,11 @@ export const ko: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "한 달에 한 번만 바꿀 수 있어요. ‘여성만’이 켜져 있었다면 꺼져요.",
   "¿Cambiar tu género?": "성별을 바꿀까요?",
   "Solo puedes cambiar el género una vez al mes.": "성별은 한 달에 한 번만 바꿀 수 있어요.",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "켜 두면 앱이 열려 있을 때 구간 끝에 도착하면 자동으로 도장이 찍혀요.",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "앱이 열려 있으면 구간 끝에 도착할 때 자동으로 도장이 찍혀요. 위치는 휴대폰 밖으로 나가지 않고, 구간 번호만 저장돼요.",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "{nombre}에 도착했어요: {n}구간 도장이 순례자 여권에 찍혔어요.",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "브라우저에서 이 앱의 위치 권한을 허용한 뒤 다시 시도하세요.",
+  "Sellar sola al llegar": "도착하면 자동 도장",
+  "Sin permiso de ubicación": "위치 권한 없음",
+  "¡Sello conseguido!": "도장 획득!",
 };

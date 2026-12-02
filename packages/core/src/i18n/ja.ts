@@ -736,4 +736,11 @@ export const ja: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "変更は月に1回までです。「女性のみ」をオンにしていた場合はオフになります。",
   "¿Cambiar tu género?": "性別を変更しますか？",
   "Solo puedes cambiar el género una vez al mes.": "性別の変更は月に1回までです。",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "オンにすると、アプリを開いている間、区間の終点に着いたら自動でスタンプが押されます。",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "アプリを開いている間、区間の終点に着くと自動でスタンプが押されます。位置情報はスマホから出ず、保存されるのは区間番号だけです。",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "{nombre}に到着しました。第{n}区間のスタンプがクレデンシャルに押されました。",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "ブラウザでこのアプリの位置情報を許可して、もう一度お試しください。",
+  "Sellar sola al llegar": "到着時に自動でスタンプ",
+  "Sin permiso de ubicación": "位置情報の許可がありません",
+  "¡Sello conseguido!": "スタンプ獲得！",
 };
