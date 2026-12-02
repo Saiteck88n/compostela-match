@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(10);
+select plan(17);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a7', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -45,8 +45,37 @@ update perfiles set solo_mujeres = true where id = '00000000-0000-0000-0000-0000
 select ok(puede_ver('00000000-0000-0000-0000-0000000000c7', '00000000-0000-0000-0000-0000000000d7'),
   'a un hombre la opción no le filtra a nadie');
 
+update perfiles set solo_mujeres = false where id = '00000000-0000-0000-0000-0000000000c7';
+
+-- Grupos y avisos: «solo mujeres» funciona como un bloqueo.
+select ok(hay_bloqueo('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000c7'),
+  'para los grupos y avisos, Ana y Carlos están separados como si hubiera un bloqueo');
+
+-- Cambiarse de género para colarse no sirve de inmediato.
+select pg_temp.como('00000000-0000-0000-0000-0000000000c7');
+select lives_ok($$ update perfiles set genero = 'mujer' where id = '00000000-0000-0000-0000-0000000000c7' $$,
+  'Carlos puede cambiar su género');
+reset role;
+select ok(not puede_ver('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000c7'),
+  'pero recién cambiado no cuenta como mujer para el filtro');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c7');
+select throws_ok($$ update perfiles set genero = 'hombre' where id = '00000000-0000-0000-0000-0000000000c7' $$,
+  'P0001', null, 'y no puede volver a cambiarlo hasta dentro de un mes');
+select lives_ok($$ update perfiles set descripcion = 'Hola' where id = '00000000-0000-0000-0000-0000000000c7' $$,
+  'el resto del perfil se sigue guardando');
+
+-- Quien cambia de género pierde «solo mujeres».
+select pg_temp.como('00000000-0000-0000-0000-0000000000b7');
+update perfiles set solo_mujeres = true where id = '00000000-0000-0000-0000-0000000000b7';
+update perfiles set genero = 'no-binario' where id = '00000000-0000-0000-0000-0000000000b7';
+reset role;
+select is((select solo_mujeres from perfiles where id = '00000000-0000-0000-0000-0000000000b7'), false,
+  'al cambiar de género se desactiva «solo mujeres»');
+select ok(not puede_ver('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000b7'),
+  'y «no binario» no cuenta como mujer para el filtro de Ana');
+
 update perfiles set solo_mujeres = false where id = '00000000-0000-0000-0000-0000000000a7';
-select ok(puede_ver('00000000-0000-0000-0000-0000000000c7', '00000000-0000-0000-0000-0000000000a7'),
+select ok(puede_ver('00000000-0000-0000-0000-0000000000d7', '00000000-0000-0000-0000-0000000000a7'),
   'al quitarla, Ana vuelve a ser visible');
 
 -- Límite de 3 mensajes sin respuesta (Carlos y Dani conectados).

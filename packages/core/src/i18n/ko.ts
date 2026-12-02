@@ -731,4 +731,9 @@ export const ko: Diccionario = {
   "Tu motivo nunca se muestra a otros peregrinos: solo ayuda a emparejarte.": "동기는 다른 순례자에게 절대 보이지 않아요: 매칭에만 쓰여요.",
   "¿MADRUGAS?": "일찍 일어나나요?",
   "¿POR QUÉ HACES EL CAMINO?": "왜 순례길을 걷나요?",
+  "Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.": "여성만 보고 여성에게만 보이고 싶다면 켜세요. 각자 밝힌 성별을 기준으로 해요: 가짜 프로필을 보면 신고해 주세요. 누군가 괴롭힌다면 켜기 전에 먼저 신고하세요. 켜면 서로 보이지 않게 돼요.",
+  "Cambiar": "변경",
+  "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "한 달에 한 번만 바꿀 수 있어요. ‘여성만’이 켜져 있었다면 꺼져요.",
+  "¿Cambiar tu género?": "성별을 바꿀까요?",
+  "Solo puedes cambiar el género una vez al mes.": "성별은 한 달에 한 번만 바꿀 수 있어요.",
 };

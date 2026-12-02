@@ -731,4 +731,9 @@ export const de: Diccionario = {
   "Tu motivo nunca se muestra a otros peregrinos: solo ayuda a emparejarte.": "Dein Grund wird anderen Pilgern nie gezeigt: Er hilft nur bei der Zuordnung.",
   "¿MADRUGAS?": "STEHST DU FRÜH AUF?",
   "¿POR QUÉ HACES EL CAMINO?": "WARUM GEHST DU DEN CAMINO?",
+  "Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.": "Aktiviere es, wenn du nur Frauen sehen und nur von Frauen gesehen werden möchtest. Es beruht auf dem Geschlecht, das jede Person angibt: Wenn du ein falsches Profil siehst, melde es. Wenn dich jemand belästigt, melde die Person vorher, denn danach seht ihr euch nicht mehr.",
+  "Cambiar": "Ändern",
+  "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "Es kann nur einmal im Monat geändert werden. Falls „Nur Frauen“ aktiv war, wird es deaktiviert.",
+  "¿Cambiar tu género?": "Geschlecht ändern?",
+  "Solo puedes cambiar el género una vez al mes.": "Du kannst dein Geschlecht nur einmal im Monat ändern.",
 };

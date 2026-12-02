@@ -731,4 +731,9 @@ export const zh: Diccionario = {
   "Tu motivo nunca se muestra a otros peregrinos: solo ayuda a emparejarte.": "你的动机绝不会显示给其他朝圣者：只用于匹配。",
   "¿MADRUGAS?": "你早起吗？",
   "¿POR QUÉ HACES EL CAMINO?": "你为什么走朝圣之路？",
+  "Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.": "如果你只想看到女性、也只被女性看到，请开启。此功能依据每个人自己填写的性别：如发现虚假资料，请举报。如果有人骚扰你，请在开启前先举报，因为开启后你们将看不到彼此。",
+  "Cambiar": "更改",
+  "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "每月只能更改一次。如果你开启了“仅限女性”，它将被关闭。",
+  "¿Cambiar tu género?": "要更改性别吗？",
+  "Solo puedes cambiar el género una vez al mes.": "性别每月只能更改一次。",
 };

@@ -9,6 +9,7 @@ import {
   type PerfilUsuario,
   type TipoConsentimiento,
   tr,
+  trServidor,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "expo-crypto";
@@ -107,14 +108,18 @@ export async function guardarPerfilRemoto(
     const r = await sb.from("perfiles").update(cambios).eq("id", uid).select("*").single<PerfilFila>();
     if (r.error) {
       if (fotoNueva) await sb.storage.from(BUCKET).remove([fotoNueva]);
-      throw new ErrorPerfil(mensajeErrorPerfil(r.error.code));
+      throw new ErrorPerfil(
+        r.error.code === "P0001" && r.error.message ? trServidor(r.error.message) : mensajeErrorPerfil(r.error.code),
+      );
     }
     guardada = r.data;
   } else {
     const r = await sb.from("perfiles").insert({ id: uid, ...cambios }).select("*").single<PerfilFila>();
     if (r.error) {
       if (fotoNueva) await sb.storage.from(BUCKET).remove([fotoNueva]);
-      throw new ErrorPerfil(mensajeErrorPerfil(r.error.code));
+      throw new ErrorPerfil(
+        r.error.code === "P0001" && r.error.message ? trServidor(r.error.message) : mensajeErrorPerfil(r.error.code),
+      );
     }
     guardada = r.data;
   }

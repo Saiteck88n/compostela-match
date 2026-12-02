@@ -731,4 +731,9 @@ export const ja: Diccionario = {
   "Tu motivo nunca se muestra a otros peregrinos: solo ayuda a emparejarte.": "動機は他の巡礼者には表示されません。マッチングにだけ使います。",
   "¿MADRUGAS?": "早起きする？",
   "¿POR QUÉ HACES EL CAMINO?": "なぜ巡礼をするの？",
+  "Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.": "女性だけを表示し、女性にだけ表示されたい場合はオンにしてください。各自が申告した性別に基づきます。偽のプロフィールを見つけたら通報してください。誰かに困らされている場合は、オンにする前に通報してください。オンにするとお互いに見えなくなります。",
+  "Cambiar": "変更する",
+  "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "変更は月に1回までです。「女性のみ」をオンにしていた場合はオフになります。",
+  "¿Cambiar tu género?": "性別を変更しますか？",
+  "Solo puedes cambiar el género una vez al mes.": "性別の変更は月に1回までです。",
 };

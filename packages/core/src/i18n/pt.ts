@@ -731,4 +731,9 @@ export const pt: Diccionario = {
   "Tu motivo nunca se muestra a otros peregrinos: solo ayuda a emparejarte.": "O teu motivo nunca é mostrado a outros peregrinos: só ajuda a emparelhar-te.",
   "¿MADRUGAS?": "MADRUGAS?",
   "¿POR QUÉ HACES EL CAMINO?": "PORQUE FAZES O CAMINHO?",
+  "Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.": "Ativa-o se preferes ver e ser vista apenas por mulheres. Baseia-se no género que cada pessoa declara: se vires um perfil falso, denuncia-o. Se alguém te incomoda, denuncia-o antes de ativar, porque deixarão de se ver.",
+  "Cambiar": "Mudar",
+  "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "Só se pode mudar uma vez por mês. Se tinhas «Só mulheres» ativado, será desativado.",
+  "¿Cambiar tu género?": "Mudar o teu género?",
+  "Solo puedes cambiar el género una vez al mes.": "Só podes mudar o género uma vez por mês.",
 };
