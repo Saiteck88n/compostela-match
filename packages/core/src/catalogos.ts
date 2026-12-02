@@ -151,6 +151,7 @@ export const PERFIL_VACIO: PerfilUsuario = {
   avisoMensajes: true,
   avisoGrupos: true,
   avisoConexiones: true,
+  soloMujeres: false,
 };
 
 /** Paradas favoritas, en el orden en que se muestran. */

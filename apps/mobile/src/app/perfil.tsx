@@ -294,6 +294,18 @@ function PerfilConDatos() {
                 active={perfil.visible}
                 onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
               />
+              {perfil.genero === "mujer" && (
+                <OpcionCard
+                  titulo={tr("Solo mujeres")}
+                  descripcion={
+                    perfil.soloMujeres
+                      ? tr("Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.")
+                      : tr("Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.")
+                  }
+                  active={perfil.soloMujeres}
+                  onPress={() => actualizar((p) => ({ ...p, soloMujeres: !p.soloMujeres }))}
+                />
+              )}
               <OpcionCard
                 titulo={tr("Confirmaciones de lectura")}
                 descripcion={

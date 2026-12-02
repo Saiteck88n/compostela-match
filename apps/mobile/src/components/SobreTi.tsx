@@ -52,6 +52,16 @@ export function SobreTi() {
     set("idiomas", tiene ? perfil.idiomas.filter((x) => x !== k) : [...perfil.idiomas, k]);
   }
 
+  function elegirGenero(k: PerfilUsuario["genero"]) {
+    if (k === perfil.genero) return;
+    confirmar({
+      titulo: tr("¿Cambiar tu género?"),
+      texto: tr("Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará."),
+      boton: tr("Cambiar"),
+      alAceptar: () => set("genero", k),
+    });
+  }
+
   function elegirMotivo(k: PerfilUsuario["motivo"]) {
     if (k === perfil.motivo) return;
     if (!motivoEsSensible(k)) {
@@ -104,7 +114,7 @@ export function SobreTi() {
       <Bloque titulo={tr("GÉNERO")}>
         <Fila>
           {GENEROS.map((g) => (
-            <Chip key={g.k} active={perfil.genero === g.k} onPress={() => set("genero", g.k)}>
+            <Chip key={g.k} active={perfil.genero === g.k} onPress={() => elegirGenero(g.k)}>
               {g.l}
             </Chip>
           ))}
