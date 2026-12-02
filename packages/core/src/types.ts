@@ -85,6 +85,8 @@ export type PerfilUsuario = {
   avisoMensajes: boolean;
   avisoGrupos: boolean;
   avisoConexiones: boolean;
+  /** Solo para mujeres: ver y ser vista solo por mujeres. */
+  soloMujeres: boolean;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */

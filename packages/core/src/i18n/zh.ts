@@ -711,4 +711,8 @@ export const zh: Diccionario = {
   "¿Te avisamos?": "要通知你吗？",
   "La presentación puede tener como mucho 280 caracteres.": "自我介绍最多 280 个字符。",
   "Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad (la edad exacta, solo tus conexiones), foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.": "你的数据保存在欧盟境内的服务器上。其他朝圣者能看到你的用户名、年龄段（确切年龄仅限同行者）、照片、介绍、语言、路线、步行还是骑车、你的节奏、喜欢的停留点、你在找什么以及出发的那一周。他们永远看不到你的邮箱、你来自哪里、你的原因或确切日期。你可以在个人资料中下载或删除所有内容。",
+  "Actívalo si prefieres ver y que te vean solo mujeres.": "如果你只想看到女性、也只被女性看到，请开启。",
+  "Solo mujeres": "仅限女性",
+  "Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.": "只有女性能看到你，你也只看到女性：包括发现、聊天、照片和小组。如果你和男性有连接，彼此将看不到对方。",
+  "Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta.": "请等待对方回复：在对方首次回复前，你最多可以发送 3 条消息。",
 };

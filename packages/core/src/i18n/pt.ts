@@ -711,4 +711,8 @@ export const pt: Diccionario = {
   "¿Te avisamos?": "Avisamos-te?",
   "La presentación puede tener como mucho 280 caracteres.": "A apresentação pode ter no máximo 280 caracteres.",
   "Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad (la edad exacta, solo tus conexiones), foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.": "Os teus dados são guardados em servidores da União Europeia. Os outros peregrinos veem o teu nome de utilizador, faixa etária (a idade exata, só as tuas ligações), foto, descrição, línguas, rota, se vais a pé ou de bicicleta, o teu ritmo, as tuas paragens favoritas, o que procuras e a semana em que sais. Nunca veem o teu email, de onde és, o teu motivo nem o dia exato. Podes descarregar ou apagar tudo a partir do teu perfil.",
+  "Actívalo si prefieres ver y que te vean solo mujeres.": "Ativa-o se preferes ver e ser vista apenas por mulheres.",
+  "Solo mujeres": "Só mulheres",
+  "Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.": "Só mulheres te veem e só vês mulheres: em Descobrir, chats, fotos e grupos. Se tinhas ligações com homens, deixarão de se ver.",
+  "Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta.": "Espera que te responda: podes enviar até 3 mensagens antes da primeira resposta.",
 };

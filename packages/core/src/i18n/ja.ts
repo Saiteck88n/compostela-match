@@ -711,4 +711,8 @@ export const ja: Diccionario = {
   "¿Te avisamos?": "お知らせしましょうか？",
   "La presentación puede tener como mucho 280 caracteres.": "自己紹介は最大280文字です。",
   "Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad (la edad exacta, solo tus conexiones), foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.": "データは欧州連合内のサーバーに保存されます。他の巡礼者には、ユーザー名、年代（正確な年齢はつながった人だけ）、写真、自己紹介、言語、ルート、徒歩か自転車か、ペース、好きな立ち寄り先、探しているもの、出発する週が表示されます。メールアドレス、出身地、理由、正確な日付は表示されません。プロフィールからすべてダウンロードまたは削除できます。",
+  "Actívalo si prefieres ver y que te vean solo mujeres.": "女性だけを表示し、女性にだけ表示されたい場合はオンにしてください。",
+  "Solo mujeres": "女性のみ",
+  "Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.": "女性だけがあなたを見られ、あなたも女性だけを見ます（見つける・チャット・写真・グループ）。男性とのつながりがあった場合は、お互いに見えなくなります。",
+  "Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta.": "返信を待ちましょう。最初の返信までに送れるメッセージは3件までです。",
 };

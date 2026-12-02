@@ -711,4 +711,8 @@ export const ko: Diccionario = {
   "¿Te avisamos?": "알려 드릴까요?",
   "La presentación puede tener como mucho 280 caracteres.": "자기소개는 최대 280자예요.",
   "Tus datos se guardan en servidores de la Unión Europea. Otros peregrinos ven tu nombre de usuario, tramo de edad (la edad exacta, solo tus conexiones), foto, descripción, idiomas, ruta, si vas a pie o en bici, tu ritmo, tus paradas favoritas, qué buscas y la semana en que sales. Nunca ven tu email, de dónde eres, tu motivo ni el día exacto. Puedes descargar o borrar todo desde tu perfil.": "데이터는 유럽연합 내 서버에 저장돼요. 다른 순례자는 사용자 이름, 연령대(정확한 나이는 연결된 사람만), 사진, 소개, 언어, 코스, 도보/자전거 여부, 페이스, 좋아하는 들를 곳, 찾는 것, 출발 주를 볼 수 있어요. 이메일, 출신지, 이유, 정확한 날짜는 절대 볼 수 없어요. 프로필에서 모든 데이터를 다운로드하거나 삭제할 수 있어요.",
+  "Actívalo si prefieres ver y que te vean solo mujeres.": "여성만 보고 여성에게만 보이고 싶다면 켜세요.",
+  "Solo mujeres": "여성만",
+  "Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.": "여성만 나를 보고 나도 여성만 봐요: 둘러보기, 채팅, 사진, 그룹 모두. 남성과 연결되어 있었다면 서로 보이지 않게 돼요.",
+  "Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta.": "답장을 기다려 주세요: 첫 답장 전까지는 메시지를 3개까지 보낼 수 있어요.",
 };

@@ -109,8 +109,11 @@ select is((select texto_denunciado from denuncias where denunciante_id = '000000
   '¡Hola! ¿Salimos juntas de Roncesvalles?', 'la denuncia guarda copia del texto para moderación');
 
 -- ---------------------------------------------------------------------------
--- Anti-spam (Ana ya ha enviado 2)
+-- Anti-spam (Ana ya ha enviado 2; Bea contesta para que no aplique el
+-- límite de mensajes sin respuesta)
 -- ---------------------------------------------------------------------------
+select pg_temp.como('00000000-0000-0000-0000-0000000000b3');
+select enviar_mensaje('00000000-0000-0000-0000-0000000000a3', '¡Hola, Ana!');
 select pg_temp.como('00000000-0000-0000-0000-0000000000a3');
 do $$
 begin

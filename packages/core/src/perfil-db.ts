@@ -34,6 +34,7 @@ export type PerfilFila = {
   aviso_mensajes?: boolean;
   aviso_grupos?: boolean;
   aviso_conexiones?: boolean;
+  solo_mujeres?: boolean;
 };
 
 /** Lo que la app puede escribir (sin id ni fechas de control). */
@@ -81,6 +82,7 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
     aviso_mensajes: p.avisoMensajes,
     aviso_grupos: p.avisoGrupos,
     aviso_conexiones: p.avisoConexiones,
+    solo_mujeres: p.soloMujeres,
   };
 }
 
@@ -117,6 +119,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     avisoMensajes: f.aviso_mensajes ?? true,
     avisoGrupos: f.aviso_grupos ?? true,
     avisoConexiones: f.aviso_conexiones ?? true,
+    soloMujeres: f.solo_mujeres ?? false,
   };
 }
 

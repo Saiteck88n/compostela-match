@@ -12,6 +12,7 @@ export function catalogoServidor(): string[] {
     tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
     tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),
     tr("La presentación puede tener como mucho 280 caracteres."),
+    tr("Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta."),
     tr("Ya organizas 3 grupos. Cierra alguno antes de crear otro."),
     tr("Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana."),
     tr("Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje)."),
