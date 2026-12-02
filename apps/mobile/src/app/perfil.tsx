@@ -26,6 +26,7 @@ import { AjustesAvisos } from "@/components/AjustesAvisos";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
+import { SobreTi } from "@/components/SobreTi";
 import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
@@ -254,6 +255,8 @@ function PerfilConDatos() {
             />
           </View>
         </View>
+
+        <SobreTi />
 
         <View>
           <Text style={t.etiqueta}>{tr("IDIOMA DE LA APP")}</Text>
