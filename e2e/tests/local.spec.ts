@@ -128,6 +128,17 @@ test("cambiar el idioma de la app desde el perfil", async ({ page }) => {
   await expect(page.getByText("IDIOMA DE LA APP")).toBeVisible();
 });
 
+test("el perfil se puede corregir: descripción e idiomas", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "probador_sobre_ti", legal: false });
+  await expect(page).toHaveURL(/\/perfil$/);
+  await page.getByLabel("Tu descripción").fill("Camino despacio y paro en cada fuente.");
+  await page.getByRole("button", { name: "Guardar descripción" }).click();
+  await page.getByRole("button", { name: "Inglés" }).click();
+  await page.reload();
+  await expect(page.getByText("Camino despacio y paro en cada fuente.").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Inglés" })).toHaveAttribute("aria-selected", "true");
+});
+
 test.describe("navegador en coreano", () => {
   test.use({ locale: "ko-KR" });
   test("la app sale en el idioma del dispositivo", async ({ page }) => {
