@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RUTAS } from "./data";
-import { distanciaKm, enlaceGoogleMaps, puntoMasCercano, puntosDeRuta, type PuntoRuta } from "./geo";
+import { distanciaKm, enlaceGoogleMaps, etapaAlcanzada, puntoMasCercano, puntosDeRuta, type PuntoRuta } from "./geo";
 
 const puntos: PuntoRuta[] = [
   { orden: 0, nombre: "Saint-Jean-Pied-de-Port", lat: 43.1636, lon: -1.2377 },
@@ -41,5 +41,21 @@ describe("puntosDeRuta", () => {
         expect(distanciaKm(p[i - 1].lat, p[i - 1].lon, p[i].lat, p[i].lon)).toBeLessThan(60);
       }
     }
+  });
+});
+
+describe("etapaAlcanzada", () => {
+  const puntos: PuntoRuta[] = [
+    { orden: 0, nombre: "Roncesvalles", lat: 43.0092, lon: -1.3194 },
+    { orden: 1, nombre: "Zubiri", lat: 42.9306, lon: -1.5036 },
+  ];
+  it("da la etapa si estás a menos de 1 km de su final", () => {
+    expect(etapaAlcanzada(puntos, 42.931, -1.505)?.orden).toBe(1);
+  });
+  it("no la da si estás lejos", () => {
+    expect(etapaAlcanzada(puntos, 42.97, -1.42)).toBeNull();
+  });
+  it("la salida de la ruta no cuenta como etapa", () => {
+    expect(etapaAlcanzada(puntos, 43.0092, -1.3194)).toBeNull();
   });
 });

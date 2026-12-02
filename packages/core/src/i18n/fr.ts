@@ -736,4 +736,11 @@ export const fr: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "Il ne peut être modifié qu'une fois par mois. Si « Femmes uniquement » était activé, il sera désactivé.",
   "¿Cambiar tu género?": "Changer ton genre ?",
   "Solo puedes cambiar el género una vez al mes.": "Tu ne peux changer ton genre qu'une fois par mois.",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "Active-le et, app ouverte, l'étape se tamponnera toute seule à ton arrivée.",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "App ouverte, l'étape se tamponne toute seule à ton arrivée. Ta position ne quitte pas ton téléphone : seul le numéro d'étape est enregistré.",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "Tu es arrivé à {nombre} : l'étape {n} est tamponnée dans ta crédenciale.",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "Autorise la localisation pour cette app dans le navigateur et réessaie.",
+  "Sellar sola al llegar": "Tamponner automatiquement à l'arrivée",
+  "Sin permiso de ubicación": "Pas d'autorisation de localisation",
+  "¡Sello conseguido!": "Tampon obtenu !",
 };

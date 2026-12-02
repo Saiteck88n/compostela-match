@@ -736,4 +736,11 @@ export const pt: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "Só se pode mudar uma vez por mês. Se tinhas «Só mulheres» ativado, será desativado.",
   "¿Cambiar tu género?": "Mudar o teu género?",
   "Solo puedes cambiar el género una vez al mes.": "Só podes mudar o género uma vez por mês.",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "Ativa-o e, com a app aberta, a etapa fica carimbada sozinha ao chegares ao fim.",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "Com a app aberta, a etapa fica carimbada sozinha ao chegares ao fim. A tua localização não sai do telemóvel: só se guarda o número da etapa.",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "Chegaste a {nombre}: a etapa {n} fica carimbada na tua credencial.",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "Permite a localização para esta app no navegador e tenta de novo.",
+  "Sellar sola al llegar": "Carimbar sozinha ao chegar",
+  "Sin permiso de ubicación": "Sem permissão de localização",
+  "¡Sello conseguido!": "Carimbo conseguido!",
 };

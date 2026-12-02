@@ -736,4 +736,11 @@ export const zh: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "每月只能更改一次。如果你开启了“仅限女性”，它将被关闭。",
   "¿Cambiar tu género?": "要更改性别吗？",
   "Solo puedes cambiar el género una vez al mes.": "性别每月只能更改一次。",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "开启后，只要应用开着，到达赛段终点时会自动盖章。",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "应用开着时，到达赛段终点会自动盖章。你的位置不会离开手机：只保存赛段编号。",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "你已到达 {nombre}：第 {n} 段已盖章记录在你的朝圣护照上。",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "请在浏览器中允许此应用使用位置，然后重试。",
+  "Sellar sola al llegar": "到达时自动盖章",
+  "Sin permiso de ubicación": "没有位置权限",
+  "¡Sello conseguido!": "盖章成功！",
 };

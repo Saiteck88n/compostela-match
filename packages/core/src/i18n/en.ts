@@ -736,4 +736,11 @@ export const en: Diccionario = {
   "Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará.": "It can only be changed once a month. If you had “Women only” on, it will be turned off.",
   "¿Cambiar tu género?": "Change your gender?",
   "Solo puedes cambiar el género una vez al mes.": "You can only change your gender once a month.",
+  "Actívalo y, con la app abierta, la etapa se sellará sola al llegar a su final.": "Turn it on and, with the app open, the stage will stamp itself when you reach its end.",
+  "Con la app abierta, al llegar al final de una etapa se sella sola. Tu ubicación no sale del móvil: solo se guarda el número de etapa.": "With the app open, a stage stamps itself when you reach its end. Your location never leaves your phone: only the stage number is saved.",
+  "Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.": "You've reached {nombre}: stage {n} is stamped in your credential.",
+  "Permite la ubicación para esta app en el navegador y vuelve a intentarlo.": "Allow location for this app in your browser and try again.",
+  "Sellar sola al llegar": "Stamp automatically on arrival",
+  "Sin permiso de ubicación": "No location permission",
+  "¡Sello conseguido!": "Stamp earned!",
 };
