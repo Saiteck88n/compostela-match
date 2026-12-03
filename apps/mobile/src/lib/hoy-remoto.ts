@@ -1,5 +1,6 @@
-import { tr, trServidor } from "@compostela/core";
+import { hoyISO, tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { copiaSiSinRed, guardarCopia } from "./sin-conexion";
 
 /** «Hoy estoy en…»: la etapa en la que estás hoy (nunca GPS). */
 
@@ -7,8 +8,15 @@ export class ErrorHoy extends Error {}
 
 /** Mi etapa de hoy, o null si no la he marcado hoy (el día lo decide el servidor). */
 export async function miEtapaHoy(sb: SupabaseClient): Promise<number | null> {
-  const { data } = await sb.rpc("mi_etapa_hoy");
-  return typeof data === "number" ? data : null;
+  const { data, error } = await sb.rpc("mi_etapa_hoy");
+  // Sin red: la última que se vio (modo sin conexión), solo si es de hoy.
+  if (error) {
+    const c = copiaSiSinRed<{ dia: string; etapa: number | null }>("etapa-hoy", error);
+    return c && c.dia === hoyISO() ? c.etapa : null;
+  }
+  const etapa = typeof data === "number" ? data : null;
+  guardarCopia("etapa-hoy", { dia: hoyISO(), etapa });
+  return etapa;
 }
 
 export async function marcarEtapaHoy(sb: SupabaseClient, etapa: number | null) {

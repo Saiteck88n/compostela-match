@@ -13,7 +13,7 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import { router } from "expo-router";
-import { ChevronRight, MapPin, Navigation, Sparkles, Users } from "lucide-react-native";
+import { ChevronRight, CloudOff, MapPin, Navigation, Sparkles, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
@@ -34,6 +34,7 @@ import {
 } from "@/lib/sello-automatico";
 import { misQuedadas, type MiQuedada } from "@/lib/quedadas-remoto";
 import { misSellos } from "@/lib/sellos-remoto";
+import { sinConexionActivo, useSinRed } from "@/lib/sin-conexion";
 import { supabase } from "@/lib/supabase";
 
 const DIA_MS = 864e5;
@@ -64,6 +65,7 @@ export default function HoyTab() {
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const sinRed = useSinRed();
 
   useEffect(() => {
     if (!sb) return;
@@ -92,7 +94,8 @@ export default function HoyTab() {
     return () => {
       vivo = false;
     };
-  }, [sb, ruta.id, recarga]);
+    // Al volver la cobertura se recarga todo.
+  }, [sb, ruta.id, recarga, sinRed]);
 
   // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
   const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
@@ -143,6 +146,16 @@ export default function HoyTab() {
 
   return (
     <Pantalla>
+      {sinRed && (
+        <View style={[s.tarjeta, { flexDirection: "row", gap: 8, alignItems: "center", padding: 12 }]}>
+          <CloudOff size={18} color={C.sky} />
+          <Text style={[t.ayuda, { flex: 1 }]}>
+            {sinConexionActivo()
+              ? tr("Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.")
+              : tr("Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.")}
+          </Text>
+        </View>
+      )}
       <Text style={[t.etiqueta, { letterSpacing: espaciado(1) }]}>{antetitulo}</Text>
       <Text style={[t.titulo, { fontSize: 26, marginBottom: 14 }]}>{titulo}</Text>
 

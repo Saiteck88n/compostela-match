@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "buildCommand": "npx expo export --platform web --output-dir dist && node scripts/lista-sin-conexion.mjs dist",
   "outputDirectory": "dist",
   "framework": null,
   "rewrites": [{ "source": "/((?!_expo/|assets/).*)", "destination": "/index.html" }],

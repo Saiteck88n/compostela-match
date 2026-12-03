@@ -23,6 +23,7 @@ import { useEffect, useState } from "react";
 import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { AjustesAvisos } from "@/components/AjustesAvisos";
+import { PaseDelCamino } from "@/components/PaseDelCamino";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
@@ -279,6 +280,9 @@ function PerfilConDatos() {
             </Boton>
           ) : (
             <>
+              <View style={{ marginTop: 12 }}>
+                <PaseDelCamino />
+              </View>
               <View style={{ marginTop: 12 }}>
                 <AjustesAvisos />
               </View>

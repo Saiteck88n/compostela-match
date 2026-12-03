@@ -1,0 +1,137 @@
+import { C, tr } from "@compostela/core";
+import { CloudOff, Download, Home, NotebookPen, Route, Sparkles, type LucideIcon } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
+import { avisar, confirmar } from "@/lib/dialogos";
+import { F, t } from "@/lib/estilo";
+import { usePlan } from "@/lib/plan";
+import {
+  activarSinConexion,
+  desactivarSinConexion,
+  ficherosGuardados,
+  sinConexionActivo,
+  sinConexionDisponible,
+} from "@/lib/sin-conexion";
+import { Boton, s } from "./ui";
+
+/** Funciones del Pase: la primera ya funciona; el resto, en camino. */
+const PROXIMAMENTE: { icono: LucideIcon; texto: () => string }[] = [
+  { icono: NotebookPen, texto: () => tr("Diario y credencial para recordar (PDF)") },
+  { icono: Home, texto: () => tr("Compartir mi Camino con casa") },
+  { icono: Route, texto: () => tr("Planificador de etapas a tu ritmo") },
+];
+
+/** Perfil → «Pase del Camino» (Premium): de momento, el modo sin conexión. */
+export function PaseDelCamino() {
+  const plan = usePlan();
+  const [activo, setActivo] = useState(sinConexionActivo);
+  const [ficheros, setFicheros] = useState(0);
+  const [ocupado, setOcupado] = useState(false);
+  const disponible = sinConexionDisponible();
+
+  useEffect(() => {
+    if (activo) ficherosGuardados().then(setFicheros).catch(() => {});
+  }, [activo]);
+
+  if (!plan) return null;
+
+  async function activar() {
+    setOcupado(true);
+    try {
+      const n = await activarSinConexion();
+      setFicheros(n);
+      setActivo(true);
+      avisar(
+        tr("Listo para ir sin cobertura"),
+        tr("Abre la app al menos una vez con conexión cada día para tener al día tu etapa, tu credencial y tus quedadas."),
+      );
+    } catch {
+      avisar(tr("No se ha podido descargar"), tr("Comprueba tu conexión e inténtalo de nuevo."));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function desactivar() {
+    confirmar({
+      titulo: tr("¿Quitar el modo sin conexión?"),
+      texto: tr("Se borra la copia de la app y de tus datos de este dispositivo."),
+      boton: tr("Quitar"),
+      alAceptar: async () => {
+        await desactivarSinConexion();
+        setActivo(false);
+        setFicheros(0);
+      },
+    });
+  }
+
+  return (
+    <View style={[s.tarjeta, { gap: 8, borderColor: C.gold, borderWidth: 1.5 }]}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Sparkles size={18} color={C.goldDark} />
+        <Text style={{ fontFamily: F.heavy, fontSize: 16, color: C.text, flex: 1 }}>{tr("Pase del Camino")}</Text>
+        <Text
+          style={{
+            fontFamily: F.heavy,
+            fontSize: 11,
+            color: C.sky,
+            backgroundColor: C.gold,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+            borderRadius: 10,
+            overflow: "hidden",
+          }}
+        >
+          {plan.premium ? "PREMIUM" : "STANDARD"}
+        </Text>
+      </View>
+      {plan.beta && (
+        <Text style={t.ayuda}>
+          {tr("Gratis mientras dure la beta. Más adelante será una suscripción; lo esencial (conocer gente, chatear, grupos y seguridad) seguirá siendo gratis.")}
+        </Text>
+      )}
+      {!plan.premium && (
+        <Text style={t.ayuda}>{tr("Las funciones del Pase del Camino aún no están a la venta.")}</Text>
+      )}
+
+      <View style={{ gap: 4, marginTop: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <CloudOff size={16} color={C.sky} />
+          <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text }}>{tr("Modo sin conexión")}</Text>
+        </View>
+        <Text style={t.ayuda}>
+          {tr("Para la Meseta, O Cebreiro y los tramos sin cobertura: la app abre sin red y ves tu etapa, la ruta, la Guía, tu credencial y tus quedadas. Se guarda solo en este dispositivo.")}
+        </Text>
+        {!disponible ? (
+          <Text style={t.ayuda}>{tr("Este navegador no lo permite. Prueba con Chrome o Safari actualizados.")}</Text>
+        ) : !plan.premium ? null : activo ? (
+          <>
+            <Text style={[t.ayuda, { color: C.sky }]}>
+              {tr("Activado en este dispositivo ({n} archivos).", { n: ficheros })}
+            </Text>
+            <Boton variante="texto" onPress={desactivar}>
+              {tr("Quitar el modo sin conexión")}
+            </Boton>
+          </>
+        ) : (
+          <Boton icon={Download} onPress={activar} disabled={ocupado}>
+            {ocupado ? tr("Descargando…") : tr("Activar en este dispositivo")}
+          </Boton>
+        )}
+        <Text style={[t.ayuda, { fontSize: 12 }]}>
+          {tr("El mapa necesita conexión para el fondo; sin red verás solo la línea de la ruta.")}
+        </Text>
+      </View>
+
+      <View style={{ gap: 4, marginTop: 4 }}>
+        <Text style={t.etiqueta}>{tr("PRÓXIMAMENTE")}</Text>
+        {PROXIMAMENTE.map(({ icono: Icono, texto }) => (
+          <View key={texto()} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Icono size={15} color={C.textDim} />
+            <Text style={[t.ayuda, { flex: 1 }]}>{texto()}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
