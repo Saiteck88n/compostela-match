@@ -1,5 +1,6 @@
 import { tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { copiaSiSinRed, guardarCopia } from "./sin-conexion";
 
 /** Quedadas: sitio, día y hora para caminar o tomar algo, en un chat o un grupo. */
 
@@ -66,6 +67,9 @@ export async function cancelarQuedada(sb: SupabaseClient, id: number) {
 
 export async function misQuedadas(sb: SupabaseClient): Promise<MiQuedada[]> {
   const { data, error } = await sb.rpc("mis_quedadas");
-  if (error) return [];
-  return (data ?? []) as MiQuedada[];
+  // Sin red: las que se vieron por última vez (modo sin conexión).
+  if (error) return copiaSiSinRed<MiQuedada[]>("quedadas", error) ?? [];
+  const lista = (data ?? []) as MiQuedada[];
+  guardarCopia("quedadas", lista);
+  return lista;
 }

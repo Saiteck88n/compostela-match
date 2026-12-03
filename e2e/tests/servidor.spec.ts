@@ -295,3 +295,41 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(a.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible({ timeout: 20_000 });
   await expect(a.getByText(pide, { exact: true })).toBeVisible();
 });
+
+test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", async ({ page, context }) => {
+  const usuario = `sinred_${Date.now() % 1_000_000}`;
+  await entrar(page, emailUnico("sinred"));
+  await expect(page).toHaveURL(/\/bienvenida$/);
+  await completarBienvenida(page, { usuario, legal: true });
+
+  // En la beta, todo el mundo tiene el Pase: se activa en el perfil.
+  await irA(page, "perfil");
+  await expect(page.getByText("Pase del Camino")).toBeVisible();
+  await expect(page.getByText("PREMIUM")).toBeVisible();
+  const listo = page.waitForEvent("dialog");
+  await page.getByRole("button", { name: "Activar en este dispositivo" }).click();
+  const aviso = await listo;
+  expect(aviso.message()).toContain("Listo para ir sin cobertura");
+  await aviso.accept();
+  await expect(page.getByText(/Activado en este dispositivo \(\d+ archivos\)/)).toBeVisible();
+
+  // Se guarda la copia de tus datos al cargar con red.
+  await irA(page, "hoy");
+  await page.reload();
+  await expect(page.locator('a[role="tab"][href="/hoy"]')).toBeVisible({ timeout: 20_000 });
+
+  // Sin red: la app abre igual, con tu ruta y el aviso de que no hay conexión.
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(/^Sin conexión\. Ves lo último que guardaste/)).toBeVisible({ timeout: 20_000 });
+  await irA(page, "guia");
+  await expect(page.getByText(/qué llevar/i).first()).toBeVisible();
+
+  // Con red otra vez, se puede quitar y se borra la copia.
+  await context.setOffline(false);
+  await irA(page, "perfil");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Quitar el modo sin conexión" }).click();
+  await expect(page.getByRole("button", { name: "Activar en este dispositivo" })).toBeVisible();
+  expect(await page.evaluate(() => caches.has("compostela-sin-conexion-v1"))).toBe(false);
+});

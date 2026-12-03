@@ -14,9 +14,9 @@ import { usePerfil } from "@/lib/perfil-store";
  *   con perfil                 → la app
  */
 export default function Inicio() {
-  const { cargando, modo, sesion, perfil, errorCarga, reintentar, cerrarSesion } = usePerfil();
+  const { cargando, modo, sesion, perfil, errorCarga, reintentar, cerrarSesion, sinConexion } = usePerfil();
   if (cargando) return null;
-  if (modo === "servidor" && !sesion) return <Redirect href="/entrar" />;
+  if (modo === "servidor" && !sesion && !sinConexion) return <Redirect href="/entrar" />;
 
   if (errorCarga) {
     return (

@@ -68,6 +68,11 @@ const SECCIONES: Seccion[] = [
           Si marcas «Hoy estoy en…», tus conexiones ven en qué etapa estás hoy y el resto solo que estás cerca. Se
           borra al acabar el día.
         </li>
+        <li>
+          Si activas el «Modo sin conexión», se guarda en tu navegador una copia de la app y de tus datos (perfil, etapa
+          de hoy, credencial y quedadas) para verlos sin cobertura. Esa copia no sale de tu dispositivo y se borra al
+          quitar el modo o al cerrar sesión.
+        </li>
         <li>Si bloqueas a alguien, dejáis de veros los dos.</li>
       </ul>
     ),

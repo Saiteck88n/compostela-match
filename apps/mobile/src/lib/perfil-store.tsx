@@ -2,7 +2,7 @@ import { olvidarEsteDispositivo } from "./avisos-push";
 import { tr } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
-import type { PerfilUsuario } from "@compostela/core";
+import { PERFIL_VACIO, type PerfilUsuario } from "@compostela/core";
 import type { Session } from "@supabase/supabase-js";
 import {
   createContext,
@@ -24,6 +24,17 @@ import {
   retirarConsentimientoSensible,
 } from "./perfil-remoto";
 import { limpiarBorradores } from "./borrador";
+import {
+  borrarCopias,
+  copiaSiSinRed,
+  desactivarSinConexion,
+  fijarDuenoCopias,
+  guardarCopia,
+  hayRed,
+  refrescarCopiaApp,
+  sinConexionActivo,
+  uidUltimaSesion,
+} from "./sin-conexion";
 import { supabase } from "./supabase";
 
 /**
@@ -44,7 +55,17 @@ type Estado = {
   errorCarga: string;
   /** Último guardado automático fallido: se muestra para que no se pierda. */
   errorGuardado: string;
+  /** Sin red y con el modo sin conexión: se usa la copia guardada en el dispositivo. */
+  sinConexion?: boolean;
 };
+
+/**
+ * Lo mínimo del perfil para usar la app sin red (minimización): sin fecha de
+ * nacimiento, género, origen, descripción, motivo ni foto.
+ */
+function perfilParaCopia(p: PerfilUsuario): PerfilUsuario {
+  return { ...p, fechaNacimiento: "", genero: PERFIL_VACIO.genero, foto: "", descripcion: "", origen: "", motivo: PERFIL_VACIO.motivo, soloMujeres: false };
+}
 
 type PerfilContexto = Estado & {
   modo: "local" | "servidor";
@@ -66,6 +87,8 @@ const Ctx = createContext<PerfilContexto | null>(null);
 const ESPERA_GUARDADO_MS = 600;
 /** La URL firmada de la foto dura 1 h: la renovamos antes de que caduque. */
 const RENOVAR_FOTO_MS = 45 * 60 * 1000;
+
+const SIN_RED_NO_GUARDA = () => tr("Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.");
 
 function mensaje(e: unknown): string {
   return e instanceof ErrorPerfil ? e.message : tr("Algo ha fallado. Inténtalo de nuevo.");
@@ -103,15 +126,39 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     async function alCambiarSesion(sesion: Session | null) {
       if (!vivo) return;
       if (!sesion) {
-        setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
+        // Sin red no se puede renovar la sesión: con el modo sin conexión se
+        // enseña la copia (solo lectura) hasta que vuelva la cobertura.
+        let copia: PerfilUsuario | null = null;
+        if (!hayRed() && sinConexionActivo()) {
+          // Solo la copia de quien tenía la sesión guardada en este navegador.
+          fijarDuenoCopias(uidUltimaSesion());
+          copia = copiaSiSinRed<PerfilUsuario>("perfil", null);
+        } else {
+          // Con red, sesión cerrada o caducada: fuera las copias.
+          fijarDuenoCopias(null);
+          borrarCopias();
+        }
+        setEstado({ cargando: false, sesion: null, perfil: copia, errorCarga: "", errorGuardado: "", sinConexion: !!copia });
         return;
       }
+      fijarDuenoCopias(sesion.user.id);
       setEstado((e) => ({ ...e, cargando: true, sesion }));
       try {
         const perfil = await cargarPerfil(sb, sesion.user.id);
+        if (perfil) {
+          guardarCopia("perfil", perfilParaCopia(perfil));
+          refrescarCopiaApp();
+        }
         if (vivo) setEstado({ cargando: false, sesion, perfil, errorCarga: "", errorGuardado: "" });
       } catch (e) {
-        if (vivo) setEstado({ cargando: false, sesion, perfil: null, errorCarga: mensaje(e), errorGuardado: "" });
+        // Tu propio perfil: si falla la carga (cobertura débil), vale la copia.
+        const copia = copiaSiSinRed<PerfilUsuario>("perfil", null);
+        if (vivo)
+          setEstado(
+            copia
+              ? { cargando: false, sesion, perfil: copia, errorCarga: "", errorGuardado: "", sinConexion: true }
+              : { cargando: false, sesion, perfil: null, errorCarga: mensaje(e), errorGuardado: "" },
+          );
       }
     }
 
@@ -164,6 +211,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
           setEstado((e) => ({ ...e, perfil: p }));
           return { ok: true };
         }
+        // Con la copia sin conexión no se guarda: pisaría lo del servidor con datos viejos.
+        if (estado.sinConexion) return { ok: false, error: SIN_RED_NO_GUARDA() };
         const uid = estado.sesion?.user.id;
         if (!uid) return { ok: false, error: tr("Tu sesión ha caducado. Vuelve a entrar.") };
         // `p` ya lleva lo último: un guardado automático pendiente lo pisaría
@@ -191,7 +240,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: mensaje(e) };
       }
     },
-    [estado.sesion],
+    [estado.sesion, estado.sinConexion],
   );
 
   // Los cambios desde las pestañas se guardan solos, sin botón de "guardar".
@@ -199,6 +248,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const actualizar = useCallback<PerfilContexto["actualizar"]>((cambio) => {
     setEstado((prev) => {
       if (!prev.perfil) return prev;
+      if (prev.sinConexion) return { ...prev, errorGuardado: SIN_RED_NO_GUARDA() };
       const nuevo = cambio(prev.perfil);
       if (!supabase) {
         AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevo)).catch(() => {});
@@ -229,6 +279,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       }
       const uid = estado.sesion?.user.id;
       if (uid) await borrarCuenta(supabase, uid);
+      await desactivarSinConexion();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
       return { ok: true };
     } catch (e) {
@@ -240,11 +291,24 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     if (temporizador.current) clearTimeout(temporizador.current);
     pendiente.current = null;
     limpiarBorradores();
+    // El modo sin conexión es de esta persona: se quita (y su copia) al salir.
+    const quitar = desactivarSinConexion();
     if (supabase) await olvidarEsteDispositivo(supabase);
     await supabase?.auth.signOut({ scope: "local" });
+    await quitar;
+    borrarCopias();
   }, []);
 
   const reintentar = useCallback(() => setIntento((n) => n + 1), []);
+
+  // Al volver la cobertura, se deja la copia y se carga lo del servidor.
+  const conCopia = !!estado.sinConexion;
+  useEffect(() => {
+    if (!conCopia || typeof window === "undefined" || !window.addEventListener) return;
+    const alVolver = () => setIntento((n) => n + 1);
+    window.addEventListener("online", alVolver);
+    return () => window.removeEventListener("online", alVolver);
+  }, [conCopia]);
 
   const retirarSensible = useCallback<PerfilContexto["retirarSensible"]>(async () => {
     const uid = estado.sesion?.user.id;
