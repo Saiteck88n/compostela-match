@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(19);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -72,9 +72,37 @@ select is((select count(*) from mis_quedadas())::int, 0, 'tras bloquear, desapar
 
 -- Cancelar: solo quien la propuso.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select lives_ok(format('select cancelar_quedada(%s)', current_setting('prueba.q')), 'Carla intenta cancelarla');
+reset role;
+select is((select cancelada_en from quedadas where id = current_setting('prueba.q')::bigint), null::timestamptz,
+  'pero solo quien la propone puede cancelar');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
 select lives_ok(format('select cancelar_quedada(%s)', current_setting('prueba.q')), 'Ana cancela su quedada');
 reset role;
-select is((select count(*) from quedadas)::int, 0, 'y se borra con sus respuestas');
+select ok((select cancelada_en is not null from quedadas where id = current_setting('prueba.q')::bigint),
+  'queda marcada como cancelada (cuenta para el límite diario)');
+
+-- Grupos: la ven los miembros; quien sale deja de aparecer.
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select set_config('prueba.g', crear_grupo('Meseta', '', 'pie', 'tranquilo', current_date + 21, 4)::text, true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select solicitar_unirse(current_setting('prueba.g')::bigint);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select responder_solicitud(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000c8', true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select proponer_quedada(null, current_setting('prueba.g')::bigint, 'Plaza Mayor', now() + interval '2 days');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select lugar from quedadas_de(null, current_setting('prueba.g')::bigint)), 'Plaza Mayor',
+  'Ana (miembro) ve la quedada del grupo');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
+  'Bea (no es miembro) no la ve');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select salir_grupo(current_setting('prueba.g')::bigint);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
+  'si quien la propuso sale del grupo, su quedada deja de verse');
 
 select * from finish();
 rollback;

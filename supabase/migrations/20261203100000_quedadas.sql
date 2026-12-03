@@ -16,6 +16,8 @@ create table public.quedadas (
   cuando     timestamptz not null,
   nota       text not null default '' check (char_length(nota) <= 140),
   creado_en  timestamptz not null default now(),
+  -- Cancelada: deja de verse, pero cuenta para el límite diario hasta la purga.
+  cancelada_en timestamptz,
   check ((con_id is null) <> (grupo_id is null)),
   check (con_id is null or con_id <> creador_id)
 );
@@ -45,11 +47,12 @@ stable
 security definer
 set search_path = ''
 as $$
-  select case
+  select q.cancelada_en is null and case
     when q.con_id is not null then
       u in (q.creador_id, q.con_id) and public.pueden_hablar(q.creador_id, q.con_id)
     else
       public.puede_chatear_grupo(q.grupo_id, u)
+      and public.puede_chatear_grupo(q.grupo_id, q.creador_id)
       and (u = q.creador_id or not public.hay_bloqueo(u, q.creador_id))
   end;
 $$;
@@ -136,9 +139,11 @@ begin
            coalesce((select array_agg(p.usuario order by r.creado_en)
                      from public.quedada_respuestas r join public.perfiles p on p.id = r.usuario_id
                      where r.quedada_id = q.id and r.voy
+                       and (q.grupo_id is null or public.puede_chatear_grupo(q.grupo_id, r.usuario_id))
                        and (r.usuario_id = yo or not public.hay_bloqueo(yo, r.usuario_id))), '{}'::text[]),
            (select count(*)::int from public.quedada_respuestas r
              where r.quedada_id = q.id and not r.voy
+               and (q.grupo_id is null or public.puede_chatear_grupo(q.grupo_id, r.usuario_id))
                and (r.usuario_id = yo or not public.hay_bloqueo(yo, r.usuario_id)))
     from public.quedadas q
     where q.cuando > now() - interval '6 hours'
@@ -163,7 +168,8 @@ declare
   q public.quedadas;
 begin
   select * into q from public.quedadas where public.quedadas.id = p_id;
-  if yo is null or q.id is null or not public.puede_ver_quedada(q, yo) then
+  if yo is null or q.id is null or not public.puede_ver_quedada(q, yo)
+     or q.cuando < now() - interval '6 hours' then
     raise exception 'Esa quedada ya no está disponible' using errcode = 'insufficient_privilege';
   end if;
   insert into public.quedada_respuestas (quedada_id, usuario_id, voy) values (p_id, yo, coalesce(p_voy, false))
@@ -179,7 +185,8 @@ language sql
 security definer
 set search_path = ''
 as $$
-  delete from public.quedadas where id = p_id and creador_id = (select auth.uid());
+  update public.quedadas set cancelada_en = now()
+  where id = p_id and creador_id = (select auth.uid()) and cancelada_en is null;
 $$;
 revoke all on function public.cancelar_quedada(bigint) from public, anon;
 grant execute on function public.cancelar_quedada(bigint) to authenticated;
