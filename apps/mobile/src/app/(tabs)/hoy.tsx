@@ -5,6 +5,7 @@ import {
   formatNum,
   hoyISO,
   lugaresDeEtapa,
+  textoCuando,
   rutaPorId,
   tr,
   viajeEnCurso,
@@ -31,6 +32,7 @@ import {
   useSelloAutomatico,
   useSelloAutomaticoActivo,
 } from "@/lib/sello-automatico";
+import { misQuedadas, type MiQuedada } from "@/lib/quedadas-remoto";
 import { misSellos } from "@/lib/sellos-remoto";
 import { supabase } from "@/lib/supabase";
 
@@ -58,6 +60,7 @@ export default function HoyTab() {
   const [sellos, setSellos] = useState<number[]>([]);
   const [cerca, setCerca] = useState<TarjetaDescubrir[]>([]);
   const [fotosCerca, setFotosCerca] = useState<Record<string, string>>({});
+  const [quedadas, setQuedadas] = useState<MiQuedada[]>([]);
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
@@ -68,6 +71,7 @@ export default function HoyTab() {
     miEtapaHoy(sb)
       .then((e) => vivo && setMarcada(e))
       .catch(() => {});
+    misQuedadas(sb).then((q) => vivo && setQuedadas(q));
     misSellos(sb, ruta.id)
       .then((x) => vivo && setSellos(x))
       .catch(() => {});
@@ -202,6 +206,36 @@ export default function HoyTab() {
           </Pressable>
         </View>
       ) : null}
+
+      {/* Quedadas a las que vas en los próximos días */}
+      {quedadas.length > 0 && (
+        <View style={{ marginBottom: 22, gap: 10 }}>
+          <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Tus quedadas")}</Text>
+          {quedadas.map((q) => (
+            <Pressable
+              key={q.id}
+              onPress={() =>
+                q.con_id
+                  ? router.push({ pathname: "/chat/[id]", params: { id: q.con_id } })
+                  : router.push({ pathname: "/grupo/[id]", params: { id: String(q.grupo_id) } })
+              }
+              accessibilityRole="button"
+              style={({ pressed }) => [s.tarjeta, { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, backgroundColor: pressed ? C.skySoft : C.card }]}
+            >
+              <MapPin size={20} color={C.goldDark} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text }} numberOfLines={1}>
+                  {q.lugar}
+                </Text>
+                <Text style={t.dim} numberOfLines={1}>
+                  {textoCuando(q.cuando)} · {q.con ? tr("con {usuario}", { usuario: q.con }) : q.grupo}
+                </Text>
+              </View>
+              <ChevronRight size={16} color={C.textDim} />
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       {/* Antes del viaje, lo social está en Descubre y Grupos: un primer paso claro. */}
       {!deViaje && sb && (

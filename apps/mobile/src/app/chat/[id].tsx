@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
+import { Quedadas } from "@/components/Quedadas";
 import { Campo } from "@/components/ui";
 import {
   ErrorChat,
@@ -146,6 +147,15 @@ function ChatServidor() {
         </Pressable>
         <Text style={t.titulo}>{nombre || tr("Conversación")}</Text>
       </View>
+
+      <Quedadas
+        donde={{ con: id }}
+        alProponer={(txt) =>
+          enviarMensaje(sb, id, txt)
+            .then(() => setRecarga((n) => n + 1))
+            .catch(() => {})
+        }
+      />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {error ? <Text style={[t.ayuda, { color: C.coral, padding: 16 }]}>{error}</Text> : null}

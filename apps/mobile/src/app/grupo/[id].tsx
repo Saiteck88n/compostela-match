@@ -14,6 +14,7 @@ import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
+import { Quedadas } from "@/components/Quedadas";
 import { Campo } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -147,6 +148,17 @@ function ChatGrupoServidor() {
           <IntegrantesGrupo grupo={grupo} yo={sesion?.user.id ?? ""} alCambiar={() => setRecargaGrupo((n) => n + 1)} />
         )}
       </View>
+
+      {grupo?.estado === "miembro" && (
+        <Quedadas
+          donde={{ grupo: id }}
+          alProponer={(txt) =>
+            enviarMensajeGrupo(sb, id, txt)
+              .then(() => setRecarga((n) => n + 1))
+              .catch(() => {})
+          }
+        />
+      )}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {error ? <Text style={[t.ayuda, { color: C.coral, padding: 16 }]}>{error}</Text> : null}
