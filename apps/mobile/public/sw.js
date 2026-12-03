@@ -29,7 +29,9 @@ const tipo = (r) => (r.headers.get("content-type") || "").toLowerCase();
 function respuestaGuardable(r, esPagina) {
   if (!r || !r.ok || r.type !== "basic" || r.redirected) return false;
   if (/no-store/i.test(r.headers.get("cache-control") || "")) return false;
-  return esPagina ? tipo(r).startsWith("text/html") : !tipo(r).startsWith("text/html");
+  return esPagina
+    ? tipo(r).startsWith("text/html")
+    : !tipo(r).startsWith("text/html");
 }
 /** Marca de «modo activo» (se puede borrar sin carreras con caches.open). */
 const MARCA = "/__compostela_sin_conexion__";
@@ -48,8 +50,20 @@ self.addEventListener("message", (e) => {
       (async () => {
         const cache = await caches.open(CACHE);
         let n = 0;
+        let fallos = 0;
         const vistas = new Set();
-        for (const bruta of ["/", ...d.urls].slice(0, 400)) {
+        // Lista completa de la versión publicada (la genera el despliegue).
+        let todos = [];
+        try {
+          const r = await fetch("/sin-conexion.json", { cache: "no-store" });
+          const lista = r.ok && tipo(r).includes("json") ? await r.json() : [];
+          if (Array.isArray(lista))
+            todos = lista.filter((x) => typeof x === "string");
+        } catch {
+          /* sin lista: solo lo que ha cargado la página */
+        }
+        const urls = [...new Set(["/", ...todos, ...d.urls])].slice(0, 400);
+        for (const bruta of urls) {
           let u;
           try {
             u = new URL(bruta, self.location.origin);
@@ -59,24 +73,39 @@ self.addEventListener("message", (e) => {
           if (!guardable(u)) continue;
           try {
             const esPagina = u.pathname === "/" || u.pathname === "/index.html";
-            const r = await fetch(esPagina ? "/" : u.pathname, { cache: "reload" });
+            const clave0 = esPagina
+              ? "/"
+              : new URL(u.pathname, self.location.origin).href;
+            // El código con huella no cambia: si ya está, no se vuelve a bajar.
+            if (!esPagina && inmutable(u) && (await cache.match(clave0))) {
+              vistas.add(clave0);
+              n++;
+              continue;
+            }
+            const r = await fetch(esPagina ? "/" : u.pathname, {
+              cache: "reload",
+            });
             if (respuestaGuardable(r, esPagina)) {
-              const clave = esPagina ? "/" : new URL(u.pathname, self.location.origin).href;
+              const clave = esPagina
+                ? "/"
+                : new URL(u.pathname, self.location.origin).href;
               await cache.put(clave, r);
               vistas.add(clave);
               n++;
-            }
+            } else fallos++;
           } catch {
-            /* sin red: se guarda lo que se pueda */
+            fallos++; /* sin red: se guarda lo que se pueda */
           }
         }
         if (vistas.has("/")) {
           await cache.put(MARCA, new Response("1"));
-          // Fuera el código de versiones anteriores que ya no usa la app.
-          for (const req of await cache.keys()) {
-            const u = new URL(req.url);
-            if (inmutable(u) && !vistas.has(u.href)) await cache.delete(req);
-          }
+          // Fuera el código de versiones anteriores, solo si se ha bajado
+          // la versión completa (si falló algo, se conserva lo que había).
+          if (todos.length && !fallos)
+            for (const req of await cache.keys()) {
+              const u = new URL(req.url);
+              if (inmutable(u) && !vistas.has(u.href)) await cache.delete(req);
+            }
         }
         responder({ ok: vistas.has("/"), n });
       })(),
@@ -145,7 +174,10 @@ self.addEventListener("fetch", (e) => {
 });
 
 const rutaPropia = (u) =>
-  typeof u === "string" && u.startsWith("/") && !u.startsWith("//") && !u.startsWith("/\\");
+  typeof u === "string" &&
+  u.startsWith("/") &&
+  !u.startsWith("//") &&
+  !u.startsWith("/\\");
 
 self.addEventListener("push", (e) => {
   let d = {};
@@ -171,11 +203,15 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   let url = new URL(e.notification.data?.url || "/", self.location.origin);
-  if (url.origin !== self.location.origin) url = new URL("/", self.location.origin);
+  if (url.origin !== self.location.origin)
+    url = new URL("/", self.location.origin);
   const destino = url.href;
   e.waitUntil(
     (async () => {
-      const ventanas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const ventanas = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
       for (const v of ventanas) {
         if (new URL(v.url).origin === self.location.origin && "focus" in v) {
           await v.focus();

@@ -13,7 +13,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const conServidor = Boolean(process.env.E2E_SUPABASE_URL && process.env.E2E_SUPABASE_KEY);
 const exportar = (salida: string) =>
-  `npm run --prefix ../apps/mobile export:web -- --output-dir ../../e2e/${salida} --clear`;
+  `npm run --prefix ../apps/mobile export:web -- --output-dir ../../e2e/${salida} --clear && node ../apps/mobile/scripts/lista-sin-conexion.mjs ${salida}`;
 
 export default defineConfig({
   testDir: "./tests",
