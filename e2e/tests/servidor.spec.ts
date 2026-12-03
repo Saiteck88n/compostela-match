@@ -302,8 +302,7 @@ test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", a
   await expect(page).toHaveURL(/\/bienvenida$/);
   await completarBienvenida(page, { usuario, legal: true });
 
-  // En la beta, todo el mundo tiene el Pase: se activa en el perfil.
-  await irA(page, "perfil");
+  // En la beta, todo el mundo tiene el Pase: se activa en el perfil (ya estamos en él).
   await expect(page.getByText("Pase del Camino")).toBeVisible();
   await expect(page.getByText("PREMIUM")).toBeVisible();
   const listo = page.waitForEvent("dialog");
