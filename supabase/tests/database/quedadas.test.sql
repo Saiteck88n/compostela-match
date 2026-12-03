@@ -1,0 +1,80 @@
+-- Quedadas: solo entre quien puede hablar, en chat 1 a 1 y en grupos.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+
+select plan(14);
+
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000b8', 'bea@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000c8', 'carla@test.local', 'authenticated', 'authenticated');
+
+create or replace function pg_temp.como(uid uuid) returns void language sql as $$
+  reset role;
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+$$;
+
+create or replace function pg_temp.alta(uid uuid, nombre text) returns void language plpgsql as $$
+begin
+  perform pg_temp.como(uid);
+  insert into public.perfiles (id, usuario, edad, fecha_nacimiento, ruta_id, fecha_inicio, dias)
+  values (uid, nombre, 30, current_date - interval '30 years', 'frances', current_date + 20, 20);
+  insert into public.consentimientos (usuario_id, tipo, version, aceptado) values (uid, 'terminos', '1', true);
+end;
+$$;
+
+select pg_temp.alta('00000000-0000-0000-0000-0000000000a8', 'ana');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000b8', 'bea');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000c8', 'carla');
+
+-- Ana y Bea conectan.
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select decidir('00000000-0000-0000-0000-0000000000b8', 'juntos');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select decidir('00000000-0000-0000-0000-0000000000a8', 'juntos');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select lives_ok($$ select proponer_quedada('00000000-0000-0000-0000-0000000000b8', null,
+  '  Iglesia de Sarria  ', now() + interval '1 day', 'Salimos a las 7') $$, 'Ana propone quedar a Bea');
+select throws_ok($$ select proponer_quedada('00000000-0000-0000-0000-0000000000c8', null, 'Bar', now() + interval '1 day') $$,
+  '42501', null, 'no se puede proponer a quien no es conexión');
+select throws_ok($$ select proponer_quedada('00000000-0000-0000-0000-0000000000b8', null, 'Bar', now() + interval '90 days') $$,
+  'P0001', null, 'ni a más de 60 días');
+select throws_ok($$ select proponer_quedada('00000000-0000-0000-0000-0000000000b8', null, '   ', now() + interval '1 day') $$,
+  'P0001', null, 'ni sin sitio');
+select throws_ok($$ select * from quedadas $$, '42501', null, 'las tablas no se leen directamente');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select is((select lugar from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), 'Iglesia de Sarria',
+  'Bea ve la quedada (con el sitio limpio)');
+select is((select van from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), array['ana'],
+  'Ana ya va, por proponerla');
+select lives_ok(format('select responder_quedada(%s, true)',
+  (select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))), 'Bea dice que va');
+select is((select count(*) from mis_quedadas())::int, 1, 'y le sale en sus próximas quedadas');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))::int, 0,
+  'Carla no ve quedadas ajenas');
+reset role;
+select set_config('prueba.q', (select id from quedadas limit 1)::text, true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select throws_ok(format('select responder_quedada(%s, true)', current_setting('prueba.q')),
+  '42501', null, 'ni puede responderlas');
+
+-- Si Bea bloquea a Ana, la quedada desaparece para las dos.
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000b8', '00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from mis_quedadas())::int, 0, 'tras bloquear, desaparece');
+
+-- Cancelar: solo quien la propuso.
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select lives_ok(format('select cancelar_quedada(%s)', current_setting('prueba.q')), 'Ana cancela su quedada');
+reset role;
+select is((select count(*) from quedadas)::int, 0, 'y se borra con sus respuestas');
+
+select * from finish();
+rollback;
