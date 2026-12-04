@@ -118,10 +118,10 @@ select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-00000000
   where de_nombre is null)::int, 1, 'con 3, Ana (con avisos) recibe el aviso sin el nombre de Bea');
 select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000c9', 'etapa', null, null))::int, 0,
   'como mucho uno al día por persona');
+reset role;
 select ok((select bool_and(actividad) from avisos_enviados where creado_en > now() - interval '1 minute'
   and de_id in ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000c9')),
   'los avisos de actividad no gastan el cupo de mensajes');
-reset role;
 delete from avisos_enviados;
 update perfiles set aviso_actividad = false where id = '00000000-0000-0000-0000-0000000000a9';
 set local role service_role;
