@@ -817,6 +817,8 @@ export const de: Diccionario = {
   "Despídete de tu gente": "Verabschiede dich von deinen Leuten",
   "Dejar de aparecer en Descubre": "Nicht mehr in Entdecken erscheinen",
   "La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.": "Die Compostela stellt das Pilgerbüro gegen dein gestempeltes Papier-Credencial aus; das in der App ist deine Erinnerung.",
+  "Tu etapa": "Deine Etappe",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Wenn heute noch jemand deine Etappe geht (höchstens einmal am Tag, ohne Namen)",
   "Traducir": "Übersetzen",
   "Traduciendo…": "Wird übersetzt…",
   "No se ha podido traducir": "Übersetzung nicht möglich",

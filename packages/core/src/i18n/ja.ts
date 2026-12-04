@@ -817,6 +817,8 @@ export const ja: Diccionario = {
   "Despídete de tu gente": "仲間にお別れを言う",
   "Dejar de aparecer en Descubre": "「見つける」に表示しない",
   "La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.": "コンポステーラは、スタンプを押した紙のクレデンシャルを提示して巡礼事務所で発行されます。アプリのものは思い出用です。",
+  "Tu etapa": "あなたのステージ",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "今日ほかの人が同じステージを歩くとき（1日1回まで、名前なし）",
   "Traducir": "翻訳",
   "Traduciendo…": "翻訳中…",
   "No se ha podido traducir": "翻訳できませんでした",

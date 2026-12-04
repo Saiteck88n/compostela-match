@@ -817,6 +817,8 @@ export const zh: Diccionario = {
   "Despídete de tu gente": "和同行的人道别",
   "Dejar de aparecer en Descubre": "不再出现在“发现”中",
   "La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.": "朝圣证书由朝圣者办公室凭你盖章的纸质护照颁发；应用里的是你的纪念。",
+  "Tu etapa": "你的路段",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "今天有其他人走你这一段时（每天最多一次，不显示姓名）",
   "Traducir": "翻译",
   "Traduciendo…": "正在翻译…",
   "No se ha podido traducir": "无法翻译",

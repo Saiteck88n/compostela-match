@@ -817,6 +817,8 @@ export const pt: Diccionario = {
   "Despídete de tu gente": "Despede-te da tua gente",
   "Dejar de aparecer en Descubre": "Deixar de aparecer em Descobrir",
   "La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.": "A Compostela é emitida pela Oficina do Peregrino com a tua credencial de papel carimbada; a da app é a tua recordação.",
+  "Tu etapa": "A tua etapa",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Quando mais alguém caminha hoje a tua etapa (no máximo um por dia, sem nomes)",
   "Traducir": "Traduzir",
   "Traduciendo…": "A traduzir…",
   "No se ha podido traducir": "Não foi possível traduzir",

@@ -1,5 +1,6 @@
 import { hoyISO, tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { avisar } from "./avisos-push";
 import { copiaSiSinRed, guardarCopia } from "./sin-conexion";
 
 /** «Hoy estoy en…»: la etapa en la que estás hoy (nunca GPS). */
@@ -25,6 +26,8 @@ export async function marcarEtapaHoy(sb: SupabaseClient, etapa: number | null) {
     if (error.code === "P0001" && error.message) throw new ErrorHoy(trServidor(error.message));
     throw new ErrorHoy(tr("No se ha podido guardar tu etapa. Inténtalo de nuevo."));
   }
+  // Aviso de actividad (sin nombre) a quien camina hoy la misma etapa.
+  if (etapa !== null) avisar(sb, { tipo: "etapa" });
 }
 
 /**

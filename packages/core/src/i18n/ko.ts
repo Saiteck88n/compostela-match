@@ -817,6 +817,8 @@ export const ko: Diccionario = {
   "Despídete de tu gente": "함께한 사람들에게 인사하기",
   "Dejar de aparecer en Descubre": "탐색에 표시하지 않기",
   "La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.": "콤포스텔라는 도장을 받은 종이 크레덴시알로 순례자 사무소에서 발급해요. 앱의 것은 기념이에요.",
+  "Tu etapa": "내 구간",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "오늘 다른 사람이 같은 구간을 걸을 때 (하루 최대 1회, 이름 없음)",
   "Traducir": "번역",
   "Traduciendo…": "번역 중…",
   "No se ha podido traducir": "번역할 수 없습니다",
