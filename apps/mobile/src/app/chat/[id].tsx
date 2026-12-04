@@ -13,6 +13,7 @@ import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
+import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { Campo } from "@/components/ui";
 import {
   ErrorChat,
@@ -28,6 +29,7 @@ import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
+import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
 
 /** Cada cuánto se buscan mensajes nuevos con la conversación abierta. */
@@ -47,6 +49,7 @@ function ChatServidor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [nombre, setNombre] = useState("");
   const sb = supabase!;
+  const premium = usePlan()?.premium === true;
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [texto, setTexto] = useState("");
   const [error, setError] = useState("");
@@ -203,6 +206,7 @@ function ChatServidor() {
               }}
             >
               <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? "#fff" : C.text }}>{item.texto}</Text>
+              {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
               <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
                 {hora(item.creado_en)}
                 {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
