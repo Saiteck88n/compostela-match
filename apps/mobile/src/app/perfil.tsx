@@ -24,6 +24,7 @@ import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } f
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { AjustesAvisos } from "@/components/AjustesAvisos";
 import { PaseDelCamino } from "@/components/PaseDelCamino";
+import { VerificarPerfil } from "@/components/VerificarPerfil";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
@@ -280,6 +281,9 @@ function PerfilConDatos() {
             </Boton>
           ) : (
             <>
+              <View style={{ marginTop: 12 }}>
+                <VerificarPerfil />
+              </View>
               <View style={{ marginTop: 12 }}>
                 <PaseDelCamino />
               </View>
