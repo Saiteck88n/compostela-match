@@ -14,6 +14,16 @@ import { t } from "@/lib/estilo";
 import { Boton } from "./ui";
 
 /**
+ * Fondo del mapa. Para uso comercial hay que cambiar a un proveedor con
+ * licencia (ver docs/propuestas/costes-produccion-y-cobro.md): se hace en
+ * Vercel con estas variables, sin tocar el código.
+ */
+const TESELAS = process.env.EXPO_PUBLIC_TESELAS || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATRIBUCION =
+  process.env.EXPO_PUBLIC_TESELAS_ATRIBUCION ||
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+
+/**
  * Mapa del recorrido con OpenStreetMap (gratis, sin clave). «Dónde estoy» usa
  * la ubicación del navegador solo aquí, para centrar el mapa y sugerir la
  * etapa: no se guarda ni se envía a ningún sitio.
@@ -48,10 +58,7 @@ export function MapaRuta({
     const puntos = puntosDeRuta(rutaId);
     if (!caja.current || puntos.length === 0) return;
     const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-    }).addTo(m);
+    L.tileLayer(TESELAS, { maxZoom: 18, attribution: ATRIBUCION }).addTo(m);
     const linea = L.polyline(
       puntos.map((p) => [p.lat, p.lon] as [number, number]),
       { color: C.sky, weight: 4, opacity: 0.85 },

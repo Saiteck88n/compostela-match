@@ -620,7 +620,7 @@ export const ja: Diccionario = {
   "{tiempo} en {lugar}": "{lugar}：{tiempo}",
   "{max}° / {min}° · lluvia {lluvia} %": "{max}° / {min}° · 降水 {lluvia}%",
   "{max}° / {min}°": "{max}° / {min}°",
-  "Previsión: Open-Meteo": "予報：Open-Meteo",
+  "Previsión: MET Norway (met.no)": "予報：MET Norway (met.no)",
   "AVISOS": "通知",
   "No se han podido activar los avisos": "通知をオンにできませんでした",
   "Este navegador no permite avisos. Prueba con Chrome o instala la app.": "このブラウザは通知に対応していません。Chromeを使うか、アプリをインストールしてください。",

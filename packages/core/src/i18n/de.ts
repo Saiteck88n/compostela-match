@@ -620,7 +620,7 @@ export const de: Diccionario = {
   "{tiempo} en {lugar}": "{tiempo} in {lugar}",
   "{max}° / {min}° · lluvia {lluvia} %": "{max}° / {min}° · Regen {lluvia} %",
   "{max}° / {min}°": "{max}° / {min}°",
-  "Previsión: Open-Meteo": "Vorhersage: Open-Meteo",
+  "Previsión: MET Norway (met.no)": "Vorhersage: MET Norway (met.no)",
   "AVISOS": "BENACHRICHTIGUNGEN",
   "No se han podido activar los avisos": "Benachrichtigungen konnten nicht aktiviert werden",
   "Este navegador no permite avisos. Prueba con Chrome o instala la app.": "Dieser Browser unterstützt keine Benachrichtigungen. Versuch es mit Chrome oder installiere die App.",

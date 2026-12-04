@@ -14,7 +14,7 @@ const ICONO: Record<ClaseTiempo, LucideIcon> = {
 };
 
 /**
- * Previsión de hoy en el final de la etapa (Open-Meteo). Solo se mandan las
+ * Previsión de hoy en el final de la etapa (MET Norway). Solo se mandan las
  * coordenadas de la localidad, nunca las tuyas. Si falla, no se muestra nada.
  */
 export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lugar: string }) {
@@ -54,7 +54,7 @@ export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lug
         </View>
       </View>
       {consejo ? <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: "#fff" }}>{consejo}</Text> : null}
-      <Text style={{ fontFamily: F.body, fontSize: 10.5, color: C.skySoft }}>{tr("Previsión: Open-Meteo")}</Text>
+      <Text style={{ fontFamily: F.body, fontSize: 10.5, color: C.skySoft }}>{tr("Previsión: MET Norway (met.no)")}</Text>
     </View>
   );
 }
