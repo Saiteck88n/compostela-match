@@ -810,4 +810,9 @@ export const ja: Diccionario = {
   "De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.": "現在はパソコンの Chrome と Edge で使えます。スマートフォンではアプリで対応予定です。",
   "«Mi Camino»: la gente con la que caminaste, etapa a etapa": "「わたしのカミーノ」：ステージごとに一緒に歩いた人たち",
   "Planificador: tengo N días, ¿desde dónde salgo?": "プランナー：N日あるなら、どこから出発する？",
+  "Estoy bien. ¡Buen Camino!": "元気です。ブエン・カミーノ！",
+  "Estoy bien: ya he llegado a {to} (etapa {n}). ¡Buen Camino!": "元気です：{to}に到着しました（ステージ{n}）。ブエン・カミーノ！",
+  "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "元気です。今日はステージ{n}を歩きます：{from} → {to}（{km}km）。着いたら連絡します。",
+  "Avisar a casa: estoy bien": "家族に連絡：元気です",
+  "No se ha podido abrir": "開けませんでした",
 };

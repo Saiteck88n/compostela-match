@@ -810,4 +810,9 @@ export const de: Diccionario = {
   "De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.": "Derzeit funktioniert es in Chrome und Edge am Computer; auf dem Handy kommt es mit der App.",
   "«Mi Camino»: la gente con la que caminaste, etapa a etapa": "„Mein Camino“: die Menschen, mit denen du gegangen bist, Etappe für Etappe",
   "Planificador: tengo N días, ¿desde dónde salgo?": "Planer: Ich habe N Tage, wo starte ich?",
+  "Estoy bien. ¡Buen Camino!": "Mir geht's gut. Buen Camino!",
+  "Estoy bien: ya he llegado a {to} (etapa {n}). ¡Buen Camino!": "Mir geht's gut: Ich bin in {to} angekommen (Etappe {n}). Buen Camino!",
+  "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "Mir geht's gut. Heute gehe ich Etappe {n}: {from} → {to} ({km} km). Ich schreibe, wenn ich ankomme.",
+  "Avisar a casa: estoy bien": "Nach Hause melden: Mir geht's gut",
+  "No se ha podido abrir": "Konnte nicht geöffnet werden",
 };

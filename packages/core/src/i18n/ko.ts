@@ -810,4 +810,9 @@ export const ko: Diccionario = {
   "De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.": "현재는 컴퓨터의 Chrome과 Edge에서 작동하며, 휴대폰에서는 앱과 함께 제공됩니다.",
   "«Mi Camino»: la gente con la que caminaste, etapa a etapa": "'나의 카미노': 구간별로 함께 걸은 사람들",
   "Planificador: tengo N días, ¿desde dónde salgo?": "플래너: N일이 있어요, 어디서 출발할까요?",
+  "Estoy bien. ¡Buen Camino!": "잘 지내요. 부엔 카미노!",
+  "Estoy bien: ya he llegado a {to} (etapa {n}). ¡Buen Camino!": "잘 지내요: {to}에 도착했어요 ({n}구간). 부엔 카미노!",
+  "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "잘 지내요. 오늘은 {n}구간을 걸어요: {from} → {to} ({km}km). 도착하면 연락할게요.",
+  "Avisar a casa: estoy bien": "집에 알리기: 잘 지내요",
+  "No se ha podido abrir": "열 수 없어요",
 };
