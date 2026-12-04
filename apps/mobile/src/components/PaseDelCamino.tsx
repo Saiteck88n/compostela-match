@@ -1,10 +1,11 @@
 import { C, tr } from "@compostela/core";
-import { CloudOff, Download, Home, NotebookPen, Route, Sparkles, type LucideIcon } from "lucide-react-native";
+import { CloudOff, Download, Home, Languages, NotebookPen, Route, Sparkles, type LucideIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePlan } from "@/lib/plan";
+import { traductorDisponible } from "@/lib/traducir";
 import {
   activarSinConexion,
   desactivarSinConexion,
@@ -16,9 +17,9 @@ import { Boton, s } from "./ui";
 
 /** Funciones del Pase: la primera ya funciona; el resto, en camino. */
 const PROXIMAMENTE: { icono: LucideIcon; texto: () => string }[] = [
-  { icono: NotebookPen, texto: () => tr("Diario y credencial para recordar (PDF)") },
+  { icono: NotebookPen, texto: () => tr("«Mi Camino»: la gente con la que caminaste, etapa a etapa") },
   { icono: Home, texto: () => tr("Compartir mi Camino con casa") },
-  { icono: Route, texto: () => tr("Planificador de etapas a tu ritmo") },
+  { icono: Route, texto: () => tr("Planificador: tengo N días, ¿desde dónde salgo?") },
 ];
 
 /** Perfil → «Pase del Camino» (Premium): de momento, el modo sin conexión. */
@@ -121,6 +122,21 @@ export function PaseDelCamino() {
         <Text style={[t.ayuda, { fontSize: 12 }]}>
           {tr("El mapa necesita conexión para el fondo; sin red verás solo la línea de la ruta.")}
         </Text>
+      </View>
+
+      <View style={{ gap: 4, marginTop: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Languages size={16} color={C.sky} />
+          <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text }}>{tr("Traducir mensajes del chat")}</Text>
+        </View>
+        <Text style={t.ayuda}>
+          {tr("Pulsa «Traducir» debajo de un mensaje. Se traduce en este dispositivo: el texto no se envía a nadie.")}
+        </Text>
+        {!traductorDisponible() && (
+          <Text style={[t.ayuda, { fontSize: 12 }]}>
+            {tr("De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.")}
+          </Text>
+        )}
       </View>
 
       <View style={{ gap: 4, marginTop: 4 }}>
