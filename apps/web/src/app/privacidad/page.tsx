@@ -29,6 +29,11 @@ const SECCIONES: Seccion[] = [
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
+        <li>
+          Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ven las personas de
+          moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático), y se borra al
+          decidir. Guardamos el resultado (verificado o no) y la fecha.
+        </li>
         <li>Qué aceptaste y cuándo (normas, términos y privacidad).</li>
       </ul>
     ),

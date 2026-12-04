@@ -25,6 +25,13 @@ export function catalogoServidor(): string[] {
     tr("Vas muy rápido. Espera un poco antes de seguir escribiendo."),
     tr("Has enviado muchas denuncias hoy. Si es urgente, llama al 112."),
     tr("Ya has aportado muchas pruebas a esta denuncia."),
+    tr("Pon primero una foto de perfil en la que se te vea la cara."),
+    tr("Tu perfil ya está verificado."),
+    tr("Ya tienes una verificación en revisión."),
+    tr("Has pedido muchas verificaciones. Vuelve a intentarlo dentro de unos días."),
+    tr("No se ha recibido el selfie."),
+    tr("Empieza otra vez la verificación."),
+    tr("Esa verificación ya no está pendiente"),
   ];
 }
 

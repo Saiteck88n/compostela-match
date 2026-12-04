@@ -12,6 +12,7 @@ import {
   trServidor,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { borrarMisSelfies } from "./verificacion-remoto";
 import { randomUUID } from "expo-crypto";
 
 /**
@@ -152,6 +153,7 @@ export async function borrarCuenta(sb: SupabaseClient, uid: string) {
     const { error } = await sb.storage.from(BUCKET).remove(rutas);
     if (error) throw fallo;
   }
+  if (!(await borrarMisSelfies(sb, uid))) throw fallo;
   const { error } = await sb.rpc("borrar_mi_cuenta");
   if (error) throw fallo;
   await sb.auth.signOut({ scope: "local" });

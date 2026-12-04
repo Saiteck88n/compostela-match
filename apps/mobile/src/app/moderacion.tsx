@@ -9,6 +9,7 @@ import { ChevronLeft, RefreshCw, ShieldAlert } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ColaVerificaciones } from "@/components/ColaVerificaciones";
 import { Boton, Etiqueta, Fila, s } from "@/components/ui";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -101,6 +102,7 @@ function ModeracionServidor() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}>
+        <ColaVerificaciones />
         {cargando ? (
           <ActivityIndicator color={C.sky} style={{ marginTop: 32 }} />
         ) : error ? (

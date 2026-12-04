@@ -11,7 +11,7 @@ import {
   type RecuentoRuta,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X } from "lucide-react-native";
+import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X, BadgeCheck } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
@@ -30,6 +30,7 @@ import { F, t } from "@/lib/estilo";
 import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
+import { verificadosDe } from "@/lib/verificacion-remoto";
 import { Denunciar } from "./Denunciar";
 import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
@@ -56,6 +57,8 @@ export function DescubreServidor() {
   const yo = sesion?.user.id ?? "";
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  /** Quién tiene el perfil verificado (selfie revisado por moderación). */
+  const [verificados, setVerificados] = useState<Set<string>>(new Set());
   /** Fotos ya pedidas: al avanzar en el mazo se piden las de las siguientes tarjetas. */
   const fotosPedidas = useRef(new Set<string>());
   const [cargando, setCargando] = useState(true);
@@ -83,6 +86,9 @@ export function DescubreServidor() {
     fotosDe(sb, faltan)
       .then((f) => vivo && setFotos((prev) => ({ ...prev, ...f })))
       .catch(() => {});
+    verificadosDe(sb, faltan)
+      .then((v) => vivo && setVerificados((prev) => new Set([...prev, ...v])))
+      .catch(() => {});
     return () => {
       vivo = false;
     };
@@ -107,11 +113,12 @@ export function DescubreServidor() {
       .then(async ([tarjetas, conex]) => {
         const primeras = tarjetas.slice(0, 10).map((x) => x.id);
         primeras.forEach((id) => fotosPedidas.current.add(id));
-        const f = await fotosDe(sb, primeras);
+        const [f, v] = await Promise.all([fotosDe(sb, primeras), verificadosDe(sb, primeras)]);
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
         setFotos(f);
+        setVerificados(v);
         setError("");
       })
       .catch((e) => vivo && setError(msg(e)))
@@ -312,7 +319,12 @@ export function DescubreServidor() {
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
+                  {verificados.has(actual.id) && (
+                    <BadgeCheck size={18} color={C.sky} accessibilityLabel={tr("Perfil verificado")} />
+                  )}
+                </View>
                 {actual.es_bot && <EtiquetaBot />}
                 <Text style={t.dim}>{tr("{tramo} años", { tramo: actual.edad_tramo })}</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
