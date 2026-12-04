@@ -5,6 +5,8 @@ import {
   formatNum,
   hoyISO,
   lugaresDeEtapa,
+  mostrarResumenCamino,
+  resumenCamino,
   textoCuando,
   rutaPorId,
   tr,
@@ -19,6 +21,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
+import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
@@ -119,6 +122,14 @@ export default function HoyTab() {
     else avisar(tr("Sin permiso de ubicación"), tr("Permite la ubicación para esta app en el navegador y vuelve a intentarlo."));
   }
   const kmSellados = visibles.filter((e) => sellos.includes(e.orden)).reduce((a, e) => a + e.km, 0);
+  const resumen = resumenCamino({
+    etapas,
+    desde: perfil.etapa,
+    sellos,
+    fechaInicio: perfil.fechaInicio,
+    diasViaje: perfil.dias,
+    hoy,
+  });
   const lugares = etapaHoy ? lugaresDeEtapa(ruta.id, etapaHoy) : [];
 
   async function marcar() {
@@ -159,6 +170,10 @@ export default function HoyTab() {
       )}
       <Text style={[t.etiqueta, { letterSpacing: espaciado(1) }]}>{antetitulo}</Text>
       <Text style={[t.titulo, { fontSize: 26, marginBottom: 14 }]}>{titulo}</Text>
+
+      <View style={{ marginBottom: mostrarResumenCamino(resumen) ? 22 : 0 }}>
+        <LlegadaSantiago resumen={resumen} ruta={ruta.nombre} />
+      </View>
 
       {etapaHoy ? (
         <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
