@@ -17,6 +17,7 @@ import { ChevronRight, CloudOff, MapPin, Navigation, Sparkles, Users } from "luc
 import { useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
+import { EstoyBien } from "@/components/EstoyBien";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
@@ -202,7 +203,9 @@ export default function HoyTab() {
             <Boton variante="oro" onPress={marcar} disabled={ocupado || marcada === etapaHoy.orden}>
               {marcada === etapaHoy.orden ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
             </Boton>
-          ) : (
+          ) : null}
+          {deViaje ? <EstoyBien etapa={etapaHoy} llegado={sellos.includes(etapaHoy.orden)} /> : null}
+          {deViaje && sb ? null : (
             <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
               {perfil.fechaInicio
                 ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")

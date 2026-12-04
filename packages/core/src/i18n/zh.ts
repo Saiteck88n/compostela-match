@@ -810,4 +810,9 @@ export const zh: Diccionario = {
   "De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.": "目前适用于电脑版 Chrome 和 Edge；手机端将随应用推出。",
   "«Mi Camino»: la gente con la que caminaste, etapa a etapa": "“我的朝圣之路”：每一段与你同行的人",
   "Planificador: tengo N días, ¿desde dónde salgo?": "规划：我有 N 天，从哪里出发？",
+  "Estoy bien. ¡Buen Camino!": "我很好。Buen Camino！",
+  "Estoy bien: ya he llegado a {to} (etapa {n}). ¡Buen Camino!": "我很好：已到达 {to}（第 {n} 段）。Buen Camino！",
+  "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "我很好。今天走第 {n} 段：{from} → {to}（{km} 公里）。到了再联系你。",
+  "Avisar a casa: estoy bien": "告诉家人：我很好",
+  "No se ha podido abrir": "无法打开",
 };

@@ -16,3 +16,4 @@ export * from "./i18n";
 export * from "./guia";
 export * from "./tiempo";
 export * from "./quedadas";
+export * from "./estoy-bien";
