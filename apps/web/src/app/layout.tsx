@@ -1,3 +1,4 @@
+import { WEB_PUBLICA } from "@compostela/core";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito } from "next/font/google";
 import "./globals.css";
@@ -17,6 +18,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(WEB_PUBLICA),
   title: "Compostela Match",
   description:
     "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.",

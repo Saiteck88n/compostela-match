@@ -17,3 +17,5 @@ export * from "./guia";
 export * from "./tiempo";
 export * from "./quedadas";
 export * from "./verificacion";
+export * from "./llegada";
+export * from "./estoy-bien";

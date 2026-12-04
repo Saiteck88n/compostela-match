@@ -1,7 +1,8 @@
 // Edge Function "avisar": notificaciones push (Web Push) de lo que pasa en la app.
 //
 // La app la llama, con la sesión de quien actúa, justo después de enviar un
-// mensaje, pedir plaza en un grupo, aceptar a alguien o conectar. La función:
+// mensaje, pedir plaza en un grupo, aceptar a alguien, conectar o marcar «Hoy
+// estoy en…» (aviso de actividad, sin nombres). La función:
 //   1. Saca el usuario de la sesión (nunca se fía de un id que venga en el cuerpo).
 //   2. Pide a la base de datos (preparar_aviso) que compruebe que el hecho es
 //      real, reciente y de ese usuario, y que aplique bloqueos, preferencias,
@@ -15,7 +16,7 @@ import { textoAviso, type TipoAviso } from "./textos.ts";
 
 const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion"];
+const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa"];
 
 /** Solo servicios de push de los navegadores (igual que el check de la tabla). */
 const SERVICIO_PUSH =
@@ -121,44 +122,67 @@ Deno.serve(async (req) => {
   const { data: sesion, error: errorSesion } = await comoUsuario.auth.getUser();
   if (errorSesion || !sesion?.user) return responder({ error: "Sin sesión" }, 401);
 
-  const admin = createClient(url, secreta, { auth: { persistSession: false } });
-  const { data, error } = await admin.rpc("preparar_aviso", {
-    p_de: sesion.user.id,
-    p_tipo: tipo,
-    p_ref: ref,
-    p_otro: otro,
-  });
-  if (error) {
-    registrar("preparar_aviso", error);
-    return responder({ error: "No se ha podido avisar" }, 500);
-  }
-  const destinos = (data ?? []) as Destino[];
-  if (destinos.length === 0) return responder({ enviados: 0 });
-
-  webpush.setVapidDetails(vapidSujeto, vapidPublica, vapidPrivada);
-  const caducados: string[] = [];
-  let enviados = 0;
-  await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
-    const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
-    const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
-      : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
-    const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta: `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}` });
-    try {
-      await webpush.sendNotification(
-        { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
-        carga,
-        { TTL: 60 * 60 * 12, urgency: "normal" },
-      );
-      enviados++;
-    } catch (e) {
-      const estado = (e as { statusCode?: number }).statusCode;
-      if (estado === 404 || estado === 410) caducados.push(d.endpoint);
-      else registrar("enviar", e);
+  const userId = sesion.user.id;
+  async function procesar(): Promise<number> {
+    const admin = createClient(url, secreta, { auth: { persistSession: false } });
+    const { data, error } = await admin.rpc("preparar_aviso", {
+      p_de: userId,
+      p_tipo: tipo,
+      p_ref: ref,
+      p_otro: otro,
+    });
+    if (error) {
+      registrar("preparar_aviso", error);
+      return -1;
     }
-  }));
-  if (caducados.length) {
-    const { error: errorOlvidar } = await admin.rpc("olvidar_avisos_push", { p_endpoints: caducados });
-    if (errorOlvidar) registrar("olvidar", errorOlvidar);
+    const destinos = (data ?? []) as Destino[];
+    if (destinos.length === 0) return 0;
+
+    webpush.setVapidDetails(vapidSujeto, vapidPublica, vapidPrivada);
+    const caducados: string[] = [];
+    let enviados = 0;
+    await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
+      const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
+      const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
+        : tipo === "etapa" ? "/descubre"
+        : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
+      // En los avisos de actividad la etiqueta no lleva a nadie (y sustituye al anterior).
+      const etiqueta = tipo === "etapa" ? "etapa" : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;
+      const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta });
+      try {
+        await webpush.sendNotification(
+          { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
+          carga,
+          { TTL: 60 * 60 * 12, urgency: "normal" },
+        );
+        enviados++;
+      } catch (e) {
+        const estado = (e as { statusCode?: number }).statusCode;
+        if (estado === 404 || estado === 410) caducados.push(d.endpoint);
+        else registrar("enviar", e);
+      }
+    }));
+    if (caducados.length) {
+      const { error: errorOlvidar } = await admin.rpc("olvidar_avisos_push", { p_endpoints: caducados });
+      if (errorOlvidar) registrar("olvidar", errorOlvidar);
+    }
+    return enviados;
   }
+
+  // Avisos de actividad: la respuesta es siempre la misma y se envían en
+  // segundo plano, para que ni el número ni el tiempo digan cuánta gente hay.
+  if (tipo === "etapa") {
+    const tarea = procesar().catch((e) => {
+      registrar("etapa", e);
+      return 0;
+    });
+    const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+    if (rt) rt.waitUntil(tarea);
+    else await tarea;
+    return responder({ ok: true });
+  }
+
+  const enviados = await procesar();
+  if (enviados < 0) return responder({ error: "No se ha podido avisar" }, 500);
   return responder({ enviados });
 });

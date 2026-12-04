@@ -34,6 +34,7 @@ export type PerfilFila = {
   aviso_mensajes?: boolean;
   aviso_grupos?: boolean;
   aviso_conexiones?: boolean;
+  aviso_actividad?: boolean;
   solo_mujeres?: boolean;
 };
 
@@ -82,6 +83,7 @@ export function perfilAFila(p: PerfilUsuario, fotoPath: string | null): PerfilEs
     aviso_mensajes: p.avisoMensajes,
     aviso_grupos: p.avisoGrupos,
     aviso_conexiones: p.avisoConexiones,
+    aviso_actividad: p.avisoActividad,
     solo_mujeres: p.soloMujeres,
   };
 }
@@ -119,6 +121,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     avisoMensajes: f.aviso_mensajes ?? true,
     avisoGrupos: f.aviso_grupos ?? true,
     avisoConexiones: f.aviso_conexiones ?? true,
+    avisoActividad: f.aviso_actividad ?? true,
     soloMujeres: f.solo_mujeres ?? false,
   };
 }

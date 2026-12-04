@@ -7,6 +7,7 @@ import {
   type MotivoDenuncia,
   type NuevoGrupo,
   type SolicitudGrupo,
+  URL_APP,
   tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { avisar } from "./avisos-push";
@@ -125,4 +126,56 @@ export async function denunciarMensajeGrupo(sb: SupabaseClient, id: number, moti
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error, tr("No se ha podido enviar la denuncia."));
+}
+
+// ---------- Invitar con enlace ----------
+
+/** Dirección del enlace: el código va tras «#», así no llega a ningún servidor en las peticiones. */
+export function enlaceInvitacion(codigo: string): string {
+  return `${URL_APP}/invitacion#c=${codigo}`;
+}
+
+/** Quien organiza: crea (o renueva) el enlace. El anterior deja de valer. */
+export async function crearInvitacionGrupo(sb: SupabaseClient, grupo: number): Promise<string> {
+  const { data, error } = await sb.rpc("crear_invitacion_grupo", { p_grupo: grupo });
+  if (error || typeof data !== "string") fallo(error ?? {}, tr("No se ha podido crear el enlace."));
+  return data as string;
+}
+
+export async function anularInvitacionGrupo(sb: SupabaseClient, grupo: number) {
+  const { error } = await sb.rpc("anular_invitacion_grupo", { p_grupo: grupo });
+  if (error) fallo(error, tr("No se ha podido anular el enlace."));
+}
+
+/** Hasta cuándo vale el enlace activo (ISO), o null si no hay. */
+export async function invitacionActiva(sb: SupabaseClient, grupo: number): Promise<string | null> {
+  const { data } = await sb.rpc("invitacion_grupo_activa", { p_grupo: grupo });
+  return typeof data === "string" ? data : null;
+}
+
+export type GrupoInvitacion = {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  ruta_id: string;
+  fecha_inicio: string | null;
+  dias: number;
+  plazas: number;
+  ocupadas: number;
+  organiza: string;
+  ya_dentro: boolean;
+};
+
+/** A qué grupo invita un código (null si ya no vale). */
+export async function grupoPorInvitacion(sb: SupabaseClient, codigo: string): Promise<GrupoInvitacion | null> {
+  const { data, error } = await sb.rpc("grupo_por_invitacion", { p_codigo: codigo });
+  if (error) fallo(error, tr("No se ha podido abrir la invitación."));
+  return ((data ?? []) as GrupoInvitacion[])[0] ?? null;
+}
+
+export async function unirseConInvitacion(sb: SupabaseClient, codigo: string): Promise<number> {
+  const { data, error } = await sb.rpc("unirse_con_invitacion", { p_codigo: codigo });
+  if (error?.code === "42501") throw new ErrorGrupo(tr("Esta invitación ya no vale. Pide un enlace nuevo a quien organiza."));
+  if (error || typeof data !== "number") fallo(error ?? {}, tr("No se ha podido entrar en el grupo."));
+  return data as number;
 }
