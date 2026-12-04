@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
 import { Quedadas } from "@/components/Quedadas";
+import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { Campo } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -27,6 +28,7 @@ import {
   misGrupos,
 } from "@/lib/grupos-remoto";
 import { usePerfil } from "@/lib/perfil-store";
+import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
 
 /** Cada cuánto se buscan mensajes nuevos con el chat abierto. */
@@ -46,6 +48,7 @@ function ChatGrupoServidor() {
   const { id: idTexto } = useLocalSearchParams<{ id: string }>();
   const id = Number(idTexto);
   const sb = supabase!;
+  const premium = usePlan()?.premium === true;
   const [grupo, setGrupo] = useState<MiGrupo | null>(null);
   const nombre = grupo?.nombre ?? "";
   const { sesion } = usePerfil();
@@ -194,6 +197,7 @@ function ChatGrupoServidor() {
                 <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
               )}
               <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? "#fff" : C.text }}>{item.texto}</Text>
+              {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
               <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
                 {hora(item.creado_en)}
               </Text>
