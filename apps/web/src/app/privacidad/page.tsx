@@ -103,7 +103,7 @@ const SECCIONES: Seccion[] = [
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
         <li>Vercel: aloja la web y la versión web de la app.</li>
         <li>Resend: envía los emails con el código de acceso.</li>
-        <li>OpenStreetMap: sirve las imágenes del mapa (recibe la zona del mapa que se ve, no tu ubicación).</li>
+        <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
         <li>
           MET Norway (Instituto Meteorológico de Noruega): da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
           la etapa, nunca las tuyas.

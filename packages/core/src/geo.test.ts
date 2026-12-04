@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RUTAS } from "./data";
-import { distanciaKm, enlaceGoogleMaps, etapaAlcanzada, puntoMasCercano, puntosDeRuta, type PuntoRuta } from "./geo";
+import { distanciaKm, enlaceGoogleMaps, etapaAlcanzada, puntoMasCercano, puntosDeRuta, rutaDentroDe, type PuntoRuta } from "./geo";
 
 const puntos: PuntoRuta[] = [
   { orden: 0, nombre: "Saint-Jean-Pied-de-Port", lat: 43.1636, lon: -1.2377 },
@@ -57,5 +57,18 @@ describe("etapaAlcanzada", () => {
   });
   it("la salida de la ruta no cuenta como etapa", () => {
     expect(etapaAlcanzada(puntos, 43.0092, -1.3194)).toBeNull();
+  });
+});
+
+describe("rutaDentroDe", () => {
+  const norteEspana = { oeste: -10, sur: 36.9, este: 3.4, norte: 43.9 };
+  it("todas las rutas del catálogo caben en el recorte del norte de España y Portugal", () => {
+    for (const r of RUTAS) expect(rutaDentroDe(norteEspana, puntosDeRuta(r.id)), r.id).toBe(true);
+  });
+  it("si un punto se sale, no cabe", () => {
+    expect(rutaDentroDe({ oeste: -9, sur: 42, este: -8, norte: 43 }, puntosDeRuta("frances"))).toBe(false);
+  });
+  it("sin puntos, no", () => {
+    expect(rutaDentroDe(norteEspana, [])).toBe(false);
   });
 });

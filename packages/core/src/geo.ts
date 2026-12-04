@@ -85,3 +85,18 @@ export function puntosDeRuta(rutaId: string): PuntoRuta[] {
   }
   return puntos;
 }
+
+/** Límites de un mapa (grados): oeste, sur, este, norte. */
+export type Limites = { oeste: number; sur: number; este: number; norte: number };
+
+/**
+ * ¿Cabe toda la ruta dentro de estos límites? Sirve para decidir si el mapa
+ * propio (un recorte de la zona de los Caminos) cubre la ruta o hay que usar
+ * el de OpenStreetMap.
+ */
+export function rutaDentroDe(limites: Limites, puntos: readonly { lat: number; lon: number }[]): boolean {
+  if (puntos.length === 0) return false;
+  return puntos.every(
+    (p) => p.lon >= limites.oeste && p.lon <= limites.este && p.lat >= limites.sur && p.lat <= limites.norte,
+  );
+}

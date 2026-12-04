@@ -48,6 +48,7 @@
 ## 4. Paso a producción (orden recomendado)
 
 1. **Hecho el 4/12**: el tiempo ya viene de MET Norway y la URL del mapa sale de `EXPO_PUBLIC_TESELAS` (si no está, se usa OSM).
+   **Mapa propio (preparado)**: con `EXPO_PUBLIC_PMTILES` (URL de un recorte PMTiles de Protomaps en Cloudflare R2, servido por nuestro dominio con caché y límite de peticiones) la app dibuja nuestro mapa; si falla o la ruta se sale del recorte, vuelve sola a OSM. Gasto acotado con alerta de 1 $ y tarjeta virtual de 10 €.
 2. **Antes de anunciar la app**: Supabase Pro (25 $), dominio, email transaccional con el dominio, nombre definitivo, política de privacidad con el responsable. *(Las cuentas las crea el usuario.)*
 3. **Copias y monitorización**: con Pro hay copia diaria; añadir aviso si fallan las funciones (registros de Supabase) y una página de estado simple.
 4. **App nativa**: expo.dev + Firebase + Apple (99 $/año) + Google (25 $).
