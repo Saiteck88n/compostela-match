@@ -95,7 +95,7 @@ const SECCIONES: Seccion[] = [
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>OpenStreetMap: sirve las imágenes del mapa (recibe la zona del mapa que se ve, no tu ubicación).</li>
         <li>
-          Open-Meteo: da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
+          MET Norway (Instituto Meteorológico de Noruega): da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
           la etapa, nunca las tuyas.
         </li>
         <li>

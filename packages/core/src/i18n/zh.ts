@@ -620,7 +620,7 @@ export const zh: Diccionario = {
   "{tiempo} en {lugar}": "{lugar}：{tiempo}",
   "{max}° / {min}° · lluvia {lluvia} %": "{max}° / {min}° · 降雨 {lluvia}%",
   "{max}° / {min}°": "{max}° / {min}°",
-  "Previsión: Open-Meteo": "天气预报：Open-Meteo",
+  "Previsión: MET Norway (met.no)": "天气预报：MET Norway (met.no)",
   "AVISOS": "通知",
   "No se han podido activar los avisos": "无法开启通知",
   "Este navegador no permite avisos. Prueba con Chrome o instala la app.": "此浏览器不支持通知。请试试 Chrome 或安装应用。",

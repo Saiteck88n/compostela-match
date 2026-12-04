@@ -620,7 +620,7 @@ export const ko: Diccionario = {
   "{tiempo} en {lugar}": "{lugar}: {tiempo}",
   "{max}° / {min}° · lluvia {lluvia} %": "{max}° / {min}° · 강수 {lluvia}%",
   "{max}° / {min}°": "{max}° / {min}°",
-  "Previsión: Open-Meteo": "예보: Open-Meteo",
+  "Previsión: MET Norway (met.no)": "예보: MET Norway (met.no)",
   "AVISOS": "알림",
   "No se han podido activar los avisos": "알림을 켤 수 없어요",
   "Este navegador no permite avisos. Prueba con Chrome o instala la app.": "이 브라우저는 알림을 지원하지 않아요. Chrome을 쓰거나 앱을 설치해 보세요.",

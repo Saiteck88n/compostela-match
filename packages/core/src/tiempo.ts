@@ -1,7 +1,8 @@
 import { tr } from "./i18n";
 
 /**
- * El tiempo de la etapa (previsión de Open-Meteo, datos CC BY 4.0). Solo se
+ * El tiempo de la etapa (previsión del Instituto Meteorológico de Noruega,
+ * MET Norway: gratuita también para uso comercial, con atribución). Solo se
  * piden las coordenadas del final de la etapa, nunca la posición de nadie.
  */
 
@@ -15,14 +16,14 @@ export type TiempoDia = {
   lluvia: number | null;
 };
 
-/** Códigos meteorológicos de la OMM (los que usa Open-Meteo) agrupados. */
-export function claseTiempo(codigo: number): ClaseTiempo {
-  if (codigo <= 1) return "sol";
-  if (codigo <= 3) return "nubes";
-  if (codigo === 45 || codigo === 48) return "niebla";
-  if ((codigo >= 71 && codigo <= 77) || codigo === 85 || codigo === 86) return "nieve";
-  if (codigo >= 95) return "tormenta";
-  return "lluvia";
+/** Símbolo de MET Norway («lightrainshowers_day», «fog»…) agrupado. */
+export function claseSimbolo(simbolo: string): ClaseTiempo {
+  if (simbolo.includes("thunder")) return "tormenta";
+  if (simbolo.includes("snow") || simbolo.includes("sleet")) return "nieve";
+  if (simbolo.includes("rain")) return "lluvia";
+  if (simbolo.startsWith("fog")) return "niebla";
+  if (simbolo.startsWith("clearsky") || simbolo.startsWith("fair")) return "sol";
+  return "nubes";
 }
 
 export function textoTiempo(c: ClaseTiempo): string {
@@ -51,25 +52,67 @@ export function consejoTiempo(t: TiempoDia): string | null {
   return null;
 }
 
-/** URL de la previsión diaria de Open-Meteo para unas coordenadas. */
+/** URL de la previsión de MET Norway (como mucho 4 decimales, lo piden sus condiciones). */
 export function urlPrevision(lat: number, lon: number): string {
-  const p = new URLSearchParams({
-    latitude: lat.toFixed(4),
-    longitude: lon.toFixed(4),
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    timezone: "Europe/Madrid",
-    forecast_days: "1",
-  });
-  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
+  const p = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4) });
+  return `https://api.met.no/weatherapi/locationforecast/2.0/complete?${p.toString()}`;
 }
 
-/** Lee la respuesta de Open-Meteo; null si no trae lo esperado. */
-export function leerPrevision(json: unknown): TiempoDia | null {
-  const d = (json as { daily?: Record<string, unknown[]> } | null)?.daily;
-  const codigo = d?.weather_code?.[0];
-  const max = d?.temperature_2m_max?.[0];
-  const min = d?.temperature_2m_min?.[0];
-  if (typeof codigo !== "number" || typeof max !== "number" || typeof min !== "number") return null;
-  const lluvia = d?.precipitation_probability_max?.[0];
-  return { clase: claseTiempo(codigo), max: Math.round(max), min: Math.round(min), lluvia: typeof lluvia === "number" ? lluvia : null };
+type Hora = {
+  time?: string;
+  data?: {
+    instant?: { details?: { air_temperature?: number } };
+    next_1_hours?: { summary?: { symbol_code?: string }; details?: { probability_of_precipitation?: number } };
+  };
+};
+
+/** Fecha (AAAA-MM-DD) y hora en la España peninsular. */
+function enMadrid(d: Date): { dia: string; hora: number } {
+  const p = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return { dia: `${v("year")}-${v("month")}-${v("day")}`, hora: Number(v("hour")) };
+}
+
+/**
+ * Resume las horas de hoy (de 8 a 20 h, que es cuando se camina) en un día:
+ * máxima, mínima, el tiempo que más se repite (la tormenta o la lluvia mandan
+ * aunque sean pocas horas) y la mayor probabilidad de lluvia. null si no
+ * quedan horas de hoy en la previsión.
+ */
+export function leerPrevision(json: unknown, ahora: Date = new Date()): TiempoDia | null {
+  const serie = (json as { properties?: { timeseries?: Hora[] } } | null)?.properties?.timeseries;
+  if (!Array.isArray(serie)) return null;
+  const hoy = enMadrid(ahora).dia;
+  const deHoy = serie.filter((h) => h.time && enMadrid(new Date(h.time)).dia === hoy);
+  const deDia = deHoy.filter((h) => {
+    const hora = enMadrid(new Date(h.time!)).hora;
+    return hora >= 8 && hora <= 20;
+  });
+  const horas = deDia.length > 0 ? deDia : deHoy;
+  const temps = horas.map((h) => h.data?.instant?.details?.air_temperature).filter((t): t is number => typeof t === "number");
+  if (temps.length === 0) return null;
+  const cuenta: Record<ClaseTiempo, number> = { sol: 0, nubes: 0, niebla: 0, lluvia: 0, nieve: 0, tormenta: 0 };
+  let lluvia: number | null = null;
+  for (const h of horas) {
+    const s = h.data?.next_1_hours?.summary?.symbol_code;
+    if (s) cuenta[claseSimbolo(s)]++;
+    const p = h.data?.next_1_hours?.details?.probability_of_precipitation;
+    if (typeof p === "number") lluvia = Math.max(lluvia ?? 0, Math.round(p));
+  }
+  const clase: ClaseTiempo =
+    cuenta.tormenta >= 1
+      ? "tormenta"
+      : cuenta.nieve >= 2
+        ? "nieve"
+        : cuenta.lluvia >= 2
+          ? "lluvia"
+          : (["sol", "nubes", "niebla"] as const).reduce((a, b) => (cuenta[b] > cuenta[a] ? b : a));
+  return { clase, max: Math.round(Math.max(...temps)), min: Math.round(Math.min(...temps)), lluvia };
 }
