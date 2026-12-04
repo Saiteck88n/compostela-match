@@ -136,8 +136,8 @@ begin
     raise exception 'Completa tu perfil y hazlo visible para unirte a grupos' using errcode = 'insufficient_privilege';
   end if;
   select i.grupo_id into v_grupo from public.grupo_invitaciones i
-  join public.grupos g on g.id = i.grupo_id
-  where i.huella = public.huella_invitacion(p_codigo) and i.caduca_en > now() and i.creado_por = g.creador_id;
+  join public.grupos gr on gr.id = i.grupo_id
+  where i.huella = public.huella_invitacion(p_codigo) and i.caduca_en > now() and i.creado_por = gr.creador_id;
   if v_grupo is null then
     raise exception 'Esta invitación ya no vale. Pide un enlace nuevo a quien organiza.' using errcode = 'insufficient_privilege';
   end if;
