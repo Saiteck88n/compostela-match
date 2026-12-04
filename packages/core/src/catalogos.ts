@@ -151,6 +151,7 @@ export const PERFIL_VACIO: PerfilUsuario = {
   avisoMensajes: true,
   avisoGrupos: true,
   avisoConexiones: true,
+  avisoActividad: true,
   soloMujeres: false,
 };
 

@@ -3,11 +3,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(30);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000000b9', 'bea@test.local', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-0000000000b9', 'bea@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000c9', 'carla@test.local', 'authenticated', 'authenticated');
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
@@ -26,6 +27,7 @@ $$;
 
 select pg_temp.alta('00000000-0000-0000-0000-0000000000a9', 'ana');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000b9', 'bea');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000c9', 'carla');
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
 select lives_ok($$ select registrar_aviso_push('https://fcm.googleapis.com/fcm/send/abc', repeat('p', 40), repeat('a', 16), 'en') $$,
@@ -92,6 +94,54 @@ select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-00000000
   '00000000-0000-0000-0000-0000000000a9'))::int, 1, 'sin bloqueo y con avisos, sí');
 select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000a9', 'mensaje', null,
   '00000000-0000-0000-0000-0000000000b9'))::int, 0, 'no se avisa de un mensaje que no existe');
+
+-- Actividad: «más peregrinos en tu etapa», sin nombres, anónimo y uno al día.
+reset role;
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select marcar_etapa_hoy(5);
+reset role;
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select marcar_etapa_hoy(5);
+reset role;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'con solo 2 personas en la etapa no hay aviso (se sabría quién es)');
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'y repetir la llamada no sirve para sondear');
+reset role;
+delete from avisos_enviados;
+select pg_temp.como('00000000-0000-0000-0000-0000000000c9');
+select marcar_etapa_hoy(5);
+reset role;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null)
+  where de_nombre is null)::int, 1, 'con 3, Ana (con avisos) recibe el aviso sin el nombre de Bea');
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000c9', 'etapa', null, null))::int, 0,
+  'como mucho uno al día por persona');
+reset role;
+select ok((select bool_and(actividad) from avisos_enviados where creado_en > now() - interval '1 minute'
+  and de_id in ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000c9')),
+  'los avisos de actividad no gastan el cupo de mensajes');
+delete from avisos_enviados;
+update perfiles set aviso_actividad = false where id = '00000000-0000-0000-0000-0000000000a9';
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'respeta la preferencia de Ana');
+reset role;
+delete from avisos_enviados;
+update perfiles set aviso_actividad = true where id = '00000000-0000-0000-0000-0000000000a9';
+update perfiles set visible = false where id = '00000000-0000-0000-0000-0000000000b9';
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'quien no se deja ver no genera avisos');
+reset role;
+delete from avisos_enviados;
+update perfiles set visible = true where id = '00000000-0000-0000-0000-0000000000b9';
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000b9');
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'ni a quien la ha bloqueado');
 
 select * from finish();
 rollback;

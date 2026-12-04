@@ -157,7 +157,8 @@ export type Aviso =
   | { tipo: "mensaje_grupo"; ref: number }
   | { tipo: "solicitud"; ref: number }
   | { tipo: "aceptado"; ref: number; otro: string }
-  | { tipo: "conexion"; otro: string };
+  | { tipo: "conexion"; otro: string }
+  | { tipo: "etapa" };
 
 /**
  * Pide al servidor que avise a quien corresponda. Sin esperar ni molestar:
