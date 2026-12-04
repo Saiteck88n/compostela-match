@@ -36,6 +36,7 @@ import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { FormGrupo } from "./FormGrupo";
+import { InvitarGrupo } from "./InvitarGrupo";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
 
@@ -380,6 +381,7 @@ export function GruposServidor() {
               </Boton>
             </Fila>
             {g.estado === "miembro" && g.vigente && <EnlaceWhatsApp g={g} onGuardado={cargar} />}
+            {g.estado === "miembro" && g.vigente && g.soy_creador && <InvitarGrupo g={g} />}
           </View>
         ))}
       </View>
