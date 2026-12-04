@@ -799,6 +799,8 @@ export const ko: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "오프라인입니다. 마지막으로 저장된 구간, 경로, 가이드, 순례자 여권, 약속을 보고 있습니다.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "오프라인입니다. 다음을 위해 프로필에서 오프라인 모드를 켜세요.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "오프라인: 변경 사항이 저장되지 않습니다. 신호가 있을 때 다시 시도하세요.",
+  "Tu etapa": "내 구간",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "오늘 다른 사람이 같은 구간을 걸을 때 (하루 최대 1회, 이름 없음)",
   "Traducir": "번역",
   "Traduciendo…": "번역 중…",
   "No se ha podido traducir": "번역할 수 없습니다",

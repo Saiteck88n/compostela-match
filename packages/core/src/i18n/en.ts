@@ -799,6 +799,8 @@ export const en: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "Offline. You're seeing what was last saved: your stage, the route, the Guide, your credential and your meetups.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "Offline. Turn on offline mode in your profile for next time.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "Offline: changes aren't saved. Try again when you have signal.",
+  "Tu etapa": "Your stage",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "When someone else is walking your stage today (at most one a day, no names)",
   "Traducir": "Translate",
   "Traduciendo…": "Translating…",
   "No se ha podido traducir": "Couldn't translate",

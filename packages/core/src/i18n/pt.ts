@@ -799,6 +799,8 @@ export const pt: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "Sem ligação. Vês o que guardaste por último: a tua etapa, a rota, o Guia, a credencial e os encontros.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "Sem ligação. Ativa o modo sem ligação no teu perfil para a próxima vez.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "Sem ligação: as alterações não são guardadas. Tenta quando tiveres rede.",
+  "Tu etapa": "A tua etapa",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Quando mais alguém caminha hoje a tua etapa (no máximo um por dia, sem nomes)",
   "Traducir": "Traduzir",
   "Traduciendo…": "A traduzir…",
   "No se ha podido traducir": "Não foi possível traduzir",

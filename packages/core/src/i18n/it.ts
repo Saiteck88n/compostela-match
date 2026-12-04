@@ -799,6 +799,8 @@ export const it: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "Offline. Vedi l'ultima copia salvata: tappa, percorso, Guida, credenziale e appuntamenti.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "Offline. Attiva la modalità offline nel tuo profilo per la prossima volta.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "Offline: le modifiche non vengono salvate. Riprova quando hai copertura.",
+  "Tu etapa": "La tua tappa",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Quando qualcun altro cammina oggi la tua tappa (al massimo uno al giorno, senza nomi)",
   "Traducir": "Traduci",
   "Traduciendo…": "Traduzione…",
   "No se ha podido traducir": "Impossibile tradurre",

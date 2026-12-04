@@ -799,6 +799,8 @@ export const zh: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "离线中。显示的是上次保存的内容：路段、路线、指南、朝圣护照和约见。",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "离线中。请在个人资料中启用离线模式，以备下次使用。",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "离线中：更改不会保存。请在有信号时重试。",
+  "Tu etapa": "你的路段",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "今天有其他人走你这一段时（每天最多一次，不显示姓名）",
   "Traducir": "翻译",
   "Traduciendo…": "正在翻译…",
   "No se ha podido traducir": "无法翻译",
