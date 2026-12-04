@@ -845,4 +845,6 @@ export const ja: Diccionario = {
   "No se ha recibido el selfie.": "自撮りが届いていません。",
   "Empieza otra vez la verificación.": "認証をやり直してください。",
   "Esa verificación ya no está pendiente": "その認証はすでに保留中ではありません",
+  "Tu última solicitud caducó sin revisarse. Puedes pedirla otra vez.": "前回の申請は確認されないまま期限切れになりました。もう一度申請できます。",
+  "Otra persona de moderación tiene que revisar tu verificación.": "別のモデレーターが認証を確認する必要があります。",
 };

@@ -27,6 +27,7 @@ export function catalogoServidor(): string[] {
     tr("Ya has aportado muchas pruebas a esta denuncia."),
     tr("Pon primero una foto de perfil en la que se te vea la cara."),
     tr("Tu perfil ya está verificado."),
+    tr("Otra persona de moderación tiene que revisar tu verificación."),
     tr("Ya tienes una verificación en revisión."),
     tr("Has pedido muchas verificaciones. Vuelve a intentarlo dentro de unos días."),
     tr("No se ha recibido el selfie."),

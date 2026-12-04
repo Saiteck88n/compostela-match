@@ -30,9 +30,10 @@ const SECCIONES: Seccion[] = [
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
         <li>
-          Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ven las personas de
-          moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático), y se borra al
-          decidir. Guardamos el resultado (verificado o no) y la fecha.
+          Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de
+          moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático, así que no es un dato
+          biométrico). Se borra al decidir; si nadie decide en 14 días, la solicitud caduca y el selfie se borra.
+          Guardamos el gesto, el resultado (verificado o no) y las fechas.
         </li>
         <li>Qué aceptaste y cuándo (normas, términos y privacidad).</li>
       </ul>
@@ -51,6 +52,10 @@ const SECCIONES: Seccion[] = [
           interés legítimo y el de las demás personas usuarias (art. 6.1.f).
         </li>
         <li>Tus creencias, solo con tu consentimiento explícito (art. 9.2.a).</li>
+        <li>
+          Verificar tu perfil (voluntario): tu consentimiento (art. 6.1.a), que retiras cuando quieras borrando la
+          cuenta o pidiéndolo; la marca se quita también al cambiar de foto.
+        </li>
       </ul>
     ),
   },

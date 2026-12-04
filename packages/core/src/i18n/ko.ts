@@ -845,4 +845,6 @@ export const ko: Diccionario = {
   "No se ha recibido el selfie.": "셀카를 받지 못했어요.",
   "Empieza otra vez la verificación.": "인증을 다시 시작하세요.",
   "Esa verificación ya no está pendiente": "그 인증은 더 이상 대기 중이 아니에요",
+  "Tu última solicitud caducó sin revisarse. Puedes pedirla otra vez.": "지난 요청이 검토되지 않은 채 만료되었습니다. 다시 요청할 수 있어요.",
+  "Otra persona de moderación tiene que revisar tu verificación.": "다른 운영자가 인증을 검토해야 합니다.",
 };

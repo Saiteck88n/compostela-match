@@ -4,14 +4,23 @@
 --     arriba») y te haces un selfie haciéndolo. Así no vale una foto vieja.
 --   * El selfie va a un bucket privado (`verificaciones/<tu id>/…`). Solo lo
 --     ven tú y las personas moderadoras, que lo comparan con tu foto de perfil.
---   * Al decidir, la app de moderación borra el selfie. La marca «verificado»
---     se pierde si cambias la foto de perfil.
+--   * Al decidir, la app de moderación borra el selfie. Si nadie decide en 14
+--     días, la solicitud caduca; los selfies sin solicitud en revisión se
+--     borran al día siguiente (lo hace la app de moderación al abrir la cola).
+--   * La marca va ligada al fichero exacto de la foto de perfil que se revisó:
+--     si cambias la foto (o la borras y subes otra con el mismo nombre), se pierde.
 --   * Sin reconocimiento facial automático: lo mira una persona.
 --   * Límites: una solicitud abierta a la vez y como mucho 3 cada 30 días.
 -- =============================================================================
 
 alter table public.perfiles add column verificado boolean not null default false;
+-- Fichero (storage.objects.id) de la foto de perfil que se revisó.
+alter table public.perfiles add column verificado_foto uuid;
 -- Sin grant: solo lo cambian las funciones de aquí.
+
+-- Las fotos no se sobrescriben: la app siempre sube con un nombre nuevo. Así
+-- nadie cambia la imagen de una foto ya verificada manteniendo la marca.
+drop policy if exists "fotos: el dueño reemplaza las suyas" on storage.objects;
 
 -- Cambiar de foto quita la marca (la verificación era con la foto anterior).
 create or replace function public.foto_nueva_sin_verificar()
@@ -22,6 +31,7 @@ as $$
 begin
   if new.foto_path is distinct from old.foto_path then
     new.verificado := false;
+    new.verificado_foto := null;
   end if;
   return new;
 end;
@@ -34,9 +44,11 @@ create table public.verificaciones (
   id          bigint generated always as identity primary key,
   usuario_id  uuid not null references public.perfiles (id) on delete cascade,
   gesto       text not null check (gesto in ('pulgar', 'mano', 'victoria', 'oreja', 'tres')),
+  -- Fichero de la foto de perfil al enviar (lo que compara moderación).
+  foto_objeto uuid,
   selfie_path text check (selfie_path is null or selfie_path like usuario_id::text || '/%'),
   estado      text not null default 'preparando'
-              check (estado in ('preparando', 'pendiente', 'aprobada', 'rechazada')),
+              check (estado in ('preparando', 'pendiente', 'aprobada', 'rechazada', 'caducada')),
   creado_en   timestamptz not null default now(),
   revisado_en timestamptz
 );
@@ -60,17 +72,33 @@ create policy "verificaciones: lo ve el dueño o moderación"
   on storage.objects for select to authenticated
   using (bucket_id = 'verificaciones'
          and ((storage.foldername(name))[1] = (select auth.uid())::text
-              or public.soy_moderador()));
+              or (select public.soy_moderador())));
 create policy "verificaciones: lo borra el dueño o moderación"
   on storage.objects for delete to authenticated
   using (bucket_id = 'verificaciones'
          and ((storage.foldername(name))[1] = (select auth.uid())::text
-              or public.soy_moderador()));
+              or (select public.soy_moderador())));
 -- (Las políticas usan soy_moderador(), que sí puede llamar quien consulta.)
 -- Moderación necesita ver la foto de perfil para comparar.
 create policy "fotos: moderación las ve"
   on storage.objects for select to authenticated
-  using (bucket_id = 'fotos' and public.soy_moderador());
+  using (bucket_id = 'fotos' and (select public.soy_moderador()));
+
+-- ¿Sigue verificada? Marca puesta y la foto actual es el mismo fichero revisado.
+create or replace function public.sigue_verificado(p_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select p.verificado and exists (
+      select 1 from storage.objects o
+      where o.id = p.verificado_foto and o.bucket_id = 'fotos' and o.name = p.foto_path)
+    from public.perfiles p where p.id = p_id), false);
+$$;
+revoke all on function public.sigue_verificado(uuid) from public, anon, authenticated;
 
 -- Estado de mi verificación (para la pantalla de perfil).
 create or replace function public.mi_verificacion()
@@ -81,7 +109,7 @@ security definer
 set search_path = ''
 as $$
   select jsonb_build_object(
-    'verificado', coalesce((select p.verificado from public.perfiles p where p.id = (select auth.uid())), false),
+    'verificado', public.sigue_verificado((select auth.uid())),
     'estado', (select v.estado from public.verificaciones v
                where v.usuario_id = (select auth.uid()) order by v.id desc limit 1),
     'gesto', (select v.gesto from public.verificaciones v
@@ -108,7 +136,7 @@ begin
   if not exists (select 1 from public.perfiles where id = yo and foto_path is not null) then
     raise exception 'Pon primero una foto de perfil en la que se te vea la cara.' using errcode = 'P0001';
   end if;
-  if exists (select 1 from public.perfiles where id = yo and verificado) then
+  if public.sigue_verificado(yo) then
     raise exception 'Tu perfil ya está verificado.' using errcode = 'P0001';
   end if;
   perform pg_advisory_xact_lock(hashtext('verificacion:' || yo::text));
@@ -136,17 +164,30 @@ set search_path = ''
 as $$
 declare
   yo uuid := (select auth.uid());
+  v public.verificaciones;
+  foto uuid;
 begin
-  if yo is null or p_selfie is null or p_selfie not like yo::text || '/%'
-     or not exists (select 1 from storage.objects o where o.bucket_id = 'verificaciones' and o.name = p_selfie) then
-    raise exception 'No se ha recibido el selfie.' using errcode = 'P0001';
-  end if;
-  update public.verificaciones set selfie_path = p_selfie, estado = 'pendiente', creado_en = now()
-  where id = (select v.id from public.verificaciones v
-              where v.usuario_id = yo and v.estado = 'preparando' order by v.id desc limit 1);
-  if not found then
+  select * into v from public.verificaciones
+  where usuario_id = yo and estado = 'preparando' order by id desc limit 1 for update;
+  if v.id is null then
     raise exception 'Empieza otra vez la verificación.' using errcode = 'P0001';
   end if;
+  -- El selfie tiene que ser tuyo y posterior a conocer el gesto (no vale uno viejo).
+  if yo is null or p_selfie is null or p_selfie not like yo::text || '/%'
+     or not exists (select 1 from storage.objects o
+                    where o.bucket_id = 'verificaciones' and o.name = p_selfie
+                      and o.owner_id = yo::text and o.created_at >= v.creado_en) then
+    raise exception 'No se ha recibido el selfie.' using errcode = 'P0001';
+  end if;
+  select o.id into foto from public.perfiles p
+  join storage.objects o on o.bucket_id = 'fotos' and o.name = p.foto_path
+  where p.id = yo;
+  if foto is null then
+    raise exception 'Pon primero una foto de perfil en la que se te vea la cara.' using errcode = 'P0001';
+  end if;
+  update public.verificaciones
+  set selfie_path = p_selfie, foto_objeto = foto, estado = 'pendiente', creado_en = now()
+  where id = v.id;
 end;
 $$;
 revoke all on function public.enviar_verificacion(text) from public, anon;
@@ -192,12 +233,16 @@ begin
   if v.id is null then
     raise exception 'Esa verificación ya no está pendiente' using errcode = 'P0001';
   end if;
+  if v.usuario_id = (select auth.uid()) then
+    raise exception 'Otra persona de moderación tiene que revisar tu verificación.' using errcode = 'P0001';
+  end if;
   update public.verificaciones
   set estado = case when coalesce(p_aprobar, false) then 'aprobada' else 'rechazada' end,
       revisado_en = now(), selfie_path = null
   where id = p_id;
   if coalesce(p_aprobar, false) then
-    update public.perfiles set verificado = true where id = v.usuario_id;
+    -- Ligada a la foto que vio moderación: si ya la ha cambiado, la marca no vale.
+    update public.perfiles set verificado = true, verificado_foto = v.foto_objeto where id = v.usuario_id;
   end if;
   return v.selfie_path;
 end;
@@ -214,10 +259,38 @@ security definer
 set search_path = ''
 as $$
   select p.id from public.perfiles p
-  where p.id = any (p_ids[1:50]) and p.verificado and public.puede_ver((select auth.uid()), p.id);
+  where p.id = any (p_ids[1:50]) and p.verificado and public.sigue_verificado(p.id)
+    and public.puede_ver((select auth.uid()), p.id);
 $$;
 revoke all on function public.verificados(uuid[]) from public, anon;
 grant execute on function public.verificados(uuid[]) to authenticated;
+
+-- Moderación, al abrir la cola: caduca lo que lleva 14 días sin decidir y
+-- devuelve los selfies que ya no hacen falta (sin solicitud en revisión y con
+-- más de un día) para borrarlos por la API de Storage.
+create or replace function public.selfies_para_borrar()
+returns setof text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.es_moderador((select auth.uid())) then
+    raise exception 'Solo moderación' using errcode = 'insufficient_privilege';
+  end if;
+  update public.verificaciones set estado = 'caducada', selfie_path = null, revisado_en = now()
+  where estado = 'pendiente' and creado_en < now() - interval '14 days';
+  return query
+    select o.name from storage.objects o
+    where o.bucket_id = 'verificaciones' and o.created_at < now() - interval '1 day'
+      and not exists (select 1 from public.verificaciones v
+                      where v.estado = 'pendiente' and v.selfie_path = o.name)
+    order by o.created_at
+    limit 100;
+end;
+$$;
+revoke all on function public.selfies_para_borrar() from public, anon;
+grant execute on function public.selfies_para_borrar() to authenticated;
 
 -- Cambiar la verificación o los avisos no cuenta como actividad (no sube en Descubre).
 create or replace function public.tocar_actualizado()
@@ -228,7 +301,7 @@ as $$
 declare
   ignorar constant text[] := array['etapa_hoy', 'etapa_hoy_dia', 'cambios_etapa_hoy', 'actualizado_en',
                                    'aviso_mensajes', 'aviso_grupos', 'aviso_conexiones', 'aviso_actividad',
-                                   'verificado'];
+                                   'verificado', 'verificado_foto'];
 begin
   if (to_jsonb(new) - ignorar) is distinct from (to_jsonb(old) - ignorar) then
     new.actualizado_en := now();

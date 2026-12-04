@@ -97,6 +97,11 @@ export function VerificarPerfil() {
           <Text style={t.ayuda}>
             {tr("Gana confianza: un selfie con un gesto que te pedimos demuestra que tu foto eres tú. Lo revisa una persona y se borra al terminar. Gratis.")}
           </Text>
+          {estado.estado === "caducada" && (
+            <Text style={t.ayuda}>
+              {tr("Tu última solicitud caducó sin revisarse. Puedes pedirla otra vez.")}
+            </Text>
+          )}
           {estado.estado === "rechazada" && (
             <Text style={[t.ayuda, { color: C.coral }]}>
               {tr("La última vez no pudimos confirmarlo. Asegúrate de que tu foto de perfil muestra tu cara y repite el gesto.")}

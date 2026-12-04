@@ -11,7 +11,7 @@ export class ErrorVerificacion extends Error {}
 
 export type MiVerificacion = {
   verificado: boolean;
-  estado: "preparando" | "pendiente" | "aprobada" | "rechazada" | null;
+  estado: "preparando" | "pendiente" | "aprobada" | "rechazada" | "caducada" | null;
   gesto: string | null;
 };
 
@@ -64,11 +64,15 @@ export async function verificadosDe(sb: SupabaseClient, ids: string[]): Promise<
 
 /** Al borrar la cuenta: los selfies que queden (Supabase no los borra con SQL). */
 export async function borrarMisSelfies(sb: SupabaseClient, uid: string): Promise<boolean> {
-  const lista = await sb.storage.from(BUCKET).list(uid, { limit: 100 });
-  if (lista.error) return false;
-  const rutas = (lista.data ?? []).map((f) => `${uid}/${f.name}`);
-  if (rutas.length === 0) return true;
-  return !(await sb.storage.from(BUCKET).remove(rutas)).error;
+  // Se borra por tandas hasta vaciar la carpeta (como mucho 20 vueltas).
+  for (let vuelta = 0; vuelta < 20; vuelta++) {
+    const lista = await sb.storage.from(BUCKET).list(uid, { limit: 100 });
+    if (lista.error) return false;
+    const rutas = (lista.data ?? []).map((f) => `${uid}/${f.name}`);
+    if (rutas.length === 0) return true;
+    if ((await sb.storage.from(BUCKET).remove(rutas)).error) return false;
+  }
+  return false;
 }
 
 // ---------- Moderación ----------
@@ -82,6 +86,13 @@ export type VerificacionPendiente = {
   foto_path: string | null;
   creado_en: string;
 };
+
+/** Al abrir la cola: borra los selfies que ya no hacen falta (huérfanos o caducados). */
+export async function limpiarSelfies(sb: SupabaseClient): Promise<void> {
+  const { data, error } = await sb.rpc("selfies_para_borrar");
+  if (error || !Array.isArray(data) || data.length === 0) return;
+  await sb.storage.from(BUCKET).remove(data as string[]);
+}
 
 export async function verificacionesPendientes(sb: SupabaseClient): Promise<VerificacionPendiente[]> {
   const { data, error } = await sb.rpc("verificaciones_pendientes");

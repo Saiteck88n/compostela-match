@@ -845,4 +845,6 @@ export const pt: Diccionario = {
   "No se ha recibido el selfie.": "A selfie não foi recebida.",
   "Empieza otra vez la verificación.": "Começa outra vez a verificação.",
   "Esa verificación ya no está pendiente": "Essa verificação já não está pendente",
+  "Tu última solicitud caducó sin revisarse. Puedes pedirla otra vez.": "O teu último pedido expirou sem ser revisto. Podes pedi-lo outra vez.",
+  "Otra persona de moderación tiene que revisar tu verificación.": "Outra pessoa da moderação tem de rever a tua verificação.",
 };

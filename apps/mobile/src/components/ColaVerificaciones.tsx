@@ -7,6 +7,7 @@ import { F, t } from "@/lib/estilo";
 import { supabase } from "@/lib/supabase";
 import {
   ErrorVerificacion,
+  limpiarSelfies,
   resolverVerificacion,
   urlsParaRevisar,
   verificacionesPendientes,
@@ -19,6 +20,11 @@ export function ColaVerificaciones() {
   const sb = supabase!;
   const [cola, setCola] = useState<VerificacionPendiente[]>([]);
   const [recarga, setRecarga] = useState(0);
+
+  // Una vez al abrir: limpieza de selfies que ya no hacen falta.
+  useEffect(() => {
+    limpiarSelfies(sb).catch(() => {});
+  }, [sb]);
 
   useEffect(() => {
     let vivo = true;

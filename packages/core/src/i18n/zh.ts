@@ -845,4 +845,6 @@ export const zh: Diccionario = {
   "No se ha recibido el selfie.": "未收到自拍。",
   "Empieza otra vez la verificación.": "请重新开始认证。",
   "Esa verificación ya no está pendiente": "该认证已不在待审核状态",
+  "Tu última solicitud caducó sin revisarse. Puedes pedirla otra vez.": "你上次的申请未经审核已过期。你可以重新申请。",
+  "Otra persona de moderación tiene que revisar tu verificación.": "需要另一位审核人员审核你的验证。",
 };
