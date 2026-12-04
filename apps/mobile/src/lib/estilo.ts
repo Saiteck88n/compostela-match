@@ -1,4 +1,4 @@
-import { C, idiomaApp } from "@compostela/core";
+import { C, idiomaApp, TEMA } from "@compostela/core";
 import type { TextStyle } from "react-native";
 
 /**
@@ -6,7 +6,10 @@ import type { TextStyle } from "react-native";
  * (no en fontWeight), porque Android no sintetiza pesos de fuentes propias.
  */
 export const F = {
-  display: "SpaceGrotesk_700Bold",
+  /** Titulares: Anton (estilo «flecha») o Space Grotesk (clásico). */
+  display: TEMA === "clasico" ? "SpaceGrotesk_700Bold" : "Anton_400Regular",
+  /** Frases con carácter (subtítulos, citas): serif en «flecha». */
+  serif: TEMA === "clasico" ? "SpaceGrotesk_700Bold" : "InstrumentSerif_400Regular",
   body: "Inter_400Regular",
   bold: "Inter_600SemiBold",
   heavy: "Inter_700Bold",

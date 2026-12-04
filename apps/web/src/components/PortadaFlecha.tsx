@@ -1,0 +1,224 @@
+import { URL_APP } from "@compostela/core";
+import Link from "next/link";
+import { PASOS, SEGURIDAD } from "@/lib/portada";
+import { C, fontBody, fontDisplay, fontEditorial } from "@/lib/tokens";
+
+/**
+ * Portada del tema «flecha»: piedra oscura y la flecha amarilla pintada en los
+ * muros del Camino. La app de verdad (cuentas, Descubre, chat y grupos) es la
+ * de Expo; aquí solo se explica y se enlaza.
+ */
+
+/** Pueblos del Camino Francés, en orden, para la banda amarilla. */
+const PUEBLOS = [
+  "Roncesvalles",
+  "Pamplona",
+  "Logroño",
+  "Burgos",
+  "León",
+  "Astorga",
+  "Ponferrada",
+  "O Cebreiro",
+  "Sarria",
+  "Santiago",
+];
+
+const PIEDRA = "#1C1B19";
+const PIEDRA_CLARA = "#EDE9E1";
+const GRIS = "#BDB7AB";
+
+function BotonApp({ texto = "Abrir la app" }: { texto?: string }) {
+  return (
+    <a
+      href={URL_APP}
+      className="inline-block transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-4"
+      style={{
+        ...fontDisplay,
+        background: C.gold,
+        color: C.onGold,
+        padding: "18px 30px",
+        fontSize: 22,
+        letterSpacing: 1,
+        textTransform: "uppercase",
+        outlineColor: C.gold,
+      }}
+    >
+      {texto} →
+    </a>
+  );
+}
+
+/** La flecha amarilla, como pintada a brocha. */
+function Flecha() {
+  return (
+    <svg viewBox="0 0 1200 240" className="block w-full h-auto" style={{ maxHeight: 220 }} aria-hidden>
+      <path d="M30 130 C300 104 620 128 930 112" fill="none" stroke={C.gold} strokeWidth="70" strokeLinecap="round" />
+      <path
+        d="M860 20 L1110 116 L870 216"
+        fill="none"
+        stroke={C.gold}
+        strokeWidth="70"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PortadaFlecha() {
+  return (
+    <main style={{ ...fontBody, background: PIEDRA, color: PIEDRA_CLARA }} className="flex-1 overflow-hidden">
+      <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
+        <span style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>COMPOSTELA MATCH</span>
+        <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label="Principal">
+          <Link href="/caminos" style={{ color: PIEDRA_CLARA }}>
+            Caminos y etapas
+          </Link>
+          <Link href="/normas" style={{ color: PIEDRA_CLARA }}>
+            Seguridad
+          </Link>
+          <a href={URL_APP} style={{ background: C.gold, color: C.onGold, padding: "10px 18px", fontWeight: 700 }}>
+            Abrir la app
+          </a>
+        </nav>
+      </header>
+
+      <section className="max-w-6xl mx-auto px-6 pt-6 pb-20">
+        <p style={{ color: C.gold, fontSize: 13, letterSpacing: 4, fontWeight: 700 }}>EL CAMINO SE COMPARTE</p>
+        <h1
+          style={{
+            ...fontDisplay,
+            fontSize: "clamp(56px, 10vw, 140px)",
+            lineHeight: 0.92,
+            textTransform: "uppercase",
+            maxWidth: "9ch",
+            marginTop: 18,
+          }}
+        >
+          Encuentra con quién hacer el Camino
+        </h1>
+        <Flecha />
+        <div className="mt-6 flex flex-wrap gap-8 items-end justify-between">
+          <p style={{ ...fontEditorial, fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.25, maxWidth: "26ch" }}>
+            Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.{" "}
+            <i style={{ color: C.gold }}>Gratis y sin anuncios.</i>
+          </p>
+          <div className="flex flex-col gap-3 items-start">
+            <BotonApp texto="Sigue la flecha" />
+            <span style={{ fontSize: 14, color: GRIS }}>Funciona en el navegador del móvil. Pronto en las tiendas.</span>
+          </div>
+        </div>
+      </section>
+
+      <div
+        style={{
+          ...fontDisplay,
+          background: C.gold,
+          color: C.onGold,
+          fontSize: "clamp(28px, 3.6vw, 44px)",
+          letterSpacing: 1,
+          padding: "20px 0",
+          transform: "rotate(-1.5deg)",
+          margin: "0 -40px",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textTransform: "uppercase",
+        }}
+        aria-label={`Del Camino Francés: ${PUEBLOS.join(", ")}`}
+      >
+        <span aria-hidden>{[...PUEBLOS, ...PUEBLOS].join(" · ")}</span>
+      </div>
+
+      <section className="max-w-6xl mx-auto px-6 pt-28 pb-24">
+        <h2 style={{ ...fontDisplay, fontSize: "clamp(44px, 6vw, 72px)", lineHeight: 1, textTransform: "uppercase" }}>
+          Cómo funciona
+        </h2>
+        <ol className="grid gap-12 md:grid-cols-3 mt-14">
+          {PASOS.map((p, i) => (
+            <li key={p.titulo}>
+              <span style={{ ...fontDisplay, fontSize: 112, lineHeight: 0.8, color: C.gold }} aria-hidden>
+                {i + 1}
+              </span>
+              <h3 style={{ ...fontEditorial, fontSize: 32, marginTop: 20 }}>{p.titulo}</h3>
+              <p style={{ fontSize: 16, lineHeight: 1.6, color: GRIS, marginTop: 10 }}>{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section style={{ background: PIEDRA_CLARA, color: PIEDRA }}>
+        <div className="max-w-6xl mx-auto px-6 py-24 grid gap-12 md:grid-cols-2">
+          <div>
+            <h2 style={{ ...fontEditorial, fontSize: "clamp(40px, 5vw, 60px)", lineHeight: 1 }}>
+              Camina acompañado, <i>con tranquilidad</i>
+            </h2>
+            <p style={{ fontSize: 18, lineHeight: 1.6, color: C.textDim, marginTop: 20 }}>
+              La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.
+            </p>
+            <Link href="/normas" className="inline-block mt-6 font-bold" style={{ color: PIEDRA }}>
+              Leer las normas de la comunidad →
+            </Link>
+          </div>
+          <ul style={{ fontSize: 18, lineHeight: 1.45 }}>
+            {SEGURIDAD.map((s, i) => (
+              <li
+                key={s}
+                style={{
+                  padding: "16px 0",
+                  borderTop: `2px solid ${PIEDRA}`,
+                  borderBottom: i === SEGURIDAD.length - 1 ? `2px solid ${PIEDRA}` : undefined,
+                }}
+              >
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-6 py-28 flex flex-wrap gap-10 items-end justify-between">
+        <h2
+          style={{
+            ...fontDisplay,
+            fontSize: "clamp(52px, 8vw, 108px)",
+            lineHeight: 0.95,
+            textTransform: "uppercase",
+            maxWidth: "10ch",
+          }}
+        >
+          ¿Ya sabes cuándo sales?
+        </h2>
+        <div className="flex flex-col gap-4 items-start">
+          <p style={{ fontSize: 18, lineHeight: 1.5, color: GRIS, maxWidth: "30ch" }}>
+            Crea tu perfil en un par de minutos y mira quién coincide contigo.
+          </p>
+          <BotonApp />
+          <p style={{ fontSize: 13, color: GRIS }}>Versión de pruebas: puede cambiar y los datos de prueba podrían borrarse.</p>
+        </div>
+      </section>
+
+      <footer style={{ borderTop: "1px solid #3A3833" }}>
+        <div
+          className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between"
+          style={{ fontSize: 14, color: GRIS }}
+        >
+          <span>Compostela Match</span>
+          <nav className="flex flex-wrap gap-5" aria-label="Información legal">
+            <Link href="/caminos" style={{ color: C.gold }}>
+              Caminos y etapas
+            </Link>
+            <Link href="/normas" style={{ color: C.gold }}>
+              Normas
+            </Link>
+            <Link href="/privacidad" style={{ color: C.gold }}>
+              Privacidad
+            </Link>
+            <Link href="/terminos" style={{ color: C.gold }}>
+              Términos
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    </main>
+  );
+}

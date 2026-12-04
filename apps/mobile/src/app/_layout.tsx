@@ -2,6 +2,8 @@ import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
+import { Anton_400Regular } from "@expo-google-fonts/anton/400Regular";
+import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/400Regular";
 import { C } from "@compostela/core";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -20,6 +22,8 @@ function Navegacion() {
   const { idioma, listo: idiomaListo } = useIdioma();
   const [fuentes, errorFuentes] = useFonts({
     SpaceGrotesk_700Bold,
+    Anton_400Regular,
+    InstrumentSerif_400Regular,
     Inter_400Regular,
     Inter_600SemiBold,
     Inter_700Bold,

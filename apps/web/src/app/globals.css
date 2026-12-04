@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* La app tiene una paleta clara fija (definida en src/lib/tokens.ts), así que
-   no seguimos el modo oscuro del sistema. */
+/* La paleta es clara y fija (packages/core/src/tokens.ts, según el tema), así
+   que no seguimos el modo oscuro del sistema. app/layout.tsx pone los colores
+   del tema en --background y --foreground. */
 :root {
-  --background: #f2f5fb;
-  --foreground: #14224d;
+  --background: #ede9e1;
+  --foreground: #1c1b19;
 }
 
 @theme inline {
@@ -26,8 +27,8 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffcc00;
-  border: 2px solid #003399;
+  background: var(--slider-pulgar, #f2c230);
+  border: 2px solid var(--foreground);
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
