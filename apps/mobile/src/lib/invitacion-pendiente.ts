@@ -12,6 +12,8 @@ const CODIGO = /^[0-9a-f]{64}$/;
 export function codigoDelEnlace(): string | null {
   if (!esWeb) return null;
   const c = new URLSearchParams(window.location.hash.slice(1)).get("c");
+  // Fuera de la barra de direcciones y del historial en cuanto se lee.
+  if (window.location.hash) history.replaceState(null, "", window.location.pathname);
   return c && CODIGO.test(c) ? c : null;
 }
 

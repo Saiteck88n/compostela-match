@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a7', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -73,6 +73,16 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
 select anular_invitacion_grupo(current_setting('prueba.g')::bigint);
 select pg_temp.como('00000000-0000-0000-0000-0000000000d7');
 select throws_ok($$ select unirse_con_invitacion(current_setting('prueba.c2')) $$, '42501', null, 'y el anulado tampoco');
+
+-- Si quien organiza se va, su enlace deja de valer.
+select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
+select set_config('prueba.c3', crear_invitacion_grupo(current_setting('prueba.g')::bigint), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000d7');
+select is(unirse_con_invitacion(current_setting('prueba.c3')), current_setting('prueba.g')::bigint, 'Dani entra con el enlace');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
+select salir_grupo(current_setting('prueba.g')::bigint);
+select throws_ok($$ select unirse_con_invitacion(current_setting('prueba.c3')) $$, '42501', null,
+  'al cambiar de organizador, el enlace del anterior ya no vale');
 
 select * from finish();
 rollback;

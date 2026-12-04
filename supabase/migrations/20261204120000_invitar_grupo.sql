@@ -11,8 +11,10 @@
 -- =============================================================================
 
 create table public.grupo_invitaciones (
-  grupo_id  bigint primary key references public.grupos (id) on delete cascade,
-  huella    bytea not null unique,
+  grupo_id   bigint primary key references public.grupos (id) on delete cascade,
+  -- Si el grupo cambia de organizador, el enlace del anterior deja de valer.
+  creado_por uuid not null,
+  huella     bytea not null unique,
   caduca_en timestamptz not null,
   creado_en timestamptz not null default now()
 );
@@ -47,10 +49,10 @@ begin
      or not public.grupo_vigente(g) then
     raise exception 'Ese grupo ya no está disponible' using errcode = 'insufficient_privilege';
   end if;
-  insert into public.grupo_invitaciones (grupo_id, huella, caduca_en)
-  values (p_grupo, public.huella_invitacion(codigo), now() + interval '7 days')
+  insert into public.grupo_invitaciones (grupo_id, creado_por, huella, caduca_en)
+  values (p_grupo, yo, public.huella_invitacion(codigo), now() + interval '7 days')
   on conflict (grupo_id) do update
-    set huella = excluded.huella, caduca_en = excluded.caduca_en, creado_en = now();
+    set creado_por = excluded.creado_por, huella = excluded.huella, caduca_en = excluded.caduca_en, creado_en = now();
   return codigo;
 end;
 $$;
@@ -80,13 +82,15 @@ set search_path = ''
 as $$
   select i.caduca_en from public.grupo_invitaciones i
   join public.grupos g on g.id = i.grupo_id
-  where i.grupo_id = p_grupo and g.creador_id = (select auth.uid()) and i.caduca_en > now();
+  where i.grupo_id = p_grupo and g.creador_id = (select auth.uid()) and i.creado_por = g.creador_id
+    and i.caduca_en > now();
 $$;
 revoke all on function public.invitacion_grupo_activa(bigint) from public, anon;
 grant execute on function public.invitacion_grupo_activa(bigint) to authenticated;
 
 -- Grupo de una invitación válida (para enseñar a qué te unes). Si no vale
--- (caducada, anulada, grupo lleno o no disponible para ti), no devuelve nada.
+-- (caducada, anulada, de otro organizador o no disponible para ti), no
+-- devuelve nada. Si está lleno sí se ve (con las plazas), pero no deja entrar.
 create or replace function public.grupo_por_invitacion(p_codigo text)
 returns table (id bigint, nombre text, descripcion text, ruta_id text, fecha_inicio date, dias smallint,
                plazas smallint, ocupadas int, organiza text, ya_dentro boolean)
@@ -103,7 +107,8 @@ as $$
   join public.grupos g on g.id = i.grupo_id
   where i.huella = public.huella_invitacion(p_codigo)
     and i.caduca_en > now()
-    and (select auth.uid()) is not null
+    and i.creado_por = g.creador_id
+    and public.puede_participar((select auth.uid()))
     and public.grupo_vigente(g)
     and public.puede_participar(g.creador_id)
     and not public.hay_bloqueo((select auth.uid()), g.creador_id)
@@ -131,7 +136,8 @@ begin
     raise exception 'Completa tu perfil y hazlo visible para unirte a grupos' using errcode = 'insufficient_privilege';
   end if;
   select i.grupo_id into v_grupo from public.grupo_invitaciones i
-  where i.huella = public.huella_invitacion(p_codigo) and i.caduca_en > now();
+  join public.grupos g on g.id = i.grupo_id
+  where i.huella = public.huella_invitacion(p_codigo) and i.caduca_en > now() and i.creado_por = g.creador_id;
   if v_grupo is null then
     raise exception 'Esta invitación ya no vale. Pide un enlace nuevo a quien organiza.' using errcode = 'insufficient_privilege';
   end if;

@@ -35,6 +35,7 @@ import {
   sinConexionActivo,
   uidUltimaSesion,
 } from "./sin-conexion";
+import { olvidarInvitacion } from "./invitacion-pendiente";
 import { supabase } from "./supabase";
 
 /**
@@ -280,6 +281,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       const uid = estado.sesion?.user.id;
       if (uid) await borrarCuenta(supabase, uid);
       await desactivarSinConexion();
+      olvidarInvitacion();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
       return { ok: true };
     } catch (e) {
@@ -293,6 +295,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     limpiarBorradores();
     // El modo sin conexión es de esta persona: se quita (y su copia) al salir.
     const quitar = desactivarSinConexion();
+    olvidarInvitacion();
     if (supabase) await olvidarEsteDispositivo(supabase);
     await supabase?.auth.signOut({ scope: "local" });
     await quitar;
