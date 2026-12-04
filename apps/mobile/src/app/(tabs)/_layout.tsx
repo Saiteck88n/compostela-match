@@ -1,10 +1,12 @@
 import { C, tr } from "@compostela/core";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
+import { useEffect } from "react";
 import { Tabs } from "expo-router/js-tabs";
 import { BookOpen, Footprints, MapPin, MessageCircle, Sparkles, Users, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
 import { useAvisos } from "@/lib/avisos";
+import { invitacionPendiente } from "@/lib/invitacion-pendiente";
 import { usePerfil } from "@/lib/perfil-store";
 
 const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
@@ -23,6 +25,11 @@ export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
   const avisos = useAvisos(modo === "servidor" && !!perfil);
   const insignia: Record<string, number> = { chats: avisos.chat, grupos: avisos.grupos };
+  // Invitación a un grupo abierta antes de entrar: se retoma ahora.
+  const conPerfil = !!perfil;
+  useEffect(() => {
+    if (conPerfil && modo === "servidor" && invitacionPendiente()) router.push("/invitacion");
+  }, [conPerfil, modo]);
   // Sin perfil (borrado, sesión cerrada…) el punto de entrada decide adónde ir.
   if (!perfil) return <Redirect href="/" />;
 

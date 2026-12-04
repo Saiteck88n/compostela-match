@@ -45,6 +45,7 @@ function Navegacion() {
       <Stack.Screen name="moderacion" />
       <Stack.Screen name="perfil" />
       <Stack.Screen name="mapa" />
+      <Stack.Screen name="invitacion" />
     </Stack>
   );
 }
