@@ -442,6 +442,11 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
     };
     const registro = { pushManager: { getSubscription: async () => suscripcion } };
     navigator.serviceWorker.getRegistration = (async () => registro) as never;
+    // Chromium sin pantalla deniega las notificaciones por defecto. «default»
+    // (ni concedido ni denegado) basta para ver las preferencias y evita que la
+    // app vuelva a registrar esta suscripción falsa al cambiar de idioma.
+    Object.defineProperty(Notification, "permission", { get: () => "default" });
+    if (!("PushManager" in window)) Object.defineProperty(window, "PushManager", { value: class {} });
   });
   await page.route("**/rest/v1/rpc/aviso_push_activo", (r) =>
     r.fulfill({ status: 200, contentType: "application/json", body: "true" }),
