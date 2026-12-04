@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completarBienvenida, irA } from "./ayudas";
+import { completarBienvenida, hoyEnEspana, irA } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -331,4 +331,146 @@ test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", a
   await page.getByRole("button", { name: "Quitar el modo sin conexión" }).click();
   await expect(page.getByRole("button", { name: "Activar en este dispositivo" })).toBeVisible();
   expect(await page.evaluate(() => caches.has("compostela-sin-conexion-v1"))).toBe(false);
+});
+
+/** La llamada a la Edge Function «avisar» (aviso push) que sale del navegador. */
+const esAvisar = (url: string) => new URL(url).pathname === "/functions/v1/avisar";
+
+test("aviso de actividad: marcar «Hoy estoy en…» llama a avisar con tipo etapa (y quitarla no)", async ({ browser }, info) => {
+  const sufijo = Date.now() % 1_000_000;
+  // Ruta solo de esta prueba; en el reintento, otra (los del primer intento siguen marcados).
+  const ruta = info.retry ? /Camino del Norte/ : /Camino Portugués de la Costa/;
+  const salida = hoyEnEspana(); // el viaje empieza hoy: se puede marcar la etapa
+
+  /** Alta de un peregrino que ya está caminando hoy. */
+  async function peregrino(nombre: string) {
+    const p = await browser.newPage();
+    await entrar(p, emailUnico(nombre));
+    await completarBienvenida(p, { usuario: `${nombre}_${sufijo}`, legal: true, ruta, salida });
+    // Cualquier diálogo (p. ej. «No se ha marcado») sería un fallo de la pantalla.
+    const dialogos: string[] = [];
+    p.on("dialog", (d) => {
+      dialogos.push(d.message());
+      d.dismiss().catch(() => {});
+    });
+    // Peticiones a «avisar» que salen del navegador (sin datos personales: solo el cuerpo).
+    const llamadas: unknown[] = [];
+    p.on("request", (r) => {
+      if (esAvisar(r.url()) && r.method() === "POST") llamadas.push(r.postDataJSON());
+    });
+    return { p, dialogos, llamadas };
+  }
+
+  /** Pulsa «Estoy en esta etapa» en Hoy y devuelve la respuesta de «avisar». */
+  async function marcarEnHoy(p: Page) {
+    await irA(p, "hoy");
+    const respuesta = p.waitForResponse((r) => esAvisar(r.url()) && r.request().method() === "POST", { timeout: 30_000 });
+    await p.getByRole("button", { name: "Estoy en esta etapa" }).click();
+    const r = await respuesta;
+    expect(r.request().postDataJSON()).toEqual({ tipo: "etapa" });
+    // La pantalla queda bien: etapa marcada y el botón ya no se puede repetir.
+    await expect(p.getByRole("button", { name: "Ya estás en esta etapa" })).toBeVisible({ timeout: 20_000 });
+    await expect(p.getByText("Marcada hoy")).toBeVisible();
+    return r;
+  }
+
+  // 1. Ana marca su etapa con la función caída: la etapa se guarda igual y no sale ningún error.
+  const ana = await peregrino("ana");
+  await ana.p.route((u) => esAvisar(u.href), (r) =>
+    r.request().method() === "POST"
+      ? r.fulfill({
+          status: 500,
+          contentType: "application/json",
+          headers: { "Access-Control-Allow-Origin": "*" },
+          body: '{"error":"No se ha podido avisar"}',
+        })
+      : r.continue(),
+  );
+  const caida = await marcarEnHoy(ana.p);
+  expect(caida.status()).toBe(500);
+  expect(ana.dialogos).toEqual([]);
+
+  // 2. Quitar la etapa (Ruta → «¿Dónde estás hoy?») no avisa a nadie; volver a marcarla, sí.
+  await irA(ana.p, "ruta");
+  await expect(ana.p.getByText(/^Hoy estás en: Etapa/)).toBeVisible({ timeout: 20_000 });
+  const antes = ana.llamadas.length;
+  await ana.p.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(ana.p.getByRole("button", { name: "Estoy aquí hoy" })).toBeVisible({ timeout: 20_000 });
+  await ana.p.waitForTimeout(1500);
+  expect(ana.llamadas.length).toBe(antes);
+  await ana.p.getByRole("button", { name: "Estoy aquí hoy" }).click();
+  await expect(ana.p.getByText(/^Hoy estás en: Etapa/)).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => ana.llamadas.length).toBe(antes + 1);
+  expect(ana.llamadas.at(-1)).toEqual({ tipo: "etapa" });
+  expect(ana.dialogos).toEqual([]);
+  await ana.p.unroute((u) => esAvisar(u.href));
+
+  // 3. Blas y Celia se ponen en la misma etapa hoy: con el tercero ya hay
+  //    3 personas y la función real (Supabase local) responde siempre igual,
+  //    sin decir cuánta gente hay ni a quién se avisa.
+  const blas = await peregrino("blas");
+  const r2 = await marcarEnHoy(blas.p);
+  expect(r2.status()).toBe(200);
+  expect(await r2.json()).toEqual({ ok: true });
+
+  const celia = await peregrino("celia");
+  const r3 = await marcarEnHoy(celia.p);
+  expect(r3.status()).toBe(200);
+  expect(await r3.json()).toEqual({ ok: true });
+  expect(blas.dialogos).toEqual([]);
+  expect(celia.dialogos).toEqual([]);
+
+  // 4. Volver a cargar no repite el aviso: la etapa ya está marcada.
+  await celia.p.reload();
+  await expect(celia.p.getByRole("button", { name: "Ya estás en esta etapa" })).toBeVisible({ timeout: 20_000 });
+  expect(celia.llamadas).toEqual([{ tipo: "etapa" }]);
+
+  await ana.p.close();
+  await blas.p.close();
+  await celia.p.close();
+});
+
+test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor", async ({ page }) => {
+  // El navegador robot no puede suscribirse a un servicio de push real: se
+  // simula que este dispositivo ya tiene los avisos activos. No se registra
+  // ninguna suscripción en el servidor.
+  await page.addInitScript(() => {
+    const suscripcion = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/prueba-e2e",
+      toJSON: () => ({ keys: {} }),
+      unsubscribe: async () => true,
+    };
+    const registro = { pushManager: { getSubscription: async () => suscripcion } };
+    navigator.serviceWorker.getRegistration = (async () => registro) as never;
+  });
+  await page.route("**/rest/v1/rpc/aviso_push_activo", (r) =>
+    r.fulfill({ status: 200, contentType: "application/json", body: "true" }),
+  );
+
+  const usuario = `avisos_${Date.now() % 1_000_000}`;
+  await entrar(page, emailUnico("avisos"));
+  await completarBienvenida(page, { usuario, legal: true });
+
+  // Ya estamos en el perfil: la tarjeta de avisos con sus preferencias.
+  await expect(page.getByText("Avisos activados en este móvil. Elige cuáles quieres:")).toBeVisible({ timeout: 20_000 });
+  const tuEtapa = page.getByRole("radio", { name: /^Tu etapa/ });
+  await expect(tuEtapa).toHaveAttribute("aria-checked", "true"); // activado por defecto
+
+  const guardado = page.waitForRequest(
+    (r) => new URL(r.url()).pathname === "/rest/v1/perfiles" && r.method() === "PATCH" && r.postDataJSON()?.aviso_actividad === false,
+  );
+  await tuEtapa.click();
+  await expect(tuEtapa).toHaveAttribute("aria-checked", "false");
+  const peticion = await guardado;
+  // Solo cambia esta preferencia; las demás siguen como estaban.
+  expect(peticion.postDataJSON()).toMatchObject({ aviso_actividad: false, aviso_mensajes: true, aviso_grupos: true, aviso_conexiones: true });
+  await (await peticion.response())?.finished();
+
+  // Tras recargar, viene del servidor: sigue apagado.
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /^Tu etapa/ })).toHaveAttribute("aria-checked", "false", { timeout: 20_000 });
+
+  // Y se puede volver a encender.
+  await page.getByRole("radio", { name: /^Tu etapa/ }).click();
+  await expect(page.getByRole("radio", { name: /^Tu etapa/ })).toHaveAttribute("aria-checked", "true");
 });

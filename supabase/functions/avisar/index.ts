@@ -112,7 +112,11 @@ Deno.serve(async (req) => {
     return responder({ error: "Servicio no disponible" }, 503);
   }
   // Sin claves VAPID los avisos están apagados: no es un error de quien llama.
-  if (!vapidPublica || !vapidPrivada || !vapidSujeto) return responder({ enviados: 0 });
+  // Los de actividad responden igual que siempre (ver abajo): la app y quien
+  // mire la red no deben poder distinguir un caso del otro.
+  if (!vapidPublica || !vapidPrivada || !vapidSujeto) {
+    return responder(tipo === "etapa" ? { ok: true } : { enviados: 0 });
+  }
 
   // Quién llama, según su sesión.
   const comoUsuario = createClient(url, publica, {
