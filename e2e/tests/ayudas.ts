@@ -7,6 +7,11 @@ export function fechaDentroDe(dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Hoy en España (la app y el servidor cuentan los días en Europe/Madrid). */
+export function hoyEnEspana(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+}
+
 /** Fecha de nacimiento de alguien que hoy cumple `anos` (cumplió ayer). */
 export function nacidoHace(anos: number): string {
   const d = new Date();
@@ -39,7 +44,8 @@ const boton = (page: Page, nombre: string | RegExp) => page.getByRole("button", 
  */
 export async function completarBienvenida(
   page: Page,
-  opciones: { usuario: string; legal: boolean; ruta?: RegExp },
+  /** `salida`: fecha de salida ISO (por defecto, dentro de 30 días). */
+  opciones: { usuario: string; legal: boolean; ruta?: RegExp; salida?: string },
 ) {
   await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
 
@@ -56,7 +62,7 @@ export async function completarBienvenida(
   // Paso 2: ruta y fecha.
   await expect(page.getByText("Cómo caminas", { exact: true })).toBeVisible();
   if (opciones.ruta) await page.getByRole("radio", { name: opciones.ruta }).click();
-  await page.getByLabel("Fecha de salida").fill(fechaDentroDe(30));
+  await page.getByLabel("Fecha de salida").fill(opciones.salida ?? fechaDentroDe(30));
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
 
