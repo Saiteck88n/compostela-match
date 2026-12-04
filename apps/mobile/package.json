@@ -39,6 +39,8 @@
     "expo-system-ui": "~58.0.7",
     "leaflet": "^1.9.4",
     "lucide-react-native": "^1.83.0",
+    "pmtiles": "^3.2.1",
+    "protomaps-leaflet": "^5.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
