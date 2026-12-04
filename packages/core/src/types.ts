@@ -85,6 +85,8 @@ export type PerfilUsuario = {
   avisoMensajes: boolean;
   avisoGrupos: boolean;
   avisoConexiones: boolean;
+  /** «Más peregrinos en tu etapa» (como mucho uno al día, sin nombres). */
+  avisoActividad: boolean;
   /** Solo para mujeres: ver y ser vista solo por mujeres. */
   soloMujeres: boolean;
 };

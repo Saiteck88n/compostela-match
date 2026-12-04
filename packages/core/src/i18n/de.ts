@@ -801,4 +801,6 @@ export const de: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "Offline. Du siehst den zuletzt gespeicherten Stand: Etappe, Route, Guide, Pilgerpass und Treffen.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "Offline. Aktiviere den Offline-Modus in deinem Profil für das nächste Mal.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "Offline: Änderungen werden nicht gespeichert. Versuche es mit Empfang erneut.",
+  "Tu etapa": "Deine Etappe",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Wenn heute noch jemand deine Etappe geht (höchstens einmal am Tag, ohne Namen)",
 };

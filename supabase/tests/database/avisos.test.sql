@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(28);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -92,6 +92,43 @@ select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-00000000
   '00000000-0000-0000-0000-0000000000a9'))::int, 1, 'sin bloqueo y con avisos, sí');
 select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000a9', 'mensaje', null,
   '00000000-0000-0000-0000-0000000000b9'))::int, 0, 'no se avisa de un mensaje que no existe');
+
+-- Actividad: «más peregrinos en tu etapa», sin nombres y uno al día.
+reset role;
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select marcar_etapa_hoy(5);
+reset role;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'si nadie más camina esa etapa, no hay aviso');
+reset role;
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select marcar_etapa_hoy(5);
+reset role;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null)
+  where de_nombre is null)::int, 1, 'Ana, en la misma etapa, recibe el aviso sin el nombre de Bea');
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'como mucho uno al día');
+reset role;
+delete from avisos_enviados;
+update perfiles set aviso_actividad = false where id = '00000000-0000-0000-0000-0000000000a9';
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'respeta la preferencia de Ana');
+reset role;
+update perfiles set aviso_actividad = true where id = '00000000-0000-0000-0000-0000000000a9';
+update perfiles set visible = false where id = '00000000-0000-0000-0000-0000000000b9';
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'quien no se deja ver no genera avisos');
+reset role;
+update perfiles set visible = true where id = '00000000-0000-0000-0000-0000000000b9';
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000b9');
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'etapa', null, null))::int, 0,
+  'ni a quien la ha bloqueado');
 
 select * from finish();
 rollback;

@@ -121,6 +121,14 @@ export function AjustesAvisos() {
               actualizar((p) => ({ ...p, avisoConexiones: !p.avisoConexiones }))
             }
           />
+          <OpcionCard
+            titulo={tr("Tu etapa")}
+            descripcion={tr("Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)")}
+            active={perfil.avisoActividad}
+            onPress={() =>
+              actualizar((p) => ({ ...p, avisoActividad: !p.avisoActividad }))
+            }
+          />
           <Boton
             variante="texto"
             icon={BellOff}

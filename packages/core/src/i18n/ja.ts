@@ -801,4 +801,6 @@ export const ja: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "オフラインです。最後に保存した区間・ルート・ガイド・クレデンシャル・待ち合わせを表示しています。",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "オフラインです。次回に備えてプロフィールでオフラインモードを有効にしてください。",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "オフライン：変更は保存されません。電波のあるときに再度お試しください。",
+  "Tu etapa": "あなたのステージ",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "今日ほかの人が同じステージを歩くとき（1日1回まで、名前なし）",
 };

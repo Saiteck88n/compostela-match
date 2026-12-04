@@ -801,4 +801,6 @@ export const fr: Diccionario = {
   "Sin conexión. Ves lo último que guardaste: tu etapa, la ruta, la Guía, tu credencial y tus quedadas.": "Hors ligne. Vous voyez la dernière version enregistrée : votre étape, l'itinéraire, le Guide, votre crédenciale et vos rendez-vous.",
   "Sin conexión. Activa el modo sin conexión en tu perfil para la próxima vez.": "Hors ligne. Activez le mode hors ligne dans votre profil pour la prochaine fois.",
   "Sin conexión: los cambios no se guardan. Inténtalo cuando tengas cobertura.": "Hors ligne : les modifications ne sont pas enregistrées. Réessayez quand vous aurez du réseau.",
+  "Tu etapa": "Ton étape",
+  "Cuando alguien más camina hoy tu etapa (como mucho uno al día, sin nombres)": "Quand quelqu'un d'autre marche ton étape aujourd'hui (un par jour au maximum, sans noms)",
 };

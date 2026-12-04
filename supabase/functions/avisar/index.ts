@@ -1,7 +1,8 @@
 // Edge Function "avisar": notificaciones push (Web Push) de lo que pasa en la app.
 //
 // La app la llama, con la sesión de quien actúa, justo después de enviar un
-// mensaje, pedir plaza en un grupo, aceptar a alguien o conectar. La función:
+// mensaje, pedir plaza en un grupo, aceptar a alguien, conectar o marcar «Hoy
+// estoy en…» (aviso de actividad, sin nombres). La función:
 //   1. Saca el usuario de la sesión (nunca se fía de un id que venga en el cuerpo).
 //   2. Pide a la base de datos (preparar_aviso) que compruebe que el hecho es
 //      real, reciente y de ese usuario, y que aplique bloqueos, preferencias,
@@ -15,7 +16,7 @@ import { textoAviso, type TipoAviso } from "./textos.ts";
 
 const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion"];
+const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa"];
 
 /** Solo servicios de push de los navegadores (igual que el check de la tabla). */
 const SERVICIO_PUSH =
@@ -141,8 +142,11 @@ Deno.serve(async (req) => {
   await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
     const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
     const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
+      : tipo === "etapa" ? "/descubre"
       : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
-    const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta: `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}` });
+    // En los avisos de actividad la etiqueta no lleva a nadie (y sustituye al anterior).
+    const etiqueta = tipo === "etapa" ? "etapa" : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;
+    const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta });
     try {
       await webpush.sendNotification(
         { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
