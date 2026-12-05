@@ -20,6 +20,6 @@
     "test:e2e": "npm run test:e2e -w @compostela/e2e"
   },
   "devDependencies": {
-    "supabase": "^3.4.0"
+    "supabase": "^3.5.0"
   }
 }
