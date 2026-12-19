@@ -7,7 +7,7 @@ import { Pantalla } from "@/components/Pantalla";
 import { Boton, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { ErrorGrupo, grupoPorInvitacion, unirseConInvitacion, type GrupoInvitacion } from "@/lib/grupos-remoto";
-import { codigoDelEnlace, guardarInvitacion, invitacionPendiente, olvidarInvitacion } from "@/lib/invitacion-pendiente";
+import { codigoDelEnlace, guardarInvitacion, olvidarInvitacion, useInvitacionPendiente } from "@/lib/invitacion-pendiente";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -15,11 +15,14 @@ import { supabase } from "@/lib/supabase";
 export default function Invitacion() {
   const { cargando, sesion, perfil } = usePerfil();
   // Se guarda nada más abrir: si aún no has entrado, se abre al terminar.
-  const [codigo] = useState(() => {
+  const [deEnlace] = useState(() => {
     const c = codigoDelEnlace();
     if (c) guardarInvitacion(c);
-    return c ?? invitacionPendiente();
+    return c;
   });
+  // En la app nativa el enlace se lee un instante después de abrirse.
+  const pendiente = useInvitacionPendiente();
+  const codigo = deEnlace ?? pendiente.codigo;
   const [grupo, setGrupo] = useState<GrupoInvitacion | null | undefined>(undefined);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -36,7 +39,7 @@ export default function Invitacion() {
     };
   }, [listo, codigo]);
 
-  if (cargando) return null;
+  if (cargando || (!codigo && !pendiente.listo)) return null;
   if (!codigo) return <Redirect href="/" />;
   if (!sesion || !perfil) return <Redirect href="/" />;
 

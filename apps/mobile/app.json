@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "compostelamatch",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F2F5FB",
+    "backgroundColor": "#EDE9E1",
     "ios": {
       "bundleIdentifier": "app.compostelamatch",
       "supportsTablet": false,
@@ -20,7 +20,7 @@
     "android": {
       "package": "app.compostelamatch",
       "adaptiveIcon": {
-        "backgroundColor": "#003399",
+        "backgroundColor": "#1C1B19",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,6 +30,23 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "compostela-match-mobile.vercel.app",
+              "pathPrefix": "/invitacion"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "plugins": [
@@ -46,7 +63,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F2F5FB",
+          "backgroundColor": "#EDE9E1",
           "image": "./assets/splash-icon.png",
           "imageWidth": 120
         }
