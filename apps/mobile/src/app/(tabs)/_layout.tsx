@@ -6,7 +6,7 @@ import { BookOpen, Footprints, MapPin, MessageCircle, Sparkles, Users, type Luci
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
 import { useAvisos } from "@/lib/avisos";
-import { invitacionPendiente } from "@/lib/invitacion-pendiente";
+import { useInvitacionPendiente } from "@/lib/invitacion-pendiente";
 import { usePerfil } from "@/lib/perfil-store";
 
 const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
@@ -27,9 +27,10 @@ export default function TabsLayout() {
   const insignia: Record<string, number> = { chats: avisos.chat, grupos: avisos.grupos };
   // Invitación a un grupo abierta antes de entrar: se retoma ahora.
   const conPerfil = !!perfil;
+  const { codigo: invitacion } = useInvitacionPendiente();
   useEffect(() => {
-    if (conPerfil && modo === "servidor" && invitacionPendiente()) router.push("/invitacion");
-  }, [conPerfil, modo]);
+    if (conPerfil && modo === "servidor" && invitacion) router.push("/invitacion");
+  }, [conPerfil, modo, invitacion]);
   // Sin perfil (borrado, sesión cerrada…) el punto de entrada decide adónde ir.
   if (!perfil) return <Redirect href="/" />;
 

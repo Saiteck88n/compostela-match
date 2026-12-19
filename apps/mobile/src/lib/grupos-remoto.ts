@@ -7,7 +7,6 @@ import {
   type MotivoDenuncia,
   type NuevoGrupo,
   type SolicitudGrupo,
-  URL_APP,
   tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { avisar } from "./avisos-push";
@@ -130,10 +129,8 @@ export async function denunciarMensajeGrupo(sb: SupabaseClient, id: number, moti
 
 // ---------- Invitar con enlace ----------
 
-/** Dirección del enlace: el código va tras «#», así no llega a ningún servidor en las peticiones. */
-export function enlaceInvitacion(codigo: string): string {
-  return `${URL_APP}/invitacion#c=${codigo}`;
-}
+/** Dirección del enlace (vive en el núcleo). */
+export { enlaceInvitacion } from "@compostela/core";
 
 /** Quien organiza: crea (o renueva) el enlace. El anterior deja de valer. */
 export async function crearInvitacionGrupo(sb: SupabaseClient, grupo: number): Promise<string> {

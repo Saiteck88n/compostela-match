@@ -1,23 +1,101 @@
+import { codigoDeInvitacion, esCodigoInvitacion } from "@compostela/core";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Linking from "expo-linking";
+import { useState, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 
 /**
- * Invitación a un grupo abierta sin sesión: se guarda en este navegador hasta
+ * Invitación a un grupo abierta sin sesión: se guarda en este dispositivo hasta
  * que entras y completas tu perfil (como mucho un día), y entonces se abre.
+ *
+ * En la web el código llega en la barra de direcciones (/invitacion#c=…). En la
+ * app nativa llega con el enlace que abre la app (el mismo https o
+ * compostelamatch://invitacion#c=…), que se lee con expo-linking.
  */
 const CLAVE = "compostela:invitacion";
 const esWeb = Platform.OS === "web" && typeof window !== "undefined";
-const CODIGO = /^[0-9a-f]{64}$/;
+const esNativa = Platform.OS !== "web";
+const UN_DIA = 864e5;
 
-/** Código del enlace (#c=…), si la página se abrió con uno. */
+type Guardada = { c: string; t: number };
+
+function valida(v: unknown): Guardada | null {
+  const g = v as Partial<Guardada> | null;
+  if (!g?.c || !esCodigoInvitacion(g.c) || Date.now() - (g.t ?? 0) > UN_DIA) return null;
+  return { c: g.c, t: g.t ?? 0 };
+}
+
+// --- App nativa: memoria + AsyncStorage, con aviso a la pantalla abierta ---
+
+let memoria: Guardada | null = null;
+/** Hasta leer lo guardado y el enlace de arranque no se sabe si hay invitación. */
+let pendientesDeLeer = 2;
+type Estado = { codigo: string | null; listo: boolean };
+let estado: Estado = { codigo: null, listo: false };
+const oyentes = new Set<() => void>();
+
+function avisar() {
+  const codigo = valida(memoria)?.c ?? null;
+  const listo = pendientesDeLeer <= 0;
+  if (codigo !== estado.codigo || listo !== estado.listo) estado = { codigo, listo };
+  oyentes.forEach((f) => f());
+}
+
+function leido() {
+  pendientesDeLeer--;
+  avisar();
+}
+
+function fijar(v: Guardada | null) {
+  memoria = v;
+  avisar();
+  if (v) AsyncStorage.setItem(CLAVE, JSON.stringify(v)).catch(() => {});
+  else AsyncStorage.removeItem(CLAVE).catch(() => {});
+}
+
+function recibirUrl(url: string | null) {
+  const c = codigoDeInvitacion(url);
+  if (c) fijar({ c, t: Date.now() });
+}
+
+if (esNativa) {
+  // Lo guardado de otra vez, sin pisar un enlace que haya llegado mientras.
+  AsyncStorage.getItem(CLAVE)
+    .then((t) => {
+      if (memoria) return;
+      const v = valida(JSON.parse(t ?? "null"));
+      if (v) memoria = v;
+    })
+    .catch(() => {})
+    .finally(leido);
+  Linking.getInitialURL()
+    .then(recibirUrl)
+    .catch(() => {})
+    .finally(leido);
+  Linking.addEventListener("url", ({ url }) => recibirUrl(url));
+}
+
+function suscribir(f: () => void) {
+  oyentes.add(f);
+  return () => {
+    oyentes.delete(f);
+  };
+}
+
+// --- API común ---
+
+/** Código del enlace (#c=…), si la página se abrió con uno (solo web). */
 export function codigoDelEnlace(): string | null {
   if (!esWeb) return null;
-  const c = new URLSearchParams(window.location.hash.slice(1)).get("c");
+  const c = codigoDeInvitacion(window.location.href);
   // Fuera de la barra de direcciones y del historial en cuanto se lee.
   if (window.location.hash) history.replaceState(null, "", window.location.pathname);
-  return c && CODIGO.test(c) ? c : null;
+  return c;
 }
 
 export function guardarInvitacion(codigo: string) {
+  if (!esCodigoInvitacion(codigo)) return;
+  if (esNativa) return fijar({ c: codigo, t: Date.now() });
   if (!esWeb) return;
   try {
     localStorage.setItem(CLAVE, JSON.stringify({ c: codigo, t: Date.now() }));
@@ -27,17 +105,29 @@ export function guardarInvitacion(codigo: string) {
 }
 
 export function invitacionPendiente(): string | null {
+  if (esNativa) return valida(memoria)?.c ?? null;
   if (!esWeb) return null;
   try {
-    const v = JSON.parse(localStorage.getItem(CLAVE) ?? "null") as { c?: string; t?: number } | null;
-    if (!v?.c || !CODIGO.test(v.c) || Date.now() - (v.t ?? 0) > 864e5) return null;
-    return v.c;
+    return valida(JSON.parse(localStorage.getItem(CLAVE) ?? "null"))?.c ?? null;
   } catch {
     return null;
   }
 }
 
+const ESTADO_INICIAL: Estado = { codigo: null, listo: false };
+
+/**
+ * La invitación pendiente y si ya se sabe (en la app nativa se lee sin
+ * esperar al arrancar). Vuelve a pintar si llega un enlace con la app abierta.
+ */
+export function useInvitacionPendiente(): Estado {
+  const nativo = useSyncExternalStore(suscribir, () => estado, () => ESTADO_INICIAL);
+  const [web] = useState<Estado>(() => ({ codigo: esNativa ? null : invitacionPendiente(), listo: true }));
+  return esNativa ? nativo : web;
+}
+
 export function olvidarInvitacion() {
+  if (esNativa) return fijar(null);
   if (!esWeb) return;
   try {
     localStorage.removeItem(CLAVE);

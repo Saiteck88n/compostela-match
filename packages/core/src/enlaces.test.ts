@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STAGES } from "./data";
-import { enlacesLocalidad } from "./enlaces";
+import { codigoDeInvitacion, enlaceInvitacion, enlacesLocalidad } from "./enlaces";
 
 describe("enlacesLocalidad", () => {
   it("da albergues, hoteles, comer y mapa para una localidad", () => {
@@ -30,5 +30,19 @@ describe("enlacesLocalidad", () => {
 
   it("sin localidad no hay enlaces", () => {
     expect(enlacesLocalidad("  ")).toEqual([]);
+  });
+});
+
+describe("codigoDeInvitacion", () => {
+  const c = "ab".repeat(32);
+  it("lee el código del enlace web y del de la app", () => {
+    expect(codigoDeInvitacion(enlaceInvitacion(c))).toBe(c);
+    expect(codigoDeInvitacion(`compostelamatch://invitacion#c=${c}`)).toBe(c);
+  });
+  it("rechaza enlaces sin código o con un código mal formado", () => {
+    expect(codigoDeInvitacion(null)).toBeNull();
+    expect(codigoDeInvitacion("https://x/invitacion")).toBeNull();
+    expect(codigoDeInvitacion("https://x/invitacion#c=123")).toBeNull();
+    expect(codigoDeInvitacion(`https://x/invitacion#c=${c.toUpperCase()}`)).toBeNull();
   });
 });

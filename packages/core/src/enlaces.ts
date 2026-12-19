@@ -66,3 +66,27 @@ export function enlacesLocalidad(localidad: string): EnlaceLocalidad[] {
     },
   ];
 }
+
+/** Los códigos de invitación a un grupo son 32 bytes en hexadecimal. */
+const CODIGO_INVITACION = /^[0-9a-f]{64}$/;
+
+export function esCodigoInvitacion(c: unknown): c is string {
+  return typeof c === "string" && CODIGO_INVITACION.test(c);
+}
+
+/** Enlace para unirse a un grupo: el código va tras «#», así no llega a ningún servidor. */
+export function enlaceInvitacion(codigo: string): string {
+  return `${URL_APP}/invitacion#c=${codigo}`;
+}
+
+/**
+ * Código de invitación (#c=…) de un enlace completo, venga de la web
+ * (https://…/invitacion#c=…) o de la app (compostelamatch://invitacion#c=…).
+ */
+export function codigoDeInvitacion(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const i = url.indexOf("#");
+  if (i < 0) return null;
+  const c = new URLSearchParams(url.slice(i + 1)).get("c");
+  return esCodigoInvitacion(c) ? c : null;
+}
