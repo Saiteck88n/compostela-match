@@ -147,6 +147,10 @@ const SECCIONES: Seccion[] = [
           Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
           borrado su cuenta.
         </li>
+        <li>
+          Si una cuenta es suspendida por moderación, guardamos una huella irreversible de su email (no el email) para
+          que no pueda volver a registrarse sin revisión. Base: nuestro interés legítimo en proteger la comunidad.
+        </li>
       </ul>
     ),
   },
