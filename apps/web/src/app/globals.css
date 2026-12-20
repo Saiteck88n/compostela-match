@@ -15,6 +15,12 @@
   --font-serif: var(--font-display);
 }
 
+/* La cinta inclinada de pueblos no debe provocar desplazamiento lateral. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

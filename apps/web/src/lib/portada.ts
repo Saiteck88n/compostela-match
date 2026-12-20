@@ -8,29 +8,29 @@ export function pasos(t: T): { icono: LucideIcon; titulo: string; texto: string 
     {
       icono: Footprints,
       titulo: t("Cuéntanos tu Camino"),
-      texto: t("Ruta, fecha de salida, si vas a pie o en bici, tu ritmo e idiomas. Entras con tu email, sin contraseñas."),
+      texto: t("Ruta, fecha, ritmo e idiomas. Entras con tu email, sin contraseñas."),
     },
     {
       icono: Users,
       titulo: t("Descubre con quién coincides"),
       texto: t(
-        "Te enseñamos peregrinos de tu misma ruta y cuántas semanas coincidís. Si los dos elegís «Caminar juntos», conectáis.",
+        "Ves quién sale tus mismas semanas. Si los dos queréis, conectáis.",
       ),
     },
     {
       icono: MessageCircle,
       titulo: t("Hablad y organizaos"),
-      texto: t("Chatea con tus conexiones o únete a un grupo con plazas para ir acompañado desde la primera etapa."),
+      texto: t("Chatea o únete a un grupo con plazas libres."),
     },
   ];
 }
 
 export function seguridad(t: T): string[] {
   return [
-    t("Solo mayores de 18 años, con fecha de nacimiento."),
-    t("Quien no es tu conexión ve tu tramo de edad y la semana de salida, nunca el día ni tu email."),
-    t("Tu ubicación exacta no sale de tu móvil: a los demás solo les decimos en qué etapa estás, y si tú quieres."),
-    t("Bloquea o denuncia en un toque. Un posible menor se oculta al momento."),
-    t("Descarga o borra todos tus datos desde tu perfil."),
+    t("Solo mayores de 18 años."),
+    t("Nadie ve tu email ni el día exacto de tu salida."),
+    t("Tu ubicación exacta no sale de tu móvil."),
+    t("Bloquea o denuncia en un toque."),
+    t("Descarga o borra tus datos cuando quieras."),
   ];
 }
