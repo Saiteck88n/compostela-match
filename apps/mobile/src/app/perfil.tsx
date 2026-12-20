@@ -38,6 +38,7 @@ import { useIdioma } from "@/lib/idioma";
 import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 import { soyModerador } from "@/lib/moderacion-remoto";
 import { exportarDatos } from "@/lib/perfil-remoto";
+import { EnviarOpinion } from "@/components/EnviarOpinion";
 import { supabase } from "@/lib/supabase";
 
 /** Tu perfil: se abre con tu foto (arriba a la derecha) desde cualquier pestaña. */
@@ -289,6 +290,9 @@ function PerfilConDatos() {
               </View>
               <View style={{ marginTop: 12 }}>
                 <AjustesAvisos />
+              </View>
+              <View style={{ marginTop: 12 }}>
+                <EnviarOpinion />
               </View>
             <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
               <Text style={t.etiqueta}>{tr("TU CUENTA")}</Text>

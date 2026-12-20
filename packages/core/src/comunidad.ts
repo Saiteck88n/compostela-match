@@ -163,6 +163,8 @@ export type GrupoDescubrir = {
   ocupadas: number;
   semanas_coincidencia: number;
   puntuacion: number;
+  /** Grupo de salida (abierto, uno por ruta, semana y modo). Falta en servidores antiguos. */
+  salida?: boolean;
 };
 
 /** Filtros de Descubre → Grupos. */
@@ -193,7 +195,25 @@ export type MiGrupo = {
   miembros: MiembroGrupo[];
   /** Enlace de invitación al grupo de WhatsApp (solo lo ven los miembros). */
   enlace_whatsapp: string | null;
+  /** Grupo de salida (abierto, uno por ruta, semana y modo). */
+  salida?: boolean;
 };
+
+/** El grupo de salida de tu semana (`mi_salida()`); `grupo_id` es null si aún no existe. */
+export type MiSalida = {
+  grupo_id: number | null;
+  /** Lunes de tu semana de salida. */
+  semana: string;
+  /** Personas dentro, en tramos (exacto hasta 4). */
+  personas: number;
+  soy_miembro: boolean;
+};
+
+/** Nombre que se enseña de un grupo: los de salida se nombran en el idioma de la app. */
+export function nombreGrupo(g: { nombre: string; salida?: boolean; ruta_id: string }, semana: string | null): string {
+  if (!g.salida || !semana) return g.nombre;
+  return tr("{ruta} · salida semana del {fecha}", { ruta: rutaPorId(g.ruta_id).nombre, fecha: formatFecha(semana) });
+}
 
 /** Enlace de invitación de WhatsApp válido (la misma regla que la base de datos). */
 export const ENLACE_WHATSAPP = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;

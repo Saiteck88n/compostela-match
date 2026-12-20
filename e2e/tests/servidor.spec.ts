@@ -298,6 +298,35 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await expect(a.getByText(pide, { exact: true })).toBeVisible();
 });
 
+test("grupo de salida: quien sale la misma semana por la misma ruta acaba en el mismo grupo", async ({ browser }, info) => {
+  const sufijo = Date.now() % 1_000_000;
+  // Una semana y una ruta solo de esta prueba (otra en el reintento).
+  const dias = 120 + (sufijo % 30) * 7 + (info.retry ? 3 : 0);
+  const salida = new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
+  const ruta = /Camino Primitivo/;
+
+  // Eva es la primera de su semana: entra y crea el grupo.
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("eva"));
+  await completarBienvenida(a, { usuario: `eva_${sufijo}`, legal: true, ruta, salida });
+  await irASeccion(a, "descubre", "Grupos");
+  await expect(a.getByText(/Sé la primera persona/)).toBeVisible({ timeout: 20_000 });
+  await a.getByRole("button", { name: "Entrar en el grupo de mi semana" }).click();
+  await expect(a).toHaveURL(/\/grupo\/\d+/, { timeout: 20_000 });
+  await a.getByLabel("Mensaje").fill("¡Hola! Salgo esa semana desde Oviedo");
+  await a.getByRole("button", { name: "Enviar" }).click();
+  await expect(a.getByText("¡Hola! Salgo esa semana desde Oviedo")).toBeVisible();
+
+  // Fede sale la misma semana: desde Hoy ve el grupo y entra sin esperar.
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("fede"));
+  await completarBienvenida(b, { usuario: `fede_${sufijo}`, legal: true, ruta, salida });
+  await irA(b, "hoy");
+  await expect(b.getByText(/Ya hay 1 peregrino que sale tu semana/)).toBeVisible({ timeout: 20_000 });
+  await b.getByRole("button", { name: "Entrar en el grupo de mi semana" }).click();
+  await expect(b.getByText("¡Hola! Salgo esa semana desde Oviedo")).toBeVisible({ timeout: 20_000 });
+});
+
 test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", async ({ page, context }) => {
   const usuario = `sinred_${Date.now() % 1_000_000}`;
   await entrar(page, emailUnico("sinred"));

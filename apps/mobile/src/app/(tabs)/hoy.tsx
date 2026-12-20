@@ -22,6 +22,7 @@ import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
+import { GrupoDeSalida } from "@/components/GrupoDeSalida";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
@@ -275,6 +276,9 @@ export default function HoyTab() {
           ))}
         </View>
       )}
+
+      {/* El grupo de la gente que sale tu misma semana por tu ruta. */}
+      {sb && <GrupoDeSalida />}
 
       {/* Antes del viaje, lo social está en Descubre y Grupos: un primer paso claro. */}
       {!deViaje && sb && (
