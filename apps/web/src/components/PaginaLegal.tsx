@@ -11,7 +11,10 @@ export type Seccion = { titulo: string; contenido: ReactNode };
  * proyecto: mientras esté vacío, la página lo dice claramente en vez de
  * inventarlo.
  */
-export const RESPONSABLE: { nombre: string; contacto: string } | null = null;
+export const RESPONSABLE: { nombre: string; contacto: string } | null = {
+  nombre: "Miguel R.",
+  contacto: "privacidad@yagora.app",
+};
 
 /** Texto del responsable, o aviso de que falta. */
 export function textoResponsable(): string {
@@ -20,7 +23,7 @@ export function textoResponsable(): string {
     : "Pendiente de completar: la app está en pruebas privadas y estos datos se publicarán antes de abrirla al público.";
 }
 
-const ACTUALIZACION = new Date(Date.UTC(2026, 10, 28));
+const ACTUALIZACION = new Date(Date.UTC(2026, 11, 20));
 
 /** «28 de noviembre de 2026», «28 November 2026»… */
 function fechaActualizacion(idioma: Idioma): string {
