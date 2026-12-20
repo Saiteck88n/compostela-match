@@ -1,16 +1,14 @@
-import { TEMA } from "@compostela/core";
 import type { Metadata } from "next";
-import { PortadaClasica } from "@/components/PortadaClasica";
 import { PortadaFlecha } from "@/components/PortadaFlecha";
 import { alternativas } from "@/i18n";
 
 export const metadata: Metadata = { alternates: alternativas("es", "/") };
 
 /**
- * Portada pública en español. Según el tema (NEXT_PUBLIC_TEMA; ver
- * packages/core/src/tokens.ts): «flecha» (por defecto) o «clasico» (la de
- * antes, solo en español). Los demás idiomas están en app/[idioma].
+ * Portada pública en español; los demás idiomas están en app/[idioma].
+ * La portada del tema «clasico» se retiró (20/12/2026): sigue en la etiqueta
+ * de git `estilo-clasico`.
  */
 export default function Portada() {
-  return TEMA === "clasico" ? <PortadaClasica /> : <PortadaFlecha idioma="es" />;
+  return <PortadaFlecha idioma="es" />;
 }

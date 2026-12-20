@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Cabecera } from "@/components/Cabecera";
-import { alternativas, enlace, traductor, type Idioma, type T } from "@/i18n";
+import { alternativas, traductor, type Idioma, type T } from "@/i18n";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
 export function metadatosNormas(idioma: Idioma): Metadata {
@@ -60,11 +60,8 @@ export function Normas({ idioma }: { idioma: Idioma }) {
   return (
     <main style={{ ...fontBody, background: C.bg, minHeight: "100vh" }}>
       <div className="max-w-md mx-auto px-6 pt-10 pb-16">
-        <Cabecera idioma={idioma} ruta="/normas" volver={{ href: enlace(idioma, "/"), texto: "Yagora" }} />
-        <p style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800, marginTop: 18 }}>
-          {t("EL CAMINO SE COMPARTE")}
-        </p>
-        <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 4 }}>{t("Normas de la comunidad")}</h1>
+        <Cabecera idioma={idioma} ruta="/normas" />
+        <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 28 }}>{t("Normas de la comunidad")}</h1>
         <p style={{ fontSize: 14, color: C.textDim, marginTop: 8, lineHeight: 1.5 }}>
           {t(
             "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.",

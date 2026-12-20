@@ -44,7 +44,7 @@ export function PaginaRutaMes({ idioma, rutaId, mes }: { idioma: Idioma; rutaId:
           ruta={rutaMes(ruta.id, mes)}
           volver={{ href: enlace(idioma, `/caminos/${ruta.id}`), texto: nombre }}
         />
-        <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 14, lineHeight: 1.1 }}>
+        <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 10, lineHeight: 1.1 }}>
           {t("Caminar el {ruta} en {mes}", { ruta: nombre, mes: cuando })}
         </h1>
         <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 14 }}>

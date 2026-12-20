@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SelectorIdioma } from "@/components/SelectorIdioma";
+import { Cabecera } from "@/components/Cabecera";
 import { enlace, localeDe, traductor, type Idioma } from "@/i18n";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
@@ -50,13 +50,8 @@ export function PaginaLegal({
   return (
     <main style={{ ...fontBody, background: C.bg, minHeight: "100vh" }}>
       <div className="max-w-xl mx-auto px-6 pt-10 pb-16">
-        <div className="flex items-center justify-between gap-4">
-          <Link href={a("/")} style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800 }}>
-            YAGORA
-          </Link>
-          <SelectorIdioma idioma={idioma} ruta={ruta} color={C.text} fondo={C.card} />
-        </div>
-        <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 4 }}>{titulo}</h1>
+        <Cabecera idioma={idioma} ruta={ruta} />
+        <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 28 }}>{titulo}</h1>
         {idioma !== "es" && (
           <p
             className="rounded-xl p-3 mt-4"
