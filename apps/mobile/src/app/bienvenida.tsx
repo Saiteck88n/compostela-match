@@ -2,8 +2,6 @@ import {
   ALOJAMIENTOS,
   BUSCAS,
   C,
-  DIAS_MAX,
-  DIAS_MIN,
   EDAD_MAXIMA,
   EDAD_MINIMA,
   GENEROS,
@@ -334,7 +332,7 @@ export default function Bienvenida() {
             </Pregunta>
 
             <Pregunta titulo={tr("Días disponibles")}>
-              <CampoDias valor={p.dias} min={DIAS_MIN} max={DIAS_MAX} onCambio={(n) => set("dias", n)} />
+              <CampoDias valor={p.dias} sugerido={diasEstimados(p.ritmo, ruta.km)} onCambio={(n) => set("dias", n)} />
             </Pregunta>
 
             <Pregunta titulo={tr("Dónde empiezas")}>

@@ -202,3 +202,19 @@ test("los campos de texto miden 16 px o más (si no, el iPhone amplía la págin
   expect(tamanos.length).toBeGreaterThan(0);
   for (const t of tamanos) expect(t).toBeGreaterThanOrEqual(16);
 });
+
+test("días disponibles: marcas pulsables y «más de 20» con ajuste", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "probador_dias", legal: false });
+  await expect(page).toHaveURL(/\/perfil$/);
+  await page.getByRole("button", { name: "5 días", exact: true }).click();
+  await expect(page.getByText("5 días", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Más de 20 días" }).click();
+  // Al elegir «más de 20» aparece el contador para afinar (21 a 45 días).
+  await expect(page.getByRole("button", { name: "Sumar días" })).toBeVisible();
+  await page.getByRole("button", { name: "Sumar días" }).click();
+  await page.getByRole("button", { name: "Más de 20 días" }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/dias.png" });
+  await page.getByRole("button", { name: "1 día", exact: true }).click();
+  await expect(page.getByText("1 día", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sumar días" })).toHaveCount(0);
+});

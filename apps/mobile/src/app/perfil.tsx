@@ -1,8 +1,6 @@
 import {
   BUSCAS,
   C,
-  DIAS_MAX,
-  DIAS_MIN,
   GENERO_LABEL,
   IDIOMA_LABEL,
   MOTIVO_LABEL,
@@ -252,8 +250,7 @@ function PerfilConDatos() {
           <View style={{ marginTop: 8 }}>
             <CampoDias
               valor={perfil.dias}
-              min={DIAS_MIN}
-              max={DIAS_MAX}
+              sugerido={dias}
               onCambio={(n) => actualizar((p) => ({ ...p, dias: n }))}
             />
           </View>

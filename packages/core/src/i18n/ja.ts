@@ -498,6 +498,8 @@ export const ja: Diccionario = {
   "Ya has aportado muchas pruebas a esta denuncia.": "この通報にはすでにたくさんの証拠を追加しています。",
   "~{km} km/día · terminarías la ruta en": "1日約{km} km · ルート完歩まで",
   "{n} días": "{n}日",
+  "1 día": "1日",
+  "Más de 20 días": "20日以上",
   "{n} etapas": "{n}ステージ",
   "~{km} km/día · la ruta entera en": "1日約{km} km · ルート全体で",
   "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario}さんもあなたと歩くことを選びました。お互いの日程を見て、メッセージを送り合えます。",

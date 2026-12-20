@@ -498,6 +498,8 @@ export const de: Diccionario = {
   "Ya has aportado muchas pruebas a esta denuncia.": "Du hast dieser Meldung schon viele Beweise hinzugefügt.",
   "~{km} km/día · terminarías la ruta en": "~{km} km/Tag · du wärst mit der Route fertig in",
   "{n} días": "{n} Tage",
+  "1 día": "1 Tag",
+  "Más de 20 días": "Mehr als 20 Tage",
   "{n} etapas": "{n} Etappen",
   "~{km} km/día · la ruta entera en": "~{km} km/Tag · die ganze Route in",
   "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario} möchte auch mit dir gehen. Ihr könnt jetzt eure Daten sehen und euch schreiben.",

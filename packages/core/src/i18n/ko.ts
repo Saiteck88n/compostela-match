@@ -498,6 +498,8 @@ export const ko: Diccionario = {
   "Ya has aportado muchas pruebas a esta denuncia.": "이 신고에 이미 많은 증거를 추가했어요.",
   "~{km} km/día · terminarías la ruta en": "하루 약 {km}km · 완주까지",
   "{n} días": "{n}일",
+  "1 día": "1일",
+  "Más de 20 días": "20일 이상",
   "{n} etapas": "{n}구간",
   "~{km} km/día · la ruta entera en": "하루 약 {km}km · 전체 코스",
   "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario}님도 함께 걷기를 선택했어요. 이제 서로의 날짜를 보고 메시지를 주고받을 수 있어요.",
