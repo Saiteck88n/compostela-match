@@ -22,6 +22,7 @@ export function catalogoServidor(): string[] {
     tr("Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje)."),
     tr("Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana."),
     tr("Has elegido a mucha gente hoy. Vuelve mañana."),
+    tr("Has propuesto muchos chats hoy. Vuelve mañana."),
     tr("Vas muy rápido. Espera un poco antes de seguir escribiendo."),
     tr("Has enviado muchas denuncias hoy. Si es urgente, llama al 112."),
     tr("Ya has aportado muchas pruebas a esta denuncia."),

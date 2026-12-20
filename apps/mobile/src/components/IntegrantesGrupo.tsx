@@ -1,18 +1,20 @@
 import { C, tr, type MiGrupo } from "@compostela/core";
-import { Crown, UserMinus, Users } from "lucide-react-native";
+import { router } from "expo-router";
+import { Crown, MessageCircle, UserMinus, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
-import { fotosDe } from "@/lib/descubrir-remoto";
+import { fotosDe, misConexiones } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
-import { ErrorGrupo, quitarMiembro } from "@/lib/grupos-remoto";
+import { ErrorGrupo, estadoChatSolas, proponerChat, quitarMiembro, type EstadoChatSolas } from "@/lib/grupos-remoto";
 import { supabase } from "@/lib/supabase";
 import { Boton, Etiqueta, s } from "./ui";
 
 /**
  * Botón «Integrantes» del chat de grupo y su lista. Quien organiza puede
- * sacar a alguien del grupo. La lista la da el servidor (mis_grupos): no
+ * sacar a alguien del grupo. A cualquiera se le puede proponer hablar a
+ * solas: el chat solo se abre si la otra persona acepta. La lista la da el servidor (mis_grupos): no
  * incluye a quien te ha bloqueado o está moderado.
  */
 export function IntegrantesGrupo({
@@ -27,7 +29,45 @@ export function IntegrantesGrupo({
   const sb = supabase!;
   const [abierto, setAbierto] = useState(false);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  const [chatSolas, setChatSolas] = useState<Record<string, EstadoChatSolas>>({});
+  const [recarga, setRecarga] = useState(0);
   const ids = grupo.miembros.map((m) => m.id).join(",");
+
+  useEffect(() => {
+    if (!abierto || !ids || !yo) return;
+    let vivo = true;
+    misConexiones(sb)
+      .then((c) => estadoChatSolas(sb, yo, ids.split(","), new Set(c.map((x) => x.id))))
+      .then((e) => vivo && setChatSolas(e))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [abierto, ids, sb, yo, recarga]);
+
+  function proponer(id: string, usuario: string) {
+    confirmar({
+      titulo: tr("Proponer hablar a solas con {usuario}", { usuario }),
+      texto: tr(
+        "Le llegará una solicitud con el nombre del grupo. El chat solo se abre si acepta; si no, no se te avisará.",
+      ),
+      boton: tr("Proponer"),
+      alAceptar: async () => {
+        try {
+          const conectados = await proponerChat(sb, grupo.id, id);
+          setRecarga((n) => n + 1);
+          if (conectados) {
+            setAbierto(false);
+            router.push(`/chat/${id}`);
+          } else {
+            avisar(tr("Solicitud enviada"), tr("Si acepta, aparecerá en Chats."));
+          }
+        } catch (e) {
+          avisar(tr("No se ha podido"), e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
+        }
+      },
+    });
+  }
 
   useEffect(() => {
     if (!abierto || !ids) return;
@@ -125,6 +165,24 @@ export function IntegrantesGrupo({
                     )}
                   </View>
                   {m.organiza && <Crown size={18} color={C.goldDark} />}
+                  {!soyYo && chatSolas[m.id] === "conectados" && (
+                    <Boton
+                      variante="texto"
+                      icon={MessageCircle}
+                      onPress={() => {
+                        setAbierto(false);
+                        router.push(`/chat/${m.id}`);
+                      }}
+                    >
+                      {tr("Abrir chat")}
+                    </Boton>
+                  )}
+                  {!soyYo && chatSolas[m.id] === "propuesto" && <Text style={t.ayuda}>{tr("Propuesto")}</Text>}
+                  {!soyYo && m.id in chatSolas && chatSolas[m.id] === null && (
+                    <Boton variante="texto" icon={MessageCircle} onPress={() => proponer(m.id, m.usuario)}>
+                      {tr("Hablar a solas")}
+                    </Boton>
+                  )}
                   {grupo.soy_creador && !soyYo && !m.organiza && (
                     <Boton variante="texto" icon={UserMinus} onPress={() => sacar(m.id, m.usuario)}>
                       {tr("Sacar")}
@@ -134,7 +192,7 @@ export function IntegrantesGrupo({
               );
             })}
             <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-              {tr("Para ver el perfil de alguien o escribirle en privado, conectad desde Descubre.")}
+              {tr("Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.")}
             </Text>
           </ScrollView>
         </SafeAreaView>

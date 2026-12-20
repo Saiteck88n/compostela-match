@@ -176,3 +176,52 @@ export async function unirseConInvitacion(sb: SupabaseClient, codigo: string): P
   if (error || typeof data !== "number") fallo(error ?? {}, tr("No se ha podido entrar en el grupo."));
   return data as number;
 }
+
+// ---------- Hablar a solas desde un grupo ----------
+
+/** Estado del chat a solas con cada integrante: conectados, ya propuesto o nada. */
+export type EstadoChatSolas = "conectados" | "propuesto" | null;
+
+export async function estadoChatSolas(
+  sb: SupabaseClient,
+  yo: string,
+  ids: string[],
+  conectados: Set<string>,
+): Promise<Record<string, EstadoChatSolas>> {
+  const estado: Record<string, EstadoChatSolas> = {};
+  const otros = ids.filter((id) => id !== yo);
+  if (!otros.length) return estado;
+  // Solo se leen las decisiones propias: las de la otra persona nunca llegan aquí.
+  const { data } = await sb.from("interacciones").select("a_id, tipo").eq("de_id", yo).in("a_id", otros);
+  const propuestos = new Set((data ?? []).filter((i) => i.tipo === "juntos").map((i) => i.a_id as string));
+  for (const id of otros) estado[id] = conectados.has(id) ? "conectados" : propuestos.has(id) ? "propuesto" : null;
+  return estado;
+}
+
+/** Propone hablar a solas. Devuelve true si ya estáis conectados. */
+export async function proponerChat(sb: SupabaseClient, grupo: number, otro: string): Promise<boolean> {
+  const { data, error } = await sb.rpc("proponer_chat", { p_grupo: grupo, p_otro: otro });
+  if (error) {
+    if (error.code === "42501") throw new ErrorGrupo(tr("Ese perfil ya no está disponible."));
+    fallo(error, tr("No se ha podido enviar la solicitud."));
+  }
+  return data === true;
+}
+
+export type SolicitudChat = { id: string; usuario: string; grupo_id: number | null; grupo: string | null; creado_en: string };
+
+export async function solicitudesChat(sb: SupabaseClient): Promise<SolicitudChat[]> {
+  const { data, error } = await sb.rpc("solicitudes_chat");
+  if (error) fallo(error, tr("No se han podido cargar las solicitudes."));
+  return (data ?? []) as SolicitudChat[];
+}
+
+/** Aceptar o ignorar. Devuelve true si quedáis conectados. */
+export async function responderSolicitudChat(sb: SupabaseClient, otro: string, aceptar: boolean): Promise<boolean> {
+  const { data, error } = await sb.rpc("responder_solicitud_chat", { p_otro: otro, p_aceptar: aceptar });
+  if (error) {
+    if (error.code === "P0002" || error.code === "42501") throw new ErrorGrupo(tr("Esa solicitud ya no existe."));
+    fallo(error, tr("No se ha podido responder."));
+  }
+  return data === true;
+}
