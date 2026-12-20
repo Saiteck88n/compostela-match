@@ -138,7 +138,10 @@ const SECCIONES: Seccion[] = [
     titulo: "Cuánto tiempo",
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
-        <li>Tu cuenta y tu perfil, hasta que los borres.</li>
+        <li>
+          Tu cuenta y tu perfil, hasta que los borres. Si pasas 6 meses sin abrir la app, tu perfil deja de mostrarse
+          en Descubre hasta que vuelvas. Guardamos solo el día de tu última actividad, sin hora.
+        </li>
         <li>
           Mensajes: se borran 30 días después de que termine la conexión y, en cualquier caso, a los 180 días.
         </li>

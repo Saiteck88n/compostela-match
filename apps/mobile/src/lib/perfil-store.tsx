@@ -181,8 +181,18 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     };
   }, [intento]);
 
-  // ---------- Foto: renovar la URL firmada ----------
   const uidSesion = estado.sesion?.user.id;
+  // ---------- Actividad: al abrir la app (para no ocultarte por inactividad) ----------
+  useEffect(() => {
+    if (!supabase || !uidSesion) return;
+    const sb = supabase;
+    const marcar = () => void sb.rpc("marcar_actividad").then(undefined, () => {});
+    marcar();
+    const sub = AppState.addEventListener("change", (s) => s === "active" && marcar());
+    return () => sub.remove();
+  }, [uidSesion]);
+
+  // ---------- Foto: renovar la URL firmada ----------
   useEffect(() => {
     if (!supabase || !uidSesion) return;
     const sb = supabase;
