@@ -13,6 +13,9 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000d1', 'dani@test.local', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000e1', 'mia@test.local', 'authenticated', 'authenticated');
 insert into public.moderadores (usuario_id) values ('00000000-0000-0000-0000-0000000000e1');
+-- Cuentas con antigüedad: la denuncia de «posible menor» solo oculta al momento
+-- si quien denuncia no acaba de crear la cuenta.
+update auth.users set created_at = now() - interval '3 days' where email like '%@test.local';
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
