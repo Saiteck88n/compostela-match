@@ -14,6 +14,7 @@ import {
   viajeEnCurso,
   DIAS_MAX,
   DIAS_MIN,
+  diasMasDe20,
   MAX_USUARIO,
   NUEVO_GRUPO_VACIO,
   PASOS,
@@ -161,5 +162,13 @@ describe("viajeEnCurso", () => {
     expect(viajeEnCurso("2026-09-10", 20, "2026-09-30")).toBe(true);
     expect(viajeEnCurso("2026-09-10", 20, "2026-10-01")).toBe(false);
     expect(viajeEnCurso("", 20, "2026-09-10")).toBe(false);
+  });
+});
+
+describe("diasMasDe20", () => {
+  it("usa lo que tardas en la ruta, entre 21 y 45", () => {
+    expect(diasMasDe20(33)).toBe(33);
+    expect(diasMasDe20(10)).toBe(21);
+    expect(diasMasDe20(60)).toBe(45);
   });
 });

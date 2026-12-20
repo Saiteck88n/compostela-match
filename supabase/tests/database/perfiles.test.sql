@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(60);
+select plan(63);
 
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
@@ -54,6 +54,18 @@ values ('00000000-0000-0000-0000-00000000000a', 'terminos', '1', true);
 
 select is((select creado_en::date from perfiles where id = '00000000-0000-0000-0000-00000000000a'), current_date,
   'la fecha de alta la pone la base de datos');
+
+-- Días disponibles: de 1 a 45 (nunca 0 ni negativo: el viaje acabaría antes de salir).
+select lives_ok($$
+  update perfiles set dias = 1 where id = '00000000-0000-0000-0000-00000000000a'
+$$, 'se puede tener 1 día disponible');
+select throws_ok($$
+  update perfiles set dias = 0 where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'no se admiten 0 días');
+select throws_ok($$
+  update perfiles set dias = 46 where id = '00000000-0000-0000-0000-00000000000a'
+$$, '23514', null, 'no se admiten más de 45 días');
+update perfiles set dias = 20 where id = '00000000-0000-0000-0000-00000000000a';
 
 select throws_ok($$
   update perfiles set foto_path = '00000000-0000-0000-0000-00000000000a/../otra/x.jpg'

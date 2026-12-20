@@ -498,6 +498,8 @@ export const zh: Diccionario = {
   "Ya has aportado muchas pruebas a esta denuncia.": "你已经为这条举报添加了很多证据。",
   "~{km} km/día · terminarías la ruta en": "约 {km} 公里/天 · 你走完全程需要",
   "{n} días": "{n} 天",
+  "1 día": "1 天",
+  "Más de 20 días": "超过 20 天",
   "{n} etapas": "{n} 段",
   "~{km} km/día · la ruta entera en": "约 {km} 公里/天 · 走完全程需要",
   "{usuario} también ha elegido caminar contigo. Ya podéis ver vuestras fechas y escribiros.": "{usuario} 也选择了和你一起走。现在你们可以看到彼此的日期并互发消息了。",

@@ -35,8 +35,21 @@ export function problemaUsuario(v: string): string | null {
 export const MAX_USUARIO = 24;
 export const MIN_DESCRIPCION = 20;
 export const MAX_ORIGEN = 40;
-export const DIAS_MIN = 5;
+export const DIAS_MIN = 1;
 export const DIAS_MAX = 45;
+/** La barra de días va de 1 a 20; el último tramo es «más de 20» (21 a 45). */
+export const DIAS_BARRA = 20;
+/** Marcas de la barra de días, que también se pueden pulsar. */
+export const MARCAS_DIAS = [1, 5, 10, 15, 20] as const;
+
+/**
+ * Días al elegir «más de 20» en la barra: lo que tardarías en la ruta entera a
+ * tu ritmo, entre 21 y 45. Así el viaje sigue durando lo que de verdad dura
+ * (para coincidir con otros peregrinos), y luego se puede ajustar.
+ */
+export function diasMasDe20(sugerido: number): number {
+  return Math.min(DIAS_MAX, Math.max(DIAS_BARRA + 1, Math.round(sugerido)));
+}
 
 /** Pasos del asistente de bienvenida (los títulos se traducen al leerlos). */
 export const PASOS = [
