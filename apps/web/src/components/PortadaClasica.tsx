@@ -1,7 +1,12 @@
 import { URL_APP } from "@compostela/core";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { PASOS, SEGURIDAD } from "@/lib/portada";
+import { traductor } from "@/i18n";
+import { pasos, seguridad } from "@/lib/portada";
+
+// El tema clásico solo se sirve en español (ver app/page.tsx).
+const PASOS = pasos(traductor("es"));
+const SEGURIDAD = seguridad(traductor("es"));
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
 /** Portada del tema «clasico» (azul y amarillo de las señales), la de antes del 4/12/2026. */

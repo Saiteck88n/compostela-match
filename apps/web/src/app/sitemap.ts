@@ -1,15 +1,21 @@
 import { WEB_PUBLICA } from "@compostela/core";
 import type { MetadataRoute } from "next";
+import { IDIOMAS, enlace } from "@/i18n";
 import { rutasConEtapas, slugEtapa } from "@/lib/caminos";
 
 // Se genera al compilar (también con la exportación estática de Cloudflare Pages).
 export const dynamic = "force-static";
 
+/** Cada página una vez por idioma, con sus versiones en los demás (hreflang). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paginas = ["", "/caminos", "/normas", "/privacidad", "/terminos"].map((p) => ({ url: `${WEB_PUBLICA}${p}` }));
+  const rutas = ["/", "/caminos", "/normas", "/privacidad", "/terminos"];
   for (const { ruta, etapas } of rutasConEtapas()) {
-    paginas.push({ url: `${WEB_PUBLICA}/caminos/${ruta.id}` });
-    for (const e of etapas) paginas.push({ url: `${WEB_PUBLICA}/caminos/${ruta.id}/${slugEtapa(e)}` });
+    rutas.push(`/caminos/${ruta.id}`);
+    for (const e of etapas) rutas.push(`/caminos/${ruta.id}/${slugEtapa(e)}`);
   }
-  return paginas;
+  const url = (r: string) => `${WEB_PUBLICA}${r === "/" ? "" : r}`;
+  return rutas.flatMap((r) => {
+    const languages = Object.fromEntries(IDIOMAS.map((i) => [i.k, url(enlace(i.k, r))]));
+    return IDIOMAS.map((i) => ({ url: url(enlace(i.k, r)), alternates: { languages } }));
+  });
 }

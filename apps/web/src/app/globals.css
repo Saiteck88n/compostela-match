@@ -32,3 +32,8 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
+
+/* Selector de idioma: sin el triángulo por defecto de <details>. */
+.selector-idioma > summary::-webkit-details-marker {
+  display: none;
+}
