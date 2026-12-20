@@ -1,11 +1,14 @@
 {
   "expo": {
-    "name": "Compostela Match",
+    "name": "Yagora",
     "slug": "compostela-match",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "compostelamatch",
+    "scheme": [
+      "yagora",
+      "compostelamatch"
+    ],
     "userInterfaceStyle": "light",
     "backgroundColor": "#EDE9E1",
     "ios": {

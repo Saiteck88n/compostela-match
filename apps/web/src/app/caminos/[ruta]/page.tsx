@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/caminos/[ruta]">)
   const r = buscarRuta((await params).ruta);
   if (!r) return {};
   return {
-    title: `${r.ruta.nombre}: etapas y compañeros de Camino · Compostela Match`,
+    title: `${r.ruta.nombre}: etapas y compañeros de Camino · Yagora`,
     description: `Las ${r.etapas.length} etapas del ${r.ruta.nombre} desde ${r.ruta.desde} (${formatKm(r.ruta.km)} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.`,
     alternates: { canonical: `/caminos/${r.ruta.id}` },
   };
@@ -67,7 +67,7 @@ export default async function PaginaRuta({ params }: PageProps<"/caminos/[ruta]"
 
         <Cta
           titulo={`¿Con quién hacer el ${ruta.nombre}?`}
-          texto="En Compostela Match ves peregrinos de esta ruta que salen las mismas semanas que tú, a pie o en bici y a tu ritmo, y grupos con plazas. Si los dos queréis caminar juntos, conectáis y podéis hablar."
+          texto="En Yagora ves peregrinos de esta ruta que salen las mismas semanas que tú, a pie o en bici y a tu ritmo, y grupos con plazas. Si los dos queréis caminar juntos, conectáis y podéis hablar."
         />
       </div>
     </main>

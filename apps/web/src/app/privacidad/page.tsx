@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
 
 export const metadata: Metadata = {
-  title: "Privacidad · Compostela Match",
-  description: "Qué datos guarda Compostela Match, para qué, quién los ve y cómo borrarlos.",
+  title: "Privacidad · Yagora",
+  description: "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.",
 };
 
 // Cada punto describe lo que hace la app de verdad (ver supabase/migrations).
@@ -154,7 +154,7 @@ const SECCIONES: Seccion[] = [
   },
   {
     titulo: "Menores",
-    contenido: <p>Compostela Match es solo para mayores de 18 años. La edad se comprueba con la fecha de nacimiento.</p>,
+    contenido: <p>Yagora es solo para mayores de 18 años. La edad se comprueba con la fecha de nacimiento.</p>,
   },
 ];
 
@@ -164,7 +164,7 @@ export default function Privacidad() {
       titulo="Privacidad"
       entradilla={
         <p>
-          Contamos de forma clara qué datos guarda Compostela Match, para qué y cómo controlarlos. Si algo no se
+          Contamos de forma clara qué datos guarda Yagora, para qué y cómo controlarlos. Si algo no se
           entiende, escríbenos.
         </p>
       }

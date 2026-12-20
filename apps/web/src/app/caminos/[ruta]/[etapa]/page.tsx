@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/caminos/[ruta]/[e
   if (!r) return {};
   const { ruta, etapa } = r;
   return {
-    title: `Etapa ${etapa.orden}: ${etapa.from} – ${etapa.to} (${ruta.nombre}) · Compostela Match`,
+    title: `Etapa ${etapa.orden}: ${etapa.from} – ${etapa.to} (${ruta.nombre}) · Yagora`,
     description: `${etapa.from} – ${etapa.to}: ${formatKm(etapa.km)} km del ${ruta.nombre}. Qué ver y con quién caminar esta etapa.`,
     alternates: { canonical: `/caminos/${ruta.id}/${slugEtapa(etapa)}` },
   };

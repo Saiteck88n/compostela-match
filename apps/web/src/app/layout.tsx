@@ -28,7 +28,7 @@ const FUENTES =
 
 export const metadata: Metadata = {
   metadataBase: new URL(WEB_PUBLICA),
-  title: "Compostela Match",
+  title: "Yagora",
   description:
     "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.",
 };

@@ -108,12 +108,12 @@ function PerfilConDatos() {
         // En el navegador: descarga directa de un fichero .json.
         const enlace = document.createElement("a");
         enlace.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-        enlace.download = "compostela-match-mis-datos.json";
+        enlace.download = "yagora-mis-datos.json";
         enlace.click();
         // Revocar en el mismo instante cancela la descarga en Safari y Firefox.
         setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
       } else {
-        await Share.share({ title: tr("Mis datos de Compostela Match"), message: json });
+        await Share.share({ title: tr("Mis datos de Yagora"), message: json });
       }
     } catch {
       avisar(tr("No se han podido exportar"), tr("Comprueba tu conexión e inténtalo de nuevo."));

@@ -81,7 +81,7 @@ export function enlaceInvitacion(codigo: string): string {
 
 /**
  * Código de invitación (#c=…) de un enlace completo, venga de la web
- * (https://…/invitacion#c=…) o de la app (compostelamatch://invitacion#c=…).
+ * (https://…/invitacion#c=…) o de la app (yagora://invitacion#c=…).
  */
 export function codigoDeInvitacion(url: string | null | undefined): string | null {
   if (!url) return null;

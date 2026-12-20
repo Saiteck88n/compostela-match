@@ -82,7 +82,7 @@ export function Cabecera() {
         {tr("EL CAMINO SE COMPARTE")}
       </Text>
       <Text style={{ fontFamily: F.display, fontSize: 28, color: C.text, marginTop: 4 }}>
-        {tr("Compostela Match")}
+        {tr("Yagora")}
       </Text>
     </View>
   );

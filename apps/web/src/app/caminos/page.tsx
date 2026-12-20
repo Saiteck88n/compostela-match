@@ -5,7 +5,7 @@ import { C, fontBody, fontDisplay } from "@/lib/tokens";
 import { Cta } from "./Cta";
 
 export const metadata: Metadata = {
-  title: "Caminos de Santiago: rutas, etapas y con quién hacerlos · Compostela Match",
+  title: "Caminos de Santiago: rutas, etapas y con quién hacerlos · Yagora",
   description:
     "Todas las rutas del Camino de Santiago con sus etapas y kilómetros. Encuentra peregrinos que salen en tus fechas y caminan a tu ritmo.",
   alternates: { canonical: "/caminos" },
@@ -16,7 +16,7 @@ export default function Caminos() {
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1">
       <div className="max-w-4xl mx-auto px-6 py-12">
         <Link href="/" style={{ color: C.sky, fontWeight: 700 }}>
-          ← Compostela Match
+          ← Yagora
         </Link>
         <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 14, lineHeight: 1.1 }}>
           Los Caminos de Santiago y sus etapas

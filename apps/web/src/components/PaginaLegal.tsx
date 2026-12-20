@@ -33,7 +33,7 @@ export function PaginaLegal({
   return (
     <main style={{ ...fontBody, background: C.bg, minHeight: "100vh" }}>
       <div className="max-w-xl mx-auto px-6 pt-10 pb-16">
-        <p style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800 }}>COMPOSTELA MATCH</p>
+        <p style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800 }}>YAGORA</p>
         <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 4 }}>{titulo}</h1>
         <div style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>
         <div className="mt-6 space-y-4">

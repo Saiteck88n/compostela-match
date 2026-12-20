@@ -40,7 +40,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
       if (Platform.OS === "web") {
         const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
         if (nav.share) {
-          await nav.share({ title: "Compostela Match", text: texto, url: URL_APP });
+          await nav.share({ title: "Yagora", text: texto, url: URL_APP });
           return;
         }
         await navigator.clipboard.writeText(`${texto} ${URL_APP}`);

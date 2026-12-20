@@ -1,4 +1,4 @@
-# Compostela Match
+# Yagora
 
 App para encontrar compañía compatible en el Camino de Santiago: personas y grupos
 que caminan a tu ritmo, por tu ruta y en tus fechas. Disponible para **Android e

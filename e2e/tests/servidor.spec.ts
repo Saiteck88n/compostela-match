@@ -18,7 +18,7 @@ async function leerCodigo(email: string, despuesDe: number): Promise<string> {
         Text: string;
         HTML: string;
       };
-      expect(m.Subject).toBe("Tu código de Compostela Match");
+      expect(m.Subject).toBe("Tu código de Yagora");
       const codigo = (m.Text || m.HTML).match(/\b(\d{6})\b/)?.[1];
       if (codigo) return codigo;
     }

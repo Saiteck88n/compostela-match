@@ -69,7 +69,7 @@ export function PortadaFlecha() {
   return (
     <main style={{ ...fontBody, background: PIEDRA, color: PIEDRA_CLARA }} className="flex-1 overflow-hidden">
       <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
-        <span style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>COMPOSTELA MATCH</span>
+        <span style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>YAGORA</span>
         <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label="Principal">
           <Link href="/caminos" style={{ color: PIEDRA_CLARA }}>
             Caminos y etapas
@@ -202,7 +202,7 @@ export function PortadaFlecha() {
           className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between"
           style={{ fontSize: 14, color: GRIS }}
         >
-          <span>Compostela Match</span>
+          <span>Yagora</span>
           <nav className="flex flex-wrap gap-5" aria-label="Información legal">
             <Link href="/caminos" style={{ color: C.gold }}>
               Caminos y etapas
