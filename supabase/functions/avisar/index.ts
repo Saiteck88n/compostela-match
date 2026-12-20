@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
           carga,
-          { TTL: 60 * 60 * 12, urgency: "normal" },
+          { TTL: 60 * 60 * 12, urgency: "normal", timeout: 10_000 },
         );
         enviados++;
       } catch (e) {
@@ -188,5 +188,6 @@ Deno.serve(async (req) => {
 
   const enviados = await procesar();
   if (enviados < 0) return responder({ error: "No se ha podido avisar" }, 500);
-  return responder({ enviados });
+  // Sin el número: diría cuántos miembros tienen avisos y no te han bloqueado.
+  return responder({ ok: true });
 });
