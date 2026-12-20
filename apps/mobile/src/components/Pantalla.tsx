@@ -1,6 +1,6 @@
 import { C, tr } from "@compostela/core";
 import { createContext, useContext, type ReactNode } from "react";
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { usePerfil } from "@/lib/perfil-store";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,9 +28,11 @@ export function Pantalla({
   const antes = useContext(AntesDelContenido);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
+      {/* «padding» también en Android: la app va de borde a borde y la ventana ya
+          no se encoge sola al abrir el teclado (taparía el campo y el pie). */}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, width: "100%", maxWidth: 640, alignSelf: "center" }}
