@@ -6,7 +6,7 @@ import { completarBienvenida, hoyEnEspana, irA } from "./ayudas";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:54324";
 
-/** Espera el último código de 6 dígitos enviado a `email`. */
+/** Espera el último código de 8 dígitos enviado a `email`. */
 async function leerCodigo(email: string, despuesDe: number): Promise<string> {
   for (let intento = 0; intento < 30; intento++) {
     const r = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
@@ -19,7 +19,7 @@ async function leerCodigo(email: string, despuesDe: number): Promise<string> {
         HTML: string;
       };
       expect(m.Subject).toBe("Tu código de Yagora");
-      const codigo = (m.Text || m.HTML).match(/\b(\d{6})\b/)?.[1];
+      const codigo = (m.Text || m.HTML).match(/\b(\d{8})\b/)?.[1];
       if (codigo) return codigo;
     }
     await new Promise((res) => setTimeout(res, 500));
@@ -47,7 +47,7 @@ test("un código incorrecto no deja entrar", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Enviarme el código" }).click();
-  await page.getByLabel("Código de verificación").fill("000000");
+  await page.getByLabel("Código de verificación").fill("00000000");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText(/El código no es correcto o ha caducado/)).toBeVisible();
   await expect(page).toHaveURL(/\/entrar$/);
