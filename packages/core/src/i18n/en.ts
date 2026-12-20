@@ -935,8 +935,8 @@ export const en: Diccionario = {
   "Tu opinión": "Your feedback",
   "¿Qué te gusta, qué falta o qué no funciona? Solo lo lee el equipo de Yagora.": "What do you like, what's missing or what doesn't work? Only the Yagora team reads it.",
   "Escribe tu opinión (hasta 1.000 caracteres).": "Write your feedback (up to 1,000 characters).",
-  "Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:": "I'm starting the {ruta} on {fecha}. Anyone else? I'm looking for company on Yagora:",
-  "Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:": "I'm going to walk the {ruta}. Anyone else? I'm looking for company on Yagora:",
-  "Buscar compañía en WhatsApp o redes": "Find company on WhatsApp or social media",
   "No se ha podido entrar en el grupo.": "Couldn't join the group.",
+  "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "I'm starting the {ruta} on {fecha}. Fancy walking with me? Find me on Yagora:",
+  "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "I'm going to walk the {ruta}. Fancy walking with me? Find me on Yagora:",
+  "Invita a caminar contigo": "Invite someone to walk with you",
 };

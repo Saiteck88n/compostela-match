@@ -935,8 +935,8 @@ export const it: Diccionario = {
   "Tu opinión": "La tua opinione",
   "¿Qué te gusta, qué falta o qué no funciona? Solo lo lee el equipo de Yagora.": "Cosa ti piace, cosa manca o cosa non funziona? La legge solo il team di Yagora.",
   "Escribe tu opinión (hasta 1.000 caracteres).": "Scrivi la tua opinione (massimo 1.000 caratteri).",
-  "Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:": "Parto per il {ruta} il {fecha}. Qualcun altro? Cerco compagnia su Yagora:",
-  "Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:": "Farò il {ruta}. Qualcun altro? Cerco compagnia su Yagora:",
-  "Buscar compañía en WhatsApp o redes": "Cerca compagnia su WhatsApp o sui social",
   "No se ha podido entrar en el grupo.": "Impossibile entrare nel gruppo.",
+  "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "Parto per il {ruta} il {fecha}. Ti va di camminare con me? Trovami su Yagora:",
+  "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "Farò il {ruta}. Ti va di camminare con me? Trovami su Yagora:",
+  "Invita a caminar contigo": "Invita qualcuno a camminare con te",
 };

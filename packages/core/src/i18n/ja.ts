@@ -935,8 +935,8 @@ export const ja: Diccionario = {
   "Tu opinión": "あなたの意見",
   "¿Qué te gusta, qué falta o qué no funciona? Solo lo lee el equipo de Yagora.": "良い点、足りない点、うまく動かない点は？Yagoraチームだけが読みます。",
   "Escribe tu opinión (hasta 1.000 caracteres).": "意見を書いてください（最大1000文字）。",
-  "Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:": "{fecha}に{ruta}を出発します。ほかに誰か？Yagoraで仲間を探しています：",
-  "Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:": "{ruta}を歩きます。ほかに誰か？Yagoraで仲間を探しています：",
-  "Buscar compañía en WhatsApp o redes": "WhatsAppやSNSで仲間を探す",
   "No se ha podido entrar en el grupo.": "グループに参加できませんでした。",
+  "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{fecha}に{ruta}を出発します。一緒に歩きませんか？Yagoraで見つけてね：",
+  "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{ruta}を歩きます。一緒に歩きませんか？Yagoraで見つけてね：",
+  "Invita a caminar contigo": "一緒に歩く人を招待する",
 };

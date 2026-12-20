@@ -935,8 +935,8 @@ export const ko: Diccionario = {
   "Tu opinión": "내 의견",
   "¿Qué te gusta, qué falta o qué no funciona? Solo lo lee el equipo de Yagora.": "좋은 점, 부족한 점, 안 되는 점은? Yagora 팀만 읽어요.",
   "Escribe tu opinión (hasta 1.000 caracteres).": "의견을 적어 주세요 (최대 1,000자).",
-  "Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:": "{fecha}에 {ruta}을 출발해요. 같이 갈 사람? Yagora에서 동행을 찾고 있어요:",
-  "Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:": "{ruta}을 걸을 거예요. 같이 갈 사람? Yagora에서 동행을 찾고 있어요:",
-  "Buscar compañía en WhatsApp o redes": "WhatsApp이나 SNS에서 동행 찾기",
   "No se ha podido entrar en el grupo.": "그룹에 참여할 수 없어요.",
+  "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{fecha}에 {ruta}을 출발해요. 같이 걸을래요? Yagora에서 저를 찾아 주세요:",
+  "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{ruta}을 걸을 거예요. 같이 걸을래요? Yagora에서 저를 찾아 주세요:",
+  "Invita a caminar contigo": "함께 걸을 사람 초대하기",
 };

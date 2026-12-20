@@ -935,8 +935,8 @@ export const zh: Diccionario = {
   "Tu opinión": "你的意见",
   "¿Qué te gusta, qué falta o qué no funciona? Solo lo lee el equipo de Yagora.": "你喜欢什么、缺少什么、哪里不好用？只有 Yagora 团队会看到。",
   "Escribe tu opinión (hasta 1.000 caracteres).": "写下你的意见（最多 1000 字）。",
-  "Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:": "我将于 {fecha} 出发走 {ruta}。还有人吗？我在 Yagora 找同伴：",
-  "Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:": "我要走 {ruta}。还有人吗？我在 Yagora 找同伴：",
-  "Buscar compañía en WhatsApp o redes": "在 WhatsApp 或社交网络上找同伴",
   "No se ha podido entrar en el grupo.": "无法加入群组。",
+  "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "我将于 {fecha} 出发走 {ruta}。想和我一起走吗？在 Yagora 找我：",
+  "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "我要走 {ruta}。想和我一起走吗？在 Yagora 找我：",
+  "Invita a caminar contigo": "邀请别人和你一起走",
 };

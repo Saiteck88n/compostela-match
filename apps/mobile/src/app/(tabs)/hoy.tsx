@@ -304,15 +304,15 @@ export default function HoyTab() {
             onPress={() =>
               compartirTexto(
                 perfil.fechaInicio
-                  ? tr("Salgo por el {ruta} el {fecha}. ¿Alguien más? Busco compañía en Yagora:", {
+                  ? tr("Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:", {
                       ruta: ruta.nombre,
                       fecha: formatFecha(perfil.fechaInicio),
                     })
-                  : tr("Voy a hacer el {ruta}. ¿Alguien más? Busco compañía en Yagora:", { ruta: ruta.nombre }),
+                  : tr("Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:", { ruta: ruta.nombre }),
               )
             }
           >
-            {tr("Buscar compañía en WhatsApp o redes")}
+            {tr("Invita a caminar contigo")}
           </Boton>
         </View>
       )}
