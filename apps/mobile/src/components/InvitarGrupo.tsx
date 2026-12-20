@@ -41,7 +41,7 @@ export function InvitarGrupo({ g }: { g: MiGrupo }) {
     try {
       const enlace = enlaceInvitacion(await crearInvitacionGrupo(sb, g.id));
       setHasta(await invitacionActiva(sb, g.id));
-      const texto = tr("Únete a mi grupo «{grupo}» para el Camino en Compostela Match:", { grupo: g.nombre });
+      const texto = tr("Únete a mi grupo «{grupo}» para el Camino en Yagora:", { grupo: g.nombre });
       if (Platform.OS === "web") {
         const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
         if (nav.share) {

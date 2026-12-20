@@ -1,4 +1,4 @@
-// Service worker de Compostela Match: avisos push y, si la persona lo activa
+// Service worker de Yagora: avisos push y, si la persona lo activa
 // (Premium «Modo sin conexión»), una copia de la app para abrirla sin red.
 // Sin el modo activado no guarda nada ni intercepta peticiones. Con él, la
 // página siempre se pide primero a la red (un despliegue nuevo se ve al
@@ -186,7 +186,7 @@ self.addEventListener("push", (e) => {
   } catch {
     d = {};
   }
-  const titulo = typeof d.titulo === "string" ? d.titulo : "Compostela Match";
+  const titulo = typeof d.titulo === "string" ? d.titulo : "Yagora";
   e.waitUntil(
     self.registration.showNotification(titulo, {
       body: typeof d.cuerpo === "string" ? d.cuerpo : "",

@@ -8,12 +8,12 @@ import { Boton, s } from "./ui";
 /** Compartir la app: en el Camino, lo que más funciona es el boca a boca. */
 export function InvitarAmigos() {
   async function compartir() {
-    const texto = tr("Estoy usando Compostela Match para encontrar con quién caminar el Camino. ¡Únete!");
+    const texto = tr("Estoy usando Yagora para encontrar con quién caminar el Camino. ¡Únete!");
     try {
       if (Platform.OS === "web") {
         const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
         if (nav.share) {
-          await nav.share({ title: "Compostela Match", text: texto, url: URL_APP });
+          await nav.share({ title: "Yagora", text: texto, url: URL_APP });
           return;
         }
         await navigator.clipboard.writeText(`${texto} ${URL_APP}`);

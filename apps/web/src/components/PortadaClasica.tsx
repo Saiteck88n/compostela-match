@@ -127,7 +127,7 @@ export function PortadaClasica() {
 
       <footer style={{ borderTop: `1px solid ${C.line}` }}>
         <div className="max-w-5xl mx-auto px-6 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between" style={{ fontSize: 13.5, color: C.textDim }}>
-          <span>Compostela Match</span>
+          <span>Yagora</span>
           <nav className="flex gap-5" aria-label="Información legal">
             <Link href="/caminos" style={{ color: C.sky }}>Caminos y etapas</Link>
             <Link href="/normas" style={{ color: C.sky }}>Normas</Link>

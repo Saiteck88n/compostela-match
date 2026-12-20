@@ -1,4 +1,4 @@
-# Compostela Match: guía para agentes
+# Yagora: guía para agentes
 
 Monorepo con npm workspaces. Lee también el `AGENTS.md` de cada app antes de tocarla:
 `apps/web/AGENTS.md` (Next.js 16, con cambios de API) y `apps/mobile/AGENTS.md`

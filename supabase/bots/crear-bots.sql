@@ -1,5 +1,5 @@
 -- =============================================================================
--- Bots de prueba de Compostela Match
+-- Bots de prueba de Yagora
 --
 -- Crea (o refresca) perfiles de ejemplo para enseñar la app. Todos llevan
 -- es_bot = true, un nombre que empieza por «Bot» y una descripción que dice

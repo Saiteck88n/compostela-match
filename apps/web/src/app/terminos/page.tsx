@@ -4,13 +4,13 @@ import { PaginaLegal, textoResponsable, type Seccion } from "@/components/Pagina
 import { C } from "@/lib/tokens";
 
 export const metadata: Metadata = {
-  title: "Términos de uso · Compostela Match",
-  description: "Las condiciones para usar Compostela Match.",
+  title: "Términos de uso · Yagora",
+  description: "Las condiciones para usar Yagora.",
 };
 
 const SECCIONES: Seccion[] = [
   {
-    titulo: "Qué es Compostela Match",
+    titulo: "Qué es Yagora",
     contenido: (
       <p>
         Una app gratuita para encontrar con quién hacer el Camino de Santiago, a pie o en bicicleta. Está en fase de
@@ -101,7 +101,7 @@ export default function Terminos() {
   return (
     <PaginaLegal
       titulo="Términos de uso"
-      entradilla={<p>Las condiciones para usar Compostela Match, sin letra pequeña.</p>}
+      entradilla={<p>Las condiciones para usar Yagora, sin letra pequeña.</p>}
       secciones={SECCIONES}
     />
   );

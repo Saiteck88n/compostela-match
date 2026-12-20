@@ -1,5 +1,5 @@
 /**
- * Núcleo compartido de Compostela Match: tipos, catálogos, datos de ejemplo,
+ * Núcleo compartido de Yagora: tipos, catálogos, datos de ejemplo,
  * compatibilidad y validación. No depende de React ni de ninguna librería de
  * interfaz, así que lo usan igual la web (Next.js) y el móvil (Expo).
  */

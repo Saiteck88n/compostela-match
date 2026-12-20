@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
 export const metadata: Metadata = {
-  title: "Normas de la comunidad · Compostela Match",
+  title: "Normas de la comunidad · Yagora",
   description: "Cómo cuidamos entre todos una comunidad segura para hacer el Camino acompañado.",
 };
 
@@ -10,7 +10,7 @@ const NORMAS: { titulo: string; texto: string }[] = [
   {
     titulo: "Solo mayores de 18 años",
     texto:
-      "Compostela Match es para adultos. Si crees que alguien es menor de edad, denúncialo con el motivo «posible menor»: su perfil se oculta al momento hasta que lo revisemos.",
+      "Yagora es para adultos. Si crees que alguien es menor de edad, denúncialo con el motivo «posible menor»: su perfil se oculta al momento hasta que lo revisemos.",
   },
   {
     titulo: "Respeto y consentimiento",
@@ -54,7 +54,7 @@ export default function Normas() {
           Normas de la comunidad
         </h1>
         <p style={{ fontSize: 14, color: C.textDim, marginTop: 8, lineHeight: 1.5 }}>
-          Compostela Match sirve para hacer el Camino acompañado. Para que todo el mundo se sienta
+          Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta
           seguro, quien use la app acepta estas normas.
         </p>
         <ol className="mt-6 space-y-5">

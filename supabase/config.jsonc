@@ -17,7 +17,7 @@
     "extra_search_path": ["public", "extensions"],
     // The maximum number of rows returned from a view, table, or stored procedure. Limits payload size
     // for accidental or malicious requests.
-    // Compostela Match: ninguna pantalla necesita más de 100 filas.
+    // Yagora: ninguna pantalla necesita más de 100 filas.
     "max_rows": 200,
     // The maximum number of connections in the local PostgREST database pool. Left unset, the default
     // pool size is unchanged.
@@ -26,7 +26,7 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // Compostela Match: cada tabla nueva necesita GRANT explícito (más seguro).
+    // Yagora: cada tabla nueva necesita GRANT explícito (más seguro).
     "auto_expose_new_tables": false,
 
     "tls": {
@@ -192,7 +192,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://127.0.0.1:3000", "http://localhost:3000", "compostelamatch://**"],
+    "additional_redirect_urls": ["http://127.0.0.1:3000", "http://localhost:3000", "compostelamatch://**", "yagora://**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -211,7 +211,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    // Compostela Match no usa contraseñas (código por email), pero por si acaso.
+    // Yagora no usa contraseñas (código por email), pero por si acaso.
     "minimum_password_length": 10,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
@@ -274,7 +274,7 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      // Compostela Match: 10 minutos, un código de acceso no debe vivir más.
+      // Yagora: 10 minutos, un código de acceso no debe vivir más.
       "otp_expiry": 600,
 
       // Use a production-ready SMTP server
@@ -288,14 +288,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Compostela Match: se entra con un código de 6 dígitos, no con enlace.
+      // Yagora: se entra con un código de 6 dígitos, no con enlace.
       "template": {
         "confirmation": {
-          "subject": "Tu código de Compostela Match",
+          "subject": "Tu código de Yagora",
           "content_path": "./supabase/templates/codigo.html"
         },
         "magic_link": {
-          "subject": "Tu código de Compostela Match",
+          "subject": "Tu código de Yagora",
           "content_path": "./supabase/templates/codigo.html"
         }
       },

@@ -37,6 +37,7 @@ describe("codigoDeInvitacion", () => {
   const c = "ab".repeat(32);
   it("lee el código del enlace web y del de la app", () => {
     expect(codigoDeInvitacion(enlaceInvitacion(c))).toBe(c);
+    expect(codigoDeInvitacion(`yagora://invitacion#c=${c}`)).toBe(c);
     expect(codigoDeInvitacion(`compostelamatch://invitacion#c=${c}`)).toBe(c);
   });
   it("rechaza enlaces sin código o con un código mal formado", () => {

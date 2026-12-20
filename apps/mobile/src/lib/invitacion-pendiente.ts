@@ -10,7 +10,7 @@ import { Platform } from "react-native";
  *
  * En la web el código llega en la barra de direcciones (/invitacion#c=…). En la
  * app nativa llega con el enlace que abre la app (el mismo https o
- * compostelamatch://invitacion#c=…), que se lee con expo-linking.
+ * yagora://invitacion#c=…), que se lee con expo-linking.
  */
 const CLAVE = "compostela:invitacion";
 const esWeb = Platform.OS === "web" && typeof window !== "undefined";
