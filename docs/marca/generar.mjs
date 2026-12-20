@@ -60,16 +60,25 @@ for (const [f, tam, o] of pngs) { mkdirSync(dirname(join(raiz, f)), { recursive:
 // favicon.ico con PNG dentro (16, 32 y 48 px)
 const imgs = [];
 for (const t of ico) imgs.push(await render(t, { fondo: NEGRO, radio: 230, escala: 1.15, grosor: t < 32 ? 140 : 120 }));
-const cab = Buffer.alloc(6 + 16 * imgs.length);
-cab.writeUInt16LE(0, 0); cab.writeUInt16LE(1, 2); cab.writeUInt16LE(imgs.length, 4);
-let off = cab.length;
-imgs.forEach((d, i) => {
-  const e = 6 + 16 * i, t = ico[i];
-  cab.writeUInt8(t, e); cab.writeUInt8(t, e + 1); cab.writeUInt16LE(1, e + 4); cab.writeUInt16LE(32, e + 6);
-  cab.writeUInt32LE(d.length, e + 8); cab.writeUInt32LE(off, e + 12); off += d.length;
-});
-const favicon = Buffer.concat([cab, ...imgs]);
+function empaquetarIco(imagenes, tams) {
+  const cab = Buffer.alloc(6 + 16 * imagenes.length);
+  cab.writeUInt16LE(0, 0); cab.writeUInt16LE(1, 2); cab.writeUInt16LE(imagenes.length, 4);
+  let off = cab.length;
+  imagenes.forEach((d, i) => {
+    const e = 6 + 16 * i, t = tams[i] >= 256 ? 0 : tams[i]; // 0 = 256 px
+    cab.writeUInt8(t, e); cab.writeUInt8(t, e + 1); cab.writeUInt16LE(1, e + 4); cab.writeUInt16LE(32, e + 6);
+    cab.writeUInt32LE(d.length, e + 8); cab.writeUInt32LE(off, e + 12); off += d.length;
+  });
+  return Buffer.concat([cab, ...imagenes]);
+}
+const favicon = empaquetarIco(imgs, ico);
 writeFileSync(join(raiz, "apps/web/src/app/favicon.ico"), favicon);
 writeFileSync(join(raiz, "apps/mobile/public/favicon.ico"), favicon);
+
+// Icono para Windows (carpeta del proyecto, accesos directos): 16 a 256 px.
+const tamWin = [16, 32, 48, 256];
+const win = [];
+for (const t of tamWin) win.push(await render(t, { fondo: NEGRO, radio: 230, escala: t < 48 ? 1.15 : 1, grosor: t < 32 ? 140 : t < 48 ? 120 : 96 }));
+writeFileSync(join(raiz, "docs/marca/yagora.ico"), empaquetarIco(win, tamWin));
 await b.close();
 console.log("Logo e iconos generados");
