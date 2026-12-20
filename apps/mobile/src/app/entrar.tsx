@@ -1,12 +1,14 @@
-import { C, tr } from "@compostela/core";
+import { C, idiomaApp, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { ChevronLeft, ChevronRight, Mail } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { Captcha } from "@/components/Captcha";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { Pantalla } from "@/components/Pantalla";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { Boton, Campo, Pregunta } from "@/components/ui";
+import { CLAVE_CAPTCHA } from "@/lib/captcha";
 import { t } from "@/lib/estilo";
 import { useBorrador } from "@/lib/borrador";
 import { usePerfil } from "@/lib/perfil-store";
@@ -27,6 +29,10 @@ export default function Entrar() {
   const [enviado, setEnviado] = useBorrador("entrar.enviado", false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
+  /** Token del captcha (de un solo uso) y contador para pedir uno nuevo. */
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [vueltaCaptcha, setVueltaCaptcha] = useState(0);
+  const faltaCaptcha = !!CLAVE_CAPTCHA && !captcha;
 
   if (!supabase || sesion) return <Redirect href="/" />;
   const sb = supabase;
@@ -37,9 +43,14 @@ export default function Entrar() {
     setOcupado(true);
     const { error: e } = await sb.auth.signInWithOtp({
       email: emailLimpio,
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, captchaToken: captcha ?? undefined },
     });
     setOcupado(false);
+    // El token ya se ha gastado: si hay que repetir, hará falta otro.
+    if (CLAVE_CAPTCHA) {
+      setCaptcha(null);
+      setVueltaCaptcha((n) => n + 1);
+    }
     // No distinguimos "no existe" de "sí existe": no revelamos qué emails
     // tienen cuenta. Solo avisamos de límites o fallos de red.
     if (e && e.status === 429) {
@@ -92,13 +103,14 @@ export default function Entrar() {
                 autoComplete="email"
                 textContentType="emailAddress"
                 accessibilityLabel={tr("Email")}
-                onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && pedirCodigo()}
+                onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && !faltaCaptcha && pedirCodigo()}
               />
             </Pregunta>
+            {!!CLAVE_CAPTCHA && <Captcha key={vueltaCaptcha} idioma={idiomaApp()} alResolver={setCaptcha} />}
             <Boton
               iconDerecha={ChevronRight}
               onPress={pedirCodigo}
-              disabled={ocupado || !EMAIL_VALIDO.test(emailLimpio)}
+              disabled={ocupado || faltaCaptcha || !EMAIL_VALIDO.test(emailLimpio)}
             >
               {ocupado ? tr("Enviando…") : tr("Enviarme el código")}
             </Boton>

@@ -42,7 +42,7 @@ export default defineConfig({
       timeout: 300_000,
       reuseExistingServer: false,
       // Vacías a propósito: la app arranca en modo local aunque exista .env.local.
-      env: { EXPO_PUBLIC_SUPABASE_URL: "", EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
+      env: { EXPO_PUBLIC_SUPABASE_URL: "", EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", EXPO_PUBLIC_TURNSTILE_SITE_KEY: "" },
     },
     ...(conServidor
       ? [
@@ -54,6 +54,8 @@ export default defineConfig({
             env: {
               EXPO_PUBLIC_SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? "",
               EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.E2E_SUPABASE_KEY ?? "",
+              // Clave de pruebas de Cloudflare: el captcha siempre aprueba.
+              EXPO_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
             },
           },
         ]
