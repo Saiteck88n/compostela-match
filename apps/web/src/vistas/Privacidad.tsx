@@ -98,7 +98,7 @@ const SECCIONES: Seccion[] = [
     contenido: (
       <p>
         No vendemos ni cedemos tus datos, no hay publicidad y no usamos cookies de seguimiento ni rastreadores.
-        Para saber cuántas visitas tiene la web usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
+        Para saber cuántas visitas tiene esta web pública (no la app) usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
         agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
       </p>
     ),
@@ -108,7 +108,7 @@ const SECCIONES: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
-        <li>Cloudflare: aloja la web y la versión web de la app, y gestiona el dominio yagora.app.</li>
+        <li>Cloudflare: aloja la web y la versión web de la app, gestiona el dominio yagora.app y mide las visitas de la web pública de forma agregada y sin cookies (Web Analytics).</li>
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
         <li>

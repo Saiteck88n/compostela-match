@@ -68,10 +68,11 @@ describe("familiaDelCamino", () => {
   it("junta conexiones y gente de tus grupos sin repetir ni contarte", () => {
     const f = familiaDelCamino(
       "yo",
-      [{ id: "b", usuario: "bea" }],
+      [{ id: "b", usuario: "bea" }, { id: "x", usuario: "bot", es_bot: true }],
       [
-        { nombre: "Los de Sarria", estado: "miembro", miembros: [miembro("yo", "yo"), miembro("b", "bea"), miembro("a", "ana")] },
-        { nombre: "Pendiente", estado: "pendiente", miembros: [miembro("z", "zoe")] },
+        { nombre: "Los de Sarria", estado: "miembro", vigente: true, miembros: [miembro("yo", "yo"), miembro("b", "bea"), miembro("a", "ana")] },
+        { nombre: "Pendiente", estado: "pendiente", vigente: true, miembros: [miembro("z", "zoe")] },
+        { nombre: "Caducado", estado: "miembro", vigente: false, miembros: [miembro("c", "carla")] },
       ],
     );
     expect(f).toEqual([
