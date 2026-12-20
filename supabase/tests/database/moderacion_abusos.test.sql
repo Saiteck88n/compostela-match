@@ -84,9 +84,11 @@ insert into auth.users (id, email, aud, role, created_at) values
   ('00000000-0000-0000-0000-000000000027', 'reincide@test.local', 'authenticated', 'authenticated', now() - interval '9 days');
 select pg_temp.alta('00000000-0000-0000-0000-000000000027', 'reincide');
 select pg_temp.denuncia('00000000-0000-0000-0000-0000000000e7', '00000000-0000-0000-0000-000000000027', 'acoso');
+reset role;
+select set_config('prueba.denuncia',
+  (select id::text from public.denuncias where denunciado_id = '00000000-0000-0000-0000-000000000027'), true);
 select pg_temp.como('00000000-0000-0000-0000-000000000017');
-select lives_ok(format('select moderar_denuncia(%s, %L, true)',
-  (select id from public.denuncias where denunciado_id = '00000000-0000-0000-0000-000000000027'), 'confirmada'),
+select lives_ok(format('select moderar_denuncia(%s, %L, true)', current_setting('prueba.denuncia'), 'confirmada'),
   'la moderadora suspende la cuenta');
 
 select pg_temp.como('00000000-0000-0000-0000-000000000027');
