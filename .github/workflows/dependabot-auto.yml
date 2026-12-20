@@ -1,0 +1,26 @@
+name: Parches automáticos (Dependabot)
+
+# Los PR de Dependabot con parches o versiones menores se fusionan solos, pero
+# solo cuando TODO el CI está en verde (lo exige la regla «Proteger main»).
+# Las versiones mayores se quedan abiertas para revisarlas a mano.
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'Saiteck88n/compostela-match'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Activar fusión automática
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
