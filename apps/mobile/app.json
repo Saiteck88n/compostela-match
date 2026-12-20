@@ -78,6 +78,12 @@
     "web": {
       "output": "single",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c580e747-9e4c-4600-ae85-c2be20c25246"
+      }
+    },
+    "owner": "saiteck"
   }
 }
