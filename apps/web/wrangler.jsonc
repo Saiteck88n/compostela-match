@@ -1,0 +1,12 @@
+// Web pública en Cloudflare (Workers con ficheros estáticos).
+// Compilación: npm run build -w @compostela/web (en Workers Builds, WORKERS_CI=1
+//   activa la exportación estática; también vale EXPORTAR_ESTATICA=1)
+// Despliegue:  npx wrangler deploy --config apps/web/wrangler.jsonc
+{
+  "name": "yagora-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
