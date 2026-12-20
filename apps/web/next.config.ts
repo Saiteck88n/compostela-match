@@ -32,12 +32,13 @@ const securityHeaders = [
 ];
 
 /**
- * En Cloudflare Pages (CF_PAGES=1, lo pone Cloudflare) la web se publica como
+ * En Cloudflare (Pages pone CF_PAGES=1; Workers Builds, WORKERS_CI=1; o a mano
+ * EXPORTAR_ESTATICA=1) la web se publica como
  * ficheros estáticos: todas las páginas se generan al compilar. Las cabeceras
  * de seguridad van entonces en public/_headers, que se escribe aquí para que
  * no haya dos copias que mantener. En Vercel y en local, como siempre.
  */
-const estatica = process.env.CF_PAGES === "1" || process.env.EXPORTAR_ESTATICA === "1";
+const estatica = ["CF_PAGES", "WORKERS_CI", "EXPORTAR_ESTATICA"].some((v) => process.env[v] === "1");
 
 if (estatica) {
   mkdirSync("public", { recursive: true });

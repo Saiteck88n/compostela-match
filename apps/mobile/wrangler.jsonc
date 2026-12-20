@@ -1,0 +1,12 @@
+// App web en Cloudflare (Workers con ficheros estáticos).
+// Compilación: npm run build:pages -w @compostela/mobile
+// Despliegue:  npx wrangler deploy --config apps/mobile/wrangler.jsonc
+{
+  "name": "yagora-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Cualquier ruta que no sea un fichero abre la app (index.html).
+    "not_found_handling": "single-page-application"
+  }
+}
