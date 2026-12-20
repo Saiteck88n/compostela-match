@@ -18,10 +18,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // CORS: la autenticación va en cabeceras (no cookies), así que el origen no
 // da acceso a nada. Aceptamos las cabeceras que declare el navegador: el
 // cliente de Supabase añade algunas propias que cambian entre versiones.
-let cabeceras: Record<string, string> = {};
-
-function prepararCors(req: Request) {
-  cabeceras = {
+// Se crean en cada petición: una variable global compartida la pisarían
+// peticiones simultáneas.
+function cabecerasCors(req: Request): Record<string, string> {
+  return {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -56,11 +56,10 @@ function registrar(paso: string, detalle?: unknown) {
   console.error(JSON.stringify({ funcion: "fotos", paso, codigo: codigo.code ?? codigo.status ?? null }));
 }
 
-const responder = (cuerpo: unknown, estado = 200) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
-
 Deno.serve(async (req) => {
-  prepararCors(req);
+  const cabeceras = cabecerasCors(req);
+  const responder = (cuerpo: unknown, estado = 200) =>
+    new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
   if (req.method === "OPTIONS") return new Response(null, { headers: cabeceras });
   if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
 

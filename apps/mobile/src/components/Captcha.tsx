@@ -1,7 +1,12 @@
 import { useMemo } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { CLAVE_CAPTCHA, ORIGEN_CAPTCHA, type PropsCaptcha } from "@/lib/captcha";
+
+/** El WebView solo carga la página del captcha y Cloudflare; el resto se abre fuera. */
+const PERMITIDOS = ["about:blank", `${ORIGEN_CAPTCHA}/`, "https://challenges.cloudflare.com/"];
+/** Un token de Turnstile: texto largo con letras, números, puntos, guiones y guiones bajos. */
+const ES_TOKEN = /^[\w.\-]{20,4096}$/;
 
 /**
  * Captcha de Turnstile en la app nativa: una página mínima dentro de un
@@ -24,7 +29,16 @@ callback:enviar,"expired-callback":function(){enviar("")},"error-callback":funct
       <WebView
         source={{ html, baseUrl: ORIGEN_CAPTCHA }}
         originWhitelist={["https://*"]}
-        onMessage={(e) => alResolver(e.nativeEvent.data || null)}
+        setSupportMultipleWindows={false}
+        onShouldStartLoadWithRequest={(r) => {
+          if (PERMITIDOS.some((p) => r.url === p.replace(/\/$/, "") || r.url.startsWith(p))) return true;
+          if (r.url.startsWith("https://")) Linking.openURL(r.url).catch(() => {});
+          return false;
+        }}
+        onMessage={(e) => {
+          const dato = e.nativeEvent.data;
+          alResolver(ES_TOKEN.test(dato) ? dato : null);
+        }}
         style={{ backgroundColor: "transparent" }}
         scrollEnabled={false}
       />
