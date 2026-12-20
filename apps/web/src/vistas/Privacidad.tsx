@@ -107,7 +107,7 @@ const SECCIONES: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
-        <li>Vercel: aloja la web y la versión web de la app.</li>
+        <li>Cloudflare: aloja la web y la versión web de la app, y gestiona el dominio yagora.app.</li>
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
         <li>
@@ -122,6 +122,16 @@ const SECCIONES: Seccion[] = [
           en la pantalla de bloqueo.
         </li>
       </ul>
+    ),
+  },
+  {
+    titulo: "Datos fuera de la Unión Europea",
+    contenido: (
+      <p>
+        La base de datos está en la Unión Europea. Algunos proveedores (Cloudflare, Resend y los servicios de avisos)
+        son empresas de EE. UU. y pueden tratar datos allí. Lo hacen con las garantías que exige el RGPD: el Marco de
+        Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.
+      </p>
     ),
   },
   {
@@ -152,7 +162,7 @@ const SECCIONES: Seccion[] = [
           <li>Borrar tu cuenta con todo su contenido (supresión).</li>
         </ul>
         <p className="mt-2">
-          Para oponerte a un tratamiento o pedir su limitación, escribe al contacto del responsable. Si no te
+          Para oponerte a un tratamiento o pedir su limitación, escribe a privacidad@yagora.app; respondemos en un mes como máximo. Si no te
           respondemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
         </p>
       </>
