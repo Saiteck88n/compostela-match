@@ -939,4 +939,9 @@ export const ja: Diccionario = {
   "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{fecha}に{ruta}を出発します。一緒に歩きませんか？Yagoraで見つけてね：",
   "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{ruta}を歩きます。一緒に歩きませんか？Yagoraで見つけてね：",
   "Invita a caminar contigo": "一緒に歩く人を招待する",
+  "Tu familia del Camino": "あなたのカミーノ・ファミリー",
+  "Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.": "つながった人や同じグループだった人たち。あなただけに表示されます。",
+  "Escribir a {usuario}": "{usuario}にメッセージ",
+  "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Yagoraで出会った人たちとカミーノを歩きました。行くなら、ここで一緒に歩く人を見つけて：",
+  "Recomienda Yagora a otros peregrinos": "ほかの巡礼者にYagoraをすすめる",
 };

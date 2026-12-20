@@ -939,4 +939,9 @@ export const zh: Diccionario = {
   "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "我将于 {fecha} 出发走 {ruta}。想和我一起走吗？在 Yagora 找我：",
   "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "我要走 {ruta}。想和我一起走吗？在 Yagora 找我：",
   "Invita a caminar contigo": "邀请别人和你一起走",
+  "Tu familia del Camino": "你的朝圣之路家人",
+  "Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.": "和你连接过或同在一个团队的人。只有你能看到。",
+  "Escribir a {usuario}": "给 {usuario} 发消息",
+  "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "我和在 Yagora 认识的人一起走完了朝圣之路。如果你也要去，在这里找同伴：",
+  "Recomienda Yagora a otros peregrinos": "向其他朝圣者推荐 Yagora",
 };

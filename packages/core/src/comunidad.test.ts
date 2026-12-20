@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOTIVOS_DENUNCIA, razonesCompatibilidad, rompehielos, textoPlazas } from "./comunidad";
+import { MOTIVOS_DENUNCIA, familiaDelCamino, razonesCompatibilidad, rompehielos, textoPlazas } from "./comunidad";
 
 const yo = { ritmo: "moderado" as const, modo: "pie" as const };
 
@@ -60,5 +60,27 @@ describe("rompehielos", () => {
   it("si no habla español pero sí inglés, propone una frase en inglés", () => {
     const ideas = rompehielos({ ruta_id: "frances", modo: "pie", fecha_inicio: null, idiomas: ["en", "de"] }, { modo: "pie" });
     expect(ideas.at(-1)).toContain("Hi!");
+  });
+});
+
+describe("familiaDelCamino", () => {
+  const miembro = (id: string, usuario: string) => ({ id, usuario, organiza: false });
+  it("junta conexiones y gente de tus grupos sin repetir ni contarte", () => {
+    const f = familiaDelCamino(
+      "yo",
+      [{ id: "b", usuario: "bea" }, { id: "x", usuario: "bot", es_bot: true }],
+      [
+        { nombre: "Los de Sarria", estado: "miembro", vigente: true, miembros: [miembro("yo", "yo"), miembro("b", "bea"), miembro("a", "ana")] },
+        { nombre: "Pendiente", estado: "pendiente", vigente: true, miembros: [miembro("z", "zoe")] },
+        { nombre: "Caducado", estado: "miembro", vigente: false, miembros: [miembro("c", "carla")] },
+      ],
+    );
+    expect(f).toEqual([
+      { id: "b", usuario: "bea", conexion: true, grupos: ["Los de Sarria"] },
+      { id: "a", usuario: "ana", conexion: false, grupos: ["Los de Sarria"] },
+    ]);
+  });
+  it("vacía si no conociste a nadie", () => {
+    expect(familiaDelCamino("yo", [], [])).toEqual([]);
   });
 });

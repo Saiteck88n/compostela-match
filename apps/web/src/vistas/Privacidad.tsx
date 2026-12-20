@@ -97,8 +97,9 @@ const SECCIONES: Seccion[] = [
     titulo: "Lo que no hacemos",
     contenido: (
       <p>
-        No vendemos ni cedemos tus datos, no hay publicidad y no usamos analítica ni rastreadores. Las fotos se
-        guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
+        No vendemos ni cedemos tus datos, no hay publicidad y no usamos cookies de seguimiento ni rastreadores.
+        Para saber cuántas visitas tiene esta web pública (no la app) usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
+        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
       </p>
     ),
   },
@@ -107,7 +108,7 @@ const SECCIONES: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
-        <li>Cloudflare: aloja la web y la versión web de la app, y gestiona el dominio yagora.app.</li>
+        <li>Cloudflare: aloja la web y la versión web de la app, gestiona el dominio yagora.app y mide las visitas de la web pública de forma agregada y sin cookies (Web Analytics).</li>
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
         <li>
@@ -146,6 +147,10 @@ const SECCIONES: Seccion[] = [
           Mensajes: se borran 30 días después de que termine la conexión y, en cualquier caso, a los 180 días.
         </li>
         <li>Grupos y su chat: 30 días después de que termine el viaje del grupo.</li>
+        <li>
+          Opiniones que nos envías desde la app («Envíanos tu opinión»): dos años, o hasta que borres tu cuenta. Solo
+          las lee el equipo de Yagora. Base: nuestro interés legítimo en mejorar el servicio.
+        </li>
         <li>
           Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
           borrado su cuenta.

@@ -32,13 +32,14 @@ meses para que se junten.
    haya gente.
 2. **Juntar por semana de salida, no por día.** Todo gira alrededor de
    «sales la semana del 7 de junio por el Francés».
-3. **Grupos de salida automáticos** *(mejora nueva, la más importante)*. Para
-   cada ruta y semana hay un grupo abierto: «Francés · salida 7-13 junio».
-   Al poner tu fecha te lo ofrecemos con un toque. Así 10 personas no son 10
-   perfiles sueltos: son 1 o 2 salas donde ya hay conversación.
+3. **Grupos con consentimiento, no automáticos.** *(Descartado el 20/12/2026:
+   meter a gente en un chat sin que los demás acepten es peligroso.)* Los
+   grupos siguen siendo de quien los crea y acepta a cada persona. Para que
+   10 personas se encuentren: recuento por semana, «Invita a caminar contigo»
+   y las páginas por ruta y mes que traen gente de la misma semana.
 4. **Recuento honesto, nunca gente inventada.** «3 peregrinos salen tu semana»
-   aunque sean pocos. **Los 42 bots se retiran antes del lanzamiento público**
-   (ver 4.1): nunca se presentan bots como personas.
+   aunque sean pocos. **Los 42 bots se retiraron el 20/12/2026**: nunca se
+   presentan bots como personas.
 5. **Que sirva aunque estés solo.** La Guía, la Ruta, Hoy, la credencial y el
    modo sin conexión ya son útiles sin nadie más. La publicidad vende primero
    eso: «Prepara tu Camino», y la compañía llega después.
@@ -72,37 +73,37 @@ y la gente lo planifica desde enero. Hay que estar listos **antes de marzo**.
 
 ### Imprescindibles antes de la beta (fase 0)
 
-| # | Mejora | Por qué | Esfuerzo |
-|---|---|---|---|
-| A1 | **Grupos de salida automáticos** por ruta y semana, ofrecidos al poner la fecha | Es lo que resuelve el arranque | Medio |
-| A3 | **Retirar los 42 bots** y los datos de prueba de producción (con tu visto bueno) | Honestidad; no confundir a los primeros | Bajo |
-| A4 | **Compartir con un toque**: «Busco compañía para el Francés del 7 de junio, ¿te vienes?» con enlace a la app (WhatsApp, Instagram) | Cada usuario trae a otros | Bajo |
-| A5 | **Botón «Envíanos tu opinión»** dentro de la app | En la beta hay que escuchar | Bajo |
-| A6 | **Analítica sin cookies** (Cloudflare Web Analytics, gratis): cuánta gente entra, de qué canal | Saber qué publicidad funciona | Bajo |
-| A7 | **Correos de inactividad** (aviso a los 23 meses, borrado a los 24) con baja simple | Ya está pendiente; necesario antes de tener muchos | Medio |
+| # | Mejora | Estado |
+|---|---|---|
+| A1 | ~~Grupos de salida automáticos~~ | **Descartado** (sin consentimiento de los demás miembros) |
+| A3 | **Retirar los 42 bots** de producción | **Hecho** (20/12/2026) |
+| A4 | **Compartir con un toque**: «Invita a caminar contigo» en Hoy | **Hecho** |
+| A5 | **Botón «Envíanos tu opinión»** en el perfil | **Hecho** (se leen por SQL en Supabase) |
+| A6 | **Analítica sin cookies** (Cloudflare Web Analytics) | Código listo; **falta activarla en Cloudflare** (tú) |
+| A7 | **Correos de inactividad** (23 / 24 meses) | **Aplazado** hasta ver si la app funciona |
 
 ### Para el lanzamiento (fase 2)
 
-| # | Mejora | Por qué |
+| # | Mejora | Estado |
 |---|---|---|
-| B1 | **Páginas web por ruta y mes** en yagora.app/www: «Compañía para el Camino Francés en junio 2027» | Google: la gente busca eso |
-| B2 | **Ficha en Google Play** (25 $ una vez) con capturas y texto en 4 idiomas | Muchos Android no instalan APKs |
-| B3 | **Revisión de traducciones** por nativos (inglés, italiano, alemán, portugués) | El 57 % es extranjero |
-| B4 | **Embajadores**: peregrinos veteranos que «abren» cada semana de salida y animan el grupo | Que nadie llegue a una sala muda |
+| B1 | **Páginas web por ruta y mes** en www.yagora.app: «Caminar el Camino Francés en junio de 2027» | **Hecho**: marzo-octubre 2027, 9 idiomas |
+| B2 | **Ficha en Google Play** (25 $ una vez) con capturas y texto en 4 idiomas | La cuenta la crea el propietario |
+| B3 | **Revisión de traducciones** por nativos (inglés, italiano, alemán, portugués) | Pendiente (el 57 % es extranjero) |
+| B4 | **Embajadores**: peregrinos veteranos que crean grupos para cada semana de salida y los animan | Pendiente |
 
 ### Para la temporada (fase 3)
 
-| # | Mejora | Por qué |
+| # | Mejora | Estado |
 |---|---|---|
-| C1 | **Cartel con QR** para albergues y oficinas del peregrino (PDF imprimible) | Captar a quien ya está caminando |
-| C2 | **«Tu familia del Camino»** al llegar a Santiago: con quién compartiste etapas, y «recomiéndala» | Boca a boca para el año siguiente |
-| C3 | **App de iPhone nativa** solo si hay demanda (99 $/año) | Hasta entonces, la web añadida a la pantalla de inicio |
+| C1 | **Cartel, tarjetas y pegatinas con QR** (`docs/lanzamiento/impresos`) | **Hecho** |
+| C2 | **«Tu familia del Camino»** al llegar a Santiago: tus conexiones y la gente de tus grupos (solo la ves tú) y «Recomienda Yagora» | **Hecho** |
+| C3 | **App de iPhone nativa** solo si hay demanda (99 $/año) | Pendiente; mientras, la web en la pantalla de inicio |
 
 ---
 
 ## 4. Lo que hay que cerrar antes de abrir al público
 
-1. **Bots fuera** (A3). Ahora mismo hay 42; ninguno puede quedar en el lanzamiento.
+1. ~~**Bots fuera** (A3).~~ Hecho el 20/12/2026.
 2. **Supabase Pro** (25 $/mes) cuando pasemos de ~300 usuarios: copias de
    seguridad diarias. *Decisión tuya.*
 3. **Correo del código**: Resend gratis aguanta 100 correos al día. El día del
@@ -168,8 +169,8 @@ persona) y con la analítica sin cookies.
 
 ## 7. Decisiones tuyas
 
-1. ~~¿Empezamos con A1?~~ Decidido (21/12/2026): sí, sin el «avísame» (descartado por el propietario).
-2. ¿Retiramos los **42 bots** ahora o al empezar la beta en febrero?
+1. ~~¿Empezamos con A1?~~ Descartado (20/12/2026): ni grupos automáticos ni «avísame».
+2. ~~¿Retiramos los 42 bots?~~ Retirados el 20/12/2026.
 3. ¿Concentramos el lanzamiento en el **Francés** (y Portugués después)?
 4. ¿Presupuesto para la prueba de anuncios (100-200 €) y para Google Play (25 $)?
 5. ¿Te encargas tú de escribir en los grupos de Facebook y foros, o preparo
