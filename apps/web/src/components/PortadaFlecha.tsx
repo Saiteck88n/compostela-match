@@ -167,7 +167,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
         <div className="max-w-6xl mx-auto px-6 py-24 grid gap-12 md:grid-cols-2">
           <div>
             <h2 style={{ ...fontEditorial, fontSize: "clamp(40px, 5vw, 60px)", lineHeight: 1 }}>
-              {t("Camina acompañado,")} <i>{t("con tranquilidad")}</i>
+              {t("Camina acompañado,")} <span style={{ color: C.goldDark }}>{t("con tranquilidad")}</span>
             </h2>
             <p style={{ fontSize: 18, lineHeight: 1.6, color: C.textDim, marginTop: 20 }}>
               {t("La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.")}
@@ -214,7 +214,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
         </div>
       </section>
 
-      <footer style={{ borderTop: "1px solid #3A3833" }}>
+      <footer style={{ borderTop: `1px solid ${C.textDim}` }}>
         <div
           className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between"
           style={{ fontSize: 14, color: GRIS }}

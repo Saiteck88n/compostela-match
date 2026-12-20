@@ -2,7 +2,7 @@ import { Footprints, MessageCircle, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { T } from "@/i18n";
 
-/** Textos de la portada, compartidos por los dos temas (ver PortadaFlecha y PortadaClasica). */
+/** Textos de la portada, compartidos por los dos temas (ver PortadaFlecha). */
 export function pasos(t: T): { icono: LucideIcon; titulo: string; texto: string }[] {
   return [
     {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Cta } from "@/app/caminos/Cta";
+import { Cta, CtaCorta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
+import { Datos } from "@/components/Datos";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { buscarRuta, formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
 import { MESES, nombreMes } from "@/lib/meses";
@@ -38,14 +39,23 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
           ruta={`/caminos/${ruta.id}`}
           volver={{ href: enlace(idioma, "/caminos"), texto: t("Todos los caminos") }}
         />
-        <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 14, lineHeight: 1.1 }}>{nombre}</h1>
-        <p style={{ color: C.textDim, marginTop: 8 }}>
-          {t("Desde {desde} · {km} km · {n} etapas", { desde: ruta.desde, km: formatKm(ruta.km, idioma), n: etapas.length })}
-          {ruta.cuota
-            ? ` · ${t("lo eligió el {cuota} % de los peregrinos en 2025 (Oficina del Peregrino)", { cuota: formatKm(ruta.cuota, idioma) })}`
-            : ""}
-        </p>
+        <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 10, lineHeight: 1.1 }}>{nombre}</h1>
+        <Datos
+          datos={[
+            t("Desde {desde}", { desde: ruta.desde }),
+            `${formatKm(ruta.km, idioma)} km`,
+            t("{n} etapas", { n: etapas.length }),
+          ]}
+        />
         <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 14 }}>{descripcion}</p>
+        {ruta.cuota ? (
+          <p style={{ color: C.textDim, fontSize: 14, marginTop: 6 }}>
+            {t("Lo eligió el {cuota} % de los peregrinos en 2025 (Oficina del Peregrino).", {
+              cuota: formatKm(ruta.cuota, idioma),
+            })}
+          </p>
+        ) : null}
+        <CtaCorta idioma={idioma} texto={t("¿Buscas con quién hacer el {ruta}? Mira quién sale en tus fechas.", { ruta: nombre })} />
 
         <h2 style={{ ...fontDisplay, fontSize: 26, marginTop: 34 }}>{t("Etapas")}</h2>
         <ol className="mt-4 grid gap-2">
