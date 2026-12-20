@@ -3,13 +3,14 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(23);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000b8', 'bea@test.local', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000c8', 'carla@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000000d8', 'dani@test.local', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-0000000000d8', 'dani@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000e8', 'eva@test.local', 'authenticated', 'authenticated');
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
@@ -30,6 +31,7 @@ select pg_temp.alta('00000000-0000-0000-0000-0000000000a8', 'ana');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000b8', 'bea');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000c8', 'carla');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000d8', 'dani');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000e8', 'eva');
 
 -- Ana crea un grupo; Bea y Carla son integrantes; Dani no.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
@@ -72,6 +74,43 @@ select is(proponer_chat(current_setting('prueba.g')::bigint, '00000000-0000-0000
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select is((select count(*) from solicitudes_chat())::int, 0, 'pero a Carla no le vuelve a llegar');
 
+-- A uno mismo no; responder sin solicitud tampoco.
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select throws_ok(format('select proponer_chat(%s, %L)', current_setting('prueba.g'), '00000000-0000-0000-0000-0000000000b8'),
+  '23514', null, 'no se puede proponer a uno mismo');
+select throws_ok($$ select responder_solicitud_chat('00000000-0000-0000-0000-0000000000d8', true) $$,
+  'P0002', null, 'no se responde a una solicitud que no existe');
+
+-- Si quien propone sale del grupo (o le expulsan), la solicitud desaparece.
+reset role;
+insert into public.grupo_miembros (grupo_id, usuario_id, estado) values
+  (current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000d8', 'miembro'),
+  (current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000e8', 'miembro');
+select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
+select is(proponer_chat(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000b8'), false, 'Dani propone a Bea');
+reset role;
+update public.grupo_miembros set estado = 'rechazado'
+where grupo_id = current_setting('prueba.g')::bigint and usuario_id = '00000000-0000-0000-0000-0000000000d8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select is((select count(*) from solicitudes_chat() where id = '00000000-0000-0000-0000-0000000000d8')::int, 0,
+  'expulsado: Bea ya no ve su solicitud');
+select throws_ok($$ select responder_solicitud_chat('00000000-0000-0000-0000-0000000000d8', true) $$,
+  'P0002', null, 'ni la puede aceptar');
+
+-- Un bloqueo posterior borra la solicitud.
+select pg_temp.como('00000000-0000-0000-0000-0000000000e8');
+select is(proponer_chat(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000b8'), false, 'Eva propone a Bea');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+insert into public.bloqueos (bloqueador_id, bloqueado_id) values ('00000000-0000-0000-0000-0000000000b8', '00000000-0000-0000-0000-0000000000e8');
+select is((select count(*) from solicitudes_chat())::int, 0, 'tras bloquear a Eva no queda su solicitud');
+
+-- Sin sesión no se puede usar nada de esto.
+reset role;
+select ok(not has_function_privilege('anon', 'public.proponer_chat(bigint, uuid)', 'execute')
+  and not has_function_privilege('anon', 'public.solicitudes_chat()', 'execute')
+  and not has_function_privilege('anon', 'public.responder_solicitud_chat(uuid, boolean)', 'execute'),
+  'anon no ejecuta las funciones del chat a solas');
+
 -- Límite diario: 5 propuestas.
 reset role;
 insert into public.propuestas_chat (de_id) select '00000000-0000-0000-0000-0000000000a8' from generate_series(1, 5);
@@ -80,6 +119,7 @@ select throws_ok(format('select proponer_chat(%s, %L)', current_setting('prueba.
   'P0001', null, 'más de 5 al día no');
 
 -- El registro del límite no se puede leer ni borrar.
+select throws_ok($$ select * from propuestas_chat $$, '42501', null, 'nadie lee el registro del límite');
 select throws_ok($$ delete from propuestas_chat $$, '42501', null, 'nadie borra el registro del límite');
 
 select * from finish();
