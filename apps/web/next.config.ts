@@ -1,3 +1,4 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -30,13 +31,31 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+/**
+ * En Cloudflare Pages (CF_PAGES=1, lo pone Cloudflare) la web se publica como
+ * ficheros estáticos: todas las páginas se generan al compilar. Las cabeceras
+ * de seguridad van entonces en public/_headers, que se escribe aquí para que
+ * no haya dos copias que mantener. En Vercel y en local, como siempre.
+ */
+const estatica = process.env.CF_PAGES === "1" || process.env.EXPORTAR_ESTATICA === "1";
+
+if (estatica) {
+  mkdirSync("public", { recursive: true });
+  const lineas = securityHeaders.map((h) => `  ${h.key}: ${h.value}`).join("\n");
+  writeFileSync("public/_headers", `/*\n${lineas}\n`);
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // El núcleo compartido se publica como TypeScript sin compilar.
   transpilePackages: ["@compostela/core"],
-  async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
-  },
+  ...(estatica
+    ? { output: "export" as const }
+    : {
+        async headers() {
+          return [{ source: "/(.*)", headers: securityHeaders }];
+        },
+      }),
 };
 
 export default nextConfig;
