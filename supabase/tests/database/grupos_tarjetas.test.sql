@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana8@test.local', 'authenticated', 'authenticated'),
@@ -51,6 +51,8 @@ select ok(not exists (select 1 from descubrir_grupos(50, false, 'pie') where id 
 select lives_ok(format('select descartar_grupo(%s)', current_setting('prueba.pie')), 'Bea dice «no» al grupo a pie');
 select lives_ok(format('select descartar_grupo(%s)', current_setting('prueba.pie')), 'decirlo dos veces no falla');
 select ok(not pg_temp.veo('prueba.pie'), 'el grupo descartado ya no sale');
+select is(exportar_mis_datos() -> 'grupos_descartados' -> 0 ->> 'grupo', 'Meseta a pie',
+  'los descartes salen en la exportación de sus datos');
 select throws_ok($$ select * from grupos_descartados $$, '42501', null, 'nadie lee la tabla de descartes directamente');
 
 -- Sin Premium (fuera de la beta y sin pase) no se recuperan.
@@ -76,6 +78,8 @@ select lives_ok(format($$
   end $do$ $$, current_setting('prueba.pie')), '10 solicitudes en un día, aunque se retiren');
 select throws_ok(format('select solicitar_unirse(%s)', current_setting('prueba.pie')), 'P0001',
   'Has pedido plaza en muchos grupos hoy. Vuelve a intentarlo mañana.', 'la undécima del día no se puede');
+select is(jsonb_array_length(exportar_mis_datos() -> 'solicitudes_plaza'), 10,
+  'las horas de las solicitudes salen en la exportación');
 
 select * from finish();
 rollback;
