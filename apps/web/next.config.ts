@@ -56,6 +56,17 @@ const nextConfig: NextConfig = {
         async headers() {
           return [{ source: "/(.*)", headers: securityHeaders }];
         },
+        // La dirección antigua de Vercel lleva a la nueva (www.yagora.app).
+        async redirects() {
+          return [
+            {
+              source: "/:ruta*",
+              has: [{ type: "host" as const, value: "compostela-match.vercel.app" }],
+              destination: "https://www.yagora.app/:ruta*",
+              permanent: true,
+            },
+          ];
+        },
       }),
 };
 
