@@ -12,7 +12,7 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#EDE9E1",
     "ios": {
-      "bundleIdentifier": "app.compostelamatch",
+      "bundleIdentifier": "app.yagora",
       "supportsTablet": false,
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Para elegir tu foto de perfil. Solo se usa la foto que tú elijas.",
@@ -21,7 +21,7 @@
       }
     },
     "android": {
-      "package": "app.compostelamatch",
+      "package": "app.yagora",
       "adaptiveIcon": {
         "backgroundColor": "#1C1B19",
         "foregroundImage": "./assets/android-icon-foreground.png",
