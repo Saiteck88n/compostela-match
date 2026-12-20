@@ -15,7 +15,9 @@ import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const LARGO_CODIGO = 6;
+/** Supabase manda códigos de 8 dígitos; se aceptan también los de 6 de antes. */
+const LARGO_CODIGO = 8;
+const LARGO_MINIMO = 6;
 
 /**
  * Entrar sin contraseña: te mandamos un código de 6 dígitos por email.
@@ -121,7 +123,7 @@ export default function Entrar() {
               <Campo
                 value={codigo}
                 onChangeText={(v) => setCodigo(v.replace(/\D/g, "").slice(0, LARGO_CODIGO))}
-                placeholder="123456"
+                placeholder="12345678"
                 keyboardType="number-pad"
                 autoComplete="one-time-code"
                 textContentType="oneTimeCode"
@@ -134,7 +136,7 @@ export default function Entrar() {
               variante="oro"
               iconDerecha={ChevronRight}
               onPress={verificar}
-              disabled={ocupado || codigo.length !== LARGO_CODIGO}
+              disabled={ocupado || (codigo.length !== LARGO_CODIGO && codigo.length !== LARGO_MINIMO)}
             >
               {ocupado ? tr("Comprobando…") : tr("Entrar")}
             </Boton>
