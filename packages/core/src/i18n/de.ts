@@ -397,7 +397,7 @@ export const de: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "Wer am längsten in der Gruppe ist, übernimmt die Organisation. Wenn niemand mehr da ist, wird die Gruppe geschlossen.",
   "Dejarás de ver el chat del grupo.": "Du siehst den Gruppenchat nicht mehr.",
   "Solicitud enviada": "Anfrage gesendet",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "Wer die Gruppe organisiert, prüft sie. Du siehst sie unter „Deine Gruppen“.",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "Wer die Gruppe organisiert, prüft sie. Du siehst sie unter Chats → Gruppen.",
   "Pedir plaza": "Um einen Platz bitten",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "Du bist noch in keiner Gruppe. Erstelle eine oder bitte unten um einen Platz.",
   "El viaje de este grupo ya ha terminado.": "Die Reise dieser Gruppe ist schon vorbei.",
@@ -910,4 +910,7 @@ export const de: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "Um privat mit jemandem zu sprechen, schlag es hier vor: Der Chat öffnet sich nur, wenn ihr beide wollt.",
   "Esa solicitud ya no existe.": "Diese Anfrage gibt es nicht mehr.",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "Du hast heute viele Chats vorgeschlagen. Komm morgen wieder.",
+  "Privados": "Privat",
+  "Buscar grupos": "Gruppen suchen",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "Du bist noch in keiner Gruppe. Such dir eine oder gründe eine unter Entdecken → Gruppen.",
 };

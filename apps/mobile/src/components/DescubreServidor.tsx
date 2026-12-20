@@ -288,7 +288,7 @@ export function DescubreServidor() {
             <Text style={[t.ayuda, { textAlign: "center" }]}>
               {tr("Mientras tanto, un grupo es la forma más fácil de no caminar solo.")}
             </Text>
-            <Boton variante="oro" icon={Users} onPress={() => router.navigate("/grupos")}>
+            <Boton variante="oro" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")}>
               {tr("Ver grupos de tu ruta")}
             </Boton>
           </View>

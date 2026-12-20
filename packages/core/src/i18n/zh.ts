@@ -397,7 +397,7 @@ export const zh: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "在团队里时间最长的人将成为组织者。如果没人留下，团队将关闭。",
   "Dejarás de ver el chat del grupo.": "你将不再看到团队聊天。",
   "Solicitud enviada": "申请已发送",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "组织者会审核。你可以在“你的团队”中查看。",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "组织者会审核。你可以在「聊天 → 团队」中查看。",
   "Pedir plaza": "申请加入",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "你还没有加入任何团队。创建一个，或申请加入下面的团队。",
   "El viaje de este grupo ya ha terminado.": "这个团队的行程已经结束。",
@@ -910,4 +910,7 @@ export const zh: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "想和某人单独聊，就在这里提议：只有双方都愿意才会开启聊天。",
   "Esa solicitud ya no existe.": "该请求已不存在。",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "你今天提议的聊天太多了，明天再来吧。",
+  "Privados": "私聊",
+  "Buscar grupos": "查找团队",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "你还没有加入任何团队。可以在「发现 → 团队」中查找或创建。",
 };

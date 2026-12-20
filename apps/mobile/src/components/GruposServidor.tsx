@@ -131,8 +131,12 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
   );
 }
 
-/** Grupos con datos reales: los míos, los de mi ruta, los de otras rutas y las solicitudes. */
-export function GruposServidor() {
+/**
+ * Grupos con datos reales. Se usa en dos sitios:
+ * - `mios` (Chats → Grupos): tus grupos, su chat y las solicitudes que recibes.
+ * - `descubrir` (Descubre → Grupos): grupos con plazas para pedir sitio, y crear uno.
+ */
+export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
   const sb = supabase!;
   const { perfil } = usePerfilSeguro();
   const [mios, setMios] = useState<MiGrupo[]>([]);
@@ -189,6 +193,8 @@ export function GruposServidor() {
       await crearGrupo(sb, nuevo);
       setNuevo(NUEVO_GRUPO_VACIO);
       setCreando(false);
+      // El grupo nuevo es tuyo: se ve (y se habla) en Chats → Grupos.
+      router.navigate("/chats?ver=grupos");
     });
   }
 
@@ -277,7 +283,7 @@ export function GruposServidor() {
                               setPresentacion("");
                               void ofrecerAvisos("grupo");
                             },
-                            [tr("Solicitud enviada"), tr("Quien organiza el grupo la revisará. Lo verás en «Tus grupos».")],
+                            [tr("Solicitud enviada"), tr("Quien organiza el grupo la revisará. La verás en Chats → Grupos.")],
                           )
                         }
                       >
@@ -307,22 +313,35 @@ export function GruposServidor() {
 
   return (
     <Pantalla>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-        <View>
-          <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
-          <Text style={t.titulo}>{tr("Tus grupos")}</Text>
+      {seccion === "mios" ? (
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+          <View>
+            <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
+            <Text style={t.titulo}>{tr("Tus grupos")}</Text>
+          </View>
+          <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")} style={{ paddingVertical: 10 }}>
+            {tr("Buscar grupos")}
+          </Boton>
         </View>
-        <Boton
-          variante={creando ? "suave" : "oscuro"}
-          icon={Plus}
-          onPress={() => setCreando((c) => !c)}
-          style={{ paddingVertical: 10 }}
-        >
-          {creando ? tr("Cancelar") : tr("Crear grupo")}
-        </Boton>
-      </View>
-
-      {creando && <FormGrupo nuevo={nuevo} setNuevo={setNuevo} onPublicar={crear} publicando={ocupado} />}
+      ) : (
+        <>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={t.etiqueta}>{tr("EN TU RUTA")}</Text>
+              <Text style={t.titulo}>{tr("Grupos con plazas")}</Text>
+            </View>
+            <Boton
+              variante={creando ? "suave" : "oscuro"}
+              icon={Plus}
+              onPress={() => setCreando((c) => !c)}
+              style={{ paddingVertical: 10 }}
+            >
+              {creando ? tr("Cancelar") : tr("Crear grupo")}
+            </Boton>
+          </View>
+          {creando && <FormGrupo nuevo={nuevo} setNuevo={setNuevo} onPublicar={crear} publicando={ocupado} />}
+        </>
+      )}
 
       {cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginVertical: 24 }} />
@@ -335,11 +354,13 @@ export function GruposServidor() {
         </View>
       ) : null}
 
-      {!cargando && mios.length === 0 && !creando && (
+      {seccion === "mios" && (
+        <>
+      {!cargando && mios.length === 0 && (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
-            {tr("Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.")}
+            {tr("Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.")}
           </Text>
         </View>
       )}
@@ -386,8 +407,11 @@ export function GruposServidor() {
         ))}
       </View>
 
-      <Text style={t.etiqueta}>{tr("EN TU RUTA")}</Text>
-      <Text style={[t.titulo, { marginBottom: 12 }]}>{tr("Grupos con plazas")}</Text>
+        </>
+      )}
+
+      {seccion === "descubrir" && (
+        <>
       {!cargando && deMiRuta.length === 0 && (
         <Text style={[t.ayuda, { marginBottom: 20 }]}>
           {tr("No hay grupos con plazas en tu ruta ahora mismo. ¡Crea el primero!")}
@@ -402,6 +426,8 @@ export function GruposServidor() {
             {tr("Por si te lo estás pensando: puedes pedir plaza en cualquiera.")}
           </Text>
           <View style={{ gap: 12 }}>{otras.map(tarjeta)}</View>
+        </>
+      )}
         </>
       )}
 

@@ -397,7 +397,7 @@ export const pt: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "Quem estiver há mais tempo no grupo passa a organizar. Se não ficar ninguém, o grupo fecha.",
   "Dejarás de ver el chat del grupo.": "Deixarás de ver o chat do grupo.",
   "Solicitud enviada": "Pedido enviado",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "Quem organiza o grupo vai revê-lo. Vais vê-lo em «Os teus grupos».",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "Quem organiza o grupo vai revê-la. Vais vê-la em Chats → Grupos.",
   "Pedir plaza": "Pedir lugar",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "Ainda não estás em nenhum grupo. Cria um ou pede lugar num dos de baixo.",
   "El viaje de este grupo ya ha terminado.": "A viagem deste grupo já terminou.",
@@ -910,4 +910,7 @@ export const pt: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "Para falar em privado com alguém, propõe aqui: o chat só abre se ambos quiserem.",
   "Esa solicitud ya no existe.": "Esse pedido já não existe.",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "Propuseste muitos chats hoje. Volta amanhã.",
+  "Privados": "Privados",
+  "Buscar grupos": "Procurar grupos",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "Ainda não estás em nenhum grupo. Procura ou cria um em Descobrir → Grupos.",
 };

@@ -16,10 +16,12 @@ import {
 import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
-import { Pantalla } from "@/components/Pantalla";
+import { AntesDelContenido, Pantalla } from "@/components/Pantalla";
 import { AvatarStack, ModoIcon, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { DescubreServidor } from "@/components/DescubreServidor";
+import { GruposServidor } from "@/components/GruposServidor";
+import { Segmentos, useSeccion } from "@/components/Segmentos";
 import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 
 type DeckMode = "personas" | "grupos";
@@ -109,10 +111,19 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
   );
 }
 
-/** Descubre: perfiles reales con servidor; datos de ejemplo en modo local. */
+const SECCIONES = ["personas", "grupos"] as const;
+
+/** Descubre: personas y grupos reales con servidor; datos de ejemplo en modo local. */
 export default function DescubreTab() {
   const { modo } = usePerfil();
-  return modo === "servidor" ? <DescubreServidor /> : <DescubreDemo />;
+  const [ver, setVer] = useSeccion(SECCIONES, "personas");
+  // En modo local, la demostración ya trae su propio selector.
+  if (modo !== "servidor") return <DescubreDemo />;
+  return (
+    <AntesDelContenido.Provider value={<Segmentos valor={ver} alCambiar={setVer} opciones={MODOS.map(({ k, l, i }) => ({ k, l, Icon: i }))} />}>
+      {ver === "grupos" ? <GruposServidor seccion="descubrir" /> : <DescubreServidor />}
+    </AntesDelContenido.Provider>
+  );
 }
 
 function DescubreDemo() {

@@ -161,7 +161,7 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
           grupos.slice(0, 20).map((g) => (
             <Pressable
               key={g.id}
-              onPress={() => router.navigate("/grupos")}
+              onPress={() => router.navigate("/descubre?ver=grupos")}
               accessibilityRole="button"
               accessibilityLabel={tr("Ver el grupo {nombre}", { nombre: g.nombre })}
               style={({ pressed }) => ({

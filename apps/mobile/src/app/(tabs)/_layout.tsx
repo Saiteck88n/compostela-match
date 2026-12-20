@@ -2,10 +2,10 @@ import { C, tr } from "@compostela/core";
 import { Redirect, router } from "expo-router";
 import { useEffect } from "react";
 import { Tabs } from "expo-router/js-tabs";
-import { BookOpen, Footprints, MapPin, MessageCircle, Sparkles, Users, type LucideIcon } from "lucide-react-native";
+import { BookOpen, Footprints, MapPin, MessageCircle, Sparkles, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "@/lib/estilo";
-import { useAvisos } from "@/lib/avisos";
+import { AvisosPestanas, useAvisos } from "@/lib/avisos";
 import { useInvitacionPendiente } from "@/lib/invitacion-pendiente";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -14,7 +14,6 @@ const PESTANAS: { name: string; title: string; icon: LucideIcon }[] = [
   { name: "ruta", get title() { return tr("Ruta"); }, icon: MapPin },
   { name: "descubre", get title() { return tr("Descubre"); }, icon: Sparkles },
   { name: "chats", get title() { return tr("Chats"); }, icon: MessageCircle },
-  { name: "grupos", get title() { return tr("Grupos"); }, icon: Users },
   { name: "guia", get title() { return tr("Guía"); }, icon: BookOpen },
 ];
 
@@ -24,7 +23,8 @@ export default function TabsLayout() {
   const { perfil, modo } = usePerfil();
   const { bottom } = useSafeAreaInsets();
   const avisos = useAvisos(modo === "servidor" && !!perfil);
-  const insignia: Record<string, number> = { chats: avisos.chat, grupos: avisos.grupos };
+  // Chats reúne los privados y los de grupo (más las solicitudes por responder).
+  const insignia: Record<string, number> = { chats: avisos.chat + avisos.grupos };
   // Invitación a un grupo abierta antes de entrar: se retoma ahora.
   const conPerfil = !!perfil;
   const { codigo: invitacion } = useInvitacionPendiente();
@@ -35,6 +35,7 @@ export default function TabsLayout() {
   if (!perfil) return <Redirect href="/" />;
 
   return (
+    <AvisosPestanas.Provider value={avisos}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -67,6 +68,9 @@ export default function TabsLayout() {
           }}
         />
       ))}
+      {/* Antigua pestaña: la dirección /grupos sigue funcionando (lleva a Chats → Grupos). */}
+      <Tabs.Screen name="grupos" options={{ href: null }} />
     </Tabs>
+    </AvisosPestanas.Provider>
   );
 }

@@ -397,7 +397,7 @@ export const ja: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "グループに一番長くいる人が運営を引き継ぎます。誰もいなくなるとグループは閉じます。",
   "Dejarás de ver el chat del grupo.": "グループチャットが見られなくなります。",
   "Solicitud enviada": "申請を送信しました",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "運営者が確認します。「あなたのグループ」で確認できます。",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "運営者が確認します。「チャット → グループ」で確認できます。",
   "Pedir plaza": "参加を申請",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "まだどのグループにも入っていません。グループを作るか、下のグループに参加を申請しましょう。",
   "El viaje de este grupo ya ha terminado.": "このグループの旅はすでに終わっています。",
@@ -910,4 +910,7 @@ export const ja: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "誰かと二人で話したいときはここで提案してください。お互いが望む場合のみチャットが開きます。",
   "Esa solicitud ya no existe.": "その申し込みはもう存在しません。",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "今日は多くのチャットを提案しました。また明日どうぞ。",
+  "Privados": "個別",
+  "Buscar grupos": "グループを探す",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "まだどのグループにも参加していません。「見つける → グループ」で探すか作成してください。",
 };

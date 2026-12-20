@@ -87,14 +87,27 @@ export async function completarBienvenida(
 }
 
 /** Pulsa una pestaña de la barra de navegación inferior. */
-export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "chats" | "grupos" | "guia") {
+export async function irA(page: Page, pestana: "hoy" | "perfil" | "ruta" | "descubre" | "chats" | "guia") {
   // El perfil no está en la barra: se abre con el avatar de la cabecera.
   if (pestana === "perfil") {
     await page.getByRole("button", { name: "Tu perfil" }).filter({ visible: true }).first().click();
   } else {
     // El perfil es una pantalla aparte, sin barra: se vuelve con «Volver».
     if (/\/perfil$/.test(page.url())) await page.getByRole("button", { name: /^(Volver|Back)$/ }).filter({ visible: true }).first().click();
-    await page.locator(`a[role="tab"][href="/${pestana}"]`).click();
+    // La pestaña recuerda su sección (`?ver=grupos`): el enlace puede llevarla.
+    await page.locator(`a[role="tab"][href^="/${pestana}"]`).click();
   }
-  await expect(page).toHaveURL(new RegExp(`/${pestana}$`));
+  await expect(page).toHaveURL(new RegExp(`/${pestana}(\\?.*)?$`));
+}
+
+/** Abre una sección dentro de una pestaña: Descubre → Grupos, Chats → Privados… */
+export async function irASeccion(page: Page, pestana: "descubre" | "chats", seccion: "Personas" | "Grupos" | "Privados") {
+  await irA(page, pestana);
+  // Las pestañas ya visitadas siguen en la página: se elige el selector de esta.
+  const propia = pestana === "chats" ? "Privados" : "Personas";
+  await page
+    .getByRole("tablist")
+    .filter({ has: page.getByRole("tab", { name: new RegExp(`^${propia}`) }) })
+    .getByRole("tab", { name: new RegExp(`^${seccion}`) })
+    .click();
 }

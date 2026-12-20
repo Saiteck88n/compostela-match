@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completarBienvenida, irA, nacidoHace } from "./ayudas";
+import { completarBienvenida, irA, irASeccion, nacidoHace } from "./ayudas";
 
 // Modo local: sin servidor, el perfil vive en el dispositivo.
 
@@ -58,7 +58,7 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await expect(page.getByText("Saint-Jean-Pied-de-Port → Roncesvalles").first()).toBeVisible();
   await expect(page.getByText("Tu credencial", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const nombre of ["Hoy", "Ruta", "Descubre", "Grupos", "Guía"]) {
+  for (const nombre of ["Hoy", "Ruta", "Descubre", "Chats", "Guía"]) {
     const caja = await page.getByRole("tab").filter({ hasText: nombre }).getByText(nombre, { exact: true }).boundingBox();
     expect(caja?.height ?? 0, `texto de la pestaña ${nombre}`).toBeGreaterThanOrEqual(13);
   }
@@ -85,8 +85,8 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await expect(page.getByLabel("1 conexión")).toBeVisible();
   await expect(page.getByText("Marco, 34")).toBeVisible();
 
-  // Grupos: crear uno.
-  await irA(page, "grupos");
+  // Grupos (Chats → Grupos): crear uno.
+  await irASeccion(page, "chats", "Grupos");
   await page.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByRole("button", { name: "Publicar grupo" })).toBeDisabled();
   await page.getByLabel("Nombre del grupo").fill("Meseta tranquila");
