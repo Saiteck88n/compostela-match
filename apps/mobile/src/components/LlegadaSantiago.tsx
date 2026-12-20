@@ -1,9 +1,20 @@
-import { C, URL_APP, mostrarResumenCamino, textoCompartirCamino, tr, type ResumenCamino } from "@compostela/core";
+import {
+  C,
+  URL_APP,
+  familiaDelCamino,
+  mostrarResumenCamino,
+  textoCompartirCamino,
+  tr,
+  type Familiar,
+  type ResumenCamino,
+} from "@compostela/core";
 import { router } from "expo-router";
-import { Award, EyeOff, MessageCircle, Share2 } from "lucide-react-native";
+import { Award, EyeOff, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Linking, Platform, Share, Text, View } from "react-native";
+import { Linking, Platform, Pressable, Share, Text, View } from "react-native";
+import { compartirTexto } from "@/lib/compartir";
 import { misConexiones } from "@/lib/descubrir-remoto";
+import { misGrupos } from "@/lib/grupos-remoto";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
@@ -14,23 +25,27 @@ const COMPOSTELA = "https://oficinadelperegrino.com/peregrinacion/la-compostela/
 
 /**
  * Al sellar la última etapa (o al acabar el viaje): celebración, resumen y
- * cierre. Las conexiones solo se cuentan; no se enseña a nadie.
+ * cierre. «Tu familia del Camino» (conexiones y gente de tus grupos) solo la
+ * ves tú; lo que se comparte nunca lleva nombres.
  */
 export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; ruta: string }) {
-  const { perfil, actualizar } = usePerfilSeguro();
-  const [personas, setPersonas] = useState<number | null>(null);
+  const { perfil, actualizar, sesion } = usePerfilSeguro();
+  const yo = sesion?.user.id ?? "";
+  const [familia, setFamilia] = useState<Familiar[] | null>(null);
+  const personas = familia?.length ?? null;
   const mostrar = mostrarResumenCamino(resumen);
 
   useEffect(() => {
     if (!supabase || !mostrar) return;
     let vivo = true;
-    misConexiones(supabase)
-      .then((cs) => vivo && setPersonas(cs.length))
+    const sb = supabase;
+    Promise.all([misConexiones(sb), misGrupos(sb).catch(() => [])])
+      .then(([cs, gs]) => vivo && setFamilia(familiaDelCamino(yo, cs, gs)))
       .catch(() => {});
     return () => {
       vivo = false;
     };
-  }, [mostrar]);
+  }, [mostrar, yo]);
 
   if (!mostrar) return null;
 
@@ -98,11 +113,55 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
           {tr("Cómo pedir la Compostela")}
         </Boton>
       )}
-      {personas !== null && personas > 0 && (
-        <Boton variante="suave" icon={MessageCircle} onPress={() => router.push("/chats")}>
-          {tr("Despídete de tu gente")}
-        </Boton>
+      {familia && familia.length > 0 && (
+        <View style={{ gap: 8, marginTop: 4 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Heart size={18} color={C.gold} />
+            <Text style={{ fontFamily: F.display, fontSize: 18, color: "#fff" }}>{tr("Tu familia del Camino")}</Text>
+          </View>
+          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
+            {tr("Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.")}
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {familia.map((f) => (
+              <Pressable
+                key={f.id}
+                accessibilityRole="button"
+                accessibilityLabel={f.conexion ? tr("Escribir a {usuario}", { usuario: f.usuario }) : f.usuario}
+                disabled={!f.conexion}
+                onPress={() => router.push({ pathname: "/chat/[id]", params: { id: f.id } })}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  backgroundColor: f.conexion ? C.gold : "rgba(255,255,255,0.12)",
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                }}
+              >
+                {f.conexion && <MessageCircle size={14} color={C.onGold} />}
+                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: f.conexion ? C.onGold : "#fff" }}>{f.usuario}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Boton variante="suave" icon={MessageCircle} onPress={() => router.push("/chats")}>
+            {tr("Despídete de tu gente")}
+          </Boton>
+        </View>
       )}
+      <Boton
+        variante="texto"
+        icon={Share2}
+        style={{ alignSelf: "center" }}
+        onPress={() =>
+          compartirTexto(
+            tr("Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:"),
+          )
+        }
+      >
+        {tr("Recomienda Yagora a otros peregrinos")}
+      </Boton>
       {perfil.visible && (
         <Boton variante="texto" icon={EyeOff} onPress={ocultarme} style={{ alignSelf: "center" }}>
           {tr("Dejar de aparecer en Descubre")}

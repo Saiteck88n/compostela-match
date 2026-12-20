@@ -939,4 +939,9 @@ export const de: Diccionario = {
   "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "Ich starte den {ruta} am {fecha}. Lust, mit mir zu gehen? Du findest mich auf Yagora:",
   "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "Ich gehe den {ruta}. Lust, mit mir zu gehen? Du findest mich auf Yagora:",
   "Invita a caminar contigo": "Lade jemanden ein, mit dir zu gehen",
+  "Tu familia del Camino": "Deine Camino-Familie",
+  "Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.": "Die Menschen, mit denen du dich verbunden oder eine Gruppe geteilt hast. Nur du siehst das.",
+  "Escribir a {usuario}": "{usuario} schreiben",
+  "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Ich bin den Camino mit Leuten gegangen, die ich auf Yagora kennengelernt habe. Wenn du gehst, finde hier jemanden zum Gehen:",
+  "Recomienda Yagora a otros peregrinos": "Empfiehl Yagora anderen Pilgern",
 };

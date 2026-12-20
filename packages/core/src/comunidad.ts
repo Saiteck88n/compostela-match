@@ -229,3 +229,36 @@ export type MensajeGrupo = {
 export function textoPlazas(ocupadas: number, plazas: number): string {
   return ocupadas >= plazas ? tr("Completo") : tr("{ocupadas}/{plazas} plazas", { ocupadas, plazas });
 }
+
+// ---------- Tu familia del Camino ----------
+
+/** Alguien con quien hiciste el Camino: una conexión o alguien de tus grupos. */
+export type Familiar = { id: string; usuario: string; conexion: boolean; grupos: string[] };
+
+/**
+ * «Tu familia del Camino» al llegar: tus conexiones y la gente de tus grupos
+ * (solo los grupos donde eres miembro), sin repetir a nadie ni contarte a ti.
+ * Primero las conexiones; luego por nombre. Solo lo ves tú.
+ */
+export function familiaDelCamino(
+  yo: string,
+  conexiones: Pick<Conexion, "id" | "usuario">[],
+  grupos: Pick<MiGrupo, "nombre" | "estado" | "miembros">[],
+): Familiar[] {
+  const porId = new Map<string, Familiar>();
+  for (const c of conexiones) {
+    if (c.id !== yo) porId.set(c.id, { id: c.id, usuario: c.usuario, conexion: true, grupos: [] });
+  }
+  for (const g of grupos) {
+    if (g.estado !== "miembro") continue;
+    for (const m of g.miembros) {
+      if (m.id === yo) continue;
+      const f = porId.get(m.id) ?? { id: m.id, usuario: m.usuario, conexion: false, grupos: [] };
+      if (!f.grupos.includes(g.nombre)) f.grupos.push(g.nombre);
+      porId.set(m.id, f);
+    }
+  }
+  return [...porId.values()].sort(
+    (a, b) => Number(b.conexion) - Number(a.conexion) || a.usuario.localeCompare(b.usuario),
+  );
+}

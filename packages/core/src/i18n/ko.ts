@@ -939,4 +939,9 @@ export const ko: Diccionario = {
   "Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{fecha}에 {ruta}을 출발해요. 같이 걸을래요? Yagora에서 저를 찾아 주세요:",
   "Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:": "{ruta}을 걸을 거예요. 같이 걸을래요? Yagora에서 저를 찾아 주세요:",
   "Invita a caminar contigo": "함께 걸을 사람 초대하기",
+  "Tu familia del Camino": "나의 까미노 가족",
+  "Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.": "연결했거나 같은 그룹에 있었던 사람들이에요. 나만 볼 수 있어요.",
+  "Escribir a {usuario}": "{usuario}에게 메시지 보내기",
+  "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Yagora에서 만난 사람들과 까미노를 걸었어요. 걸을 계획이라면 여기서 동행을 찾아보세요:",
+  "Recomienda Yagora a otros peregrinos": "다른 순례자에게 Yagora 추천하기",
 };
