@@ -2,7 +2,6 @@ import {
   C,
   RITMO_LABEL,
   formatFecha,
-  nombreGrupo,
   rutaPorId,
   textoPlazas,
   type MiGrupo,
@@ -249,7 +248,7 @@ export function GruposServidor() {
         {mios.map((g) => (
           <View key={g.id} style={[s.tarjeta, { borderRadius: 16, borderColor: g.estado === "miembro" ? C.gold : C.line }]}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{nombreGrupo(g, g.fecha_inicio)}</Text>
+              <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
               <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
             </View>
             <Detalles g={g} fecha={g.fecha_inicio} semana={g.estado === "pendiente"} />
@@ -257,7 +256,7 @@ export function GruposServidor() {
             {g.miembros.length > 0 && (
               <Text style={[t.dim, { marginTop: 8 }]}>
                 {tr("Integrantes: {lista}", {
-                  lista: g.miembros.map((m) => (m.organiza && !g.salida ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · "),
+                  lista: g.miembros.map((m) => (m.organiza ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · "),
                 })}
               </Text>
             )}

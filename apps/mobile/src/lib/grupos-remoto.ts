@@ -6,7 +6,6 @@ import {
   type GrupoDescubrir,
   type MensajeGrupo,
   type MiGrupo,
-  type MiSalida,
   type MotivoDenuncia,
   type NuevoGrupo,
   type SolicitudGrupo,
@@ -86,26 +85,10 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
   return Number(data);
 }
 
-/** Pide plaza. En un grupo de salida se entra directamente y no hay a quién avisar. */
-export async function solicitarUnirse(sb: SupabaseClient, grupo: number, presentacion = "", salida = false) {
+export async function solicitarUnirse(sb: SupabaseClient, grupo: number, presentacion = "") {
   const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo, p_presentacion: presentacion.trim().slice(0, 280) });
   if (error) fallo(error, tr("No se ha podido enviar la solicitud."));
-  if (!salida) avisar(sb, { tipo: "solicitud", ref: grupo });
-}
-
-/** El grupo de salida de tu semana (null si no has puesto fecha de salida). */
-export async function miSalida(sb: SupabaseClient): Promise<MiSalida | null> {
-  const { data, error } = await sb.rpc("mi_salida");
-  if (error) fallo(error, tr("No se ha podido cargar el grupo de tu semana."));
-  const fila = (data as MiSalida[] | null)?.[0];
-  return fila ?? null;
-}
-
-/** Entra en el grupo de salida de tu semana (lo crea si no existe). Devuelve su id. */
-export async function unirmeASalida(sb: SupabaseClient): Promise<number> {
-  const { data, error } = await sb.rpc("unirme_a_salida");
-  if (error) fallo(error, tr("No se ha podido entrar en el grupo."));
-  return Number(data);
+  avisar(sb, { tipo: "solicitud", ref: grupo });
 }
 
 export async function solicitudesGrupo(sb: SupabaseClient, grupo: number): Promise<SolicitudGrupo[]> {

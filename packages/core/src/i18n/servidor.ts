@@ -12,8 +12,6 @@ export function catalogoServidor(): string[] {
     tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
     tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),
     tr("Has pedido plaza en muchos grupos hoy. Vuelve a intentarlo mañana."),
-    tr("Pon tu fecha de salida en tu perfil para entrar en el grupo de tu semana."),
-    tr("Tu fecha de salida ya ha pasado. Cámbiala en tu perfil."),
     tr("Has enviado muchas opiniones hoy. Vuelve mañana."),
     tr("Escribe tu opinión (hasta 1.000 caracteres)."),
     tr("Volver a ver los grupos que descartaste es parte del Pase del Camino."),

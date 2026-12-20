@@ -5,7 +5,6 @@ import {
   RITMO_LABEL,
   formatFecha,
   grupoValido,
-  nombreGrupo,
   rutaPorId,
   textoPlazas,
   tr,
@@ -33,7 +32,6 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
 import { FormGrupo } from "./FormGrupo";
-import { GrupoDeSalida } from "./GrupoDeSalida";
 import { Pantalla } from "./Pantalla";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Boton, Campo, Etiqueta, Fila, ModoIcon, s } from "./ui";
@@ -144,8 +142,6 @@ export function DescubreGrupos() {
   async function decir(hacia: "juntos" | "pasar") {
     if (!actual || ocupado) return;
     if (hacia === "juntos") {
-      // Los grupos de salida son abiertos: se entra sin presentación ni espera.
-      if (actual.salida) return entrarEnSalida(actual);
       setPresentacion("");
       setPidiendo(actual);
       return;
@@ -156,19 +152,6 @@ export function DescubreGrupos() {
       siguiente();
     } catch (e) {
       avisar(tr("No se ha podido guardar"), msg(e));
-    } finally {
-      setOcupado(false);
-    }
-  }
-
-  async function entrarEnSalida(g: GrupoDescubrir) {
-    setOcupado(true);
-    try {
-      await solicitarUnirse(sb, g.id, "", true);
-      setMazo((m) => m.filter((x) => x.id !== g.id));
-      router.push({ pathname: "/grupo/[id]", params: { id: String(g.id) } });
-    } catch (e) {
-      avisar(tr("No se ha podido"), msg(e));
     } finally {
       setOcupado(false);
     }
@@ -235,8 +218,6 @@ export function DescubreGrupos() {
 
       {creando && <FormGrupo nuevo={nuevo} setNuevo={setNuevo} onPublicar={crear} publicando={ocupado} />}
 
-      <GrupoDeSalida />
-
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <Chip activo={!filtro.soloMiRuta} onPress={() => cambiarFiltro((f) => ({ ...f, soloMiRuta: false }))}>
           {tr("Todas las rutas")}
@@ -297,14 +278,7 @@ export function DescubreGrupos() {
                 </View>
                 <Etiqueta>{textoPlazas(actual.ocupadas, actual.plazas)}</Etiqueta>
               </View>
-              <Text style={{ fontFamily: F.display, fontSize: 21, color: C.text }}>{nombreGrupo(actual, actual.semana_inicio)}</Text>
-              {actual.salida ? (
-                <Fila>
-                  <Etiqueta fondo={C.skySoft} color={C.skyDark}>
-                    {tr("Grupo de salida · entrada libre")}
-                  </Etiqueta>
-                </Fila>
-              ) : null}
+              <Text style={{ fontFamily: F.display, fontSize: 21, color: C.text }}>{actual.nombre}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                 <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
                 {actual.ruta_id !== perfil.rutaId ? (
@@ -352,7 +326,7 @@ export function DescubreGrupos() {
               onPress={() => decir("juntos")}
               disabled={ocupado}
               accessibilityRole="button"
-              accessibilityLabel={actual.salida ? tr("Entrar en el grupo") : tr("Pedir plaza")}
+              accessibilityLabel={tr("Pedir plaza")}
               style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}
             >
               <Sparkles color={C.onGold} />
