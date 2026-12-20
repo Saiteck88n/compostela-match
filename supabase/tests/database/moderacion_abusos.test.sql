@@ -39,9 +39,9 @@ begin
 end;
 $$;
 select pg_temp.alta('00000000-0000-0000-0000-0000000000a7', 'victima');
-select pg_temp.alta('00000000-0000-0000-0000-0000000000b7', 'n1');
-select pg_temp.alta('00000000-0000-0000-0000-0000000000c7', 'n2');
-select pg_temp.alta('00000000-0000-0000-0000-0000000000d7', 'n3');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000b7', 'nueva_uno');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000c7', 'nueva_dos');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000d7', 'nueva_tres');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000e7', 'vieja');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000f7', 'malo');
 
