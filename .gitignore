@@ -69,3 +69,7 @@ docs/legal/**/*.pdf
 
 # Informes semanales (cifras de uso): solo en local
 informes/
+
+# Copias semanales del código (git bundle) y archivo de trabajo antiguo: solo en local
+copias/
+archivo/
