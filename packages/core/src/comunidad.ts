@@ -165,6 +165,10 @@ export type GrupoDescubrir = {
   puntuacion: number;
 };
 
+/** Filtros de Descubre → Grupos. */
+export type FiltroGrupos = { soloMiRuta: boolean; modo: Modo | null };
+export const FILTRO_GRUPOS_TODOS: FiltroGrupos = { soloMiRuta: false, modo: null };
+
 export type MiembroGrupo = { id: string; usuario: string; organiza: boolean };
 
 /** Un grupo en el que estoy o he pedido plaza (`mis_grupos()`). */

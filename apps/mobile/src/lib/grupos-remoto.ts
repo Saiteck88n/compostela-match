@@ -1,6 +1,8 @@
 import {
+  FILTRO_GRUPOS_TODOS,
   MAX_DETALLE_DENUNCIA,
   MAX_MENSAJE,
+  type FiltroGrupos,
   type GrupoDescubrir,
   type MensajeGrupo,
   type MiGrupo,
@@ -46,10 +48,28 @@ export async function ponerEnlaceGrupo(sb: SupabaseClient, grupo: number, enlace
   if (error) fallo(error, tr("No se ha podido guardar el enlace."));
 }
 
-export async function descubrirGrupos(sb: SupabaseClient): Promise<GrupoDescubrir[]> {
-  const { data, error } = await sb.rpc("descubrir_grupos", { p_limite: 30 });
-  if (error) fallo(error, tr("No se han podido cargar los grupos de tu ruta."));
+/** Grupos con plazas (sin los míos ni los descartados), los más afines primero. */
+export async function descubrirGrupos(sb: SupabaseClient, filtro: FiltroGrupos = FILTRO_GRUPOS_TODOS): Promise<GrupoDescubrir[]> {
+  const { data, error } = await sb.rpc("descubrir_grupos", {
+    p_limite: 50,
+    p_solo_mi_ruta: filtro.soloMiRuta,
+    p_modo: filtro.modo,
+  });
+  if (error) fallo(error, tr("No se han podido cargar los grupos."));
   return (data ?? []) as GrupoDescubrir[];
+}
+
+/** «No» a un grupo: deja de salir en Descubre. */
+export async function descartarGrupo(sb: SupabaseClient, grupo: number) {
+  const { error } = await sb.rpc("descartar_grupo", { p_grupo: grupo });
+  if (error) fallo(error, tr("No se ha podido guardar."));
+}
+
+/** Vuelven los grupos descartados (Pase del Camino). Devuelve cuántos. */
+export async function recuperarGruposDescartados(sb: SupabaseClient): Promise<number> {
+  const { data, error } = await sb.rpc("recuperar_grupos_descartados");
+  if (error) fallo(error, tr("No se ha podido."));
+  return Number(data ?? 0);
 }
 
 export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<number> {
