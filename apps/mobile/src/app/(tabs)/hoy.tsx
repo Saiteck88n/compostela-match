@@ -17,7 +17,7 @@ import {
 import { router } from "expo-router";
 import { ChevronRight, CloudOff, MapPin, Navigation, Sparkles, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
@@ -25,7 +25,7 @@ import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
-import { avisar } from "@/lib/dialogos";
+import { avisar, avisarConAjustes } from "@/lib/dialogos";
 import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
 import { ErrorHoy, marcarEtapaHoy, miEtapaHoy } from "@/lib/hoy-remoto";
@@ -119,7 +119,15 @@ export default function HoyTab() {
       return;
     }
     if (await pedirPermisoUbicacion()) setSelloSolo(true);
-    else avisar(tr("Sin permiso de ubicación"), tr("Permite la ubicación para esta app en el navegador y vuelve a intentarlo."));
+    else if (Platform.OS === "web") {
+      avisar(tr("Sin permiso de ubicación"), tr("Permite la ubicación para esta app en el navegador y vuelve a intentarlo."));
+    } else {
+      avisarConAjustes(
+        tr("Sin permiso de ubicación"),
+        tr("Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo."),
+        () => Linking.openSettings().catch(() => {}),
+      );
+    }
   }
   const kmSellados = visibles.filter((e) => sellos.includes(e.orden)).reduce((a, e) => a + e.km, 0);
   const resumen = resumenCamino({

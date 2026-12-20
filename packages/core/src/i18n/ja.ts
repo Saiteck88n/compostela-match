@@ -893,4 +893,6 @@ export const ja: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "元気です。今日はステージ{n}を歩きます：{from} → {to}（{km}km）。着いたら連絡します。",
   "Avisar a casa: estoy bien": "家族に連絡：元気です",
   "No se ha podido abrir": "開けませんでした",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "スマートフォンの設定でこのアプリの位置情報を許可して、もう一度お試しください。",
+  "Abrir Ajustes": "設定を開く",
 };

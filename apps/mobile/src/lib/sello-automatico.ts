@@ -1,5 +1,6 @@
 import { etapaAlcanzada, puntosDeRuta, type PuntoRuta } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { marcarEtapaHoy } from "./hoy-remoto";
@@ -13,13 +14,16 @@ import { supabase } from "./supabase";
  * los finales de etapa. Al servidor solo llega el número de etapa, igual que
  * al marcarla a mano. Es opcional y se activa por dispositivo.
  *
- * Por ahora solo en la web (el navegador no permite vigilar la ubicación con
- * la app cerrada; en la app nativa llegará con avisos de llegada).
+ * En la web usa la ubicación del navegador; en la app nativa, expo-location
+ * con la app abierta (nunca en segundo plano).
  */
 const CLAVE = "compostela:sello-automatico";
 
-export const selloAutomaticoDisponible =
-  Platform.OS === "web" && typeof navigator !== "undefined" && "geolocation" in navigator;
+const esWeb = Platform.OS === "web";
+
+export const selloAutomaticoDisponible = esWeb
+  ? typeof navigator !== "undefined" && "geolocation" in navigator
+  : true;
 
 export function useSelloAutomaticoActivo(): [boolean, (v: boolean) => void] {
   const [activo, setActivo] = useState(false);
@@ -37,6 +41,11 @@ export function useSelloAutomaticoActivo(): [boolean, (v: boolean) => void] {
 
 /** Pide el permiso de ubicación (con el gesto del usuario). Devuelve si se concedió. */
 export function pedirPermisoUbicacion(): Promise<boolean> {
+  if (!esWeb) {
+    return Location.requestForegroundPermissionsAsync()
+      .then((r) => r.granted)
+      .catch(() => false);
+  }
   return new Promise((resolver) => {
     if (!selloAutomaticoDisponible) return resolver(false);
     navigator.geolocation.getCurrentPosition(
@@ -70,17 +79,43 @@ export function useSelloAutomatico(
     const sb = supabase;
     const puntos = puntosDeRuta(rutaId);
     if (puntos.length === 0) return;
+    function posicion(lat: number, lon: number) {
+      const p = etapaAlcanzada(puntos, lat, lon);
+      if (!p || sellosRef.current.includes(p.orden) || intentadas.current.has(p.orden)) return;
+      intentadas.current.add(p.orden);
+      marcarEtapaHoy(sb, p.orden)
+        .then(() => alSellarRef.current(p))
+        .catch(() => {
+          // Fuera de las fechas del viaje o límite diario: no insistimos.
+        });
+    }
+
+    if (!esWeb) {
+      // Solo con la app abierta y sin pedir permiso aquí: si no está concedido, no hace nada.
+      let vivo = true;
+      let sub: Location.LocationSubscription | null = null;
+      Location.getForegroundPermissionsAsync()
+        .then((r) => {
+          if (!vivo || !r.granted) return null;
+          return Location.watchPositionAsync(
+            { accuracy: Location.Accuracy.Balanced, distanceInterval: 200, timeInterval: 120000 },
+            (pos) => posicion(pos.coords.latitude, pos.coords.longitude),
+          );
+        })
+        .then((s) => {
+          if (!s) return;
+          if (vivo) sub = s;
+          else s.remove();
+        })
+        .catch(() => {});
+      return () => {
+        vivo = false;
+        sub?.remove();
+      };
+    }
+
     const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        const p = etapaAlcanzada(puntos, pos.coords.latitude, pos.coords.longitude);
-        if (!p || sellosRef.current.includes(p.orden) || intentadas.current.has(p.orden)) return;
-        intentadas.current.add(p.orden);
-        marcarEtapaHoy(sb, p.orden)
-          .then(() => alSellarRef.current(p))
-          .catch(() => {
-            // Fuera de las fechas del viaje o límite diario: no insistimos.
-          });
-      },
+      (pos) => posicion(pos.coords.latitude, pos.coords.longitude),
       () => {},
       { enableHighAccuracy: false, maximumAge: 120000, timeout: 60000 },
     );

@@ -893,4 +893,6 @@ export const ko: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "잘 지내요. 오늘은 {n}구간을 걸어요: {from} → {to} ({km}km). 도착하면 연락할게요.",
   "Avisar a casa: estoy bien": "집에 알리기: 잘 지내요",
   "No se ha podido abrir": "열 수 없어요",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "휴대폰 설정에서 이 앱의 위치 접근을 허용한 뒤 다시 시도하세요.",
+  "Abrir Ajustes": "설정 열기",
 };

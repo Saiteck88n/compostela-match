@@ -893,4 +893,6 @@ export const zh: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "我很好。今天走第 {n} 段：{from} → {to}（{km} 公里）。到了再联系你。",
   "Avisar a casa: estoy bien": "告诉家人：我很好",
   "No se ha podido abrir": "无法打开",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "请在手机设置中允许此应用使用位置信息，然后重试。",
+  "Abrir Ajustes": "打开设置",
 };
