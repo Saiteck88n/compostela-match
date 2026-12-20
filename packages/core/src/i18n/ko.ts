@@ -397,7 +397,7 @@ export const ko: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "그룹에 가장 오래 있었던 사람이 운영을 맡아요. 아무도 남지 않으면 그룹이 닫혀요.",
   "Dejarás de ver el chat del grupo.": "더 이상 그룹 채팅을 볼 수 없어요.",
   "Solicitud enviada": "신청 완료",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "그룹 운영자가 검토할 거예요. \"내 그룹\"에서 확인할 수 있어요.",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "그룹 운영자가 검토할 거예요. 채팅 → 그룹에서 확인할 수 있어요.",
   "Pedir plaza": "참가 신청",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "아직 가입한 그룹이 없어요. 그룹을 만들거나 아래 그룹에 참가를 신청하세요.",
   "El viaje de este grupo ya ha terminado.": "이 그룹의 여정은 이미 끝났어요.",
@@ -910,4 +910,7 @@ export const ko: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "누군가와 따로 이야기하고 싶다면 여기에서 제안하세요. 두 사람 모두 원할 때만 채팅이 열립니다.",
   "Esa solicitud ya no existe.": "해당 요청이 더 이상 없습니다.",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "오늘 너무 많은 채팅을 제안했어요. 내일 다시 시도하세요.",
+  "Privados": "개인",
+  "Buscar grupos": "그룹 찾기",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "아직 가입한 그룹이 없어요. 탐색 → 그룹에서 찾거나 만들어 보세요.",
 };

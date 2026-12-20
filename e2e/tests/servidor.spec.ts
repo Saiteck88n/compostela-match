@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completarBienvenida, hoyEnEspana, irA } from "./ayudas";
+import { completarBienvenida, hoyEnEspana, irA, irASeccion } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -244,18 +244,20 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   const a = await browser.newPage();
   await entrar(a, emailUnico("carmen"));
   await completarBienvenida(a, { usuario: organiza, legal: true, ruta });
-  await irA(a, "grupos");
+  // Se crea desde Descubre → Grupos y aparece en Chats → Grupos.
+  await irASeccion(a, "descubre", "Grupos");
   await a.getByRole("button", { name: "Crear grupo" }).click();
   await a.getByLabel("Nombre del grupo").fill(grupo);
   await a.getByRole("button", { name: "Publicar grupo" }).click();
+  await expect(a).toHaveURL(/\/chats\?ver=grupos$/);
   await expect(a.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(a.getByText("1/4 plazas").first()).toBeVisible(); // el primero es «Tus grupos»
+  await expect(a.getByText("1/4 plazas").first()).toBeVisible();
 
   // Dani lo encuentra en su ruta y pide plaza.
   const b = await browser.newPage();
   await entrar(b, emailUnico("dani"));
   await completarBienvenida(b, { usuario: pide, legal: true, ruta });
-  await irA(b, "grupos");
+  await irASeccion(b, "descubre", "Grupos");
   await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
   // Solo el botón de este grupo (un reintento deja otro grupo en la ruta).
   await b
@@ -266,11 +268,14 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   // Se puede presentar antes de enviar la petición.
   await b.getByLabel("Preséntate a quien organiza").fill("Salgo de Ponferrada y voy tranquilo");
   await b.getByRole("button", { name: "Enviar petición" }).click();
+  await expect(b.getByLabel("Preséntate a quien organiza")).toHaveCount(0, { timeout: 20_000 });
+  // La solicitud pendiente se ve en Chats → Grupos.
+  await irASeccion(b, "chats", "Grupos");
   await expect(b.getByText("Solicitud enviada")).toBeVisible({ timeout: 20_000 });
 
   // Carmen ve la solicitud y la acepta.
   await irA(a, "hoy"); // ir y volver refresca la lista de grupos
-  await irA(a, "grupos");
+  await irASeccion(a, "chats", "Grupos");
   await a.getByRole("button", { name: "Solicitudes (1)" }).click();
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
   await expect(a.getByText("«Salgo de Ponferrada y voy tranquilo»")).toBeVisible();
@@ -281,7 +286,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
 
   // Dani ya es miembro y escribe en el chat del grupo.
   await irA(b, "hoy"); // ir y volver refresca la lista de grupos
-  await irA(b, "grupos");
+  await irASeccion(b, "chats", "Grupos");
   await b.getByRole("button", { name: /^Chat/ }).click();
   await expect(b.getByLabel("Mensaje")).toBeVisible({ timeout: 20_000 });
   await b.getByLabel("Mensaje").fill("¡Hola! ¿Salimos desde Ponferrada?");
@@ -290,7 +295,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
 
   // Carmen tiene un mensaje nuevo y lo lee con el nombre de Dani.
   await irA(a, "hoy"); // ir y volver refresca la lista de grupos
-  await irA(a, "grupos");
+  await irASeccion(a, "chats", "Grupos");
   await a.getByRole("button", { name: "Chat (1 nuevo)" }).click({ timeout: 20_000 });
   await expect(a.getByText("¡Hola! ¿Salimos desde Ponferrada?")).toBeVisible({ timeout: 20_000 });
   await expect(a.getByText(pide, { exact: true })).toBeVisible();

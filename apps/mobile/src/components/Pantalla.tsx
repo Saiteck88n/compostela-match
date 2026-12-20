@@ -1,10 +1,16 @@
 import { C, tr } from "@compostela/core";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { usePerfil } from "@/lib/perfil-store";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { F, espaciado } from "@/lib/estilo";
+
+/**
+ * Contenido fijo al principio de la pantalla (p. ej. el selector «Personas ·
+ * Grupos»). Lo pone la pestaña que envuelve a la pantalla, sin tocar a esta.
+ */
+export const AntesDelContenido = createContext<ReactNode>(null);
 
 /** Contenedor común: zona segura, scroll, teclado y cabecera de marca. */
 export function Pantalla({
@@ -19,6 +25,7 @@ export function Pantalla({
 }) {
   // El pie queda por encima de la barra de inicio del iPhone.
   const { bottom } = useSafeAreaInsets();
+  const antes = useContext(AntesDelContenido);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView
@@ -30,6 +37,7 @@ export function Pantalla({
           keyboardShouldPersistTaps="handled"
         >
           {conCabecera && <Cabecera />}
+          {antes}
           {children}
         </ScrollView>
         {pie && (

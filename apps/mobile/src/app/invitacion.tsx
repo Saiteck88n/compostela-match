@@ -59,7 +59,7 @@ export default function Invitacion() {
 
   function salir() {
     olvidarInvitacion();
-    router.replace("/grupos");
+    router.replace("/chats?ver=grupos");
   }
 
   return (

@@ -293,7 +293,7 @@ export default function HoyTab() {
               ? tr("Ver quién sale en tus fechas ({n})", { n: recuento.coinciden >= 50 ? "50+" : recuento.coinciden })
               : tr("Ver peregrinos")}
           </Boton>
-          <Boton variante="suave" icon={Users} onPress={() => router.navigate("/grupos")}>
+          <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")}>
             {tr("Grupos de tu ruta")}
           </Boton>
         </View>

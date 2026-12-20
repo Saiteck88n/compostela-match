@@ -397,7 +397,7 @@ export const en: Diccionario = {
   "Organizará la persona que lleve más tiempo en el grupo. Si no queda nadie, el grupo se cierra.": "The person who has been in the group longest will organise it. If nobody is left, the group closes.",
   "Dejarás de ver el chat del grupo.": "You'll stop seeing the group chat.",
   "Solicitud enviada": "Request sent",
-  "Quien organiza el grupo la revisará. Lo verás en «Tus grupos».": "The organiser will review it. You'll see it in \"Your groups\".",
+  "Quien organiza el grupo la revisará. La verás en Chats → Grupos.": "The organiser will review it. You'll see it in Chats → Groups.",
   "Pedir plaza": "Ask to join",
   "Aún no estás en ningún grupo. Crea uno o pide plaza en uno de los de abajo.": "You're not in any group yet. Create one or ask to join one below.",
   "El viaje de este grupo ya ha terminado.": "This group's trip has already finished.",
@@ -910,4 +910,7 @@ export const en: Diccionario = {
   "Para hablar a solas con alguien, propónselo aquí: el chat solo se abre si los dos queréis.": "To talk privately with someone, suggest it here: the chat only opens if you both want it.",
   "Esa solicitud ya no existe.": "That request no longer exists.",
   "Has propuesto muchos chats hoy. Vuelve mañana.": "You've suggested a lot of chats today. Come back tomorrow.",
+  "Privados": "Private",
+  "Buscar grupos": "Find groups",
+  "Aún no estás en ningún grupo. Búscalos o crea uno en Descubre → Grupos.": "You're not in any group yet. Find one or create one in Discover → Groups.",
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { sinLeer } from "./chat-remoto";
 import { misGrupos } from "./grupos-remoto";
@@ -49,3 +49,7 @@ export function useAvisos(activo: boolean): Avisos {
 
   return avisos;
 }
+
+/** Los avisos que calcula la barra de pestañas, para usarlos dentro de una pestaña sin repetir peticiones. */
+export const AvisosPestanas = createContext<Avisos>({ chat: 0, grupos: 0 });
+export const useAvisosPestanas = () => useContext(AvisosPestanas);
