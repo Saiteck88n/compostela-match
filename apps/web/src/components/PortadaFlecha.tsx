@@ -1,4 +1,5 @@
 import { URL_APP } from "@compostela/core";
+import { Simbolo } from "@/components/Simbolo";
 import Link from "next/link";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { enlace, traductor, type Idioma } from "@/i18n";
@@ -75,7 +76,10 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
   return (
     <main style={{ ...fontBody, background: PIEDRA, color: PIEDRA_CLARA }} className="flex-1 overflow-hidden">
       <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
-        <span style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>YAGORA</span>
+        <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
+          <Simbolo tam={34} />
+          YAGORA
+        </span>
         <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label={t("Principal")}>
           <Link href={a("/caminos")} style={{ color: PIEDRA_CLARA }}>
             {t("Caminos y etapas")}
