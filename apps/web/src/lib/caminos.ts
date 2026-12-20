@@ -1,4 +1,5 @@
 import { RUTAS, etapasDeRuta, type Ruta, type Stage } from "@compostela/core";
+import { enIdioma, localeDe, type Idioma } from "@/i18n";
 
 /**
  * Páginas públicas por ruta y por etapa (para que nos encuentren en Google).
@@ -33,4 +34,10 @@ export function buscarEtapa(rutaId: string, s: string) {
   return r && etapa ? { ...r, etapa } : null;
 }
 
-export const formatKm = (km: number) => km.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+export const formatKm = (km: number, idioma: Idioma = "es") =>
+  km.toLocaleString(localeDe(idioma), { maximumFractionDigits: 1 });
+
+/** Nombre y descripción de una ruta en un idioma (en el núcleo se traducen con tr()). */
+export function textosRuta(idioma: Idioma, ruta: Ruta): { nombre: string; descripcion: string } {
+  return enIdioma(idioma, () => ({ nombre: ruta.nombre, descripcion: ruta.descripcion }));
+}

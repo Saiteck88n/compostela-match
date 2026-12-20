@@ -1,9 +1,11 @@
 import { URL_APP } from "@compostela/core";
 import { ArrowRight } from "lucide-react";
+import { traductor, type Idioma } from "@/i18n";
 import { C, fontDisplay } from "@/lib/tokens";
 
 /** Llamada a la app, común a las páginas de caminos. */
-export function Cta({ titulo, texto }: { titulo: string; texto: string }) {
+export function Cta({ idioma, titulo, texto }: { idioma: Idioma; titulo: string; texto: string }) {
+  const t = traductor(idioma);
   return (
     <section className="rounded-3xl p-7 mt-10" style={{ background: C.sky }}>
       <h2 style={{ ...fontDisplay, color: "#fff", fontSize: 24 }}>{titulo}</h2>
@@ -13,9 +15,9 @@ export function Cta({ titulo, texto }: { titulo: string; texto: string }) {
         className="inline-flex items-center gap-2 rounded-full font-extrabold mt-5"
         style={{ background: C.gold, color: C.onGold, padding: "12px 22px" }}
       >
-        Abrir la app <ArrowRight size={18} aria-hidden />
+        {t("Abrir la app")} <ArrowRight size={18} aria-hidden />
       </a>
-      <p style={{ color: C.skySoft, fontSize: 13, marginTop: 10 }}>Gratis, sin anuncios. Solo mayores de 18 años.</p>
+      <p style={{ color: C.skySoft, fontSize: 13, marginTop: 10 }}>{t("Gratis, sin anuncios. Solo mayores de 18 años.")}</p>
     </section>
   );
 }

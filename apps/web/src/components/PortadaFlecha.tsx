@@ -1,6 +1,8 @@
 import { URL_APP } from "@compostela/core";
 import Link from "next/link";
-import { PASOS, SEGURIDAD } from "@/lib/portada";
+import { SelectorIdioma } from "@/components/SelectorIdioma";
+import { enlace, traductor, type Idioma } from "@/i18n";
+import { pasos, seguridad } from "@/lib/portada";
 import { C, fontBody, fontDisplay, fontEditorial } from "@/lib/tokens";
 
 /**
@@ -27,7 +29,7 @@ const PIEDRA = "#1C1B19";
 const PIEDRA_CLARA = "#EDE9E1";
 const GRIS = "#BDB7AB";
 
-function BotonApp({ texto = "Abrir la app" }: { texto?: string }) {
+function BotonApp({ texto }: { texto: string }) {
   return (
     <a
       href={URL_APP}
@@ -65,26 +67,31 @@ function Flecha() {
   );
 }
 
-export function PortadaFlecha() {
+export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
+  const t = traductor(idioma);
+  const PASOS = pasos(t);
+  const SEGURIDAD = seguridad(t);
+  const a = (ruta: string) => enlace(idioma, ruta);
   return (
     <main style={{ ...fontBody, background: PIEDRA, color: PIEDRA_CLARA }} className="flex-1 overflow-hidden">
       <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
         <span style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>YAGORA</span>
-        <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label="Principal">
-          <Link href="/caminos" style={{ color: PIEDRA_CLARA }}>
-            Caminos y etapas
+        <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label={t("Principal")}>
+          <Link href={a("/caminos")} style={{ color: PIEDRA_CLARA }}>
+            {t("Caminos y etapas")}
           </Link>
-          <Link href="/normas" style={{ color: PIEDRA_CLARA }}>
-            Seguridad
+          <Link href={a("/normas")} style={{ color: PIEDRA_CLARA }}>
+            {t("Seguridad")}
           </Link>
+          <SelectorIdioma idioma={idioma} ruta="/" color={PIEDRA_CLARA} fondo={PIEDRA} />
           <a href={URL_APP} style={{ background: C.gold, color: C.onGold, padding: "10px 18px", fontWeight: 700 }}>
-            Abrir la app
+            {t("Abrir la app")}
           </a>
         </nav>
       </header>
 
       <section className="max-w-6xl mx-auto px-6 pt-6 pb-20">
-        <p style={{ color: C.gold, fontSize: 13, letterSpacing: 4, fontWeight: 700 }}>EL CAMINO SE COMPARTE</p>
+        <p style={{ color: C.gold, fontSize: 13, letterSpacing: 4, fontWeight: 700 }}>{t("EL CAMINO SE COMPARTE")}</p>
         <h1
           style={{
             ...fontDisplay,
@@ -95,17 +102,17 @@ export function PortadaFlecha() {
             marginTop: 18,
           }}
         >
-          Encuentra con quién hacer el Camino
+          {t("Encuentra con quién hacer el Camino")}
         </h1>
         <Flecha />
         <div className="mt-6 flex flex-wrap gap-8 items-end justify-between">
           <p style={{ ...fontEditorial, fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.25, maxWidth: "26ch" }}>
-            Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.{" "}
-            <i style={{ color: C.gold }}>Gratis y sin anuncios.</i>
+            {t("Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.")}{" "}
+            <i style={{ color: C.gold }}>{t("Gratis y sin anuncios.")}</i>
           </p>
           <div className="flex flex-col gap-3 items-start">
-            <BotonApp texto="Sigue la flecha" />
-            <span style={{ fontSize: 14, color: GRIS }}>Funciona en el navegador del móvil. Pronto en las tiendas.</span>
+            <BotonApp texto={t("Sigue la flecha")} />
+            <span style={{ fontSize: 14, color: GRIS }}>{t("Funciona en el navegador del móvil. Pronto en las tiendas.")}</span>
           </div>
         </div>
       </section>
@@ -124,14 +131,14 @@ export function PortadaFlecha() {
           overflow: "hidden",
           textTransform: "uppercase",
         }}
-        aria-label={`Del Camino Francés: ${PUEBLOS.join(", ")}`}
+        aria-label={t("Del Camino Francés: {pueblos}", { pueblos: PUEBLOS.join(", ") })}
       >
         <span aria-hidden>{[...PUEBLOS, ...PUEBLOS].join(" · ")}</span>
       </div>
 
       <section className="max-w-6xl mx-auto px-6 pt-28 pb-24">
         <h2 style={{ ...fontDisplay, fontSize: "clamp(44px, 6vw, 72px)", lineHeight: 1, textTransform: "uppercase" }}>
-          Cómo funciona
+          {t("Cómo funciona")}
         </h2>
         <ol className="grid gap-12 md:grid-cols-3 mt-14">
           {PASOS.map((p, i) => (
@@ -150,13 +157,13 @@ export function PortadaFlecha() {
         <div className="max-w-6xl mx-auto px-6 py-24 grid gap-12 md:grid-cols-2">
           <div>
             <h2 style={{ ...fontEditorial, fontSize: "clamp(40px, 5vw, 60px)", lineHeight: 1 }}>
-              Camina acompañado, <i>con tranquilidad</i>
+              {t("Camina acompañado,")} <i>{t("con tranquilidad")}</i>
             </h2>
             <p style={{ fontSize: 18, lineHeight: 1.6, color: C.textDim, marginTop: 20 }}>
-              La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.
+              {t("La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.")}
             </p>
-            <Link href="/normas" className="inline-block mt-6 font-bold" style={{ color: PIEDRA }}>
-              Leer las normas de la comunidad →
+            <Link href={a("/normas")} className="inline-block mt-6 font-bold" style={{ color: PIEDRA }}>
+              {t("Leer las normas de la comunidad")} →
             </Link>
           </div>
           <ul style={{ fontSize: 18, lineHeight: 1.45 }}>
@@ -186,14 +193,14 @@ export function PortadaFlecha() {
             maxWidth: "10ch",
           }}
         >
-          ¿Ya sabes cuándo sales?
+          {t("¿Ya sabes cuándo sales?")}
         </h2>
         <div className="flex flex-col gap-4 items-start">
           <p style={{ fontSize: 18, lineHeight: 1.5, color: GRIS, maxWidth: "30ch" }}>
-            Crea tu perfil en un par de minutos y mira quién coincide contigo.
+            {t("Crea tu perfil en un par de minutos y mira quién coincide contigo.")}
           </p>
-          <BotonApp />
-          <p style={{ fontSize: 13, color: GRIS }}>Versión de pruebas: puede cambiar y los datos de prueba podrían borrarse.</p>
+          <BotonApp texto={t("Abrir la app")} />
+          <p style={{ fontSize: 13, color: GRIS }}>{t("Versión de pruebas: puede cambiar y los datos de prueba podrían borrarse.")}</p>
         </div>
       </section>
 
@@ -203,18 +210,18 @@ export function PortadaFlecha() {
           style={{ fontSize: 14, color: GRIS }}
         >
           <span>Yagora</span>
-          <nav className="flex flex-wrap gap-5" aria-label="Información legal">
-            <Link href="/caminos" style={{ color: C.gold }}>
-              Caminos y etapas
+          <nav className="flex flex-wrap gap-5" aria-label={t("Información legal")}>
+            <Link href={a("/caminos")} style={{ color: C.gold }}>
+              {t("Caminos y etapas")}
             </Link>
-            <Link href="/normas" style={{ color: C.gold }}>
-              Normas
+            <Link href={a("/normas")} style={{ color: C.gold }}>
+              {t("Normas")}
             </Link>
-            <Link href="/privacidad" style={{ color: C.gold }}>
-              Privacidad
+            <Link href={a("/privacidad")} style={{ color: C.gold }}>
+              {t("Privacidad")}
             </Link>
-            <Link href="/terminos" style={{ color: C.gold }}>
-              Términos
+            <Link href={a("/terminos")} style={{ color: C.gold }}>
+              {t("Términos")}
             </Link>
           </nav>
         </div>

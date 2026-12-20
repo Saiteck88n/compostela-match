@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SelectorIdioma } from "@/components/SelectorIdioma";
+import { enlace, localeDe, traductor, type Idioma } from "@/i18n";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
 export type Seccion = { titulo: string; contenido: ReactNode };
@@ -18,25 +20,50 @@ export function textoResponsable(): string {
     : "Pendiente de completar: la app está en pruebas privadas y estos datos se publicarán antes de abrirla al público.";
 }
 
-export const ACTUALIZACION = "28 de noviembre de 2026";
+const ACTUALIZACION = new Date(Date.UTC(2026, 10, 28));
+
+/** «28 de noviembre de 2026», «28 November 2026»… */
+function fechaActualizacion(idioma: Idioma): string {
+  return ACTUALIZACION.toLocaleDateString(localeDe(idioma), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
 
 /** Página de texto legal con el mismo estilo que las normas. */
 export function PaginaLegal({
+  idioma,
+  ruta,
   titulo,
   entradilla,
   secciones,
 }: {
+  idioma: Idioma;
+  /** Esta página sin prefijo de idioma, para el selector. */
+  ruta: string;
   titulo: string;
   entradilla: ReactNode;
   secciones: Seccion[];
 }) {
+  const t = traductor(idioma);
+  const a = (r: string) => enlace(idioma, r);
   return (
     <main style={{ ...fontBody, background: C.bg, minHeight: "100vh" }}>
       <div className="max-w-xl mx-auto px-6 pt-10 pb-16">
-        <p style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800 }}>YAGORA</p>
+        <div className="flex items-center justify-between gap-4">
+          <Link href={a("/")} style={{ fontSize: 12, letterSpacing: 2, color: C.sky, fontWeight: 800 }}>
+            YAGORA
+          </Link>
+          <SelectorIdioma idioma={idioma} ruta={ruta} color={C.text} fondo={C.card} />
+        </div>
         <h1 style={{ ...fontDisplay, fontSize: 28, color: C.text, marginTop: 4 }}>{titulo}</h1>
-        <div style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>
-        <div className="mt-6 space-y-4">
+        {idioma !== "es" && (
+          <p
+            className="rounded-xl p-3 mt-4"
+            style={{ background: C.goldSoft, color: C.goldDark, fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}
+          >
+            {t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")}
+          </p>
+        )}
+        <div lang="es" style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>
+        <div lang="es" className="mt-6 space-y-4">
           {secciones.map((s) => (
             <section
               key={s.titulo}
@@ -51,10 +78,10 @@ export function PaginaLegal({
           ))}
         </div>
         <p style={{ fontSize: 12.5, color: C.textDim, marginTop: 24 }}>
-          Última actualización: {ACTUALIZACION}. Ver también:{" "}
-          <Link href="/normas" style={{ color: C.sky }}>normas</Link> ·{" "}
-          <Link href="/privacidad" style={{ color: C.sky }}>privacidad</Link> ·{" "}
-          <Link href="/terminos" style={{ color: C.sky }}>términos</Link>
+          {t("Última actualización: {fecha}. Ver también:", { fecha: fechaActualizacion(idioma) })}{" "}
+          <Link href={a("/normas")} style={{ color: C.sky }}>{t("normas")}</Link> ·{" "}
+          <Link href={a("/privacidad")} style={{ color: C.sky }}>{t("privacidad")}</Link> ·{" "}
+          <Link href={a("/terminos")} style={{ color: C.sky }}>{t("términos")}</Link>
         </p>
       </div>
     </main>
