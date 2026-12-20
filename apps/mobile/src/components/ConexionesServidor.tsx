@@ -7,6 +7,7 @@ import { sinLeer, ultimosMensajes, type UltimoMensaje } from "@/lib/chat-remoto"
 import { avisar, confirmar } from "@/lib/dialogos";
 import { ErrorDescubrir, bloquear, denunciar, deshacerConexion, fotosDe, misConexiones } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
+import { ErrorGrupo, responderSolicitudChat, solicitudesChat, type SolicitudChat } from "@/lib/grupos-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Denunciar } from "./Denunciar";
@@ -40,12 +41,17 @@ export function ConexionesServidor() {
   const [abierta, setAbierta] = useState<string | null>(null);
   const [denunciado, setDenunciado] = useState<{ id: string; usuario: string } | null>(null);
   const [recarga, setRecarga] = useState(0);
+  /** Quien te propone hablar a solas desde un grupo. */
+  const [solicitudes, setSolicitudes] = useState<SolicitudChat[]>([]);
 
   // Cada vez que se vuelve a la pestaña (p. ej. desde un chat).
   useFocusEffect(
     useCallback(() => {
       let vivo = true;
       void recarga; // «Reintentar» vuelve a lanzar la carga.
+      solicitudesChat(sb)
+        .then((sol) => vivo && setSolicitudes(sol))
+        .catch(() => {});
       Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb)])
         .then(async ([conex, sinLeerPor, ult]) => {
           if (!vivo) return;
@@ -90,6 +96,18 @@ export function ConexionesServidor() {
     });
   }
 
+  async function responder(sol: SolicitudChat, aceptar: boolean) {
+    try {
+      const conectados = await responderSolicitudChat(sb, sol.id, aceptar);
+      setSolicitudes((ss) => ss.filter((x) => x.id !== sol.id));
+      if (conectados) router.push({ pathname: "/chat/[id]", params: { id: sol.id } });
+      else setRecarga((n) => n + 1);
+    } catch (e) {
+      avisar(tr("No se ha podido responder"), e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
+      setRecarga((n) => n + 1);
+    }
+  }
+
   function bloquearA(c: Conexion) {
     confirmar({
       titulo: tr("Bloquear a {usuario}", { usuario: c.usuario }),
@@ -129,6 +147,33 @@ export function ConexionesServidor() {
         <Text style={t.titulo}>{tr("Tus conexiones")}</Text>
         <Text style={t.ayuda}>{tr("La gente con la que has decidido caminar. Toca para escribir.")}</Text>
       </View>
+
+      {solicitudes.length > 0 && (
+        <View style={{ gap: 10, marginBottom: 20 }}>
+          <Text style={t.etiqueta}>{tr("QUIEREN HABLAR CONTIGO A SOLAS")}</Text>
+          {solicitudes.map((sol) => (
+            <View key={sol.id} style={[s.tarjeta, { gap: 10 }]}>
+              <Text style={t.cuerpo}>
+                {sol.grupo
+                  ? tr("{usuario}, del grupo «{grupo}», quiere hablar contigo a solas.", { usuario: sol.usuario, grupo: sol.grupo })
+                  : tr("{usuario} quiere hablar contigo a solas.", { usuario: sol.usuario })}
+              </Text>
+              <Text style={t.ayuda}>{tr("Si lo ignoras, no se le avisará y no podrá volver a pedírtelo.")}</Text>
+              <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+                <Boton icon={MessageCircle} onPress={() => responder(sol, true)}>
+                  {tr("Aceptar")}
+                </Boton>
+                <Boton variante="suave" onPress={() => responder(sol, false)}>
+                  {tr("Ignorar")}
+                </Boton>
+                <Boton variante="texto" icon={Flag} onPress={() => setDenunciado({ id: sol.id, usuario: sol.usuario })}>
+                  {tr("Denunciar")}
+                </Boton>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
 
       {cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
