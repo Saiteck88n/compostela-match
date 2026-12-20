@@ -65,7 +65,8 @@ Las dependencias que fija el SDK de Expo se actualizan juntas al cambiar de SDK.
 
 ## Despliegue
 
-- **Web:** Vercel despliega `apps/web` en cada push a `main` y crea una preview por PR.
-- **Móvil:** EAS Build (`apps/mobile/eas.json`) con perfiles `development`, `preview`
-  y `production`. Requiere cuenta de Expo; la publicación en tiendas, cuentas de
-  Apple Developer y Google Play Console.
+- **Webs:** Cloudflare Workers Builds publica `apps/mobile` (la app, https://yagora.app)
+  y `apps/web` (la web pública, https://www.yagora.app) en cada push a `main`.
+- **Base de datos:** migraciones con `supabase db push` antes de fusionar.
+- **Móvil nativo:** EAS Build (`apps/mobile/eas.json`); las tiendas, pendientes.
+- Esquema completo y registro de servicios: [docs/esquema-y-servicios.md](docs/esquema-y-servicios.md).

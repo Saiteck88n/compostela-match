@@ -66,3 +66,6 @@ playwright-report/
 
 # Documentos legales de terceros: solo en local (ver docs/legal/LEEME.md)
 docs/legal/**/*.pdf
+
+# Informes semanales (cifras de uso): solo en local
+informes/
