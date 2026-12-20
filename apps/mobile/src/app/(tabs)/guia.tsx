@@ -174,7 +174,7 @@ function ElementoMochila({ e, hecho, onAlternar }: { e: ElementoLlevar; hecho: b
             justifyContent: "center",
           }}
         >
-          {hecho ? <Check size={15} color="#fff" /> : null}
+          {hecho ? <Check size={15} color={C.blanco} /> : null}
         </View>
       </Pressable>
       <View style={{ flex: 1, gap: 2, paddingTop: 8 }}>
@@ -267,7 +267,6 @@ export default function GuiaTab() {
   const [seccion, setSeccion] = useState<Seccion>("llevar");
   return (
     <Pantalla>
-      <Text style={t.etiqueta}>{tr("GUÍA DEL PEREGRINO")}</Text>
       <Text style={[t.titulo, { marginBottom: 14 }]}>{tr("Prepara tu Camino")}</Text>
       <Pestanas valor={seccion} onCambio={setSeccion} />
       {idiomaApp() !== "es" ? (

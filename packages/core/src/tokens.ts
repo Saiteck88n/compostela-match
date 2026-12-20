@@ -49,6 +49,9 @@ const CLASICO = {
   coralSoft: "#FAE3E0",
 
   line: "#DCE2EF",
+
+  /** Texto e iconos sobre fondos oscuros (avatares, etiquetas, burbujas propias). */
+  blanco: "#FFFFFF",
 };
 
 const FLECHA: Paleta = {
@@ -73,6 +76,8 @@ const FLECHA: Paleta = {
   coralSoft: "#F6DFD8",
 
   line: "#D3CDC1",
+
+  blanco: "#FFFFFF",
 };
 
 export type Paleta = { readonly [K in keyof typeof CLASICO]: string };

@@ -147,7 +147,7 @@ export function IntegrantesGrupo({
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontFamily: F.display, color: m.organiza ? C.onGold : "#fff", fontSize: 18 }}>
+                      <Text style={{ fontFamily: F.display, color: m.organiza ? C.onGold : C.blanco, fontSize: 18 }}>
                         {m.usuario[0]?.toUpperCase()}
                       </Text>
                     </View>

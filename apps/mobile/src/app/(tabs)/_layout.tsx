@@ -64,7 +64,7 @@ export default function TabsLayout() {
             title,
             tabBarIcon: ({ color, size }) => <Icon color={color} size={size - 4} />,
             tabBarBadge: insignia[name] ? (insignia[name] > 9 ? "9+" : insignia[name]) : undefined,
-            tabBarBadgeStyle: { backgroundColor: C.coral, color: "#fff", fontFamily: F.heavy, fontSize: 10 },
+            tabBarBadgeStyle: { backgroundColor: C.coral, color: C.blanco, fontFamily: F.heavy, fontSize: 10 },
           }}
         />
       ))}

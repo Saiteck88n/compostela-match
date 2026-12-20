@@ -44,7 +44,7 @@ export function Segmentos<K extends string>({
             <Text style={{ fontFamily: F.heavy, fontSize: 13, color: activa ? C.text : C.textDim }}>{l}</Text>
             {insignia ? (
               <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: C.coral, alignItems: "center", justifyContent: "center" }}>
-                <Text style={{ fontFamily: F.heavy, fontSize: 10, color: "#fff" }}>{insignia > 9 ? "9+" : insignia}</Text>
+                <Text style={{ fontFamily: F.heavy, fontSize: 10, color: C.blanco }}>{insignia > 9 ? "9+" : insignia}</Text>
               </View>
             ) : null}
           </Pressable>

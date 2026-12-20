@@ -44,7 +44,7 @@ const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : tr("Algo 
 function EtiquetaBot() {
   return (
     <View style={{ flexDirection: "row", marginVertical: 3 }}>
-      <Etiqueta fondo={C.goldDark} color="#fff">
+      <Etiqueta fondo={C.goldDark} color={C.blanco}>
         {tr("🤖 Bot de prueba")}
       </Etiqueta>
     </View>
@@ -224,7 +224,6 @@ export function DescubreServidor() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <View>
-          <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
           <Text style={t.titulo}>{tr("Gente del Camino")}</Text>
           {recuento ? (
             <Text style={t.ayuda}>
@@ -310,9 +309,9 @@ export function DescubreServidor() {
               ) : (
                 <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: actual.es_bot ? C.goldDark : C.sky, alignItems: "center", justifyContent: "center" }}>
                   {actual.es_bot ? (
-                    <Bot size={34} color="#fff" accessibilityLabel={tr("Bot")} />
+                    <Bot size={34} color={C.blanco} accessibilityLabel={tr("Bot")} />
                   ) : (
-                    <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 26 }}>
+                    <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 26 }}>
                       {actual.usuario[0]?.toUpperCase()}
                     </Text>
                   )}
@@ -363,7 +362,7 @@ export function DescubreServidor() {
 
             <Fila>
               {actual.cerca_hoy && (
-                <Etiqueta fondo={C.sky} color="#fff">
+                <Etiqueta fondo={C.sky} color={C.blanco}>
                   {tr("Cerca de ti hoy")}
                 </Etiqueta>
               )}

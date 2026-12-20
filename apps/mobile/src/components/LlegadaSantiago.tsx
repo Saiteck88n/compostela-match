@@ -88,7 +88,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
     <View style={[s.tarjeta, { gap: 12, backgroundColor: C.sky, borderColor: C.sky }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Award size={28} color={C.gold} />
-        <Text style={{ fontFamily: F.display, fontSize: 21, color: "#fff", flex: 1 }}>
+        <Text style={{ fontFamily: F.display, fontSize: 21, color: C.blanco, flex: 1 }}>
           {resumen.completo ? tr("¡Has llegado a {lugar}!", { lugar: resumen.llegada }) : tr("Tu Camino")}
         </Text>
       </View>
@@ -117,7 +117,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
         <View style={{ gap: 8, marginTop: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Heart size={18} color={C.gold} />
-            <Text style={{ fontFamily: F.display, fontSize: 18, color: "#fff" }}>{tr("Tu familia del Camino")}</Text>
+            <Text style={{ fontFamily: F.display, fontSize: 18, color: C.blanco }}>{tr("Tu familia del Camino")}</Text>
           </View>
           <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
             {tr("Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.")}
@@ -141,7 +141,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
                 }}
               >
                 {f.conexion && <MessageCircle size={14} color={C.onGold} />}
-                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: f.conexion ? C.onGold : "#fff" }}>{f.usuario}</Text>
+                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: f.conexion ? C.onGold : C.blanco }}>{f.usuario}</Text>
               </Pressable>
             ))}
           </View>

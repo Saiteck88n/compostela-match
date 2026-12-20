@@ -240,9 +240,9 @@ export function ConexionesServidor() {
                       }}
                     >
                       {c.es_bot ? (
-                        <Bot size={26} color="#fff" />
+                        <Bot size={26} color={C.blanco} />
                       ) : (
-                        <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 20 }}>{c.usuario[0]?.toUpperCase()}</Text>
+                        <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 20 }}>{c.usuario[0]?.toUpperCase()}</Text>
                       )}
                     </View>
                   )}
@@ -264,7 +264,7 @@ export function ConexionesServidor() {
                     </Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
                       {c.es_bot && (
-                        <Etiqueta fondo={C.goldDark} color="#fff">
+                        <Etiqueta fondo={C.goldDark} color={C.blanco}>
                           {tr("🤖 Bot de prueba")}
                         </Etiqueta>
                       )}
@@ -291,7 +291,7 @@ export function ConexionesServidor() {
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: "#fff" }}>{nuevos > 9 ? "9+" : nuevos}</Text>
+                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.blanco }}>{nuevos > 9 ? "9+" : nuevos}</Text>
                     </View>
                   ) : (
                     <MessageCircle size={20} color={C.sky} />
