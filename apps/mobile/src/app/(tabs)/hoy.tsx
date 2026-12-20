@@ -15,7 +15,7 @@ import {
   type TarjetaDescubrir,
 } from "@compostela/core";
 import { router } from "expo-router";
-import { ChevronRight, CloudOff, MapPin, Navigation, Sparkles, Users } from "lucide-react-native";
+import { ChevronRight, CloudOff, MapPin, Navigation, Share2, Sparkles, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
@@ -25,6 +25,7 @@ import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
+import { compartirTexto } from "@/lib/compartir";
 import { avisar, avisarConAjustes } from "@/lib/dialogos";
 import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
@@ -295,6 +296,23 @@ export default function HoyTab() {
           </Boton>
           <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")}>
             {tr("Grupos de tu ruta")}
+          </Boton>
+          {/* Con poca gente aún en la app, lo que más ayuda es correr la voz. */}
+          <Boton
+            variante="texto"
+            icon={Share2}
+            onPress={() =>
+              compartirTexto(
+                perfil.fechaInicio
+                  ? tr("Salgo por el {ruta} el {fecha}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:", {
+                      ruta: ruta.nombre,
+                      fecha: formatFecha(perfil.fechaInicio),
+                    })
+                  : tr("Voy a hacer el {ruta}. ¿Te animas a caminar conmigo? Encuéntrame en Yagora:", { ruta: ruta.nombre }),
+              )
+            }
+          >
+            {tr("Invita a caminar contigo")}
           </Boton>
         </View>
       )}
