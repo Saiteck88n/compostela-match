@@ -19,7 +19,7 @@ export const RESPONSABLE: { nombre: string; contacto: string } | null = {
 /** Texto del responsable, o aviso de que falta. */
 export function textoResponsable(): string {
   return RESPONSABLE
-    ? `${RESPONSABLE.nombre}. Contacto: ${RESPONSABLE.contacto}.`
+    ? `${RESPONSABLE.nombre.replace(/\.$/, "")}. Contacto: ${RESPONSABLE.contacto}.`
     : "Pendiente de completar: la app está en pruebas privadas y estos datos se publicarán antes de abrirla al público.";
 }
 
