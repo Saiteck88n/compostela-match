@@ -9,7 +9,8 @@ carpeta (por ejemplo, en tu nube personal).
 
 | Proveedor | Documento | Copia local | Fuente |
 |---|---|---|---|
-| Supabase (base de datos, fotos, acceso; UE, Irlanda) | Data Processing Addendum v2.1 (7 dic 2026). Va incluido en sus Términos de Servicio: **no hace falta firmarlo** | `proveedores/supabase-dpa-2026-12-20.pdf` (guardado el 20/12/2026) | https://supabase.com/legal/customer-resources/data-processing-addendum |
+| Supabase (base de datos, fotos, acceso; UE, Irlanda) | Data Processing Addendum v2.1 (7 dic 2026). Va incluido en sus Términos de Servicio: **no hace falta firmarlo**. Incluye las cláusulas contractuales tipo de la UE (anexo 2) para transferencias fuera del EEE | `proveedores/supabase-dpa-2026-12-20.pdf` (guardado el 20/12/2026) | https://supabase.com/legal/customer-resources/data-processing-addendum |
+| Supabase | Lista de subencargados (empresas que usa Supabase) | `proveedores/supabase-subencargados-2026-12-20.pdf` | https://supabase.com/legal/customer-resources/subprocessor-list |
 | Supabase | Transfer Impact Assessment (TIA) | Pendiente: descargarlo desde el panel (Organización → Legal Documents → View TIA in Trust Center) | Trust Center de Supabase |
 | Cloudflare (web, dominio, analítica sin cookies) | Customer DPA (incluido en sus condiciones) | `proveedores/cloudflare-dpa-2026-12-20.pdf` | https://www.cloudflare.com/cloudflare-customer-dpa/ |
 | Resend (emails con el código de acceso) | Data Processing Addendum (actualizado el 31 dic 2025) | `proveedores/resend-dpa-2026-12-20.pdf` | https://resend.com/legal/dpa |
