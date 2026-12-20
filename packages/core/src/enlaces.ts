@@ -11,12 +11,12 @@
 import { tr } from "./i18n";
 
 /** Páginas públicas de la web enlazadas desde la app. */
-export const WEB_PUBLICA = "https://compostela-match.vercel.app";
+export const WEB_PUBLICA = "https://www.yagora.app";
 export const URL_NORMAS = `${WEB_PUBLICA}/normas`;
 export const URL_PRIVACIDAD = `${WEB_PUBLICA}/privacidad`;
 export const URL_TERMINOS = `${WEB_PUBLICA}/terminos`;
-/** La app (versión web) mientras no esté en las tiendas. */
-export const URL_APP = "https://compostela-match-mobile.vercel.app";
+/** La app (versión web), y destino de los enlaces de invitación. */
+export const URL_APP = "https://yagora.app";
 
 export type TipoEnlace = "albergues" | "alojamiento" | "comer" | "mapa";
 

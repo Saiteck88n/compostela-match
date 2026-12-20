@@ -37,6 +37,11 @@
           "data": [
             {
               "scheme": "https",
+              "host": "yagora.app",
+              "pathPrefix": "/invitacion"
+            },
+            {
+              "scheme": "https",
               "host": "compostela-match-mobile.vercel.app",
               "pathPrefix": "/invitacion"
             }
