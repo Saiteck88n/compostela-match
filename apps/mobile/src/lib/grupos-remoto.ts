@@ -192,8 +192,11 @@ export async function estadoChatSolas(
   const otros = ids.filter((id) => id !== yo);
   if (!otros.length) return estado;
   // Solo se leen las decisiones propias: las de la otra persona nunca llegan aquí.
-  const { data } = await sb.from("interacciones").select("a_id, tipo").eq("de_id", yo).in("a_id", otros);
-  const propuestos = new Set((data ?? []).filter((i) => i.tipo === "juntos").map((i) => i.a_id as string));
+  const { data } = await sb.from("interacciones").select("a_id, tipo, origen_grupo").eq("de_id", yo).in("a_id", otros);
+  // Un «caminar juntos» de Descubre no es una solicitud: no le ha llegado nada.
+  const propuestos = new Set(
+    (data ?? []).filter((i) => i.tipo === "juntos" && i.origen_grupo != null).map((i) => i.a_id as string),
+  );
   for (const id of otros) estado[id] = conectados.has(id) ? "conectados" : propuestos.has(id) ? "propuesto" : null;
   return estado;
 }
