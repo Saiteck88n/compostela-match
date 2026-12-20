@@ -46,7 +46,7 @@ function BotonApp({ texto }: { texto: string }) {
         outlineColor: C.gold,
       }}
     >
-      {texto} →
+      {texto}
     </a>
   );
 }
@@ -95,29 +95,35 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
       </header>
 
       <section className="max-w-6xl mx-auto px-6 pt-6 pb-20">
-        <p style={{ color: C.gold, fontSize: 13, letterSpacing: 4, fontWeight: 700 }}>{t("EL CAMINO SE COMPARTE")}</p>
-        <h1
-          style={{
-            ...fontDisplay,
-            fontSize: "clamp(56px, 10vw, 140px)",
-            lineHeight: 0.92,
-            textTransform: "uppercase",
-            maxWidth: "9ch",
-            marginTop: 18,
-          }}
-        >
-          {t("Encuentra con quién hacer el Camino")}
-        </h1>
-        <Flecha />
-        <div className="mt-6 flex flex-wrap gap-8 items-end justify-between">
-          <p style={{ ...fontEditorial, fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.25, maxWidth: "26ch" }}>
-            {t("Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.")}{" "}
-            <i style={{ color: C.gold }}>{t("Gratis y sin anuncios.")}</i>
-          </p>
-          <div className="flex flex-col gap-3 items-start">
-            <BotonApp texto={t("Sigue la flecha")} />
-            <span style={{ fontSize: 14, color: GRIS }}>{t("Funciona en el navegador del móvil. Pronto en las tiendas.")}</span>
+        {/* En escritorio, titular a la izquierda y frase + botón a la derecha:
+            todo a la vista en un portátil (1280×800) sin bajar. */}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
+          <h1
+            style={{
+              ...fontDisplay,
+              fontSize: "clamp(56px, 8.5vw, 120px)",
+              lineHeight: 0.92,
+              textTransform: "uppercase",
+              maxWidth: "9ch",
+              overflowWrap: "break-word",
+              minWidth: 0,
+            }}
+          >
+            {t("Encuentra con quién hacer el Camino")}
+          </h1>
+          <div className="flex flex-col gap-6 items-start lg:pb-3">
+            <p style={{ ...fontEditorial, fontSize: "clamp(22px, 2.4vw, 30px)", lineHeight: 1.25, maxWidth: "26ch" }}>
+              {t("Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.")}{" "}
+              <i style={{ color: C.gold }}>{t("Gratis y sin anuncios.")}</i>
+            </p>
+            <div className="flex flex-col gap-3 items-start">
+              <BotonApp texto={t("Sigue la flecha")} />
+              <span style={{ fontSize: 14, color: GRIS }}>{t("Funciona en el navegador del móvil. Pronto en las tiendas.")}</span>
+            </div>
           </div>
+        </div>
+        <div className="mt-8">
+          <Flecha />
         </div>
       </section>
 
@@ -167,7 +173,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
               {t("La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.")}
             </p>
             <Link href={a("/normas")} className="inline-block mt-6 font-bold" style={{ color: PIEDRA }}>
-              {t("Leer las normas de la comunidad")} →
+              {t("Leer las normas de la comunidad")}
             </Link>
           </div>
           <ul style={{ fontSize: 18, lineHeight: 1.45 }}>
