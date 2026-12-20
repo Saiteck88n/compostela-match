@@ -3,6 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "app.yagora",
+      "sha256_cert_fingerprints": [
+        "B8:8A:B9:33:5A:4B:40:DB:78:1D:FB:DE:89:F2:39:F6:50:AE:D8:A9:D2:50:A6:70:11:E3:9F:77:18:D3:C3:57"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "app.compostelamatch",
       "sha256_cert_fingerprints": [
         "A0:27:90:D1:0A:54:9B:9F:9A:1C:B9:88:C7:DA:26:ED:F3:F8:2F:3B:29:ED:C4:E3:C9:F9:28:B9:DC:FA:80:56"
