@@ -5,7 +5,9 @@ import { Cta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { buscarRuta, formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
+import { MESES, nombreMes } from "@/lib/meses";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
+import { rutaMes } from "@/vistas/RutaMes";
 
 export function metadatosRuta(idioma: Idioma, rutaId: string): Metadata {
   const r = buscarRuta(rutaId);
@@ -71,6 +73,21 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
         <p style={{ color: C.textDim, fontSize: 13, marginTop: 10 }}>
           {t("Etapas de referencia: cada peregrino las adapta a su ritmo y a los albergues.")}
         </p>
+
+        <h2 style={{ ...fontDisplay, fontSize: 22, marginTop: 34 }}>{t("¿Cuándo sales?")}</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {MESES.map((m) => (
+            <li key={m}>
+              <Link
+                href={enlace(idioma, rutaMes(ruta.id, m))}
+                className="inline-block rounded-full px-4 py-2"
+                style={{ background: C.card, border: `1px solid ${C.line}`, fontWeight: 700, fontSize: 14 }}
+              >
+                {nombreMes(idioma, m)}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <Cta
           idioma={idioma}

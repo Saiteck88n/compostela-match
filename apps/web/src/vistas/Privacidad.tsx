@@ -97,8 +97,9 @@ const SECCIONES: Seccion[] = [
     titulo: "Lo que no hacemos",
     contenido: (
       <p>
-        No vendemos ni cedemos tus datos, no hay publicidad y no usamos analítica ni rastreadores. Las fotos se
-        guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
+        No vendemos ni cedemos tus datos, no hay publicidad y no usamos cookies de seguimiento ni rastreadores.
+        Para saber cuántas visitas tiene la web usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
+        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
       </p>
     ),
   },
@@ -146,6 +147,10 @@ const SECCIONES: Seccion[] = [
           Mensajes: se borran 30 días después de que termine la conexión y, en cualquier caso, a los 180 días.
         </li>
         <li>Grupos y su chat: 30 días después de que termine el viaje del grupo.</li>
+        <li>
+          Opiniones que nos envías desde la app («Envíanos tu opinión»): dos años, o hasta que borres tu cuenta. Solo
+          las lee el equipo de Yagora. Base: nuestro interés legítimo en mejorar el servicio.
+        </li>
         <li>
           Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
           borrado su cuenta.
