@@ -893,4 +893,6 @@ export const fr: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "Je vais bien. Aujourd'hui je marche l'étape {n} : {from} → {to} ({km} km). Je t'écris en arrivant.",
   "Avisar a casa: estoy bien": "Prévenir la maison : je vais bien",
   "No se ha podido abrir": "Impossible d'ouvrir",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "Autorisez la localisation pour cette app dans les Réglages du téléphone, puis réessayez.",
+  "Abrir Ajustes": "Ouvrir les Réglages",
 };

@@ -893,4 +893,6 @@ export const en: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "I'm fine. Today I'm walking stage {n}: {from} → {to} ({km} km). I'll write when I arrive.",
   "Avisar a casa: estoy bien": "Tell home: I'm fine",
   "No se ha podido abrir": "Couldn't open",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "Allow location for this app in your phone's Settings and try again.",
+  "Abrir Ajustes": "Open Settings",
 };

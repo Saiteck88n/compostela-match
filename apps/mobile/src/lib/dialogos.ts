@@ -32,3 +32,12 @@ export function confirmar(opciones: {
     { text: boton, style: "destructive", onPress: alAceptar },
   ]);
 }
+
+/** Aviso con un botón para abrir los Ajustes del móvil (solo app nativa). */
+export function avisarConAjustes(titulo: string, texto: string, abrirAjustes: () => void) {
+  if (Platform.OS === "web") return avisar(titulo, texto);
+  Alert.alert(titulo, texto, [
+    { text: tr("Cancelar"), style: "cancel" },
+    { text: tr("Abrir Ajustes"), onPress: abrirAjustes },
+  ]);
+}

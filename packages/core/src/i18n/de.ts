@@ -893,4 +893,6 @@ export const de: Diccionario = {
   "Estoy bien. Hoy camino la etapa {n}: {from} → {to} ({km} km). Te escribo al llegar.": "Mir geht's gut. Heute gehe ich Etappe {n}: {from} → {to} ({km} km). Ich schreibe, wenn ich ankomme.",
   "Avisar a casa: estoy bien": "Nach Hause melden: Mir geht's gut",
   "No se ha podido abrir": "Konnte nicht geöffnet werden",
+  "Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo.": "Erlaube den Standortzugriff für diese App in den Einstellungen deines Handys und versuche es erneut.",
+  "Abrir Ajustes": "Einstellungen öffnen",
 };
