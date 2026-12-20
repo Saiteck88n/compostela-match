@@ -43,7 +43,7 @@ export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lug
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Icono size={26} color={C.gold} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: F.heavy, fontSize: 14, color: "#fff" }}>
+          <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.blanco }}>
             {tr("{tiempo} en {lugar}", { tiempo: textoTiempo(tiempo.clase), lugar })}
           </Text>
           <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
@@ -53,8 +53,8 @@ export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lug
           </Text>
         </View>
       </View>
-      {consejo ? <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: "#fff" }}>{consejo}</Text> : null}
-      <Text style={{ fontFamily: F.body, fontSize: 10.5, color: C.skySoft }}>{tr("Previsión: MET Norway (met.no)")}</Text>
+      {consejo ? <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: C.blanco }}>{consejo}</Text> : null}
+      <Text style={{ fontFamily: F.body, fontSize: 12, color: C.skySoft }}>{tr("Previsión: MET Norway (met.no)")}</Text>
     </View>
   );
 }

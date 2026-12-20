@@ -48,6 +48,9 @@ export default function ChatsTab() {
               {tr("Ir a Descubre")}
             </Boton>
           </View>
+          <Text style={[t.ayuda, { textAlign: "center", marginTop: 16 }]}>
+            {tr("Consejo: la primera vez, quedad en un sitio público y cuéntale a alguien de confianza con quién caminas.")}
+          </Text>
         </Pantalla>
       )}
     </AntesDelContenido.Provider>

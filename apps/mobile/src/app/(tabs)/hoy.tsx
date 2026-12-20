@@ -197,17 +197,17 @@ export default function HoyTab() {
               </Etiqueta>
             ) : null}
           </View>
-          <Text style={{ fontFamily: F.display, fontSize: 24, color: "#fff" }}>
+          <Text style={{ fontFamily: F.display, fontSize: 24, color: C.blanco }}>
             {etapaHoy.from} → {etapaHoy.to}
           </Text>
           <View style={{ flexDirection: "row", gap: 20 }}>
             <View>
-              <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>{formatNum(etapaHoy.km)}</Text>
+              <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatNum(etapaHoy.km)}</Text>
               <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>km</Text>
             </View>
             {recuento ? (
               <View>
-                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>
                   {recuento.coinciden >= 50 ? "50+" : recuento.coinciden}
                 </Text>
                 <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("en tus fechas")}</Text>
@@ -215,7 +215,7 @@ export default function HoyTab() {
             ) : null}
             {perfil.fechaInicio && !deViaje ? (
               <View>
-                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: "#fff" }}>{formatFecha(perfil.fechaInicio)}</Text>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatFecha(perfil.fechaInicio)}</Text>
                 <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("salida")}</Text>
               </View>
             ) : null}
@@ -241,8 +241,8 @@ export default function HoyTab() {
             accessibilityRole="link"
             style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 }}
           >
-            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: "#fff" }}>{tr("Ver todas las etapas")}</Text>
-            <ChevronRight size={14} color="#fff" />
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.blanco }}>{tr("Ver todas las etapas")}</Text>
+            <ChevronRight size={14} color={C.blanco} />
           </Pressable>
         </View>
       ) : null}
@@ -339,7 +339,7 @@ export default function HoyTab() {
                   <Image source={{ uri: fotosCerca[p.id] }} style={{ width: 48, height: 48, borderRadius: 24 }} />
                 ) : (
                   <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldDark : C.skySoft, alignItems: "center", justifyContent: "center" }}>
-                    <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? "#fff" : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
+                    <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? C.blanco : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
                   </View>
                 )}
                 <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: C.text }}>

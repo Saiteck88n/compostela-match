@@ -137,7 +137,7 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 17 }}>{p.usuario[0]?.toUpperCase()}</Text>
+                  <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 17 }}>{p.usuario[0]?.toUpperCase()}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text }} numberOfLines={1}>

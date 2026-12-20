@@ -5,6 +5,7 @@ import { router, usePathname } from "expo-router";
 import { usePerfil } from "@/lib/perfil-store";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { F, espaciado } from "@/lib/estilo";
+import { Simbolo } from "@/components/Simbolo";
 
 /**
  * Contenido fijo al principio de la pantalla (p. ej. el selector «Personas ·
@@ -71,29 +72,33 @@ function AvatarPerfil() {
       onPress={() => router.navigate("/perfil")}
       accessibilityRole="button"
       accessibilityLabel={tr("Tu perfil")}
-      style={{ position: "absolute", right: 0, top: 0, zIndex: 2, minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" }}
+      style={{ minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" }}
     >
       {perfil.foto ? (
         <Image source={{ uri: perfil.foto }} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: C.gold }} />
       ) : (
         <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.sky, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontFamily: F.heavy, color: "#fff" }}>{perfil.usuario[0]?.toUpperCase()}</Text>
+          <Text style={{ fontFamily: F.heavy, color: C.blanco }}>{perfil.usuario[0]?.toUpperCase()}</Text>
         </View>
       )}
     </Pressable>
   );
 }
 
+/** Cabecera baja, en una línea: la marca a la izquierda y tu foto a la derecha. */
 export function Cabecera() {
   return (
-    <View style={{ alignItems: "center", marginBottom: 20 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, marginBottom: 16 }}>
+      <View
+        style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel="Yagora"
+      >
+        <Simbolo tam={30} />
+        <Text style={{ fontFamily: F.display, fontSize: 20, letterSpacing: espaciado(1), color: C.text }}>YAGORA</Text>
+      </View>
       <AvatarPerfil />
-      <Text style={{ fontFamily: F.heavy, fontSize: 12, letterSpacing: espaciado(2), color: C.sky }}>
-        {tr("EL CAMINO SE COMPARTE")}
-      </Text>
-      <Text style={{ fontFamily: F.display, fontSize: 28, color: C.text, marginTop: 4 }}>
-        {tr("Yagora")}
-      </Text>
     </View>
   );
 }

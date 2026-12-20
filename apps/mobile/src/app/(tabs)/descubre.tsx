@@ -61,7 +61,7 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
         <View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: item.color, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: F.display, color: "#fff", fontSize: 19 }}>{item.nombre[0]}</Text>
+              <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 19 }}>{item.nombre[0]}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>
@@ -172,7 +172,6 @@ function DescubreDemo() {
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <View>
-          <Text style={t.etiqueta}>{tr("DESCUBRE")}</Text>
           <Text style={t.titulo}>{tr("Encuentra tu compañía")}</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }} accessibilityLabel={matches.length === 1 ? tr("1 conexión") : tr("{n} conexiones", { n: matches.length })}>
@@ -205,7 +204,7 @@ function DescubreDemo() {
         })}
       </View>
 
-      <View style={{ height: 380 }}>
+      <View style={{ height: 320 }}>
         {!current && (
           <View style={[s.tarjeta, { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, borderStyle: "dashed" }]}>
             <Sparkles color={C.gold} />
@@ -258,7 +257,7 @@ function DescubreDemo() {
       </View>
 
       {current && (
-        <View style={{ flexDirection: "row", justifyContent: "center", gap: 24, marginTop: 24 }}>
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 24, marginTop: 20, marginBottom: 8 }}>
           <Pressable
             onPress={() => retirar("pass")}
             disabled={animando}
