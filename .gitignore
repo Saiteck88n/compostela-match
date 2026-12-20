@@ -63,3 +63,6 @@ playwright-report/
 # Copias de trabajo de agentes
 .claude/worktrees/
 .wrangler/
+
+# Documentos legales de terceros: solo en local (ver docs/legal/LEEME.md)
+docs/legal/**/*.pdf
