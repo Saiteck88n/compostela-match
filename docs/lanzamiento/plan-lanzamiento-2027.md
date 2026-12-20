@@ -110,7 +110,7 @@ y la gente lo planifica desde enero. Hay que estar listos **antes de marzo**.
    anuncio puede no llegar → **Resend Pro** (20 $/mes) solo ese mes. *Decisión tuya.*
 4. **Titular legal** de la política de privacidad (ahora «Miguel R.» y
    policy@yagora.app). Si creas una empresa, se cambia.
-5. **Aceptar el DPA de Supabase** (pendiente, es un clic en su panel).
+5. ~~**DPA de Supabase**~~ Resuelto: va incluido en sus Términos de Servicio. Copias de los DPA de Supabase, Cloudflare y Resend en `docs/legal` (solo en local).
 6. **Moderación**: ¿quién revisa denuncias cada día en verano? Hoy eres tú.
    Presupuesta 15-30 minutos al día.
 
