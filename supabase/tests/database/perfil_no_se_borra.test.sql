@@ -33,9 +33,10 @@ select ok(not has_table_privilege('authenticated', 'public.perfiles', 'DELETE'),
 insert into public.moderadores (usuario_id) values ('00000000-0000-0000-0000-0000000000e2');
 insert into public.denuncias (denunciante_id, denunciado_id, motivo)
 values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e2', 'acoso');
+select set_config('prueba.denuncia', (select id from public.denuncias where denunciado_id = '00000000-0000-0000-0000-0000000000e2')::text, true);
 select pg_temp.como('00000000-0000-0000-0000-0000000000e2');
 select throws_ok(
-  format('select public.moderar_denuncia(%s, %L, false)', (select id from public.denuncias where denunciado_id = '00000000-0000-0000-0000-0000000000e2'), 'descartada'),
+  format('select public.moderar_denuncia(%s, %L, false)', current_setting('prueba.denuncia'), 'descartada'),
   '42501', null, 'moderación no resuelve denuncias contra sí misma');
 reset role;
 select is((select estado from public.denuncias where denunciado_id = '00000000-0000-0000-0000-0000000000e2'), 'pendiente',

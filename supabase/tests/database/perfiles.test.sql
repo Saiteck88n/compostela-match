@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(59);
+select plan(60);
 
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
@@ -166,7 +166,8 @@ select is_empty($$ select 1 from perfiles where id = '00000000-0000-0000-0000-00
   'Bea no puede leer el perfil completo de Ana');
 
 update perfiles set descripcion = 'hackeado' where id = '00000000-0000-0000-0000-00000000000a';
-delete from perfiles where id = '00000000-0000-0000-0000-00000000000a';
+select throws_ok($$ delete from perfiles where id = '00000000-0000-0000-0000-00000000000a' $$,
+  '42501', null, 'nadie puede borrar perfiles por la API');
 
 -- ---------------------------------------------------------------------------
 -- Descubrir: solo para quien participa y solo datos públicos
