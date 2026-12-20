@@ -1,0 +1,81 @@
+# Registro de actividades de tratamiento (art. 30 RGPD)
+
+> Documento interno. No se publica. Revisar cuando cambie lo que hace la app.
+> Última revisión: 20/12/2026.
+
+**Responsable:** Miguel R. · Contacto: privacidad@yagora.app
+**Delegado de protección de datos:** no designado (no obligatorio).
+
+## 1. Cuentas y perfiles
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Prestar el servicio: cuenta, perfil y emparejamiento con peregrinos y grupos |
+| Base legal | Contrato (art. 6.1.b) |
+| Interesados | Personas usuarias mayores de 18 años |
+| Datos | Email, nombre de usuario, fecha de nacimiento, foto, descripción, idiomas, género (opcional), ruta, fechas, ritmo, paradas, preferencias |
+| Categorías especiales | Creencias (motivo espiritual), solo con consentimiento explícito (art. 9.2.a) |
+| Destinatarios | Otras personas usuarias, según lo descrito en la política («Quién ve qué») |
+| Encargados | Supabase (UE, Irlanda), Cloudflare, Resend |
+| Transferencias | EE. UU. (Cloudflare, Resend): Marco de Privacidad UE-EE. UU. o cláusulas contractuales tipo |
+| Plazo | Hasta que la persona borre su cuenta |
+| Seguridad | RLS en todas las tablas, acceso solo por funciones con comprobación de sesión, buckets privados con enlaces de 10 min, fotos sin EXIF, TLS y HSTS, sin contraseñas (código por correo) |
+
+## 2. Mensajes, grupos y quedadas
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Comunicación entre conexiones y miembros de grupos |
+| Base legal | Contrato (art. 6.1.b) |
+| Datos | Texto de los mensajes, grupos, solicitudes, quedadas y lecturas |
+| Destinatarios | Solo los participantes de cada conversación o grupo |
+| Plazo | Mensajes: 30 días tras terminar la conexión y 180 como máximo. Grupos: 30 días tras el viaje |
+
+## 3. Moderación y seguridad
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Atender denuncias, ocultar perfiles, evitar abusos y proteger a menores |
+| Base legal | Interés legítimo (art. 6.1.f) |
+| Datos | Denuncias, bloqueos, copia de los mensajes denunciados, decisiones de moderación |
+| Destinatarios | Personas moderadoras |
+| Plazo | Copias de mensajes denunciados: un año tras resolver |
+
+## 4. Verificación de perfil (voluntaria)
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Comprobar que la foto es de quien usa la cuenta |
+| Base legal | Consentimiento (art. 6.1.a) |
+| Datos | Selfie con un gesto, resultado y fechas. Comparación manual, sin reconocimiento facial: no es dato biométrico |
+| Destinatarios | Personas moderadoras |
+| Plazo | Selfie: se borra al decidir o a los 14 días |
+
+## 5. Ubicación aproximada («Hoy estoy en…»)
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Mostrar a las conexiones en qué etapa estás hoy |
+| Base legal | Contrato (art. 6.1.b), a petición de la persona |
+| Datos | Número de etapa del día. El GPS se usa solo en el dispositivo y nunca se envía |
+| Plazo | Se borra al acabar el día |
+
+## 6. Avisos (notificaciones)
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Avisar de mensajes, solicitudes y actividad |
+| Base legal | Consentimiento (activación en Perfil → Avisos) |
+| Datos | Dirección del servicio de avisos del dispositivo, claves públicas, idioma y fecha |
+| Encargados | Servicios de avisos del navegador (Google, Apple, Mozilla, Microsoft). En la app nativa: Expo y Firebase (pendiente) |
+| Plazo | Hasta desactivar avisos, cerrar sesión o borrar la cuenta |
+
+## 7. Atención de derechos y consultas
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Responder a solicitudes enviadas a privacidad@yagora.app |
+| Base legal | Obligación legal (art. 6.1.c) |
+| Datos | Email y contenido del mensaje |
+| Encargados | Cloudflare (Email Routing, reenvía sin guardar) y el proveedor de correo del responsable |
+| Plazo | Lo necesario para atender la solicitud y acreditarlo |
