@@ -246,7 +246,8 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await completarBienvenida(a, { usuario: organiza, legal: true, ruta });
   // Se crea desde Descubre → Grupos y aparece en Chats → Grupos.
   await irASeccion(a, "descubre", "Grupos");
-  await a.getByRole("button", { name: "Crear grupo" }).click();
+  // Con la lista vacía hay dos botones «Crear grupo» (cabecera y estado vacío): vale cualquiera.
+  await a.getByRole("button", { name: "Crear grupo" }).first().click();
   await a.getByLabel("Nombre del grupo").fill(grupo);
   await a.getByRole("button", { name: "Publicar grupo" }).click();
   await expect(a).toHaveURL(/\/chats\?ver=grupos$/);
