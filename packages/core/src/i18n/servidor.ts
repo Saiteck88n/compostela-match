@@ -11,6 +11,8 @@ export function catalogoServidor(): string[] {
     tr("El grupo ya está completo."),
     tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
     tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),
+    tr("Has pedido plaza en muchos grupos hoy. Vuelve a intentarlo mañana."),
+    tr("Volver a ver los grupos que descartaste es parte del Pase del Camino."),
     tr("La presentación puede tener como mucho 280 caracteres."),
     tr("Espera a que te responda: puedes enviar hasta 3 mensajes antes de su primera respuesta."),
     tr("Solo puedes cambiar el género una vez al mes."),

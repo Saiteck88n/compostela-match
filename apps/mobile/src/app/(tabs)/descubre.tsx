@@ -20,7 +20,7 @@ import { AntesDelContenido, Pantalla } from "@/components/Pantalla";
 import { AvatarStack, ModoIcon, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { DescubreServidor } from "@/components/DescubreServidor";
-import { GruposServidor } from "@/components/GruposServidor";
+import { DescubreGrupos } from "@/components/DescubreGrupos";
 import { Segmentos, useSeccion } from "@/components/Segmentos";
 import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
 
@@ -121,7 +121,7 @@ export default function DescubreTab() {
   if (modo !== "servidor") return <DescubreDemo />;
   return (
     <AntesDelContenido.Provider value={<Segmentos valor={ver} alCambiar={setVer} opciones={MODOS.map(({ k, l, i }) => ({ k, l, Icon: i }))} />}>
-      {ver === "grupos" ? <GruposServidor seccion="descubrir" /> : <DescubreServidor />}
+      {ver === "grupos" ? <DescubreGrupos /> : <DescubreServidor />}
     </AntesDelContenido.Provider>
   );
 }

@@ -33,7 +33,7 @@ export default function ChatsTab() {
   return (
     <AntesDelContenido.Provider value={selector}>
       {ver === "grupos" ? (
-        servidor ? <GruposServidor seccion="mios" /> : <GruposDemo />
+        servidor ? <GruposServidor /> : <GruposDemo />
       ) : servidor ? (
         <ConexionesServidor />
       ) : (

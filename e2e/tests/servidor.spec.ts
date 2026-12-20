@@ -258,13 +258,10 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await entrar(b, emailUnico("dani"));
   await completarBienvenida(b, { usuario: pide, legal: true, ruta });
   await irASeccion(b, "descubre", "Grupos");
+  // Un grupo cada vez, como las personas: el más nuevo de su ruta sale primero.
+  await b.getByRole("button", { name: "Mi ruta" }).click();
   await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
-  // Solo el botón de este grupo (un reintento deja otro grupo en la ruta).
-  await b
-    .getByText(grupo, { exact: true })
-    .locator('xpath=ancestor::div[.//*[@role="button" and normalize-space()="Pedir plaza"]][1]')
-    .getByRole("button", { name: "Pedir plaza" })
-    .click();
+  await b.getByRole("button", { name: "Pedir plaza" }).click();
   // Se puede presentar antes de enviar la petición.
   await b.getByLabel("Preséntate a quien organiza").fill("Salgo de Ponferrada y voy tranquilo");
   await b.getByRole("button", { name: "Enviar petición" }).click();

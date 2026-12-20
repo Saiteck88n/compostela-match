@@ -1,20 +1,16 @@
 import {
   C,
-  NUEVO_GRUPO_VACIO,
   RITMO_LABEL,
   formatFecha,
-  grupoValido,
   rutaPorId,
   textoPlazas,
-  type GrupoDescubrir,
   type MiGrupo,
-  type NuevoGrupo,
   type SolicitudGrupo,
   tr,
   ENLACE_WHATSAPP,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Calendar, MessageCircle, Plus, RefreshCw, Users } from "lucide-react-native";
+import { Calendar, MessageCircle, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Image, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,20 +18,14 @@ import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
   ErrorGrupo,
-  crearGrupo,
-  descubrirGrupos,
   misGrupos,
   responderSolicitud,
   salirGrupo,
-  solicitarUnirse,
   solicitudesGrupo,
   ponerEnlaceGrupo,
 } from "@/lib/grupos-remoto";
 import { fotosDe } from "@/lib/descubrir-remoto";
-import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
-import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
-import { FormGrupo } from "./FormGrupo";
 import { InvitarGrupo } from "./InvitarGrupo";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
@@ -132,34 +122,24 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
 }
 
 /**
- * Grupos con datos reales. Se usa en dos sitios:
- * - `mios` (Chats → Grupos): tus grupos, su chat y las solicitudes que recibes.
- * - `descubrir` (Descubre → Grupos): grupos con plazas para pedir sitio, y crear uno.
+ * Chats → Grupos: tus grupos, su chat y las solicitudes que recibes.
+ * Buscar y crear grupos está en Descubre → Grupos (`DescubreGrupos`).
  */
-export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
+export function GruposServidor() {
   const sb = supabase!;
-  const { perfil } = usePerfilSeguro();
   const [mios, setMios] = useState<MiGrupo[]>([]);
-  const [ruta, setRuta] = useState<GrupoDescubrir[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const [creando, setCreando] = useState(false);
-  const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_GRUPO_VACIO);
   const [revisando, setRevisando] = useState<MiGrupo | null>(null);
   const [solicitudes, setSolicitudes] = useState<SolicitudGrupo[]>([]);
   const [fotosSolicitudes, setFotosSolicitudes] = useState<Record<string, string>>({});
-  /** Grupo en el que se está escribiendo la presentación para pedir plaza. */
-  const [pidiendo, setPidiendo] = useState<number | null>(null);
-  const [presentacion, setPresentacion] = useState("");
-
   const cargar = useCallback(() => {
     let vivo = true;
-    Promise.all([misGrupos(sb), descubrirGrupos(sb)])
-      .then(([m, r]) => {
+    misGrupos(sb)
+      .then((m) => {
         if (!vivo) return;
         setMios(m);
-        setRuta(r);
         setError("");
       })
       .catch((e) => vivo && setError(msg(e)))
@@ -187,16 +167,6 @@ export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
     }
   }
 
-  function crear() {
-    if (!grupoValido(nuevo)) return;
-    hacer(async () => {
-      await crearGrupo(sb, nuevo);
-      setNuevo(NUEVO_GRUPO_VACIO);
-      setCreando(false);
-      // El grupo nuevo es tuyo: se ve (y se habla) en Chats → Grupos.
-      router.navigate("/chats?ver=grupos");
-    });
-  }
 
   async function abrirSolicitudes(g: MiGrupo) {
     try {
@@ -242,106 +212,17 @@ export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
     });
   }
 
-  const deMiRuta = ruta.filter((g) => g.ruta_id === perfil.rutaId);
-  const otras = ruta.filter((g) => g.ruta_id !== perfil.rutaId);
-
-  function tarjeta(g: GrupoDescubrir) {
-    return (
-              <View key={g.id} style={[s.tarjeta, { borderRadius: 16 }]}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
-                  <Etiqueta>{textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
-                </View>
-                <Detalles g={g} fecha={g.semana_inicio} semana />
-                {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
-                {g.semanas_coincidencia > 0 && (
-                  <Text style={[t.dim, { marginTop: 6 }]}>
-                    {g.semanas_coincidencia === 1 ? tr("Coincidís 1 semana") : tr("Coincidís {n} semanas", { n: g.semanas_coincidencia })}
-                  </Text>
-                )}
-                {pidiendo === g.id ? (
-                  <View style={{ marginTop: 12, gap: 8 }}>
-                    <Campo
-                      value={presentacion}
-                      onChangeText={setPresentacion}
-                      placeholder={tr("Preséntate: de dónde sales, tu ritmo, qué buscas… (opcional)")}
-                      multiline
-                      maxLength={280}
-                      accessibilityLabel={tr("Preséntate a quien organiza")}
-                      style={{ minHeight: 72 }}
-                    />
-                    <Text style={[t.ayuda, { textAlign: "right" }]}>{`${presentacion.length}/280`}</Text>
-                    <Fila>
-                      <Boton
-                        variante="oscuro"
-                        disabled={ocupado}
-                        onPress={() =>
-                          hacer(
-                            async () => {
-                              await solicitarUnirse(sb, g.id, presentacion);
-                              setPidiendo(null);
-                              setPresentacion("");
-                              void ofrecerAvisos("grupo");
-                            },
-                            [tr("Solicitud enviada"), tr("Quien organiza el grupo la revisará. La verás en Chats → Grupos.")],
-                          )
-                        }
-                      >
-                        {tr("Enviar petición")}
-                      </Boton>
-                      <Boton variante="texto" onPress={() => setPidiendo(null)}>
-                        {tr("Cancelar")}
-                      </Boton>
-                    </Fila>
-                  </View>
-                ) : (
-                  <Boton
-                    variante="oscuro"
-                    style={{ marginTop: 12 }}
-                    disabled={ocupado}
-                    onPress={() => {
-                      setPresentacion("");
-                      setPidiendo(g.id);
-                    }}
-                  >
-                    {tr("Pedir plaza")}
-                  </Boton>
-                )}
-              </View>
-    );
-  }
-
   return (
     <Pantalla>
-      {seccion === "mios" ? (
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <View>
-            <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
-            <Text style={t.titulo}>{tr("Tus grupos")}</Text>
-          </View>
-          <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")} style={{ paddingVertical: 10 }}>
-            {tr("Buscar grupos")}
-          </Boton>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+        <View>
+          <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
+          <Text style={t.titulo}>{tr("Tus grupos")}</Text>
         </View>
-      ) : (
-        <>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={t.etiqueta}>{tr("EN TU RUTA")}</Text>
-              <Text style={t.titulo}>{tr("Grupos con plazas")}</Text>
-            </View>
-            <Boton
-              variante={creando ? "suave" : "oscuro"}
-              icon={Plus}
-              onPress={() => setCreando((c) => !c)}
-              style={{ paddingVertical: 10 }}
-            >
-              {creando ? tr("Cancelar") : tr("Crear grupo")}
-            </Boton>
-          </View>
-          {creando && <FormGrupo nuevo={nuevo} setNuevo={setNuevo} onPublicar={crear} publicando={ocupado} />}
-        </>
-      )}
+        <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre?ver=grupos")} style={{ paddingVertical: 10 }}>
+          {tr("Buscar grupos")}
+        </Boton>
+      </View>
 
       {cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginVertical: 24 }} />
@@ -354,8 +235,6 @@ export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
         </View>
       ) : null}
 
-      {seccion === "mios" && (
-        <>
       {!cargando && mios.length === 0 && (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
@@ -406,30 +285,6 @@ export function GruposServidor({ seccion }: { seccion: "mios" | "descubrir" }) {
           </View>
         ))}
       </View>
-
-        </>
-      )}
-
-      {seccion === "descubrir" && (
-        <>
-      {!cargando && deMiRuta.length === 0 && (
-        <Text style={[t.ayuda, { marginBottom: 20 }]}>
-          {tr("No hay grupos con plazas en tu ruta ahora mismo. ¡Crea el primero!")}
-        </Text>
-      )}
-      <View style={{ gap: 12 }}>{deMiRuta.map(tarjeta)}</View>
-
-      {otras.length > 0 && (
-        <>
-          <Text style={[t.etiqueta, { marginTop: 28 }]}>{tr("EN OTRAS RUTAS")}</Text>
-          <Text style={[t.ayuda, { marginBottom: 12 }]}>
-            {tr("Por si te lo estás pensando: puedes pedir plaza en cualquiera.")}
-          </Text>
-          <View style={{ gap: 12 }}>{otras.map(tarjeta)}</View>
-        </>
-      )}
-        </>
-      )}
 
       <Modal visible={revisando !== null} animationType="slide" onRequestClose={() => setRevisando(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
