@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(30);
+select plan(37);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -129,6 +129,40 @@ select is((select cuantas from respuestas_sin_ver() where grupo_id = current_set
   'en un grupo, Carla ve que Ana ha contestado');
 select marcar_respuestas_vistas(null, current_setting('prueba.g')::bigint);
 select is((select count(*) from respuestas_sin_ver())::int, 0, 'y al abrir el grupo deja de ser novedad');
+select ok(jsonb_array_length(exportar_mis_datos()->'quedadas_vistas') > 0, 'lo visto sale en «Descargar mis datos»');
+
+-- Dora entra y contesta: Carla solo lo ve mientras pueda ver a Dora.
+reset role;
+update quedada_respuestas set creado_en = creado_en - interval '3 minutes';
+update quedada_vistas set visto_en = visto_en - interval '2 minutes';
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000d8', 'dora@test.local', 'authenticated', 'authenticated');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000d8', 'dora');
+select solicitar_unirse(current_setting('prueba.g')::bigint);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select responder_solicitud(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000d8', true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
+select responder_quedada((select id from quedadas_de(null, current_setting('prueba.g')::bigint)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'Carla ve que Dora ha contestado');
+reset role;
+update perfiles set oculto_por_moderacion = true where id = '00000000-0000-0000-0000-0000000000d8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'pero no si Dora está moderada');
+reset role;
+update perfiles set oculto_por_moderacion = false where id = '00000000-0000-0000-0000-0000000000d8';
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000d8', '00000000-0000-0000-0000-0000000000c8');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'ni si Dora la ha bloqueado');
+reset role;
+delete from bloqueos where bloqueador_id = '00000000-0000-0000-0000-0000000000d8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'sin bloqueo, vuelve a contar');
+select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
+select lives_ok($$ select salir_grupo(current_setting('prueba.g')::bigint) $$, 'Dora sale del grupo');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y su respuesta deja de contar');
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
 select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
   'Bea (no es miembro) no la ve');
