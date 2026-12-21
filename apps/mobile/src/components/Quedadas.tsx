@@ -36,11 +36,11 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
   const [aCancelar, setACancelar] = useState<number | null>(null);
   const clave = "con" in donde ? `c:${donde.con}` : `g:${donde.grupo}`;
 
-  const cargar = useCallback(async () => {
+  const cargar = useCallback(() => {
     // Primero se marcan como vistas y luego se leen: así, una respuesta que
     // llegue entre medias sigue saliendo como nueva.
-    if (aLaVista()) await marcarRespuestasVistas(sb, donde).catch(() => {});
-    setLista(await quedadasDe(sb, donde));
+    const marcar = aLaVista() ? marcarRespuestasVistas(sb, donde).catch(() => {}) : Promise.resolve();
+    marcar.then(() => quedadasDe(sb, donde)).then(setLista);
     // `clave` identifica `donde`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sb, clave]);
