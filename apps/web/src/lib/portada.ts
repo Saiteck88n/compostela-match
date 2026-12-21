@@ -27,10 +27,10 @@ export function pasos(t: T): { icono: LucideIcon; titulo: string; texto: string 
 
 export function seguridad(t: T): string[] {
   return [
-    t("Solo mayores de 18 años."),
-    t("Nadie ve tu email ni el día exacto de tu salida."),
+    t("Solo personas mayores de 18 años."),
+    t("Solo os escribís si los dos habéis dicho que sí."),
     t("Tu ubicación exacta no sale de tu móvil."),
-    t("Bloquea o denuncia en un toque."),
-    t("Descarga o borra tus datos cuando quieras."),
+    t("Bloquea o denuncia."),
+    t("Tus datos son tuyos: descárgalos o bórralos cuando quieras."),
   ];
 }

@@ -167,10 +167,10 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
         <div className="max-w-6xl mx-auto px-6 py-24 grid gap-12 md:grid-cols-2">
           <div>
             <h2 style={{ ...fontEditorial, fontSize: "clamp(40px, 5vw, 60px)", lineHeight: 1 }}>
-              {t("Camina acompañado,")} <span style={{ color: C.goldDark }}>{t("con tranquilidad")}</span>
+              {t("Tu seguridad,")} <span style={{ color: C.goldDark }}>{t("lo primero")}</span>
             </h2>
             <p style={{ fontSize: 18, lineHeight: 1.6, color: C.textDim, marginTop: 20 }}>
-              {t("La app está pensada para caminar acompañado con tranquilidad. La primera vez, quedad en un sitio público.")}
+              {t("Así cuidamos de ti en Yagora.")}
             </p>
             <Link href={a("/normas")} className="inline-block mt-6 font-bold" style={{ color: PIEDRA }}>
               {t("Leer las normas de la comunidad")}
