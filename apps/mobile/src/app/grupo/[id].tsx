@@ -1,6 +1,7 @@
 import {
   C,
   MAX_MENSAJE,
+  rotuloDia,
   type MensajeGrupo,
   type MiGrupo,
   type MotivoDenuncia,
@@ -15,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
 import { Quedadas } from "@/components/Quedadas";
+import { SeparadorDia } from "@/components/SeparadorDia";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { Campo } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
@@ -175,33 +177,36 @@ function ChatGrupoServidor() {
               {tr("Presentaos y quedad en un sitio público para la primera etapa.")}
             </Text>
           }
-          renderItem={({ item }) => (
-            <Pressable
-              onLongPress={() => !item.mio && setADenunciar(item)}
-              accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
-              accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
-              accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
-              onAccessibilityAction={() => !item.mio && setADenunciar(item)}
-              style={{
-                alignSelf: item.mio ? "flex-end" : "flex-start",
-                maxWidth: "80%",
-                backgroundColor: item.mio ? C.sky : C.card,
-                borderWidth: item.mio ? 0 : 1,
-                borderColor: C.line,
-                borderRadius: 16,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-              }}
-            >
-              {!item.mio && (
-                <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
-              )}
-              <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
-              {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
-              <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
-                {hora(item.creado_en)}
-              </Text>
-            </Pressable>
+          renderItem={({ item, index }) => (
+            <View>
+              <SeparadorDia texto={rotuloDia(mensajes, index)} />
+              <Pressable
+                onLongPress={() => !item.mio && setADenunciar(item)}
+                accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
+                accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
+                accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
+                onAccessibilityAction={() => !item.mio && setADenunciar(item)}
+                style={{
+                  alignSelf: item.mio ? "flex-end" : "flex-start",
+                  maxWidth: "80%",
+                  backgroundColor: item.mio ? C.sky : C.card,
+                  borderWidth: item.mio ? 0 : 1,
+                  borderColor: C.line,
+                  borderRadius: 16,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                {!item.mio && (
+                  <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
+                )}
+                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
+                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
+                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
+                  {hora(item.creado_en)}
+                </Text>
+              </Pressable>
+            </View>
           )}
         />
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>

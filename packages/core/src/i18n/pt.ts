@@ -593,6 +593,7 @@ export const pt: Diccionario = {
   "Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.": "Sempre que marcas a tua etapa, fica carimbada. Só tu vês a tua credencial.",
   "Los sellos se guardan cuando entras con tu cuenta.": "Os carimbos guardam-se quando entras com a tua conta.",
   "Hoy": "Hoje",
+  "Ayer": "Ontem",
   "Tu perfil": "O teu perfil",
   "No se pudo procesar la imagen. Prueba con otra foto o con una captura de pantalla de ella.": "Não foi possível processar a imagem. Experimenta outra foto ou uma captura de ecrã dela.",
   "Esa foto está en formato HEIC/HEIF y el navegador no puede abrirla. Elige otra, haz una captura de pantalla de ella o cambia la cámara a «JPEG / más compatible».": "Essa foto está em formato HEIC/HEIF e o navegador não a consegue abrir. Escolhe outra, faz uma captura de ecrã dela ou muda a câmara para «JPEG / mais compatível».",

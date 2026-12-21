@@ -184,6 +184,8 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await a.getByLabel("Mensaje").fill(mensaje);
   await a.getByRole("button", { name: "Enviar" }).click();
   await expect(a.getByText(mensaje, { exact: true })).toBeVisible();
+  // El día va encima de los mensajes, para poder seguir la conversación.
+  await expect(a.getByRole("heading", { name: "Hoy", exact: true })).toBeVisible();
 
   await b.reload();
   await irA(b, "chats");

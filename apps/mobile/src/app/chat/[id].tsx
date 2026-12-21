@@ -1,6 +1,7 @@
 import {
   C,
   MAX_MENSAJE,
+  rotuloDia,
   rompehielos,
   type MotivoDenuncia,
   tr,
@@ -13,6 +14,7 @@ import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
+import { SeparadorDia } from "@/components/SeparadorDia";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { Campo } from "@/components/ui";
 import {
@@ -187,31 +189,34 @@ function ChatServidor() {
               ))}
             </View>
           }
-          renderItem={({ item }) => (
-            <Pressable
-              onLongPress={() => !item.mio && setADenunciar(item)}
-              accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
-              accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
-              accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
-              onAccessibilityAction={() => !item.mio && setADenunciar(item)}
-              style={{
-                alignSelf: item.mio ? "flex-end" : "flex-start",
-                maxWidth: "80%",
-                backgroundColor: item.mio ? C.sky : C.card,
-                borderWidth: item.mio ? 0 : 1,
-                borderColor: C.line,
-                borderRadius: 16,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-              }}
-            >
-              <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
-              {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
-              <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
-                {hora(item.creado_en)}
-                {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
-              </Text>
-            </Pressable>
+          renderItem={({ item, index }) => (
+            <View>
+              <SeparadorDia texto={rotuloDia(mensajes, index)} />
+              <Pressable
+                onLongPress={() => !item.mio && setADenunciar(item)}
+                accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
+                accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
+                accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
+                onAccessibilityAction={() => !item.mio && setADenunciar(item)}
+                style={{
+                  alignSelf: item.mio ? "flex-end" : "flex-start",
+                  maxWidth: "80%",
+                  backgroundColor: item.mio ? C.sky : C.card,
+                  borderWidth: item.mio ? 0 : 1,
+                  borderColor: C.line,
+                  borderRadius: 16,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
+                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
+                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
+                  {hora(item.creado_en)}
+                  {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
+                </Text>
+              </Pressable>
+            </View>
           )}
         />
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
