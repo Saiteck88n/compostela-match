@@ -65,6 +65,28 @@ export async function cancelarQuedada(sb: SupabaseClient, id: number) {
   if (error) fallo(error, tr("No se ha podido cancelar."));
 }
 
+/** Respuestas de otras personas que aún no has visto: por conexión y por grupo. */
+export type RespuestasSinVer = { chats: Record<string, number>; grupos: Record<number, number>; total: number };
+
+export const SIN_RESPUESTAS: RespuestasSinVer = { chats: {}, grupos: {}, total: 0 };
+
+/** Es un extra de la lista: si falla, sencillamente no sale el icono. */
+export async function respuestasSinVer(sb: SupabaseClient): Promise<RespuestasSinVer> {
+  const { data, error } = await sb.rpc("respuestas_sin_ver");
+  if (error) return SIN_RESPUESTAS;
+  const r: RespuestasSinVer = { chats: {}, grupos: {}, total: 0 };
+  for (const f of (data ?? []) as { con_id: string | null; grupo_id: number | null; cuantas: number }[]) {
+    if (f.con_id) r.chats[f.con_id] = f.cuantas;
+    else if (f.grupo_id !== null) r.grupos[f.grupo_id] = f.cuantas;
+    r.total += f.cuantas;
+  }
+  return r;
+}
+
+export async function marcarRespuestasVistas(sb: SupabaseClient, d: Donde) {
+  await sb.rpc("marcar_respuestas_vistas", params(d));
+}
+
 export async function misQuedadas(sb: SupabaseClient): Promise<MiQuedada[]> {
   const { data, error } = await sb.rpc("mis_quedadas");
   // Sin red: las que se vieron por última vez (modo sin conexión).

@@ -9,9 +9,11 @@ import { ErrorDescubrir, bloquear, denunciar, deshacerConexion, fotosDe, misCone
 import { F, t } from "@/lib/estilo";
 import { ErrorGrupo, responderSolicitudChat, solicitudesChat, type SolicitudChat } from "@/lib/grupos-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
 import { Denunciar } from "./Denunciar";
 import { nombreEtapa } from "./HoyEstoy";
+import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, s } from "./ui";
 
@@ -33,6 +35,8 @@ export function ConexionesServidor() {
   const yo = sesion?.user.id ?? "";
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   const [pendientes, setPendientes] = useState<Record<string, number>>({});
+  /** Respuestas a quedadas que aún no has visto, por conexión. */
+  const [respuestas, setRespuestas] = useState<Record<string, number>>(SIN_RESPUESTAS.chats);
   const [ultimos, setUltimos] = useState<Record<string, UltimoMensaje>>({});
   const [fotos, setFotos] = useState<Record<string, string>>({});
   const [cargando, setCargando] = useState(true);
@@ -52,11 +56,12 @@ export function ConexionesServidor() {
       solicitudesChat(sb)
         .then((sol) => vivo && setSolicitudes(sol))
         .catch(() => {});
-      Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb)])
-        .then(async ([conex, sinLeerPor, ult]) => {
+      Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb), respuestasSinVer(sb)])
+        .then(async ([conex, sinLeerPor, ult, resp]) => {
           if (!vivo) return;
           setConexiones(conex);
           setPendientes(sinLeerPor);
+          setRespuestas(resp.chats);
           setUltimos(ult);
           setError("");
           const ids = conex.map((c) => c.id).slice(0, 50);
@@ -73,10 +78,11 @@ export function ConexionesServidor() {
     }, [sb, recarga]),
   );
 
-  // Primero quien te ha escrito; luego, las conexiones más recientes.
+  // Primero quien te ha escrito o contestado; luego, las conexiones más recientes.
+  const novedades = (id: string) => (pendientes[id] ?? 0) + (respuestas[id] ?? 0);
   const ordenadas = [...conexiones].sort(
     (a, b) =>
-      (pendientes[b.id] ?? 0) - (pendientes[a.id] ?? 0) ||
+      novedades(b.id) - novedades(a.id) ||
       (ultimos[b.id]?.creado_en ?? b.conectados_desde ?? "").localeCompare(ultimos[a.id]?.creado_en ?? a.conectados_desde ?? ""),
   );
 
@@ -205,6 +211,7 @@ export function ConexionesServidor() {
         <View style={{ gap: 10 }}>
           {ordenadas.map((c) => {
             const nuevos = pendientes[c.id] ?? 0;
+            const contestadas = respuestas[c.id] ?? 0;
             const abiertaEsta = abierta === c.id;
             return (
               <View key={c.id} style={[s.tarjeta, { padding: 0, overflow: "hidden" }]}>
@@ -212,11 +219,12 @@ export function ConexionesServidor() {
                   onPress={() => router.push({ pathname: "/chat/[id]", params: { id: c.id } })}
                   accessibilityRole="button"
                   accessibilityLabel={
-                    nuevos === 1
+                    (nuevos === 1
                       ? tr("Abrir chat con {usuario}, 1 mensaje nuevo", { usuario: c.usuario })
                       : nuevos
                       ? tr("Abrir chat con {usuario}, {n} mensajes nuevos", { usuario: c.usuario, n: nuevos })
-                      : tr("Abrir chat con {usuario}", { usuario: c.usuario })
+                      : tr("Abrir chat con {usuario}", { usuario: c.usuario })) +
+                    (contestadas ? `. ${textoRespuestas(contestadas)}` : "")
                   }
                   style={({ pressed }) => ({
                     flexDirection: "row",
@@ -279,6 +287,7 @@ export function ConexionesServidor() {
                       ) : null}
                     </View>
                   </View>
+                  <InsigniaQuedada n={contestadas} />
                   {nuevos > 0 ? (
                     <View
                       style={{
@@ -293,7 +302,7 @@ export function ConexionesServidor() {
                     >
                       <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.blanco }}>{nuevos > 9 ? "9+" : nuevos}</Text>
                     </View>
-                  ) : (
+                  ) : contestadas ? null : (
                     <MessageCircle size={20} color={C.sky} />
                   )}
                 </Pressable>

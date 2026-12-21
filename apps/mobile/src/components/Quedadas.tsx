@@ -1,13 +1,14 @@
 import { C, cuandoQuedada, diasParaQuedar, textoCuando, tr } from "@compostela/core";
 import { CalendarPlus, Check, MapPin, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { AppState, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { avisar, confirmar } from "@/lib/dialogos";
+import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
   ErrorQuedada,
   cancelarQuedada,
+  marcarRespuestasVistas,
   proponerQuedada,
   quedadasDe,
   responderQuedada,
@@ -16,6 +17,9 @@ import {
 } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
 import { Boton, Campo, Chip, Fila, s } from "./ui";
+
+const aLaVista = () =>
+  Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
 
 const msg = (e: unknown) => (e instanceof ErrorQuedada ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
@@ -28,10 +32,15 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
   const [lista, setLista] = useState<Quedada[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  /** Quedada que se está a punto de cancelar (se pregunta en su tarjeta). */
+  const [aCancelar, setACancelar] = useState<number | null>(null);
   const clave = "con" in donde ? `c:${donde.con}` : `g:${donde.grupo}`;
 
-  const cargar = useCallback(() => {
-    quedadasDe(sb, donde).then(setLista);
+  const cargar = useCallback(async () => {
+    // Primero se marcan como vistas y luego se leen: así, una respuesta que
+    // llegue entre medias sigue saliendo como nueva.
+    if (aLaVista()) await marcarRespuestasVistas(sb, donde).catch(() => {});
+    setLista(await quedadasDe(sb, donde));
     // `clave` identifica `donde`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sb, clave]);
@@ -54,20 +63,17 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
     }
   }
 
-  function cancelar(q: Quedada) {
-    confirmar({
-      titulo: tr("¿Cancelar la quedada?"),
-      texto: tr("Desaparecerá para todos."),
-      boton: tr("Cancelar quedada"),
-      alAceptar: async () => {
-        try {
-          await cancelarQuedada(sb, q.id);
-          cargar();
-        } catch (e) {
-          avisar(tr("No se ha podido"), msg(e));
-        }
-      },
-    });
+  async function cancelar(q: Quedada) {
+    setOcupado(true);
+    try {
+      await cancelarQuedada(sb, q.id);
+      setACancelar(null);
+      cargar();
+    } catch (e) {
+      avisar(tr("No se ha podido"), msg(e));
+    } finally {
+      setOcupado(false);
+    }
   }
 
   return (
@@ -88,8 +94,22 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
             {q.van.length ? tr("Van: {lista}", { lista: q.van.join(", ") }) : tr("Aún no va nadie")}
             {q.no_pueden ? ` · ${tr("{n} no pueden", { n: q.no_pueden })}` : ""}
           </Text>
-          {q.mia ? (
-            <Boton variante="texto" onPress={() => cancelar(q)}>
+          {q.mia && aCancelar === q.id ? (
+            <View style={{ gap: 8, marginTop: 4 }}>
+              <Text style={[t.cuerpo, { fontFamily: F.heavy }]} accessibilityLiveRegion="polite">
+                {tr("¿Cancelar la quedada?")} {tr("Desaparecerá para todos.")}
+              </Text>
+              <Fila>
+                <Boton onPress={() => cancelar(q)} disabled={ocupado}>
+                  {tr("Sí")}
+                </Boton>
+                <Boton variante="suave" onPress={() => setACancelar(null)} disabled={ocupado}>
+                  {tr("No")}
+                </Boton>
+              </Fila>
+            </View>
+          ) : q.mia ? (
+            <Boton variante="texto" onPress={() => setACancelar(q.id)}>
               {tr("Cancelar quedada")}
             </Boton>
           ) : (

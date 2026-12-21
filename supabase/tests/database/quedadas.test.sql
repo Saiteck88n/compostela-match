@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(30);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -55,6 +55,33 @@ select lives_ok(format('select responder_quedada(%s, true)',
   (select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))), 'Bea dice que va');
 select is((select count(*) from mis_quedadas())::int, 1, 'y le sale en sus próximas quedadas');
 
+-- Novedades: quien no ha respondido se entera de la respuesta hasta que la ve.
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'tu propia respuesta no es novedad');
+select throws_ok($$ select * from quedada_vistas $$, '42501', null, 'nadie lee cuándo miró cada cual');
+select throws_ok($$ select * from quedadas_con_novedad('00000000-0000-0000-0000-0000000000a8') $$, '42501', null,
+  'ni las novedades de otra persona');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'Carla no recibe novedades ajenas');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select cuantas from respuestas_sin_ver() where con_id = '00000000-0000-0000-0000-0000000000b8'), 1,
+  'Ana ve que Bea ha contestado');
+select marcar_respuestas_vistas('00000000-0000-0000-0000-0000000000b8', null);
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'al abrir el chat, deja de ser novedad');
+-- now() no avanza dentro de la prueba: se atrasa lo ya guardado.
+reset role;
+update quedada_vistas set visto_en = visto_en - interval '1 minute';
+update quedada_respuestas set creado_en = creado_en - interval '1 minute';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'repetir la misma respuesta no avisa otra vez');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), false);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'pero cambiarla sí');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), true);
+
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select is((select count(*) from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))::int, 0,
   'Carla no ve quedadas ajenas');
@@ -72,6 +99,7 @@ select is((select count(*) from mis_quedadas())::int, 0, 'tras bloquear, desapar
 
 -- Cancelar: solo quien la propuso.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y su respuesta deja de ser novedad');
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select lives_ok(format('select cancelar_quedada(%s)', current_setting('prueba.q')), 'Carla intenta cancelarla');
 reset role;
@@ -95,6 +123,12 @@ select proponer_quedada(null, current_setting('prueba.g')::bigint, 'Plaza Mayor'
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
 select is((select lugar from quedadas_de(null, current_setting('prueba.g')::bigint)), 'Plaza Mayor',
   'Ana (miembro) ve la quedada del grupo');
+select responder_quedada((select id from quedadas_de(null, current_setting('prueba.g')::bigint)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select cuantas from respuestas_sin_ver() where grupo_id = current_setting('prueba.g')::bigint), 1,
+  'en un grupo, Carla ve que Ana ha contestado');
+select marcar_respuestas_vistas(null, current_setting('prueba.g')::bigint);
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y al abrir el grupo deja de ser novedad');
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
 select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
   'Bea (no es miembro) no la ve');
