@@ -1,4 +1,4 @@
-import { tr, trServidor } from "@compostela/core";
+import { quedadaVigente, tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { copiaSiSinRed, guardarCopia } from "./sin-conexion";
 
@@ -90,7 +90,7 @@ export async function marcarRespuestasVistas(sb: SupabaseClient, d: Donde) {
 export async function misQuedadas(sb: SupabaseClient): Promise<MiQuedada[]> {
   const { data, error } = await sb.rpc("mis_quedadas");
   // Sin red: las que se vieron por última vez (modo sin conexión).
-  if (error) return copiaSiSinRed<MiQuedada[]>("quedadas", error) ?? [];
+  if (error) return (copiaSiSinRed<MiQuedada[]>("quedadas", error) ?? []).filter((q) => quedadaVigente(q));
   const lista = (data ?? []) as MiQuedada[];
   guardarCopia("quedadas", lista);
   return lista;

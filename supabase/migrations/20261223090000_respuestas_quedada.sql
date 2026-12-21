@@ -50,7 +50,7 @@ as $$
       union select b.id from public.quedadas b where b.con_id = u
       union select c.id from public.quedadas c join public.grupo_miembros m on m.grupo_id = c.grupo_id
             where m.usuario_id = u and m.estado = 'miembro')
-    and q.cuando > now() - interval '6 hours'
+    and q.cuando > now() - interval '1 hour'
     -- Quien propone ya va: eso no es una respuesta.
     and r.usuario_id <> u and r.usuario_id <> q.creador_id
     and r.creado_en > coalesce(v.visto_en, '-infinity'::timestamptz)
@@ -92,7 +92,8 @@ $$;
 revoke all on function public.marcar_respuestas_vistas(uuid, bigint) from public, anon;
 grant execute on function public.marcar_respuestas_vistas(uuid, bigint) to authenticated;
 
--- Igual que antes, pero repetir la misma respuesta no cuenta como novedad.
+-- Igual que antes, pero repetir la misma respuesta no cuenta como novedad y
+-- solo se puede contestar hasta 1 hora después de la hora prevista.
 create or replace function public.responder_quedada(p_id bigint, p_voy boolean)
 returns void
 language plpgsql
@@ -105,7 +106,7 @@ declare
 begin
   select * into q from public.quedadas where public.quedadas.id = p_id;
   if yo is null or q.id is null or not public.puede_ver_quedada(q, yo)
-     or q.cuando < now() - interval '6 hours' then
+     or q.cuando < now() - interval '1 hour' then
     raise exception 'Esa quedada ya no está disponible' using errcode = 'insufficient_privilege';
   end if;
   insert into public.quedada_respuestas as r (quedada_id, usuario_id, voy) values (p_id, yo, coalesce(p_voy, false))

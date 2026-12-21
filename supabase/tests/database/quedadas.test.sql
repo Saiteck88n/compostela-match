@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(37);
+select plan(43);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -163,6 +163,25 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
 select lives_ok($$ select salir_grupo(current_setting('prueba.g')::bigint) $$, 'Dora sale del grupo');
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select is((select count(*) from respuestas_sin_ver())::int, 0, 'y su respuesta deja de contar');
+
+-- Caducidad: 1 hora de margen y desaparece.
+reset role;
+update quedadas set cuando = now() - interval '50 minutes' where grupo_id = current_setting('prueba.g')::bigint;
+select set_config('prueba.qg', (select id from quedadas where grupo_id = current_setting('prueba.g')::bigint)::text, true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 1, 'a los 50 minutos aún se ve');
+select is((select count(*) from mis_quedadas())::int, 1, 'también en Hoy');
+reset role;
+update quedadas set cuando = now() - interval '61 minutes' where grupo_id = current_setting('prueba.g')::bigint;
+update quedada_vistas set visto_en = visto_en - interval '10 minutes';
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0, 'pasada la hora, desaparece');
+select is((select count(*) from mis_quedadas())::int, 0, 'y de Hoy');
+select throws_ok(format('select responder_quedada(%s, false)', current_setting('prueba.qg')), '42501', null, 'ya no se puede contestar');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'ni deja un icono sin quedada');
+reset role;
+update quedadas set cuando = now() + interval '2 days' where grupo_id = current_setting('prueba.g')::bigint;
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
 select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
   'Bea (no es miembro) no la ve');

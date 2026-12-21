@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuandoQuedada, diasParaQuedar, leerHora, textoCuando } from "./quedadas";
+import { cuandoQuedada, diasParaQuedar, leerHora, quedadaVigente, textoCuando } from "./quedadas";
 
 describe("quedadas", () => {
   it("ofrece 7 días empezando por hoy y mañana", () => {
@@ -25,5 +25,11 @@ describe("quedadas", () => {
   });
   it("muestra la fecha con la hora", () => {
     expect(textoCuando(new Date(2026, 11, 4, 7, 30).toISOString())).toContain("07:30");
+  });
+  it("desaparece 1 hora después de la hora prevista", () => {
+    const q = { cuando: new Date(2026, 11, 4, 7, 30).toISOString() };
+    expect(quedadaVigente(q, new Date(2026, 11, 4, 7, 0))).toBe(true);
+    expect(quedadaVigente(q, new Date(2026, 11, 4, 8, 29))).toBe(true);
+    expect(quedadaVigente(q, new Date(2026, 11, 4, 8, 31))).toBe(false);
   });
 });
