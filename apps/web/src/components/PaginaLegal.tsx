@@ -11,15 +11,18 @@ export type Seccion = { titulo: string; contenido: ReactNode };
  * proyecto: mientras esté vacío, la página lo dice claramente en vez de
  * inventarlo.
  */
+// De momento, solo el email de contacto (sin nombre), por decisión del titular.
 export const RESPONSABLE: { nombre: string; contacto: string } | null = {
-  nombre: "Miguel R.",
+  nombre: "",
   contacto: "privacidad@yagora.app",
 };
 
 /** Texto del responsable, o aviso de que falta. */
 export function textoResponsable(): string {
   return RESPONSABLE
-    ? `${RESPONSABLE.nombre.replace(/\.$/, "")}. Contacto: ${RESPONSABLE.contacto}.`
+    ? RESPONSABLE.nombre
+      ? `${RESPONSABLE.nombre.replace(/\.$/, "")}. Contacto: ${RESPONSABLE.contacto}.`
+      : `Contacto: ${RESPONSABLE.contacto}.`
     : "Pendiente de completar: la app está en pruebas privadas y estos datos se publicarán antes de abrirla al público.";
 }
 
