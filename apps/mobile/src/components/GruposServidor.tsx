@@ -25,7 +25,9 @@ import {
   ponerEnlaceGrupo,
 } from "@/lib/grupos-remoto";
 import { fotosDe } from "@/lib/descubrir-remoto";
+import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
+import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
 import { InvitarGrupo } from "./InvitarGrupo";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
@@ -128,6 +130,8 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
 export function GruposServidor() {
   const sb = supabase!;
   const [mios, setMios] = useState<MiGrupo[]>([]);
+  /** Respuestas a quedadas que aún no has visto, por grupo. */
+  const [respuestas, setRespuestas] = useState<Record<number, number>>(SIN_RESPUESTAS.grupos);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -136,6 +140,9 @@ export function GruposServidor() {
   const [fotosSolicitudes, setFotosSolicitudes] = useState<Record<string, string>>({});
   const cargar = useCallback(() => {
     let vivo = true;
+    respuestasSinVer(sb)
+      .then((r) => vivo && setRespuestas(r.grupos))
+      .catch(() => {});
     misGrupos(sb)
       .then((m) => {
         if (!vivo) return;
@@ -261,6 +268,12 @@ export function GruposServidor() {
               </Text>
             )}
             {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>{tr("El viaje de este grupo ya ha terminado.")}</Text>}
+            {respuestas[g.id] ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
+                <InsigniaQuedada n={respuestas[g.id]} />
+                <Text style={[t.cuerpo, { fontFamily: F.bold, fontSize: 14, flex: 1 }]}>{textoRespuestas(respuestas[g.id])}</Text>
+              </View>
+            ) : null}
             <Fila style={{ marginTop: 12 }}>
               {g.estado === "miembro" && g.vigente && (
                 <Boton

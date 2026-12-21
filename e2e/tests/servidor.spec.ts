@@ -194,6 +194,32 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });
 
+  // Quedada: Alba propone, Bruno contesta y a Alba le sale el icono en Chats.
+  const lugar = "Puerto de Ferrol";
+  await a.getByRole("button", { name: "Proponer quedada" }).click();
+  await a.getByLabel("Dónde quedáis").fill(lugar);
+  await a.getByRole("button", { name: "Proponer", exact: true }).click();
+  await expect(a.getByText(lugar, { exact: true })).toBeVisible({ timeout: 15_000 });
+  await a.goto("/chats");
+  await expect(a.getByRole("button", { name: `Abrir chat con ${nombreB}` })).toBeVisible({ timeout: 20_000 });
+  await b.reload();
+  await expect(b.getByText(lugar, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await b.getByText("Voy", { exact: true }).click();
+  await expect(b.getByText(new RegExp(`Van: .*${nombreB}`))).toBeVisible({ timeout: 15_000 });
+  await a.reload();
+  await a.getByRole("button", { name: /1 respuesta nueva a una quedada/ }).click({ timeout: 20_000 });
+  await expect(a.getByText(new RegExp(`Van: .*${nombreB}`))).toBeVisible({ timeout: 20_000 });
+  // Cancelar pregunta «Sí» o «No»: con «No» sigue ahí; con «Sí» desaparece.
+  await a.getByRole("button", { name: "Cancelar quedada" }).click();
+  await a.getByRole("button", { name: "No", exact: true }).click();
+  await expect(a.getByText(lugar, { exact: true })).toBeVisible();
+  await a.getByRole("button", { name: "Cancelar quedada" }).click();
+  await a.getByRole("button", { name: "Sí", exact: true }).click();
+  await expect(a.getByText(lugar, { exact: true })).toHaveCount(0, { timeout: 15_000 });
+  await a.goto("/chats");
+  await expect(a.getByRole("button", { name: `Abrir chat con ${nombreB}` })).toBeVisible({ timeout: 20_000 });
+  await expect(a.getByRole("button", { name: /respuesta nueva/ })).toHaveCount(0);
+
   // Quien ya has decidido no se repite: Alba no vuelve a salir en el mazo de Bruno
   // (puede haber gente de otras rutas, que ahora también se ve).
   await b.goto("/descubre");

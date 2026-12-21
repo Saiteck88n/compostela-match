@@ -47,3 +47,11 @@ export function textoCuando(iso: string): string {
   const hora = new Intl.DateTimeFormat(localeApp(), { hour: "2-digit", minute: "2-digit" }).format(d);
   return `${dia} · ${hora}`;
 }
+
+/** Margen tras la hora prevista antes de que la quedada desaparezca (igual que en la base de datos). */
+const MARGEN_QUEDADA_MS = 60 * 60 * 1000;
+
+/** ¿Se sigue mostrando? Hasta 1 hora después de la hora prevista. */
+export function quedadaVigente(q: { cuando: string }, ahora: Date = new Date()): boolean {
+  return new Date(q.cuando).getTime() > ahora.getTime() - MARGEN_QUEDADA_MS;
+}

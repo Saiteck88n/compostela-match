@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(43);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -55,6 +55,33 @@ select lives_ok(format('select responder_quedada(%s, true)',
   (select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))), 'Bea dice que va');
 select is((select count(*) from mis_quedadas())::int, 1, 'y le sale en sus próximas quedadas');
 
+-- Novedades: quien no ha respondido se entera de la respuesta hasta que la ve.
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'tu propia respuesta no es novedad');
+select throws_ok($$ select * from quedada_vistas $$, '42501', null, 'nadie lee cuándo miró cada cual');
+select throws_ok($$ select * from quedadas_con_novedad('00000000-0000-0000-0000-0000000000a8') $$, '42501', null,
+  'ni las novedades de otra persona');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'Carla no recibe novedades ajenas');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select cuantas from respuestas_sin_ver() where con_id = '00000000-0000-0000-0000-0000000000b8'), 1,
+  'Ana ve que Bea ha contestado');
+select marcar_respuestas_vistas('00000000-0000-0000-0000-0000000000b8', null);
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'al abrir el chat, deja de ser novedad');
+-- now() no avanza dentro de la prueba: se atrasa lo ya guardado.
+reset role;
+update quedada_vistas set visto_en = visto_en - interval '1 minute';
+update quedada_respuestas set creado_en = creado_en - interval '1 minute';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'repetir la misma respuesta no avisa otra vez');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), false);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'pero cambiarla sí');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select responder_quedada((select id from quedadas_de('00000000-0000-0000-0000-0000000000a8', null)), true);
+
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select is((select count(*) from quedadas_de('00000000-0000-0000-0000-0000000000a8', null))::int, 0,
   'Carla no ve quedadas ajenas');
@@ -72,6 +99,7 @@ select is((select count(*) from mis_quedadas())::int, 0, 'tras bloquear, desapar
 
 -- Cancelar: solo quien la propuso.
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y su respuesta deja de ser novedad');
 select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
 select lives_ok(format('select cancelar_quedada(%s)', current_setting('prueba.q')), 'Carla intenta cancelarla');
 reset role;
@@ -95,6 +123,65 @@ select proponer_quedada(null, current_setting('prueba.g')::bigint, 'Plaza Mayor'
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
 select is((select lugar from quedadas_de(null, current_setting('prueba.g')::bigint)), 'Plaza Mayor',
   'Ana (miembro) ve la quedada del grupo');
+select responder_quedada((select id from quedadas_de(null, current_setting('prueba.g')::bigint)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select cuantas from respuestas_sin_ver() where grupo_id = current_setting('prueba.g')::bigint), 1,
+  'en un grupo, Carla ve que Ana ha contestado');
+select marcar_respuestas_vistas(null, current_setting('prueba.g')::bigint);
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y al abrir el grupo deja de ser novedad');
+select ok(jsonb_array_length(exportar_mis_datos()->'quedadas_vistas') > 0, 'lo visto sale en «Descargar mis datos»');
+
+-- Dora entra y contesta: Carla solo lo ve mientras pueda ver a Dora.
+reset role;
+update quedada_respuestas set creado_en = creado_en - interval '3 minutes';
+update quedada_vistas set visto_en = visto_en - interval '2 minutes';
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000d8', 'dora@test.local', 'authenticated', 'authenticated');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000d8', 'dora');
+select solicitar_unirse(current_setting('prueba.g')::bigint);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select responder_solicitud(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000d8', true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
+select responder_quedada((select id from quedadas_de(null, current_setting('prueba.g')::bigint)), true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'Carla ve que Dora ha contestado');
+reset role;
+update perfiles set oculto_por_moderacion = true where id = '00000000-0000-0000-0000-0000000000d8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'pero no si Dora está moderada');
+reset role;
+update perfiles set oculto_por_moderacion = false where id = '00000000-0000-0000-0000-0000000000d8';
+insert into bloqueos (bloqueador_id, bloqueado_id) values
+  ('00000000-0000-0000-0000-0000000000d8', '00000000-0000-0000-0000-0000000000c8');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'ni si Dora la ha bloqueado');
+reset role;
+delete from bloqueos where bloqueador_id = '00000000-0000-0000-0000-0000000000d8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select sum(cuantas) from respuestas_sin_ver())::int, 1, 'sin bloqueo, vuelve a contar');
+select pg_temp.como('00000000-0000-0000-0000-0000000000d8');
+select lives_ok($$ select salir_grupo(current_setting('prueba.g')::bigint) $$, 'Dora sale del grupo');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'y su respuesta deja de contar');
+
+-- Caducidad: 1 hora de margen y desaparece.
+reset role;
+update quedadas set cuando = now() - interval '50 minutes' where grupo_id = current_setting('prueba.g')::bigint;
+select set_config('prueba.qg', (select id from quedadas where grupo_id = current_setting('prueba.g')::bigint)::text, true);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 1, 'a los 50 minutos aún se ve');
+select is((select count(*) from mis_quedadas())::int, 1, 'también en Hoy');
+reset role;
+update quedadas set cuando = now() - interval '61 minutes' where grupo_id = current_setting('prueba.g')::bigint;
+update quedada_vistas set visto_en = visto_en - interval '10 minutes';
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0, 'pasada la hora, desaparece');
+select is((select count(*) from mis_quedadas())::int, 0, 'y de Hoy');
+select throws_ok(format('select responder_quedada(%s, false)', current_setting('prueba.qg')), '42501', null, 'ya no se puede contestar');
+select pg_temp.como('00000000-0000-0000-0000-0000000000c8');
+select is((select count(*) from respuestas_sin_ver())::int, 0, 'ni deja un icono sin quedada');
+reset role;
+update quedadas set cuando = now() + interval '2 days' where grupo_id = current_setting('prueba.g')::bigint;
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
 select is((select count(*) from quedadas_de(null, current_setting('prueba.g')::bigint))::int, 0,
   'Bea (no es miembro) no la ve');
