@@ -16,6 +16,7 @@ export * from "./i18n";
 export * from "./guia";
 export * from "./tiempo";
 export * from "./quedadas";
+export * from "./chat";
 export * from "./verificacion";
 export * from "./llegada";
 export * from "./estoy-bien";
