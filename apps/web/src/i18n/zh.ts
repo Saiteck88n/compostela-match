@@ -2,6 +2,7 @@
 export const zh: Record<string, string> = {
   "Abrir la app": "打开应用",
   "Gratis, sin anuncios. Solo mayores de 18 años.": "免费，无广告。仅限18岁以上。",
+  "Yagora: encuentra con quién hacer el Camino de Santiago": "Yagora：找到一起走圣地亚哥朝圣之路的人",
   "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.": "为圣地亚哥朝圣之路找到合拍的同伴：和你步调一致的人和小组。",
   "Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.": "此法律文本目前仅提供西班牙语版本，很快会提供你的语言。",
   "Última actualización: {fecha}. Ver también:": "最后更新：{fecha}。另见：",

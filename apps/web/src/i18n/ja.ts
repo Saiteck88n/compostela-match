@@ -2,6 +2,7 @@
 export const ja: Record<string, string> = {
   "Abrir la app": "アプリを開く",
   "Gratis, sin anuncios. Solo mayores de 18 años.": "無料・広告なし。18歳以上限定。",
+  "Yagora: encuentra con quién hacer el Camino de Santiago": "Yagora：サンティアゴ巡礼路を一緒に歩く人を見つけよう",
   "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.": "サンティアゴ巡礼路を一緒に歩く相性のいい仲間を見つけよう：あなたのペースで歩く人やグループ。",
   "Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.": "この法的文書は現在スペイン語のみです。まもなくあなたの言語でもご覧いただけます。",
   "Última actualización: {fecha}. Ver también:": "最終更新：{fecha}。こちらもご覧ください：",

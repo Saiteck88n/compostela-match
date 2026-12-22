@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PortadaFlecha } from "@/components/PortadaFlecha";
 import { alternativas } from "@/i18n";
 
-export const metadata: Metadata = { alternates: alternativas("es", "/") };
+export const metadata: Metadata = {
+  title: "Yagora: encuentra con quién hacer el Camino de Santiago",
+  alternates: alternativas("es", "/"),
+};
 
 /**
  * Portada pública en español; los demás idiomas están en app/[idioma].
