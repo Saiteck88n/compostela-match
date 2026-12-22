@@ -4,6 +4,8 @@
  * saldría «del Vía de la Plata». Se corrige aquí una vez, en lugar de duplicar
  * cada frase en todos los idiomas. Inglés, chino, coreano y japonés no lo
  * necesitan.
+ *
+ * El orden importa: «del {ruta}» va antes que «el {ruta}», que está dentro.
  */
 const EN_FEMENINO: Record<string, readonly (readonly [string, string])[]> = {
   es: [
@@ -15,6 +17,8 @@ const EN_FEMENINO: Record<string, readonly (readonly [string, string])[]> = {
   pt: [
     ["O meu {ruta}", "A minha {ruta}"],
     ["pelo {ruta}", "pela {ruta}"],
+    ["ao {ruta}", "à {ruta}"],
+    ["no {ruta}", "na {ruta}"],
     ["do {ruta}", "da {ruta}"],
     ["o {ruta}", "a {ruta}"],
     ["com quem o fazer", "com quem a fazer"],
@@ -48,10 +52,7 @@ const EN_FEMENINO: Record<string, readonly (readonly [string, string])[]> = {
 export function concordarRuta(idioma: string, frase: string, ruta: unknown): string {
   if (typeof ruta !== "string" || !/^V[ií]a /.test(ruta) || !frase.includes("{ruta}")) return frase;
   for (const [masculino, femenino] of EN_FEMENINO[idioma] ?? []) {
-    // Solo palabras enteras: «el {ruta}» no debe tocar «del {ruta}». Sin
-    // lookbehind ni \p{L}, que fallan en Safari antiguos.
-    const patron = new RegExp(`(^|[\\s¿¡(«])${masculino.replace(/[{}]/g, "\\$&")}`, "g");
-    frase = frase.replace(patron, (_, antes: string) => antes + femenino);
+    frase = frase.split(masculino).join(femenino);
   }
   return frase;
 }
