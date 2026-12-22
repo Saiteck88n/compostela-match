@@ -51,6 +51,14 @@ describe("idiomas de la web", () => {
     expect(traductor("en")("Abrir la app")).toBe("Open the app");
   });
 
+  it("concuerda con la Vía de la Plata, que es femenina", () => {
+    const f = "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.";
+    expect(traductor("es")(f, { ruta: "Vía de la Plata" })).toContain("etapas de la Vía de la Plata");
+    expect(traductor("es")(f, { ruta: "Vía de la Plata" })).toContain("con quién hacerla");
+    expect(traductor("pt")(f, { ruta: "Via da Prata" })).toContain("etapas da Via da Prata");
+    expect(traductor("pt")(f, { ruta: "Caminho Francês" })).toContain("etapas do Caminho Francês");
+  });
+
   it("hace los enlaces de cada idioma", () => {
     expect(enlace("es", "/caminos")).toBe("/caminos");
     expect(enlace("en", "/caminos")).toBe("/en/caminos");

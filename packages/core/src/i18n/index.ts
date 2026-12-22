@@ -1,3 +1,4 @@
+import { concordarRuta } from "./concordancia";
 import { de } from "./de";
 import { en } from "./en";
 import { fr } from "./fr";
@@ -68,6 +69,7 @@ export function idiomaDesdeLocales(locales: readonly string[]): IdiomaApp {
 export function tr(es: string, vars?: Record<string, string | number>): string {
   const texto = actual === "es" ? es : (DICCIONARIOS[actual][es] ?? es);
   if (!vars) return texto;
-  return texto.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  return concordarRuta(actual, texto, vars.ruta).replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
+export { concordarRuta } from "./concordancia";
 export { catalogoServidor, trServidor } from "./servidor";

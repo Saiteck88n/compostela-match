@@ -2,6 +2,7 @@
 export const ko: Record<string, string> = {
   "Abrir la app": "앱 열기",
   "Gratis, sin anuncios. Solo mayores de 18 años.": "무료, 광고 없음. 만 18세 이상만 이용할 수 있습니다.",
+  "Yagora: encuentra con quién hacer el Camino de Santiago": "Yagora: 산티아고 순례길을 함께 걸을 사람을 찾으세요",
   "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.": "산티아고 순례길을 함께할 잘 맞는 동행을 찾으세요: 내 속도로 걷는 사람과 그룹.",
   "Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.": "이 법적 고지는 현재 스페인어로만 제공됩니다. 곧 사용자의 언어로도 제공될 예정입니다.",
   "Última actualización: {fecha}. Ver también:": "최종 업데이트: {fecha}. 함께 보기:",

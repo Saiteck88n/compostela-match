@@ -1,4 +1,4 @@
-import { IDIOMAS_APP, idiomaApp, setIdiomaApp, type IdiomaApp } from "@compostela/core";
+import { IDIOMAS_APP, concordarRuta, idiomaApp, setIdiomaApp, type IdiomaApp } from "@compostela/core";
 import type { Metadata } from "next";
 import { de } from "./de";
 import { en } from "./en";
@@ -32,7 +32,7 @@ export function traductor(idioma: Idioma): T {
   return (es, vars) => {
     const texto = idioma === "es" ? es : (DICCIONARIOS_WEB[idioma][es] ?? es);
     if (!vars) return texto;
-    return texto.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+    return concordarRuta(idioma, texto, vars.ruta).replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
   };
 }
 

@@ -2,6 +2,7 @@
 export const it: Record<string, string> = {
   "Abrir la app": "Apri l'app",
   "Gratis, sin anuncios. Solo mayores de 18 años.": "Gratis, senza pubblicità. Solo maggiorenni.",
+  "Yagora: encuentra con quién hacer el Camino de Santiago": "Yagora: trova con chi fare il Cammino di Santiago",
   "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.": "Trova compagnia compatibile per il Cammino di Santiago: persone e gruppi che camminano al tuo ritmo.",
   "Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.": "Questo testo legale per ora è disponibile solo in spagnolo. Presto sarà nella tua lingua.",
   "Última actualización: {fecha}. Ver también:": "Ultimo aggiornamento: {fecha}. Vedi anche:",
