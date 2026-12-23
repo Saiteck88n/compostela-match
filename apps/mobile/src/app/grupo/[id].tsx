@@ -11,7 +11,7 @@ import {
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
@@ -32,9 +32,7 @@ import {
 import { usePerfil } from "@/lib/perfil-store";
 import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
-
-/** Cada cuánto se buscan mensajes nuevos con el chat abierto. */
-const REFRESCO_MS = 4000;
+import { aLaVista, mantenerAlDia } from "@/lib/tiempo-real";
 
 const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" });
@@ -75,8 +73,8 @@ function ChatGrupoServidor() {
 
   useEffect(() => {
     let vivo = true;
-    const visible = () =>
-      Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
+    /** Último mensaje ya marcado como leído: no se repite la petición. */
+    let marcado = 0;
     const cargar = () =>
       leerGrupo(sb, id)
         .then((m) => {
@@ -84,14 +82,19 @@ function ChatGrupoServidor() {
           setMensajes(m);
           setError("");
           const ultimo = m[0]?.id;
-          if (ultimo && visible()) marcarLeidosGrupo(sb, id, ultimo).catch(() => {});
+          if (ultimo && ultimo > marcado && aLaVista()) {
+            marcarLeidosGrupo(sb, id, ultimo)
+              .then(() => {
+                marcado = Math.max(marcado, ultimo);
+              })
+              .catch(() => {});
+          }
         })
         .catch((e) => vivo && setError(e instanceof ErrorGrupo ? e.message : tr("No se ha podido cargar.")));
-    cargar();
-    const intervalo = setInterval(cargar, REFRESCO_MS);
+    const parar = mantenerAlDia(["grupo"], cargar);
     return () => {
       vivo = false;
-      clearInterval(intervalo);
+      parar();
     };
   }, [sb, id, recarga]);
 

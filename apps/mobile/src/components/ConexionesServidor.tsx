@@ -11,6 +11,7 @@ import { ErrorGrupo, responderSolicitudChat, solicitudesChat, type SolicitudChat
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
+import { mantenerAlDia } from "@/lib/tiempo-real";
 import { Denunciar } from "./Denunciar";
 import { nombreEtapa } from "./HoyEstoy";
 import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
@@ -48,32 +49,44 @@ export function ConexionesServidor() {
   /** Quien te propone hablar a solas desde un grupo. */
   const [solicitudes, setSolicitudes] = useState<SolicitudChat[]>([]);
 
-  // Cada vez que se vuelve a la pestaña (p. ej. desde un chat).
+  // Cada vez que se vuelve a la pestaña (p. ej. desde un chat) y cuando hay algo nuevo.
   useFocusEffect(
     useCallback(() => {
       let vivo = true;
+      /** Solo cuenta la última carga: una anterior más lenta no pisa lo nuevo. */
+      let vez = 0;
       void recarga; // «Reintentar» vuelve a lanzar la carga.
-      solicitudesChat(sb)
-        .then((sol) => vivo && setSolicitudes(sol))
-        .catch(() => {});
-      Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb), respuestasSinVer(sb)])
-        .then(async ([conex, sinLeerPor, ult, resp]) => {
-          if (!vivo) return;
-          setConexiones(conex);
-          setPendientes(sinLeerPor);
-          setRespuestas(resp.chats);
-          setUltimos(ult);
-          setError("");
-          const ids = conex.map((c) => c.id).slice(0, 50);
-          if (ids.length) {
-            const f = await fotosDe(sb, ids).catch(() => ({}) as Record<string, string>);
-            if (vivo) setFotos(f);
-          }
-        })
-        .catch((e) => vivo && setError(msg(e)))
-        .finally(() => vivo && setCargando(false));
+      const cargar = () => {
+        const esta = ++vez;
+        const vale = () => vivo && esta === vez;
+        solicitudesChat(sb)
+          .then((sol) => vale() && setSolicitudes(sol))
+          .catch(() => {});
+        Promise.all([misConexiones(sb), sinLeer(sb), ultimosMensajes(sb), respuestasSinVer(sb)])
+          .then(async ([conex, sinLeerPor, ult, resp]) => {
+            if (!vale()) return;
+            setConexiones(conex);
+            setPendientes(sinLeerPor);
+            setRespuestas(resp.chats);
+            setUltimos(ult);
+            setError("");
+            // Las fotos van firmadas: solo se piden si ha cambiado la gente.
+            const ids = conex.map((c) => c.id).slice(0, 50);
+            const clave = ids.slice().sort().join();
+            if (!ids.length || clave === fotosPedidas) return;
+            const f = await fotosDe(sb, ids).catch(() => null);
+            if (!vivo || !f) return;
+            fotosPedidas = clave;
+            setFotos(f);
+          })
+          .catch((e) => vale() && setError(msg(e)))
+          .finally(() => vivo && setCargando(false));
+      };
+      let fotosPedidas = "";
+      const parar = mantenerAlDia(["chat", "quedada"], cargar);
       return () => {
         vivo = false;
+        parar();
       };
     }, [sb, recarga]),
   );

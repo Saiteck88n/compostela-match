@@ -14,11 +14,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { OfertaAvisos } from "@/components/OfertaAvisos";
 import { IdiomaProvider, useIdioma } from "@/lib/idioma";
 import { PerfilProvider, usePerfil } from "@/lib/perfil-store";
+import { useTiempoReal } from "@/lib/tiempo-real";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Navegacion() {
-  const { cargando } = usePerfil();
+  const { cargando, sesion } = usePerfil();
+  useTiempoReal(sesion?.user.id);
   const { idioma, listo: idiomaListo } = useIdioma();
   const [fuentes, errorFuentes] = useFonts({
     SpaceGrotesk_700Bold,

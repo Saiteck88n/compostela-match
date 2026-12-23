@@ -1,12 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { AppState } from "react-native";
 import { sinLeer } from "./chat-remoto";
 import { misGrupos } from "./grupos-remoto";
 import { respuestasSinVer } from "./quedadas-remoto";
 import { supabase } from "./supabase";
-
-/** Cada cuánto se miran las novedades mientras la app está abierta. */
-const CADA_MS = 30_000;
+import { mantenerAlDia } from "./tiempo-real";
 
 const suma = (por: Record<string, number>) => Object.values(por).reduce((a, b) => a + b, 0);
 
@@ -29,7 +26,6 @@ export function useAvisos(activo: boolean): Avisos {
     if (!activo || !sb) return;
     let vivo = true;
     const mirar = () => {
-      if (AppState.currentState !== "active") return;
       Promise.all([sinLeer(sb), misGrupos(sb).catch(() => []), respuestasSinVer(sb)])
         .then(([chat, grupos, respuestas]) => {
           if (!vivo) return;
@@ -40,13 +36,10 @@ export function useAvisos(activo: boolean): Avisos {
         })
         .catch(() => {});
     };
-    mirar();
-    const intervalo = setInterval(mirar, CADA_MS);
-    const sub = AppState.addEventListener("change", (e) => e === "active" && mirar());
+    const parar = mantenerAlDia(["chat", "grupo", "quedada"], mirar);
     return () => {
       vivo = false;
-      clearInterval(intervalo);
-      sub.remove();
+      parar();
     };
   }, [activo]);
 
