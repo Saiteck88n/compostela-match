@@ -27,6 +27,7 @@ import {
 import { fotosDe } from "@/lib/descubrir-remoto";
 import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
+import { mantenerAlDia } from "@/lib/tiempo-real";
 import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
 import { InvitarGrupo } from "./InvitarGrupo";
 import { Pantalla } from "./Pantalla";
@@ -156,8 +157,20 @@ export function GruposServidor() {
     };
   }, [sb]);
 
-  // Al entrar en la pestaña (p. ej. al volver de un chat) se actualiza todo.
-  useFocusEffect(cargar);
+  // Al entrar en la pestaña (p. ej. al volver de un chat) y cuando hay algo nuevo.
+  useFocusEffect(
+    useCallback(() => {
+      let anterior = () => {};
+      const parar = mantenerAlDia(["grupo", "quedada"], () => {
+        anterior();
+        anterior = cargar();
+      });
+      return () => {
+        parar();
+        anterior();
+      };
+    }, [cargar]),
+  );
 
   /** Ejecuta una acción, avisa si falla y recarga. */
   async function hacer(accion: () => Promise<unknown>, exito?: [string, string]) {

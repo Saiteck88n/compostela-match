@@ -43,6 +43,7 @@ flowchart LR
     DB[(Postgres<br/>RLS + RPC + pg_cron)]
     ST[Storage<br/>fotos sin EXIF]
     EF[Edge Functions<br/>avisar · fotos]
+    RT[Realtime<br/>avisos sin contenido]
   end
 
   R[Resend<br/>emails del código]
@@ -56,6 +57,7 @@ flowchart LR
   G --> W
   GSC -. lee sitemap .-> W
   A --> AU & DB & ST & EF
+  DB -- toque --> RT -- canal privado --> A
   A --> T
   AU --> R
   EF --> P --> M

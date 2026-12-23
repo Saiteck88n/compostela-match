@@ -1,7 +1,7 @@
 import { C, cuandoQuedada, diasParaQuedar, textoCuando, tr } from "@compostela/core";
 import { CalendarPlus, Check, MapPin, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { AppState, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -16,10 +16,8 @@ import {
   type Quedada,
 } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
+import { aLaVista, mantenerAlDia } from "@/lib/tiempo-real";
 import { Boton, Campo, Chip, Fila, s } from "./ui";
-
-const aLaVista = () =>
-  Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
 
 const msg = (e: unknown) => (e instanceof ErrorQuedada ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
@@ -45,11 +43,7 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sb, clave]);
 
-  useEffect(() => {
-    cargar();
-    const i = setInterval(cargar, 30_000);
-    return () => clearInterval(i);
-  }, [cargar]);
+  useEffect(() => mantenerAlDia(["quedada"], cargar), [cargar]);
 
   async function responder(q: Quedada, voy: boolean) {
     setOcupado(true);

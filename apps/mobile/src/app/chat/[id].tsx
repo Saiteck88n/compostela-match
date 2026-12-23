@@ -10,7 +10,7 @@ import {
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { AppState, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
@@ -33,9 +33,7 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
-
-/** Cada cuánto se buscan mensajes nuevos con la conversación abierta. */
-const REFRESCO_MS = 4000;
+import { aLaVista, mantenerAlDia } from "@/lib/tiempo-real";
 
 const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" });
@@ -78,12 +76,12 @@ function ChatServidor() {
     };
   }, [sb, id, perfil.fechaInicio, perfil.modo]);
 
-  // Carga inicial y refresco periódico mientras la pantalla está abierta.
+  // Se carga al entrar y cada vez que hay algo nuevo (mensaje o «leído»).
   // Solo se marca "leído" si la pantalla se está viendo de verdad.
   useEffect(() => {
     let vivo = true;
-    const visible = () =>
-      Platform.OS === "web" ? document.visibilityState === "visible" : AppState.currentState === "active";
+    /** Último mensaje ya marcado como leído: no se repite la petición. */
+    let marcado = 0;
     const cargar = () =>
       leerConversacion(sb, id)
         .then((m) => {
@@ -91,14 +89,19 @@ function ChatServidor() {
           setMensajes(m);
           setError("");
           const ultimoRecibido = m.find((x) => !x.mio)?.id;
-          if (ultimoRecibido && visible()) marcarLeidos(sb, id, ultimoRecibido).catch(() => {});
+          if (ultimoRecibido && ultimoRecibido > marcado && aLaVista()) {
+            marcarLeidos(sb, id, ultimoRecibido)
+              .then(() => {
+                marcado = Math.max(marcado, ultimoRecibido);
+              })
+              .catch(() => {});
+          }
         })
         .catch((e) => vivo && setError(e instanceof ErrorChat ? e.message : tr("No se ha podido cargar.")));
-    cargar();
-    const intervalo = setInterval(cargar, REFRESCO_MS);
+    const parar = mantenerAlDia(["chat"], cargar);
     return () => {
       vivo = false;
-      clearInterval(intervalo);
+      parar();
     };
   }, [sb, id, recarga]);
 

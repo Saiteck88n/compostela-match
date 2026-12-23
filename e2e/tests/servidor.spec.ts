@@ -194,6 +194,13 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Alba ve que lo ha leído (la conversación se refresca sola).
   await expect(a.getByText(/· leído/)).toBeVisible({ timeout: 15_000 });
 
+  // Tiempo real: con los dos chats abiertos, la respuesta llega sola y enseguida
+  // (sin tiempo real tardaría hasta 30 segundos y esta prueba fallaría).
+  const respuesta = "¡Claro! A las ocho en el puerto.";
+  await b.getByLabel("Mensaje", { exact: true }).fill(respuesta);
+  await b.getByRole("button", { name: "Enviar" }).click();
+  await expect(a.getByText(respuesta, { exact: true })).toBeVisible({ timeout: 6_000 });
+
   // Quedada: Alba propone, Bruno contesta y a Alba le sale el icono en Chats.
   const lugar = "Puerto de Ferrol";
   await a.getByRole("button", { name: "Proponer quedada" }).click();
