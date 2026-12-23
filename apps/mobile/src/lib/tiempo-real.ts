@@ -39,6 +39,12 @@ async function conectar(sb: SupabaseClient, uid: string, alCerrarse: () => void)
     });
 }
 
+/**
+ * Abrir y cerrar van de uno en uno, también entre sesiones: abrir mientras se
+ * está cerrando devolvería el canal viejo.
+ */
+let turno: Promise<unknown> = Promise.resolve();
+
 /** Mantiene la conexión de quien ha iniciado sesión. Se usa una vez, en la raíz. */
 export function useTiempoReal(uid: string | undefined) {
   useEffect(() => {
@@ -46,9 +52,11 @@ export function useTiempoReal(uid: string | undefined) {
     if (!sb || !uid) return;
     let vivo = true;
     let canal: RealtimeChannel | null = null;
-    // De uno en uno: abrir mientras se está cerrando daría el canal viejo.
-    let turno: Promise<unknown> = Promise.resolve();
     let reintento: ReturnType<typeof setTimeout> | undefined;
+    const reintentar = () => {
+      clearTimeout(reintento);
+      if (vivo) reintento = setTimeout(ajustar, RESERVA_MS);
+    };
     const ajustar = () => {
       turno = turno
         .then(async () => {
@@ -57,8 +65,7 @@ export function useTiempoReal(uid: string | undefined) {
             const nuevo = await conectar(sb, uid, () => {
               if (canal !== nuevo) return; // Lo hemos cerrado nosotros.
               canal = null;
-              clearTimeout(reintento);
-              reintento = setTimeout(ajustar, RESERVA_MS);
+              reintentar();
             });
             canal = nuevo;
           } else if (!abrir && canal) {
@@ -67,7 +74,7 @@ export function useTiempoReal(uid: string | undefined) {
             await sb.removeChannel(viejo);
           }
         })
-        .catch(() => {});
+        .catch(reintentar);
     };
     ajustar();
     const sub = AppState.addEventListener("change", ajustar);

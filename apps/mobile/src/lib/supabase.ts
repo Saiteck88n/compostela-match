@@ -25,6 +25,8 @@ export const supabase: SupabaseClient | null =
           persistSession: true,
           detectSessionInUrl: false,
         },
+        // Al ocultar la app o salir, no dejar la conexión abierta casi un minuto.
+        realtime: { disconnectOnEmptyChannelsAfterMs: 5000 },
       })
     : null;
 

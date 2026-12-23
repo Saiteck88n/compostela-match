@@ -15,21 +15,28 @@ create policy "cada persona escucha su canal"
 on realtime.messages for select to authenticated
 using (
   realtime.messages.extension = 'broadcast'
+  and realtime.messages.topic = (select realtime.topic())
   and (select realtime.topic()) = 'usuario:' || (select auth.uid())::text
 );
 
 -- ---------------------------------------------------------------------------
--- Mandar un toque. realtime.send no lanza errores (solo avisa en el registro):
--- si Realtime falla, el mensaje se guarda igual y la app lo verá al refrescar.
+-- Mandar un toque. Un fallo aquí, o al decidir a quién avisar, nunca impide
+-- guardar el mensaje: queda en el registro (sin datos personales) y la app lo
+-- verá al refrescar. Por eso todas estas funciones capturan sus errores.
 -- ---------------------------------------------------------------------------
 create function public.dar_toque(p_a uuid, p_que text)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
-  select realtime.send(jsonb_build_object('que', p_que), 'toque', 'usuario:' || p_a::text, true)
-  where p_a is not null and p_que in ('chat', 'grupo', 'quedada');
+begin
+  if p_a is not null and p_que in ('chat', 'grupo', 'quedada') then
+    perform realtime.send(jsonb_build_object('que', p_que), 'toque', 'usuario:' || p_a::text, true);
+  end if;
+exception when others then
+  raise warning 'dar_toque: %', sqlstate;
+end;
 $$;
 
 -- Mensaje privado: a quien lo recibe.
@@ -41,6 +48,9 @@ set search_path = ''
 as $$
 begin
   perform public.dar_toque(new.a_id, 'chat');
+  return null;
+exception when others then
+  raise warning 'toque_mensaje: %', sqlstate;
   return null;
 end;
 $$;
@@ -65,6 +75,9 @@ begin
   ) x
   where (select bool_and(p.confirmar_lectura) from public.perfiles p where p.id in (x.de_id, x.a_id));
   return null;
+exception when others then
+  raise warning 'toque_leidos: %', sqlstate;
+  return null;
 end;
 $$;
 create trigger mensajes_toque_leidos after update on public.mensajes
@@ -84,6 +97,9 @@ begin
   from public.grupo_miembros m
   where m.grupo_id = new.grupo_id and m.estado = 'miembro' and m.usuario_id <> new.de_id
     and not public.hay_bloqueo(m.usuario_id, new.de_id);
+  return null;
+exception when others then
+  raise warning 'toque_mensaje_grupo: %', sqlstate;
   return null;
 end;
 $$;
@@ -109,6 +125,9 @@ begin
   elsif new.estado = 'miembro' and tg_op = 'UPDATE' then
     perform public.dar_toque(new.usuario_id, 'grupo');
   end if;
+  return null;
+exception when others then
+  raise warning 'toque_plaza: %', sqlstate;
   return null;
 end;
 $$;
@@ -150,6 +169,9 @@ begin
     perform public.toque_a_la_quedada(new, new.creador_id);
   end if;
   return null;
+exception when others then
+  raise warning 'toque_quedada: %', sqlstate;
+  return null;
 end;
 $$;
 create trigger quedadas_toque after insert or update of cancelada_en on public.quedadas
@@ -164,16 +186,43 @@ as $$
 declare
   q public.quedadas;
 begin
+  -- Cambiar de idea sin parar no puede inundar a los demás: como mucho un
+  -- toque cada 10 segundos. Lo que se omita se ve en el siguiente refresco.
+  if tg_op = 'UPDATE' and old.creado_en > now() - interval '10 seconds' then
+    return null;
+  end if;
   select * into q from public.quedadas where id = new.quedada_id;
   -- El «voy» automático de quien propone ya va con el toque de la quedada.
   if q.id is not null and new.usuario_id <> q.creador_id then
     perform public.toque_a_la_quedada(q, new.usuario_id);
   end if;
   return null;
+exception when others then
+  raise warning 'toque_respuesta: %', sqlstate;
+  return null;
 end;
 $$;
-create trigger quedada_respuestas_toque after insert or update on public.quedada_respuestas
+create trigger quedada_respuestas_toque after insert or update of voy on public.quedada_respuestas
 for each row execute function public.toque_respuesta();
+
+-- Al borrar una cuenta (la borre quien la borre) se van también sus toques. Si
+-- no, quedarían hasta que Realtime los purgue, con el id y la hora.
+create function public.borrar_toques()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from realtime.messages where topic = 'usuario:' || old.id::text;
+  return null;
+exception when others then
+  raise warning 'borrar_toques: %', sqlstate;
+  return null;
+end;
+$$;
+create trigger perfiles_borrar_toques after delete on public.perfiles
+for each row execute function public.borrar_toques();
 
 -- Todo esto es interno: desde la app no se puede llamar.
 revoke execute on function public.dar_toque(uuid, text) from public, anon, authenticated;
@@ -184,3 +233,4 @@ revoke execute on function public.toque_plaza() from public, anon, authenticated
 revoke execute on function public.toque_a_la_quedada(public.quedadas, uuid) from public, anon, authenticated;
 revoke execute on function public.toque_quedada() from public, anon, authenticated;
 revoke execute on function public.toque_respuesta() from public, anon, authenticated;
+revoke execute on function public.borrar_toques() from public, anon, authenticated;
