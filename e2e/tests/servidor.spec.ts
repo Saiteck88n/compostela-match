@@ -197,7 +197,7 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Tiempo real: con los dos chats abiertos, la respuesta llega sola y enseguida
   // (sin tiempo real tardaría hasta 30 segundos y esta prueba fallaría).
   const respuesta = "¡Claro! A las ocho en el puerto.";
-  await b.getByLabel("Mensaje").fill(respuesta);
+  await b.getByLabel("Mensaje", { exact: true }).fill(respuesta);
   await b.getByRole("button", { name: "Enviar" }).click();
   await expect(a.getByText(respuesta, { exact: true })).toBeVisible({ timeout: 6_000 });
 
