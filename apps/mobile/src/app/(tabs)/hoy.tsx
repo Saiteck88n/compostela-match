@@ -29,7 +29,7 @@ import { compartirTexto } from "@/lib/compartir";
 import { avisar, avisarConAjustes } from "@/lib/dialogos";
 import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
-import { ErrorHoy, marcarEtapaHoy, miEtapaHoy } from "@/lib/hoy-remoto";
+import { ErrorHoy, cambiarEtapaHoy, useEtapaHoy } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import {
   pedirPermisoUbicacion,
@@ -54,7 +54,7 @@ function diasEntre(a: string, b: string): number {
  * y tu credencial con los sellos de las etapas que has marcado.
  */
 export default function HoyTab() {
-  const { perfil } = usePerfilSeguro();
+  const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase;
   const ruta = rutaPorId(perfil.rutaId);
   const etapas = etapasDeRuta(ruta.id);
@@ -62,22 +62,18 @@ export default function HoyTab() {
   const deViaje = !!perfil.fechaInicio && viajeEnCurso(perfil.fechaInicio, perfil.dias, hoy);
   const diaDeViaje = perfil.fechaInicio ? diasEntre(perfil.fechaInicio, hoy) + 1 : 0;
 
-  const [marcada, setMarcada] = useState<number | null>(null);
+  const { etapa: marcada, buscando, guardadas } = useEtapaHoy(sesion?.user.id, ruta.id);
   const [sellos, setSellos] = useState<number[]>([]);
   const [cerca, setCerca] = useState<TarjetaDescubrir[]>([]);
   const [fotosCerca, setFotosCerca] = useState<Record<string, string>>({});
   const [quedadas, setQuedadas] = useState<MiQuedada[]>([]);
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const [recarga, setRecarga] = useState(0);
   const sinRed = useSinRed();
 
   useEffect(() => {
     if (!sb) return;
     let vivo = true;
-    miEtapaHoy(sb)
-      .then((e) => vivo && setMarcada(e))
-      .catch(() => {});
     misQuedadas(sb).then((q) => vivo && setQuedadas(q));
     misSellos(sb, ruta.id)
       .then((x) => vivo && setSellos(x))
@@ -99,8 +95,8 @@ export default function HoyTab() {
     return () => {
       vivo = false;
     };
-    // Al volver la cobertura se recarga todo.
-  }, [sb, ruta.id, recarga, sinRed]);
+    // Al cambiar la etapa o volver la cobertura se recarga todo.
+  }, [sb, ruta.id, guardadas, sinRed]);
 
   // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
   const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
@@ -111,7 +107,6 @@ export default function HoyTab() {
   // Sello automático al llegar al final de una etapa (opcional, solo en el dispositivo).
   const [selloSolo, setSelloSolo] = useSelloAutomaticoActivo();
   useSelloAutomatico(selloSolo && deViaje && !!sb, ruta.id, sellos, (p) => {
-    setRecarga((n) => n + 1);
     avisar(tr("¡Sello conseguido!"), tr("Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.", { nombre: p.nombre, n: p.orden }));
   });
   async function cambiarSelloSolo() {
@@ -145,8 +140,7 @@ export default function HoyTab() {
     if (!sb || !etapaHoy) return;
     setOcupado(true);
     try {
-      await marcarEtapaHoy(sb, etapaHoy.orden);
-      setRecarga((n) => n + 1);
+      await cambiarEtapaHoy(etapaHoy.orden);
     } catch (e) {
       avisar(tr("No se ha marcado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
     } finally {
@@ -184,7 +178,12 @@ export default function HoyTab() {
         <LlegadaSantiago resumen={resumen} ruta={ruta.nombre} />
       </View>
 
-      {etapaHoy ? (
+      {deViaje && buscando ? (
+        // Sin esto se vería un momento la etapa que te tocaría, no la que marcaste.
+        <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
+          <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.skySoft, textAlign: "center" }}>{tr("Cargando…")}</Text>
+        </View>
+      ) : etapaHoy ? (
         <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Navigation size={18} color={C.gold} />
