@@ -120,7 +120,7 @@ Nadie puede leer el email, la fecha exacta de nacimiento, las fechas de quien no
 | Derechos en la app | Descargar datos, rectificar, retirar consentimiento y borrar cuenta, todo desde Perfil | — | — |
 | Datos especiales (creencias, art. 9) | Solo con consentimiento explícito, guardado en `consentimientos` y retirable | — | — |
 | Menores | +18 con fecha de nacimiento; un posible menor denunciado se oculta al momento | — | — |
-| Cookies | Solo almacenamiento técnico de la sesión, sin analítica ni publicidad: no hace falta banner | — | — |
+| Cookies | Solo una de seguridad (`cf_clearance`, de Cloudflare, 1 año) y almacenamiento técnico; ninguna opcional. Desde el 24/12/2026, www tiene banner Aceptar/Rechazar y apartado en Privacidad, por si se añade algo | — | Antes de añadir un servicio opcional: ver `packages/core/src/cookies.ts` |
 | **Registro de actividades de tratamiento (art. 30)** | No existía | **Sí** | Obligatorio porque se tratan datos especiales. Borrador en `docs/lanzamiento/registro-tratamiento.md`; es un documento interno, no se publica |
 | **Contratos de encargado (art. 28)** | Cloudflare y Resend los incluyen en sus condiciones | **Sí** | Supabase: aceptar su DPA en el panel (Organization → Legal documents). Lo haces tú |
 | Evaluación de impacto (EIPD, art. 35) | No hecha | No para la beta | Recomendable antes de crecer: datos de creencias + emparejar desconocidos. Una página basta |

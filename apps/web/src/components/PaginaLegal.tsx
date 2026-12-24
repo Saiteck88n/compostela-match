@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Cabecera } from "@/components/Cabecera";
+import { RUTA_COOKIES } from "@/components/Cookies";
 import { enlace, localeDe, traductor, type Idioma } from "@/i18n";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
-export type Seccion = { titulo: string; contenido: ReactNode };
+export type Seccion = { id?: string; titulo: string; contenido: ReactNode };
 
 /**
  * Quién responde de los datos y cómo contactar. Lo decide el titular del
@@ -29,8 +30,8 @@ export function textoResponsable(): string {
 const ACTUALIZACION = new Date(Date.UTC(2026, 11, 20));
 
 /** «28 de noviembre de 2026», «28 November 2026»… */
-function fechaActualizacion(idioma: Idioma): string {
-  return ACTUALIZACION.toLocaleDateString(localeDe(idioma), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+function fechaActualizacion(idioma: Idioma, fecha: Date): string {
+  return fecha.toLocaleDateString(localeDe(idioma), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** Página de texto legal con el mismo estilo que las normas. */
@@ -40,6 +41,7 @@ export function PaginaLegal({
   titulo,
   entradilla,
   secciones,
+  actualizacion = ACTUALIZACION,
 }: {
   idioma: Idioma;
   /** Esta página sin prefijo de idioma, para el selector. */
@@ -47,6 +49,8 @@ export function PaginaLegal({
   titulo: string;
   entradilla: ReactNode;
   secciones: Seccion[];
+  /** Si esta página cambió después que las demás. */
+  actualizacion?: Date;
 }) {
   const t = traductor(idioma);
   const a = (r: string) => enlace(idioma, r);
@@ -68,6 +72,7 @@ export function PaginaLegal({
           {secciones.map((s) => (
             <section
               key={s.titulo}
+              id={s.id}
               className="rounded-2xl p-4"
               style={{ background: C.card, border: `1.5px solid ${C.line}` }}
             >
@@ -79,9 +84,10 @@ export function PaginaLegal({
           ))}
         </div>
         <p style={{ fontSize: 12.5, color: C.textDim, marginTop: 24 }}>
-          {t("Última actualización: {fecha}. Ver también:", { fecha: fechaActualizacion(idioma) })}{" "}
+          {t("Última actualización: {fecha}. Ver también:", { fecha: fechaActualizacion(idioma, actualizacion) })}{" "}
           <Link href={a("/normas")} style={{ color: C.sky }}>{t("normas")}</Link> ·{" "}
           <Link href={a("/privacidad")} style={{ color: C.sky }}>{t("privacidad")}</Link> ·{" "}
+          <Link href={a(RUTA_COOKIES)} style={{ color: C.sky }}>{t("cookies")}</Link> ·{" "}
           <Link href={a("/terminos")} style={{ color: C.sky }}>{t("términos")}</Link>
         </p>
       </div>

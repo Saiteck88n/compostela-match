@@ -21,3 +21,4 @@ export * from "./tiempo-real";
 export * from "./verificacion";
 export * from "./llegada";
 export * from "./estoy-bien";
+export * from "./cookies";

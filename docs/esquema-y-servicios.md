@@ -83,7 +83,7 @@ repositorio.
 | **Cloudflare Workers** | Alojar `yagora-app` (app) y `yagora-web` (www) | Gratis | En uso | URLs workers.dev desactivadas; límite de gasto: nunca pasar del gratuito |
 | **Cloudflare Turnstile** | Captcha al pedir el código de acceso | Gratis | En uso | La clave pública está en el código; la secreta solo en Supabase |
 | **Cloudflare Web Analytics** | Visitas de www, sin cookies | Gratis | Activada el 20/12/2026 | La app (yagora.app) lo bloquea por CSP: sus rutas llevan ids de personas |
-| **Cloudflare Bot Fight Mode** | Frenar robots maliciosos | Gratis | Activado el 20/12/2026 | Google entra sin problema (sitemap «Correcto») |
+| **Cloudflare Bot Fight Mode** | Frenar robots maliciosos | Gratis | Activado el 20/12/2026 | Google entra sin problema (sitemap «Correcto»). Pone la cookie `cf_clearance` (1 año), explicada en Privacidad |
 | **Supabase** | Base de datos, acceso, fotos, funciones | Free | En uso (proyecto `qtwcerlrlpclmcxzzhzs`, UE) | Pasar a **Pro (25 $/mes)** hacia los 300 usuarios (copias diarias). DPA incluido en sus términos; asistente de IA **desactivado** |
 | **Resend** | Emails con el código de acceso | Free (100/día) | En uso | El día del anuncio puede hacer falta Pro (20 $/mes) ese mes |
 | **GitHub** | Código, PR y CI | Free | En uso (repo **público**) | No subir nunca secretos ni documentos de terceros |

@@ -113,4 +113,11 @@ export const en: Record<string, string> = {
   "Solo os escribís si los dos habéis dicho que sí.": "You can only message each other if you have both said yes.",
   "Bloquea o denuncia.": "Block or report.",
   "Tus datos son tuyos: descárgalos o bórralos cuando quieras.": "Your data is yours: download or delete it whenever you like.",
+  "Cookies": "Cookies",
+  "cookies": "cookies",
+  "Usamos una cookie necesaria para proteger la web. Las opcionales solo se usarían si las aceptas: hoy no hay ninguna.": "We use one necessary cookie to protect the site. Optional ones would only be used if you accept them: there are none today.",
+  "Aceptar": "Accept",
+  "Rechazar": "Reject",
+  "Más información": "More information",
+  "Cambiar mi elección de cookies": "Change my cookie choice",
 };

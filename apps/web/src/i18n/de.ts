@@ -113,4 +113,11 @@ export const de: Record<string, string> = {
   "Solo os escribís si los dos habéis dicho que sí.": "Ihr könnt euch nur schreiben, wenn ihr beide Ja gesagt habt.",
   "Bloquea o denuncia.": "Blockieren oder melden.",
   "Tus datos son tuyos: descárgalos o bórralos cuando quieras.": "Deine Daten gehören dir: Lade sie herunter oder lösche sie, wann du willst.",
+  "Cookies": "Cookies",
+  "cookies": "Cookies",
+  "Usamos una cookie necesaria para proteger la web. Las opcionales solo se usarían si las aceptas: hoy no hay ninguna.": "Wir verwenden ein notwendiges Cookie, um die Website zu schützen. Optionale Cookies würden nur mit deiner Zustimmung verwendet: Derzeit gibt es keine.",
+  "Aceptar": "Akzeptieren",
+  "Rechazar": "Ablehnen",
+  "Más información": "Mehr Informationen",
+  "Cambiar mi elección de cookies": "Meine Cookie-Auswahl ändern",
 };

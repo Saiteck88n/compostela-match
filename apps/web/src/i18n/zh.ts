@@ -113,4 +113,11 @@ export const zh: Record<string, string> = {
   "Solo os escribís si los dos habéis dicho que sí.": "只有双方都同意后才能互相发消息。",
   "Bloquea o denuncia.": "屏蔽或举报。",
   "Tus datos son tuyos: descárgalos o bórralos cuando quieras.": "你的数据属于你：随时下载或删除。",
+  "Cookies": "Cookie",
+  "cookies": "Cookie",
+  "Usamos una cookie necesaria para proteger la web. Las opcionales solo se usarían si las aceptas: hoy no hay ninguna.": "我们使用一个必要的 Cookie 来保护网站。可选 Cookie 只有在你接受后才会使用：目前没有任何可选 Cookie。",
+  "Aceptar": "接受",
+  "Rechazar": "拒绝",
+  "Más información": "了解更多",
+  "Cambiar mi elección de cookies": "更改我的 Cookie 选择",
 };

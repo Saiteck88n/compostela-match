@@ -113,4 +113,11 @@ export const ko: Record<string, string> = {
   "Solo os escribís si los dos habéis dicho que sí.": "두 사람 모두 '예'라고 해야 메시지를 주고받을 수 있습니다.",
   "Bloquea o denuncia.": "차단하거나 신고하세요.",
   "Tus datos son tuyos: descárgalos o bórralos cuando quieras.": "당신의 데이터는 당신의 것입니다: 언제든 내려받거나 삭제하세요.",
+  "Cookies": "쿠키",
+  "cookies": "쿠키",
+  "Usamos una cookie necesaria para proteger la web. Las opcionales solo se usarían si las aceptas: hoy no hay ninguna.": "웹사이트를 보호하기 위해 필수 쿠키 하나를 사용합니다. 선택 쿠키는 동의한 경우에만 사용되며, 현재는 없습니다.",
+  "Aceptar": "동의",
+  "Rechazar": "거부",
+  "Más información": "자세히 보기",
+  "Cambiar mi elección de cookies": "쿠키 선택 변경",
 };

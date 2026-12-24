@@ -113,4 +113,11 @@ export const ja: Record<string, string> = {
   "Solo os escribís si los dos habéis dicho que sí.": "お互いに「はい」と言った場合だけメッセージを送れます。",
   "Bloquea o denuncia.": "ブロックまたは通報。",
   "Tus datos son tuyos: descárgalos o bórralos cuando quieras.": "あなたのデータはあなたのもの：いつでもダウンロード・削除できます。",
+  "Cookies": "Cookie",
+  "cookies": "Cookie",
+  "Usamos una cookie necesaria para proteger la web. Las opcionales solo se usarían si las aceptas: hoy no hay ninguna.": "サイトを保護するために必要なCookieを1つ使用しています。任意のCookieは同意した場合にのみ使用します。現在、任意のCookieはありません。",
+  "Aceptar": "同意する",
+  "Rechazar": "拒否する",
+  "Más información": "詳しく見る",
+  "Cambiar mi elección de cookies": "Cookieの選択を変更",
 };
