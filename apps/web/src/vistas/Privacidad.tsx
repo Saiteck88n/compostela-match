@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { alternativas, traductor, type Idioma } from "@/i18n";
+import { CambiarCookies } from "@/components/BannerCookies";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
 
 /** El texto legal aún solo está en español; título y descripción sí se traducen. */
@@ -108,7 +109,7 @@ const SECCIONES: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
-        <li>Cloudflare: aloja la web y la versión web de la app, gestiona el dominio yagora.app y mide las visitas de la web pública de forma agregada y sin cookies (Web Analytics).</li>
+        <li>Cloudflare: aloja la web y la versión web de la app, gestiona el dominio yagora.app, los protege de programas automáticos y mide las visitas de la web pública de forma agregada y sin cookies (Web Analytics).</li>
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
         <li>
@@ -186,8 +187,55 @@ const SECCIONES: Seccion[] = [
   },
 ];
 
+/** Depende del idioma por el botón: el texto legal va en español. */
+function seccionCookies(idioma: Idioma): Seccion {
+  const t = traductor(idioma);
+  return {
+    id: "cookies",
+    titulo: "Cookies y datos en tu dispositivo",
+    contenido: (
+      <>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>
+            Cookie necesaria: «cf_clearance», de Cloudflare. Distingue a las personas de los programas automáticos que
+            atacan webs. Se pone en www.yagora.app y en yagora.app y dura hasta un año. Es
+            estrictamente necesaria para la seguridad, así que no hace falta pedir permiso (art. 22.2 de la LSSI). Base: nuestro interés legítimo en proteger el servicio (art. 6.1.f del RGPD).
+          </li>
+          <li>
+            Cookies opcionales (medir visitas con cookies, publicidad): ninguna. Si algún día añadimos alguna, la
+            explicaremos aquí, te preguntaremos de nuevo y solo la usaremos si la aceptas.
+          </li>
+          <li>
+            Tu respuesta al aviso de cookies: se guarda solo en tu navegador durante un año, para no preguntarte en cada
+            visita.
+          </li>
+          <li>
+            En la app se guarda en tu dispositivo lo necesario para que funcione: tu sesión (hasta que la cierres), el
+            idioma, la lista de la mochila, los avisos que ya has visto, tus ajustes y, si entras con un enlace de
+            invitación, su código (sirve durante un día). Si activas el «Modo sin conexión», también una copia de la app y
+            de tus datos (ver «Quién ve qué»). Lo que no tiene plazo se queda hasta que lo borres.
+          </li>
+          <li>
+            Al pedir el código de acceso, Cloudflare Turnstile comprueba que no eres un programa automático. Para ello
+            recibe datos técnicos de tu navegador y tu dirección IP.
+          </li>
+        </ul>
+        <p className="mt-2">
+          Puedes borrar todo esto cuando quieras desde los ajustes de tu navegador (o borrando los datos de la app, si la tienes
+          instalada); tendrás que volver a entrar en la app.
+        </p>
+        <span lang={idioma}>
+          <CambiarCookies texto={t("Cambiar mi elección de cookies")} />
+        </span>
+      </>
+    ),
+  };
+}
+
 export function Privacidad({ idioma }: { idioma: Idioma }) {
   const t = traductor(idioma);
+  // Justo después de «Lo que no hacemos».
+  const corte = SECCIONES.findIndex((s) => s.titulo === "Lo que no hacemos") + 1;
   return (
     <PaginaLegal
       idioma={idioma}
@@ -199,7 +247,8 @@ export function Privacidad({ idioma }: { idioma: Idioma }) {
           entiende, escríbenos.
         </p>
       }
-      secciones={SECCIONES}
+      secciones={[...SECCIONES.slice(0, corte), seccionCookies(idioma), ...SECCIONES.slice(corte)]}
+      actualizacion={new Date(Date.UTC(2026, 11, 24))}
     />
   );
 }

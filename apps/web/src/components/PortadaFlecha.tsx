@@ -1,4 +1,5 @@
 import { URL_APP } from "@compostela/core";
+import { Cookies, RUTA_COOKIES } from "@/components/Cookies";
 import { Simbolo } from "@/components/Simbolo";
 import Link from "next/link";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
@@ -75,6 +76,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
   const a = (ruta: string) => enlace(idioma, ruta);
   return (
     <main style={{ ...fontBody, background: PIEDRA, color: PIEDRA_CLARA }} className="flex-1 overflow-hidden">
+      <Cookies idioma={idioma} />
       <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
         <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
           <Simbolo tam={34} />
@@ -229,6 +231,9 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             </Link>
             <Link href={a("/privacidad")} style={{ color: C.gold }}>
               {t("Privacidad")}
+            </Link>
+            <Link href={a(RUTA_COOKIES)} style={{ color: C.gold }}>
+              {t("Cookies")}
             </Link>
             <Link href={a("/terminos")} style={{ color: C.gold }}>
               {t("Términos")}

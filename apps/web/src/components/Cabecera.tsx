@@ -1,6 +1,7 @@
 import { URL_APP } from "@compostela/core";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { Cookies } from "@/components/Cookies";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { Simbolo } from "@/components/Simbolo";
 import { enlace, traductor, type Idioma } from "@/i18n";
@@ -9,6 +10,7 @@ import { C, fontDisplay } from "@/lib/tokens";
 /**
  * Cabecera de las páginas interiores: la misma marca que la portada (símbolo y
  * YAGORA), el selector de idioma, el botón de la app y el enlace de vuelta.
+ * Lleva también el banner de cookies, para que salga en todas ellas.
  */
 export function Cabecera({
   idioma,
@@ -23,6 +25,7 @@ export function Cabecera({
   const t = traductor(idioma);
   return (
     <header>
+      <Cookies idioma={idioma} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href={enlace(idioma, "/")}

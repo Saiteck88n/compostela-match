@@ -43,3 +43,11 @@ input[type="range"]::-webkit-slider-thumb {
 .selector-idioma > summary::-webkit-details-marker {
   display: none;
 }
+
+/* Sitio para el banner de cookies: que no tape el pie ni lo que tiene el foco. */
+html:has(.banner-cookies) {
+  scroll-padding-bottom: 13rem;
+}
+html:has(.banner-cookies) body {
+  padding-bottom: 13rem;
+}
