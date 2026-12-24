@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
-import { marcarEtapaHoy } from "./hoy-remoto";
+import { cambiarEtapaHoy } from "./hoy-remoto";
 import { supabase } from "./supabase";
 
 /**
@@ -76,14 +76,13 @@ export function useSelloAutomatico(
 
   useEffect(() => {
     if (!activo || !selloAutomaticoDisponible || !supabase) return;
-    const sb = supabase;
     const puntos = puntosDeRuta(rutaId);
     if (puntos.length === 0) return;
     function posicion(lat: number, lon: number) {
       const p = etapaAlcanzada(puntos, lat, lon);
       if (!p || sellosRef.current.includes(p.orden) || intentadas.current.has(p.orden)) return;
       intentadas.current.add(p.orden);
-      marcarEtapaHoy(sb, p.orden)
+      cambiarEtapaHoy(p.orden)
         .then(() => alSellarRef.current(p))
         .catch(() => {
           // Fuera de las fechas del viaje o límite diario: no insistimos.

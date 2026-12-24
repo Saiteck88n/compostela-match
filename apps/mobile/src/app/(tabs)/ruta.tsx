@@ -32,7 +32,7 @@ import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
 import { MapaRuta } from "@/components/MapaRuta";
 import { Etiqueta, Fila, Selector, s } from "@/components/ui";
-import { ErrorHoy, marcarEtapaHoy, peregrinosHoyPorEtapa } from "@/lib/hoy-remoto";
+import { ErrorHoy, cambiarEtapaHoy, peregrinosHoyPorEtapa, useEtapaHoy } from "@/lib/hoy-remoto";
 import { supabase } from "@/lib/supabase";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -91,12 +91,11 @@ function DormirYComer({ localidad }: { localidad: string }) {
 }
 
 export default function RutaTab() {
-  const { perfil, actualizar } = usePerfilSeguro();
+  const { perfil, sesion, actualizar } = usePerfilSeguro();
   const [abierta, setAbierta] = useState<number | null>(null);
-  /** Sube al marcar la etapa desde el mapa, para que la tarjeta de hoy se actualice. */
-  const [recargaHoy, setRecargaHoy] = useState(0);
 
   const ruta = rutaPorId(perfil.rutaId);
+  const { guardadas } = useEtapaHoy(sesion?.user.id, ruta.id);
   const etapas = etapasDeRuta(ruta.id);
   const dias = diasEstimados(perfil.ritmo, ruta.km);
   // Solo mostramos las etapas desde el punto donde arranca el usuario.
@@ -113,7 +112,7 @@ export default function RutaTab() {
     return () => {
       vivo = false;
     };
-  }, [sb, ruta.id, recargaHoy]);
+  }, [sb, ruta.id, guardadas]);
   const textoEnEtapa = (n: number) =>
     n >= 50 ? tr("Más de 50 peregrinos hoy") : n >= 5 ? tr("Unos {n} peregrinos hoy", { n }) : tr("{n} peregrinos hoy", { n });
 
@@ -121,8 +120,7 @@ export default function RutaTab() {
   async function sugerirEtapa(orden: number) {
     if (!sb) return;
     try {
-      await marcarEtapaHoy(sb, orden);
-      setRecargaHoy((n) => n + 1);
+      await cambiarEtapaHoy(orden);
       avisar(tr("Etapa marcada"), tr("Hoy estás en la etapa {orden}. Tus conexiones lo verán y quien esté cerca te encontrará.", { orden }));
     } catch (e) {
       avisar(tr("No se ha marcado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
@@ -131,7 +129,7 @@ export default function RutaTab() {
 
   return (
     <Pantalla>
-      <HoyEstoy recarga={recargaHoy} />
+      <HoyEstoy />
       <View style={{ marginBottom: 20 }}>
         <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("TU RUTA")}</Text>
         <Selector

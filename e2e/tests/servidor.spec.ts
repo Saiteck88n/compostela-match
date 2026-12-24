@@ -439,6 +439,15 @@ test("aviso de actividad: marcar «Hoy estoy en…» llama a avisar con tipo eta
   await ana.p.getByRole("button", { name: "Estoy aquí hoy" }).click();
   await expect(ana.p.getByText(/^Hoy estás en: Etapa/)).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => ana.llamadas.length).toBe(antes + 1);
+
+  // Cambiarla en Ruta se ve en Hoy sin recargar la página.
+  await ana.p.getByRole("button", { name: /^Etapa de hoy/ }).click();
+  await ana.p.getByRole("radio", { name: /^Etapa 3:/ }).click();
+  await ana.p.getByRole("button", { name: "Cambiar etapa" }).click();
+  await expect(ana.p.getByText(/^Hoy estás en: Etapa 3:/)).toBeVisible();
+  await irA(ana.p, "hoy");
+  await expect(ana.p.getByText(/^ETAPA 3 DE/)).toBeVisible();
+  await expect(ana.p.getByText("Marcada hoy")).toBeVisible();
   expect(ana.llamadas.at(-1)).toEqual({ tipo: "etapa" });
   expect(ana.dialogos).toEqual([]);
   await ana.p.unroute((u) => esAvisar(u.href));
