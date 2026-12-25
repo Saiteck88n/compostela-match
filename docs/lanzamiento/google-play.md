@@ -163,8 +163,53 @@ Precauciones (revisión de seguridad del 25/12/2026):
 - El revisor puede borrarla al probar esa función: comprobar que entra antes de
   cada envío y, si no existe, repetir los pasos 1 y 2.
 
+Instrucciones para pegar en Play Console (la contraseña se escribe solo allí):
+
+> Yagora signs people in with a one-time code sent by email. This review account uses
+> a password instead, so no inbox is needed.
+>
+> 1. Open the app and go to the sign-in screen.
+> 2. Type the email revision@yagora.app. A password field appears.
+> 3. Type the password and wait for the automatic anti-bot check to finish.
+> 4. Tap "Sign in" ("Entrar" in Spanish).
+>
+> The profile is already created. Every feature is free. Reporting and blocking are
+> available on other people's profiles and in chats. Account deletion is in Profile >
+> "Delete my account"; please avoid deleting this account, as it is needed for future
+> reviews.
+
 La contraseña nunca va al repositorio ni a un chat. Tras cada revisión se puede
 cambiar en Supabase, pero entonces también hay que cambiarla en Play Console.
+
+## Novedades de la versión (máx. 500)
+
+**Español:** Primera versión de prueba de Yagora: encuentra personas y grupos de tu
+ruta, habla con tus conexiones, organiza quedadas, mira tu ruta en el mapa y guarda
+tus sellos. Cuéntanos qué falla y qué echas en falta.
+
+**English:** First test version of Yagora: find people and groups on your route, chat
+with your connections, organise meetups, see your route on the map and collect your
+stamps. Tell us what breaks and what you miss.
+
+## Invitación a la prueba cerrada
+
+Para enviar cuando la prueba exista. El enlace lo da Play Console, y antes hay que
+añadir allí el correo de Google de cada persona. Quien recluta debe tener su permiso.
+
+> ¡Hola! Estoy preparando Yagora, una app gratuita para encontrar con quién hacer el
+> Camino de Santiago, y necesito gente con móvil Android que la pruebe antes de
+> publicarla. ¿Me ayudas?
+>
+> 1. Dime el correo de Google que usas en el móvil (el de Google Play).
+> 2. Te paso un enlace: ábrelo y pulsa para ser probador.
+> 3. Instala la app desde Google Play y úsala de vez en cuando.
+>
+> Importante: Google pide que sigas apuntado **14 días seguidos**, así que no te
+> borres antes. Es solo para mayores de 18 años. Si algo falla o no se entiende,
+> cuéntamelo: eso es lo que más ayuda.
+
+Al pedir el paso a producción, Google pregunta cómo fue la prueba. Conviene ir
+apuntando qué dijo la gente y qué se cambió.
 
 ## Cuenta de desarrollador
 
