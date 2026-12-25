@@ -2,7 +2,13 @@
   "expo": {
     "name": "Yagora",
     "slug": "compostela-match",
-    "version": "0.1.0",
+    "version": "0.2.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c580e747-9e4c-4600-ae85-c2be20c25246"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": [

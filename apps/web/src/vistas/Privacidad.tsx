@@ -120,6 +120,11 @@ export const SECCIONES: Seccion[] = [
         <li>Resend: envía los emails con el código de acceso.</li>
         <li>Mapa: el fondo se descarga de OpenStreetMap o de nuestro almacenamiento en Cloudflare (UE/EE. UU.). Quien lo sirve recibe tu dirección IP y la zona del mapa que se ve (si pulsas «Dónde estoy» cerca de la ruta, la zona en la que estás), no tu posición exacta.</li>
         <li>
+          Expo (650 Industries, EE. UU.), solo en la app para móvil: entrega las actualizaciones. Al abrir la app recibe
+          tu dirección IP, un identificador aleatorio de esa instalación, el sistema y la versión, y, si una actualización
+          falla, el error técnico. No recibe tu nombre, tu email ni tu perfil.
+        </li>
+        <li>
           MET Norway (Instituto Meteorológico de Noruega): da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
           la etapa, nunca las tuyas.
         </li>

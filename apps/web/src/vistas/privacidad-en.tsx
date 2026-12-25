@@ -123,6 +123,11 @@ export const SECCIONES_EN: Seccion[] = [
           area you are in), not your exact position.
         </li>
         <li>
+          Expo (650 Industries, USA), only in the mobile app: delivers updates. When you open the app it receives your IP
+          address, a random identifier for that installation, the system and version, and, if an update fails, the
+          technical error. It does not receive your name, your email or your profile.
+        </li>
+        <li>
           MET Norway (Norwegian Meteorological Institute): provides the weather forecast for your stage. It only receives
           the coordinates of the town where the stage ends, never yours.
         </li>
