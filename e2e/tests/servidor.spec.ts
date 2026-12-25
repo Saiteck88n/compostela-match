@@ -53,6 +53,18 @@ test("un código incorrecto no deja entrar", async ({ page }) => {
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
+test("solo la cuenta de revisión de las tiendas entra con contraseña", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Email").fill(emailUnico("normal"));
+  await expect(page.getByLabel("Contraseña")).toHaveCount(0);
+  await page.getByLabel("Email").fill("revision@yagora.app");
+  await expect(page.getByRole("button", { name: "Enviarme el código" })).toHaveCount(0);
+  await page.getByLabel("Contraseña").fill("no-es-la-buena");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByText(/No hemos podido entrar/)).toBeVisible();
+  await expect(page).toHaveURL(/\/entrar$/);
+});
+
 test("alta completa, sesión persistente, cambiar nombre, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
   const email = emailUnico("peregrino");
   const usuario = `peregrino_${Date.now() % 1_000_000}`;
