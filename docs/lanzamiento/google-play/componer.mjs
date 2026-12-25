@@ -26,8 +26,8 @@ ${letra("Inter", 500, "inter/500Medium/Inter_500Medium.ttf")}
 const simbolo = (color, estilo) => `<svg viewBox="250 230 530 580" style="${estilo}"><g fill="none" stroke="${color}" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"><path d="M318 300Q410 390 512 502"/><path d="M512 502Q506 620 512 740"/><path d="M512 502Q600 400 690 302"/><path d="M552 298L700 292L708 440"/></g></svg>`;
 
 const TITULOS = en
-  ? { "1-personas": "Find people walking your way", "2-chat": "Chat and plan to meet", "3-hoy": "Your stage, at a glance", "4-grupos": "Or join a group", "5-ruta": "The whole route on a map", "6-credencial": "Stamp every stage you walk" }
-  : { "1-personas": "Encuentra gente que va a tu paso", "2-chat": "Hablad y quedad por el camino", "3-hoy": "Tu etapa de hoy, de un vistazo", "4-grupos": "O apúntate a un grupo", "5-ruta": "Toda la ruta en el mapa", "6-credencial": "Sella cada etapa que caminas" };
+  ? { "1-personas": "Find people walking your way", "2-chat": "Chat and plan to meet", "3-hoy": "Your stage, at a glance", "4-grupos": "Or join a group", "5-etapas": "Every stage of your route", "6-credencial": "Stamp every stage you walk" }
+  : { "1-personas": "Encuentra gente que va a tu paso", "2-chat": "Hablad y quedad por el camino", "3-hoy": "Tu etapa de hoy, de un vistazo", "4-grupos": "O apúntate a un grupo", "5-etapas": "Todas las etapas de tu ruta", "6-credencial": "Sella cada etapa que caminas" };
 const TEMAS = [
   { fondo: NEGRO, texto: FONDO }, { fondo: ORO, texto: NEGRO }, { fondo: FONDO, texto: NEGRO },
 ];

@@ -31,7 +31,8 @@
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.ACCESS_BACKGROUND_LOCATION"
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "intentFilters": [
         {
@@ -41,11 +42,6 @@
             {
               "scheme": "https",
               "host": "yagora.app",
-              "pathPrefix": "/invitacion"
-            },
-            {
-              "scheme": "https",
-              "host": "compostela-match-mobile.vercel.app",
               "pathPrefix": "/invitacion"
             }
           ],

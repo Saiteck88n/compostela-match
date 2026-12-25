@@ -10,6 +10,10 @@ Las pantallas son las de la app real, pero la gente, los grupos, los mensajes y 
 tiempo son **inventados** (cada imagen lo dice al pie). El servidor está simulado en
 `capturar.mjs`: no se conecta a la base de datos de Yagora. No hay fotos de personas.
 
+Las capturas se hacen con la versión web. Antes de elegir una pantalla hay que mirar
+que en Android sea igual: **el mapa no lo es** (en Android se abre Google Maps), así
+que no puede salir. Tampoco los avisos ni el modo sin conexión, que son solo de la web.
+
 La Guía no sale porque en inglés su contenido aún está en español.
 
 ## Volver a hacerlas
