@@ -133,26 +133,6 @@ cuenta de prueba y oculta en Descubre. La contraseña la crea el propietario y v
 solo en Supabase y en Play Console, nunca en el repositorio. Toca el inicio de
 sesión, así que irá en su propio cambio con revisión del agente `seguridad`.
 
-## Marca «Yagora»
-
-Búsqueda orientativa en TMview el 25/12/2026. No es un informe jurídico.
-
-- **Idénticas:** solo dos entre los 30 primeros resultados, ninguna en vigor
-  (Argentina, clase 5, vencida; Portugal, clase 37, finalizada).
-- **Que contienen «yagora»** (oficinas de España, UE y OMPI): tres, todas de la
-  UE y registradas, y todas incluyen la clase 9 (programas y apps):
-
-| Marca | Clases | Titular | Número |
-|---|---|---|---|
-| myagora | 9, 35 | Gaia Investments Private Limited | 018477279 |
-| DYAGORA | 9, 10, 28 | DYAGORA | 019268818 |
-| myAgora by Novaschool | 9, 38, 41, 42 | Escuela de Alto Rendimiento Novaschool, S.L. | 018475967 |
-
-- También hay muchas marcas «Agora» registradas en el mundo.
-
-Riesgo: sus titulares podrían oponerse, sobre todo en la clase 9. Conviene que lo
-valore un agente de marcas antes de pagar tasas o imprimir en cantidad.
-
 Fuentes: [prueba cerrada](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en),
 [datos públicos](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en),
 [cambiar a empresa](https://support.google.com/googleplay/android-developer/answer/16260648?hl=en),
