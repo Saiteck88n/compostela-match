@@ -229,6 +229,12 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             <Link href={a("/normas")} style={{ color: C.gold }}>
               {t("Normas")}
             </Link>
+            <Link href={a("/proteccion-menores")} style={{ color: C.gold }}>
+              {t("Protección de menores")}
+            </Link>
+            <Link href={a("/borrar-cuenta")} style={{ color: C.gold }}>
+              {t("Borrar tu cuenta")}
+            </Link>
             <Link href={a("/privacidad")} style={{ color: C.gold }}>
               {t("Privacidad")}
             </Link>

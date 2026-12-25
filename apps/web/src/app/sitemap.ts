@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 
 /** Cada página una vez por idioma, con sus versiones en los demás (hreflang). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const rutas = ["/", "/caminos", "/normas", "/privacidad", "/terminos"];
+  const rutas = ["/", "/caminos", "/normas", "/proteccion-menores", "/borrar-cuenta", "/privacidad", "/terminos"];
   for (const { ruta, etapas } of rutasConEtapas()) {
     rutas.push(`/caminos/${ruta.id}`);
     for (const e of etapas) rutas.push(`/caminos/${ruta.id}/${slugEtapa(e)}`);
