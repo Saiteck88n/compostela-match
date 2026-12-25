@@ -426,7 +426,6 @@ export const pt: Diccionario = {
   "Estoy aquí hoy": "Estou aqui hoje",
   "Quitar": "Retirar",
   "Ver el recorrido en Google Maps": "Ver o percurso no Google Maps",
-  "Se abre Google Maps con la ruta a pie.": "Abre o Google Maps com o percurso a pé.",
   "OpenStreetMap": "OpenStreetMap",
   "Salida: {nombre}": "Partida: {nombre}",
   "Etapa {orden}: {nombre}": "Etapa {orden}: {nombre}",

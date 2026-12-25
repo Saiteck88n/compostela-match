@@ -114,8 +114,9 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Resend: sends the emails with the sign-in code.</li>
         <li>
-          Map: the background is downloaded from our storage at Cloudflare (EU/US) or, if that is unavailable, from
-          OpenStreetMap. They receive the area of the map being viewed, not your location.
+          Map: the background is downloaded from OpenStreetMap or from our storage at Cloudflare (EU/US). Whoever serves
+          it receives your IP address and the area of the map being viewed (if you tap “Where am I” near the route, the
+          area you are in), not your exact position.
         </li>
         <li>
           MET Norway (Norwegian Meteorological Institute): provides the weather forecast for your stage. It only receives

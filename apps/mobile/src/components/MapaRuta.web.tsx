@@ -80,7 +80,7 @@ export function MapaRuta({
       L.marker([(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2], {
         icon: L.divIcon({
           className: "",
-          html: `<div style="min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:15px;background:${C.coral};color:${C.blanco};border:3px solid ${C.blanco};font:700 13px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)">${texto}</div>`,
+          html: `<div style="width:max-content;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:15px;background:${C.coral};color:${C.blanco};border:3px solid ${C.blanco};font:700 13px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)">${texto}</div>`,
           iconSize: [30, 30],
           iconAnchor: [15, 15],
         }),
@@ -108,15 +108,16 @@ export function MapaRuta({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude: lat, longitude: lon } = pos.coords;
+        const c = puntoMasCercano(puntos, lat, lon);
         const m = mapa.current;
-        if (m) {
-          yo.current?.remove();
+        yo.current?.remove();
+        // Lejos de la ruta el mapa no se mueve, para no pedir el fondo de tu zona.
+        if (m && c && c.km < 30) {
           yo.current = L.circleMarker([lat, lon], { radius: 8, color: C.onGold, weight: 3, fillColor: C.gold, fillOpacity: 1 })
             .bindTooltip(tr("Estás aquí"))
             .addTo(m);
           m.setView([lat, lon], 11);
         }
-        const c = puntoMasCercano(puntos, lat, lon);
         if (c && c.km < 30) {
           setCercana(c.punto);
           setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));

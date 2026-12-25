@@ -426,7 +426,6 @@ export const ja: Diccionario = {
   "Estoy aquí hoy": "今日はここにいます",
   "Quitar": "削除",
   "Ver el recorrido en Google Maps": "Google マップでルートを見る",
-  "Se abre Google Maps con la ruta a pie.": "徒歩ルートで Google マップが開きます。",
   "OpenStreetMap": "OpenStreetMap",
   "Salida: {nombre}": "出発：{nombre}",
   "Etapa {orden}: {nombre}": "ステージ{orden}：{nombre}",

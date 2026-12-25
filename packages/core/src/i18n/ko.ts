@@ -426,7 +426,6 @@ export const ko: Diccionario = {
   "Estoy aquí hoy": "오늘 여기 있어요",
   "Quitar": "지우기",
   "Ver el recorrido en Google Maps": "Google 지도에서 경로 보기",
-  "Se abre Google Maps con la ruta a pie.": "도보 경로로 Google 지도가 열려요.",
   "OpenStreetMap": "OpenStreetMap",
   "Salida: {nombre}": "출발: {nombre}",
   "Etapa {orden}: {nombre}": "{orden}구간: {nombre}",

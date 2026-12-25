@@ -47,7 +47,7 @@ personas con Android, por si alguna se borra.
 > • Habla solo con quien también te haya elegido.
 > • Propón quedadas y ved juntos quién se apunta.
 > • Marca tu etapa y guarda tus sellos en tu credencial personal.
-> • Consulta las etapas de tu ruta y la previsión del tiempo.
+> • Consulta tu ruta, el mapa y la previsión del tiempo.
 >
 > TU PRIVACIDAD
 > • Tu GPS solo se usa en el móvil: no se envía ni se guarda.
@@ -73,7 +73,7 @@ personas con Android, por si alguna se borra.
 > • Chat only with people who chose you too.
 > • Suggest meetups and see who is joining.
 > • Mark your stage and collect stamps in your personal credential.
-> • Check the stages of your route and the weather forecast.
+> • Check your route, the map and the weather forecast.
 >
 > YOUR PRIVACY
 > • Your GPS is only used on your phone: it is never sent or stored.
@@ -101,8 +101,9 @@ español e inglés; en caso de duda vale el español.
 ## Borrador: seguridad de los datos
 
 - ¿Recoge datos? Sí. ¿Se cifran al enviarse? Sí. ¿Se pueden borrar? Sí.
-- ¿Se comparten con terceros? No. Supabase, Cloudflare y Resend son proveedores
-  que tratan los datos por encargo nuestro.
+- ¿Se comparten con terceros? Solo la **ubicación aproximada**: OpenStreetMap sirve el
+  fondo del mapa, no trabaja por encargo nuestro y ve la zona que se mira. Lo demás,
+  no: Supabase, Cloudflare y Resend tratan los datos por encargo nuestro.
 
 | Dato | Casilla de Google | ¿Obligatorio? | Para qué |
 |---|---|---|---|
@@ -123,8 +124,11 @@ persona en una zona de 3 km² o más, y no aclara si cuenta la que alguien marca
 mano. Como guardamos en qué tramo está hoy, la declaramos: es lo más prudente.
 Ubicación **precisa: no**.
 
-**Aviso de uso de la ubicación:** la app pide el permiso solo para «Sellar sola al
-llegar», con la app abierta. No hay permiso de ubicación en segundo plano.
+**Aviso de uso de la ubicación:** la app pide el permiso solo al pulsar «Dónde estoy»
+en el mapa o al activar «Sellar sola al llegar», con la app abierta. No hay permiso
+de ubicación en segundo plano. Al centrar el mapa en ti se descarga el fondo de esa
+zona, así que el servidor del mapa ve la zona, no tu posición: queda cubierto por la
+ubicación aproximada.
 
 ## Borrador: contenido de la app
 

@@ -1,5 +1,6 @@
 import { idiomaApp, rutaDentroDe, type Limites } from "@compostela/core";
 import L from "leaflet";
+import { ATRIBUCION_TESELAS, OSM, TESELAS } from "./teselas";
 
 /**
  * Fondo del mapa (web).
@@ -13,9 +14,6 @@ import L from "leaflet";
  *   hay que cortar el fichero propio, nadie se queda sin mapa.
  */
 const PMTILES = process.env.EXPO_PUBLIC_PMTILES || "";
-const TESELAS = process.env.EXPO_PUBLIC_TESELAS || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-const ATRIBUCION_TESELAS = process.env.EXPO_PUBLIC_TESELAS_ATRIBUCION || OSM;
 const ATRIBUCION_PROPIA = `${OSM} · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>`;
 /** Si el fichero propio tarda más que esto en responder, se usa el de reserva. */
 const ESPERA_MS = 5000;
