@@ -14,6 +14,7 @@ import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X, BadgeCheck } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from "react-native";
+import { useBloqueo } from "@/lib/bloqueo";
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
   ErrorDescubrir,
@@ -69,6 +70,7 @@ export function DescubreServidor() {
   const [conexiones, setConexiones] = useState<Conexion[]>([]);
   /** Conexión recién hecha: se celebra con su propia pantalla. */
   const [conectado, setConectado] = useState<{ id: string; usuario: string } | null>(null);
+  const { fase } = useBloqueo();
   /** El último «Pasar», por si fue sin querer. */
   const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
   /** Bloquear y denunciar, a mano pero sin estar siempre a la vista. */
@@ -429,7 +431,7 @@ export function DescubreServidor() {
         </View>
       )}
 
-      <Modal visible={conectado !== null} transparent animationType="fade" onRequestClose={() => setConectado(null)}>
+      <Modal visible={conectado !== null && fase === "abierta"} transparent animationType="fade" onRequestClose={() => setConectado(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0, 20, 70, 0.55)", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <View style={[s.tarjeta, { width: "100%", maxWidth: 380, alignItems: "center", gap: 14, padding: 24 }]}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.gold, alignItems: "center", justifyContent: "center" }}>

@@ -948,4 +948,13 @@ export const ja: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "ほかの巡礼者にYagoraをすすめる",
   "Contraseña": "パスワード",
   "No hemos podido entrar. Revisa el email y la contraseña.": "ログインできませんでした。メールアドレスとパスワードを確認してください。",
+  "Desbloquea Yagora": "Yagoraのロックを解除",
+  "Yagora está bloqueada": "Yagoraはロックされています",
+  "Usa la huella, la cara o el PIN de este móvil.": "このスマートフォンの指紋、顔、またはPINを使ってください。",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "このスマートフォンには画面ロックがありません。設定で画面ロックを有効にするか、ログアウトしてメールアドレスで再度ログインしてください。",
+  "Desbloquear": "ロックを解除",
+  "Tu móvil no tiene bloqueo de pantalla": "画面ロックが設定されていません",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "スマートフォンの設定で指紋、顔、またはPINを登録してから、もう一度お試しください。",
+  "Bloquear la app con huella, cara o PIN": "指紋・顔・PINでアプリをロック",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "Yagoraを開くとき、または1分以上離れて戻ったときに、このスマートフォンが指紋、顔、またはPINを求めます。",
 };

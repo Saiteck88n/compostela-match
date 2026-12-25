@@ -948,4 +948,13 @@ export const zh: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "向其他朝圣者推荐 Yagora",
   "Contraseña": "密码",
   "No hemos podido entrar. Revisa el email y la contraseña.": "无法登录。请检查邮箱和密码。",
+  "Desbloquea Yagora": "解锁 Yagora",
+  "Yagora está bloqueada": "Yagora 已锁定",
+  "Usa la huella, la cara o el PIN de este móvil.": "请使用此手机的指纹、面容或 PIN 码。",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "此手机已没有屏幕锁。请在设置中设置屏幕锁，或退出登录后用邮箱重新登录。",
+  "Desbloquear": "解锁",
+  "Tu móvil no tiene bloqueo de pantalla": "你的手机没有设置屏幕锁",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "请在手机设置中添加指纹、面容或 PIN 码，然后重试。",
+  "Bloquear la app con huella, cara o PIN": "用指纹、面容或 PIN 码锁定应用",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "打开 Yagora 或离开一分钟后返回时，此手机会要求验证指纹、面容或 PIN 码。",
 };

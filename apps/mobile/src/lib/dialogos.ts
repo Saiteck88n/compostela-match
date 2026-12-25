@@ -1,5 +1,6 @@
 import { tr } from "@compostela/core";
 import { Alert, Platform } from "react-native";
+import { sePuedeUsar } from "./bloqueo";
 
 /**
  * Diálogos que funcionan igual en el móvil y en el navegador. En web,
@@ -21,15 +22,24 @@ export function confirmar(opciones: {
   texto: string;
   boton: string;
   alAceptar: () => void;
+  /** Solo para la pantalla de bloqueo: permite aceptar con la app bloqueada. */
+  conBloqueo?: boolean;
 }) {
-  const { titulo, texto, boton, alAceptar } = opciones;
+  const { titulo, texto, boton, alAceptar, conBloqueo } = opciones;
   if (Platform.OS === "web") {
     if (window.confirm(`${titulo}\n\n${texto}`)) alAceptar();
     return;
   }
   Alert.alert(titulo, texto, [
     { text: tr("Cancelar"), style: "cancel" },
-    { text: boton, style: "destructive", onPress: alAceptar },
+    {
+      text: boton,
+      style: "destructive",
+      // En iPhone el diálogo puede seguir encima del bloqueo: sin identificarse no hace nada.
+      onPress: () => {
+        if (conBloqueo || sePuedeUsar()) alAceptar();
+      },
+    },
   ]);
 }
 

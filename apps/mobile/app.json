@@ -75,6 +75,12 @@
       "@react-native-community/datetimepicker",
       "expo-secure-store",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Para desbloquear Yagora con tu cara, si activas el bloqueo en tu perfil."
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Para mostrarte en el mapa y sellar tu credencial al llegar al final de la etapa. Tu posición no sale del móvil: solo se guarda el número de etapa.",

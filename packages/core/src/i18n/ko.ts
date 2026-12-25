@@ -948,4 +948,13 @@ export const ko: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "다른 순례자에게 Yagora 추천하기",
   "Contraseña": "비밀번호",
   "No hemos podido entrar. Revisa el email y la contraseña.": "로그인하지 못했습니다. 이메일과 비밀번호를 확인하세요.",
+  "Desbloquea Yagora": "Yagora 잠금 해제",
+  "Yagora está bloqueada": "Yagora가 잠겨 있습니다",
+  "Usa la huella, la cara o el PIN de este móvil.": "이 휴대폰의 지문, 얼굴 또는 PIN을 사용하세요.",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "이 휴대폰에 더 이상 화면 잠금이 없습니다. 설정에서 화면 잠금을 설정하거나, 로그아웃한 뒤 이메일로 다시 로그인하세요.",
+  "Desbloquear": "잠금 해제",
+  "Tu móvil no tiene bloqueo de pantalla": "휴대폰에 화면 잠금이 없습니다",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "휴대폰 설정에서 지문, 얼굴 또는 PIN을 등록한 뒤 다시 시도하세요.",
+  "Bloquear la app con huella, cara o PIN": "지문, 얼굴 또는 PIN으로 앱 잠그기",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "Yagora를 열거나 1분 뒤에 돌아오면 이 휴대폰이 지문, 얼굴 또는 PIN을 요청합니다.",
 };

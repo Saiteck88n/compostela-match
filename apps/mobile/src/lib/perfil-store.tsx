@@ -23,6 +23,7 @@ import {
   renovarUrlFoto,
   retirarConsentimientoSensible,
 } from "./perfil-remoto";
+import { olvidarBloqueo } from "./bloqueo";
 import { limpiarBorradores } from "./borrador";
 import {
   borrarCopias,
@@ -291,6 +292,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       const uid = estado.sesion?.user.id;
       if (uid) await borrarCuenta(supabase, uid);
       await desactivarSinConexion();
+      await olvidarBloqueo();
       olvidarInvitacion();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
       return { ok: true };
@@ -309,6 +311,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     if (supabase) await olvidarEsteDispositivo(supabase);
     await supabase?.auth.signOut({ scope: "local" });
     await quitar;
+    await olvidarBloqueo();
     borrarCopias();
   }, []);
 

@@ -948,4 +948,13 @@ export const fr: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "Recommande Yagora à d'autres pèlerins",
   "Contraseña": "Mot de passe",
   "No hemos podido entrar. Revisa el email y la contraseña.": "Connexion impossible. Vérifie l'e-mail et le mot de passe.",
+  "Desbloquea Yagora": "Déverrouille Yagora",
+  "Yagora está bloqueada": "Yagora est verrouillée",
+  "Usa la huella, la cara o el PIN de este móvil.": "Utilise l'empreinte, le visage ou le code PIN de ce téléphone.",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "Ce téléphone n'a plus de verrouillage d'écran. Active-en un dans les Réglages, ou déconnecte-toi puis reconnecte-toi avec ton e-mail.",
+  "Desbloquear": "Déverrouiller",
+  "Tu móvil no tiene bloqueo de pantalla": "Ton téléphone n'a pas de verrouillage d'écran",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "Ajoute une empreinte, un visage ou un code PIN dans les Réglages du téléphone et réessaie.",
+  "Bloquear la app con huella, cara o PIN": "Verrouiller l'app par empreinte, visage ou code PIN",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "À l'ouverture de Yagora, ou si tu reviens après une minute, ce téléphone te demandera ton empreinte, ton visage ou ton code PIN.",
 };
