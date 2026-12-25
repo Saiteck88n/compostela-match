@@ -23,6 +23,11 @@ function json(valor: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+/** Leaflet pinta los textos de las etiquetas como HTML: se escapan para que sean solo texto. */
+function texto(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 /** Origen desde el que se permiten las imágenes («https://servidor», con comodín si usa {s}). */
 export function origenTeselas(plantilla: string): string {
   const m = /^https:\/\/([^/]+)\//.exec(plantilla);
@@ -39,10 +44,11 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
       radio: es ? 7 : p.orden === 0 || p.orden === ultimo ? 6 : 3.5,
       grosor: es ? 2 : 1.5,
       relleno: es ? C.gold : C.blanco,
-      texto:
+      texto: texto(
         p.orden === 0
           ? tr("Salida: {nombre}", { nombre: p.nombre })
           : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }),
+      ),
     };
   });
   const burbujas = recuentos.flatMap(([etapa, n]) => {
@@ -54,7 +60,7 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
       {
         ll: [(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2],
         n: cuantos,
-        texto: tr("Etapa {orden}: {n} peregrinos hoy", { orden: etapa, n: cuantos }),
+        texto: texto(tr("Etapa {orden}: {n} peregrinos hoy", { orden: etapa, n: cuantos })),
       },
     ];
   });
@@ -66,7 +72,7 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
     linea: C.sky,
     oro: C.gold,
     sobreOro: C.onGold,
-    aqui: tr("Estás aquí"),
+    aqui: texto(tr("Estás aquí")),
   };
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: ${origenTeselas(teselas)}">

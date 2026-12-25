@@ -101,8 +101,9 @@ español e inglés; en caso de duda vale el español.
 ## Borrador: seguridad de los datos
 
 - ¿Recoge datos? Sí. ¿Se cifran al enviarse? Sí. ¿Se pueden borrar? Sí.
-- ¿Se comparten con terceros? No. Supabase, Cloudflare y Resend son proveedores
-  que tratan los datos por encargo nuestro.
+- ¿Se comparten con terceros? Solo la **ubicación aproximada**: OpenStreetMap sirve el
+  fondo del mapa, no trabaja por encargo nuestro y ve la zona que se mira. Lo demás,
+  no: Supabase, Cloudflare y Resend tratan los datos por encargo nuestro.
 
 | Dato | Casilla de Google | ¿Obligatorio? | Para qué |
 |---|---|---|---|

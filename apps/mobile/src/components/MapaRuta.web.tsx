@@ -108,15 +108,16 @@ export function MapaRuta({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude: lat, longitude: lon } = pos.coords;
+        const c = puntoMasCercano(puntos, lat, lon);
         const m = mapa.current;
-        if (m) {
-          yo.current?.remove();
+        yo.current?.remove();
+        // Lejos de la ruta el mapa no se mueve, para no pedir el fondo de tu zona.
+        if (m && c && c.km < 30) {
           yo.current = L.circleMarker([lat, lon], { radius: 8, color: C.onGold, weight: 3, fillColor: C.gold, fillOpacity: 1 })
             .bindTooltip(tr("Estás aquí"))
             .addTo(m);
           m.setView([lat, lon], 11);
         }
-        const c = puntoMasCercano(puntos, lat, lon);
         if (c && c.km < 30) {
           setCercana(c.punto);
           setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));

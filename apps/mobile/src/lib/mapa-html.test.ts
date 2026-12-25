@@ -34,9 +34,13 @@ describe("página del mapa", () => {
   it("un nombre raro no rompe la página ni mete código", () => {
     const puntos = [
       { orden: 0, nombre: "</script><script>alert(1)</script>", lat: 42, lon: -8 },
-      { orden: 1, nombre: "B", lat: 43, lon: -8 },
+      { orden: 1, nombre: "<img src=x onerror=alert(1)>", lat: 43, lon: -8 },
     ];
-    expect(htmlMapa({ ...base, puntos }).match(/<\/script>/g)).toHaveLength(2);
+    const html = htmlMapa({ ...base, puntos });
+    expect(html.match(/<\/script>/g)).toHaveLength(2);
+    // Ni tal cual ni como \u003cimg: en la etiqueta llega ya como texto.
+    expect(html).not.toMatch(/(<|\\u003c)img src=x/);
+    expect(html).toContain("&lt;img src=x");
   });
   it("con 50 o más peregrinos no da la cifra exacta", () => {
     const puntos = puntosDeRuta("frances");

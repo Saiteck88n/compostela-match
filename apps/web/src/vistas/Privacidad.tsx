@@ -114,7 +114,7 @@ export const SECCIONES: Seccion[] = [
         <li>Supabase: base de datos, fotos y acceso, en servidores de Irlanda (Unión Europea).</li>
         <li>Cloudflare: aloja la web y la versión web de la app, gestiona el dominio yagora.app, los protege de programas automáticos y mide las visitas de la web pública de forma agregada y sin cookies (Web Analytics).</li>
         <li>Resend: envía los emails con el código de acceso.</li>
-        <li>Mapa: el fondo se descarga de nuestro almacenamiento en Cloudflare (UE/EE. UU.) o, si no está disponible, de OpenStreetMap. Reciben la zona del mapa que se ve, no tu ubicación.</li>
+        <li>Mapa: el fondo se descarga de OpenStreetMap o de nuestro almacenamiento en Cloudflare (UE/EE. UU.). Quien lo sirve recibe tu dirección IP y la zona del mapa que se ve (si pulsas «Dónde estoy» cerca de la ruta, la zona en la que estás), no tu posición exacta.</li>
         <li>
           MET Norway (Instituto Meteorológico de Noruega): da la previsión del tiempo de tu etapa. Solo recibe las coordenadas del pueblo donde termina
           la etapa, nunca las tuyas.
@@ -260,7 +260,7 @@ export function Privacidad({ idioma }: { idioma: Idioma }) {
         )
       }
       secciones={[...secciones.slice(0, corte), en ? seccionCookiesEn(boton) : seccionCookies(boton), ...secciones.slice(corte)]}
-      actualizacion={new Date(Date.UTC(2026, 11, 24))}
+      actualizacion={new Date(Date.UTC(2026, 11, 25))}
     />
   );
 }
