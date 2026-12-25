@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { alternativas, traductor, type Idioma } from "@/i18n";
 import { CambiarCookies } from "@/components/BannerCookies";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
+import { AVISO_EN, ENLACE_VERSION_EN, ENTRADILLA_EN, SECCIONES_EN, seccionCookiesEn } from "./privacidad-en";
 
-/** El texto legal aún solo está en español; título y descripción sí se traducen. */
+/** El texto legal está en español y en inglés; título y descripción, en todos los idiomas. */
 export function metadatosPrivacidad(idioma: Idioma): Metadata {
   const t = traductor(idioma);
   return {
@@ -14,8 +16,9 @@ export function metadatosPrivacidad(idioma: Idioma): Metadata {
 }
 
 // Cada punto describe lo que hace la app de verdad (ver supabase/migrations).
-// Si cambia el comportamiento, se cambia aquí y la fecha de actualización.
-const SECCIONES: Seccion[] = [
+// Si cambia el comportamiento, se cambia aquí, en privacidad-en.tsx y la fecha
+// de actualización.
+export const SECCIONES: Seccion[] = [
   {
     titulo: "Quién es responsable",
     contenido: <p>{textoResponsable()}</p>,
@@ -187,9 +190,8 @@ const SECCIONES: Seccion[] = [
   },
 ];
 
-/** Depende del idioma por el botón: el texto legal va en español. */
-function seccionCookies(idioma: Idioma): Seccion {
-  const t = traductor(idioma);
+/** `boton`: el de cambiar la elección, en el idioma de la página. */
+export function seccionCookies(boton: ReactNode): Seccion {
   return {
     id: "cookies",
     titulo: "Cookies y datos en tu dispositivo",
@@ -224,9 +226,7 @@ function seccionCookies(idioma: Idioma): Seccion {
           Puedes borrar todo esto cuando quieras desde los ajustes de tu navegador (o borrando los datos de la app, si la tienes
           instalada); tendrás que volver a entrar en la app.
         </p>
-        <span lang={idioma}>
-          <CambiarCookies texto={t("Cambiar mi elección de cookies")} />
-        </span>
+        {boton}
       </>
     ),
   };
@@ -234,20 +234,41 @@ function seccionCookies(idioma: Idioma): Seccion {
 
 export function Privacidad({ idioma }: { idioma: Idioma }) {
   const t = traductor(idioma);
-  // Justo después de «Lo que no hacemos».
+  const en = idioma === "en";
+  const boton = (
+    <span lang={idioma}>
+      <CambiarCookies texto={t("Cambiar mi elección de cookies")} />
+    </span>
+  );
+  const secciones = en ? SECCIONES_EN : SECCIONES;
+  // Justo después de «Lo que no hacemos» (las dos versiones llevan el mismo orden).
   const corte = SECCIONES.findIndex((s) => s.titulo === "Lo que no hacemos") + 1;
   return (
     <PaginaLegal
       idioma={idioma}
       ruta="/privacidad"
       titulo={t("Privacidad")}
-      entradilla={
-        <p>
-          Contamos de forma clara qué datos guarda Yagora, para qué y cómo controlarlos. Si algo no se
-          entiende, escríbenos.
-        </p>
+      idiomaTexto={en ? "en" : "es"}
+      aviso={
+        en ? (
+          AVISO_EN
+        ) : (
+          <>
+            {t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")} {ENLACE_VERSION_EN}
+          </>
+        )
       }
-      secciones={[...SECCIONES.slice(0, corte), seccionCookies(idioma), ...SECCIONES.slice(corte)]}
+      entradilla={
+        en ? (
+          ENTRADILLA_EN
+        ) : (
+          <p>
+            Contamos de forma clara qué datos guarda Yagora, para qué y cómo controlarlos. Si algo no se
+            entiende, escríbenos.
+          </p>
+        )
+      }
+      secciones={[...secciones.slice(0, corte), en ? seccionCookiesEn(boton) : seccionCookies(boton), ...secciones.slice(corte)]}
       actualizacion={new Date(Date.UTC(2026, 11, 24))}
     />
   );
