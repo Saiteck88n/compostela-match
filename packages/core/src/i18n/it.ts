@@ -947,4 +947,6 @@ export const it: Diccionario = {
   "Escribir a {usuario}": "Scrivi a {usuario}",
   "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Ho fatto il Cammino con persone conosciute su Yagora. Se ci vai, trova con chi camminare qui:",
   "Recomienda Yagora a otros peregrinos": "Consiglia Yagora ad altri pellegrini",
+  "Contraseña": "Password",
+  "No hemos podido entrar. Revisa el email y la contraseña.": "Non siamo riusciti a farti entrare. Controlla l'e-mail e la password.",
 };

@@ -947,4 +947,6 @@ export const ja: Diccionario = {
   "Escribir a {usuario}": "{usuario}にメッセージ",
   "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Yagoraで出会った人たちとカミーノを歩きました。行くなら、ここで一緒に歩く人を見つけて：",
   "Recomienda Yagora a otros peregrinos": "ほかの巡礼者にYagoraをすすめる",
+  "Contraseña": "パスワード",
+  "No hemos podido entrar. Revisa el email y la contraseña.": "ログインできませんでした。メールアドレスとパスワードを確認してください。",
 };

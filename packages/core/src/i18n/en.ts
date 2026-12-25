@@ -947,4 +947,6 @@ export const en: Diccionario = {
   "Escribir a {usuario}": "Message {usuario}",
   "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "I walked the Camino with people I met on Yagora. If you're going, find someone to walk with here:",
   "Recomienda Yagora a otros peregrinos": "Recommend Yagora to other pilgrims",
+  "Contraseña": "Password",
+  "No hemos podido entrar. Revisa el email y la contraseña.": "We couldn't sign you in. Check your email and password.",
 };

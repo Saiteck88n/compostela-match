@@ -947,4 +947,6 @@ export const ko: Diccionario = {
   "Escribir a {usuario}": "{usuario}에게 메시지 보내기",
   "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "Yagora에서 만난 사람들과 까미노를 걸었어요. 걸을 계획이라면 여기서 동행을 찾아보세요:",
   "Recomienda Yagora a otros peregrinos": "다른 순례자에게 Yagora 추천하기",
+  "Contraseña": "비밀번호",
+  "No hemos podido entrar. Revisa el email y la contraseña.": "로그인하지 못했습니다. 이메일과 비밀번호를 확인하세요.",
 };
