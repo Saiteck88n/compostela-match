@@ -173,8 +173,9 @@ Instrucciones para pegar en Play Console (la contraseña se escribe solo allí):
 > 3. Type the password and wait for the automatic anti-bot check to finish.
 > 4. Tap "Sign in" ("Entrar" in Spanish).
 >
-> The profile is already created. Every feature is free. Reporting and blocking are
-> available on other people's profiles and in chats. Account deletion is in Profile >
+> The profile is already created. Every feature is free. People can be
+> reported and blocked from Discover and from the connections list, and messages by
+> long-pressing them. Account deletion is in Profile >
 > "Delete my account"; please avoid deleting this account, as it is needed for future
 > reviews.
 
