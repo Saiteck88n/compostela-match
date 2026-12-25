@@ -426,7 +426,6 @@ export const zh: Diccionario = {
   "Estoy aquí hoy": "我今天在这里",
   "Quitar": "移除",
   "Ver el recorrido en Google Maps": "在 Google 地图中查看路线",
-  "Se abre Google Maps con la ruta a pie.": "将打开 Google 地图的步行路线。",
   "OpenStreetMap": "OpenStreetMap",
   "Salida: {nombre}": "起点：{nombre}",
   "Etapa {orden}: {nombre}": "第 {orden} 段：{nombre}",

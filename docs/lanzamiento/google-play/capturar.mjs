@@ -136,7 +136,6 @@ await captura("1-personas", "/descubre");
 await captura("2-chat", "/grupo/1");
 await captura("3-hoy", "/hoy");
 await captura("4-grupos", "/descubre?ver=grupos");
-// Las etapas y no el mapa: en Android el mapa se abre en Google Maps.
 await captura("5-etapas", "/ruta", subir(T("Las 33 etapas", "The 33 stages")));
 await captura("6-credencial", "/hoy", subir(T("Tu credencial", "Your credential")));
 if (sinSimular.size) console.log("Sin simular:", [...sinSimular].join(", "));

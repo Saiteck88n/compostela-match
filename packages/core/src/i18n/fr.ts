@@ -426,7 +426,6 @@ export const fr: Diccionario = {
   "Estoy aquí hoy": "Je suis ici aujourd'hui",
   "Quitar": "Retirer",
   "Ver el recorrido en Google Maps": "Voir le parcours sur Google Maps",
-  "Se abre Google Maps con la ruta a pie.": "Google Maps s'ouvre avec l'itinéraire à pied.",
   "OpenStreetMap": "OpenStreetMap",
   "Salida: {nombre}": "Départ : {nombre}",
   "Etapa {orden}: {nombre}": "Étape {orden} : {nombre}",

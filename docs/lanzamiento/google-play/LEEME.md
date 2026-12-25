@@ -11,8 +11,8 @@ tiempo son **inventados** (cada imagen lo dice al pie). El servidor está simula
 `capturar.mjs`: no se conecta a la base de datos de Yagora. No hay fotos de personas.
 
 Las capturas se hacen con la versión web. Antes de elegir una pantalla hay que mirar
-que en Android sea igual: **el mapa no lo es** (en Android se abre Google Maps), así
-que no puede salir. Tampoco los avisos ni el modo sin conexión, que son solo de la web.
+que en Android sea igual: los avisos y el modo sin conexión son solo de la web y no
+pueden salir. El mapa de Android es parecido, pero lleva además un botón de Google Maps.
 
 La Guía no sale porque en inglés su contenido aún está en español.
 
