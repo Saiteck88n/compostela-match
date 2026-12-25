@@ -27,6 +27,13 @@ export function textoResponsable(): string {
     : "Pendiente de completar: la app está en pruebas privadas y estos datos se publicarán antes de abrirla al público.";
 }
 
+/** Lo mismo, para los textos legales en inglés. */
+export function responsableEn(): string {
+  if (!RESPONSABLE) return "To be completed: these details will be published before the app opens to the public.";
+  const nombre = RESPONSABLE.nombre ? `${RESPONSABLE.nombre.replace(/\.$/, "")}. ` : "";
+  return `${nombre}Contact: ${RESPONSABLE.contacto}.`;
+}
+
 const ACTUALIZACION = new Date(Date.UTC(2026, 11, 20));
 
 /** «28 de noviembre de 2026», «28 November 2026»… */
@@ -43,7 +50,6 @@ export function PaginaLegal({
   secciones,
   actualizacion = ACTUALIZACION,
   idiomaTexto = "es",
-  aviso,
 }: {
   idioma: Idioma;
   /** Esta página sin prefijo de idioma, para el selector. */
@@ -55,8 +61,6 @@ export function PaginaLegal({
   actualizacion?: Date;
   /** Idioma en que está escrito el texto legal. */
   idiomaTexto?: Idioma;
-  /** Sustituye al aviso de «solo en español» (que no sale en español). */
-  aviso?: ReactNode;
 }) {
   const t = traductor(idioma);
   const a = (r: string) => enlace(idioma, r);
@@ -70,7 +74,17 @@ export function PaginaLegal({
             className="rounded-xl p-3 mt-4"
             style={{ background: C.goldSoft, color: C.goldDark, fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}
           >
-            {aviso ?? t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")}
+            {idiomaTexto === "en" ? (
+              <>
+                This is a translation. If there is any difference, the{" "}
+                <Link href={ruta} hrefLang="es" className="underline">Spanish version</Link> applies.
+              </>
+            ) : (
+              <>
+                {t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")}{" "}
+                <Link href={enlace("en", ruta)} hrefLang="en" lang="en" className="underline">Read it in English</Link>
+              </>
+            )}
           </p>
         )}
         <div lang={idiomaTexto} style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>

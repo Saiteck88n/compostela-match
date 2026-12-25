@@ -95,8 +95,8 @@ personas con Android, por si alguna se borra.
 | Normas contra el abuso de menores | https://www.yagora.app/en/proteccion-menores |
 | Contacto de protección de menores | privacidad@yagora.app |
 
-La política de privacidad está en español e inglés; en caso de duda vale la española.
-Los términos siguen solo en español.
+La política de privacidad y los términos (`/terminos`, `/en/terminos`) están en
+español e inglés; en caso de duda vale el español.
 
 ## Borrador: seguridad de los datos
 

@@ -1,20 +1,11 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { RESPONSABLE, type Seccion } from "@/components/PaginaLegal";
-import { C } from "@/lib/tokens";
+import { responsableEn, type Seccion } from "@/components/PaginaLegal";
 
 /**
  * Política de privacidad en inglés. Es la traducción de SECCIONES y
  * seccionCookies (Privacidad.tsx): mismo orden y mismos puntos. Al cambiar una
- * hay que cambiar la otra (lo comprueba privacidad.test.ts).
+ * hay que cambiar la otra (lo comprueba legal-en.test.ts).
  */
-
-export const AVISO_EN: ReactNode = (
-  <>
-    This is a translation of our privacy policy. If there is any difference, the{" "}
-    <Link href="/privacidad" hrefLang="es" className="underline">Spanish version</Link> applies.
-  </>
-);
 
 export const ENTRADILLA_EN: ReactNode = (
   <p>
@@ -25,11 +16,7 @@ export const ENTRADILLA_EN: ReactNode = (
 export const SECCIONES_EN: Seccion[] = [
   {
     titulo: "Who is responsible",
-    contenido: (
-      <p>
-        {RESPONSABLE?.nombre ? `${RESPONSABLE.nombre.replace(/\.$/, "")}. ` : ""}Contact: {RESPONSABLE?.contacto}.
-      </p>
-    ),
+    contenido: <p>{responsableEn()}</p>,
   },
   {
     titulo: "What data we keep",
@@ -244,10 +231,3 @@ export function seccionCookiesEn(boton: ReactNode): Seccion {
     ),
   };
 }
-
-/** Para los demás idiomas, que aún leen el texto en español. */
-export const ENLACE_VERSION_EN: ReactNode = (
-  <Link href="/en/privacidad" hrefLang="en" lang="en" className="underline" style={{ color: C.goldDark }}>
-    Read it in English
-  </Link>
-);

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { alternativas, traductor, type Idioma } from "@/i18n";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
 import { C } from "@/lib/tokens";
+import { ENTRADILLA_EN, SECCIONES_EN } from "./terminos-en";
 
-/** El texto legal aún solo está en español; título y descripción sí se traducen. */
+/** El texto legal está en español y en inglés; título y descripción, en todos los idiomas. */
 export function metadatosTerminos(idioma: Idioma): Metadata {
   const t = traductor(idioma);
   return {
@@ -14,7 +15,8 @@ export function metadatosTerminos(idioma: Idioma): Metadata {
   };
 }
 
-const SECCIONES: Seccion[] = [
+// Si cambia algo, se cambia también en terminos-en.tsx.
+export const SECCIONES: Seccion[] = [
   {
     titulo: "Qué es Yagora",
     contenido: (
@@ -105,13 +107,15 @@ const SECCIONES: Seccion[] = [
 
 export function Terminos({ idioma }: { idioma: Idioma }) {
   const t = traductor(idioma);
+  const en = idioma === "en";
   return (
     <PaginaLegal
       idioma={idioma}
       ruta="/terminos"
       titulo={t("Términos de uso")}
-      entradilla={<p>Las condiciones para usar Yagora, sin letra pequeña.</p>}
-      secciones={SECCIONES}
+      idiomaTexto={en ? "en" : "es"}
+      entradilla={en ? ENTRADILLA_EN : <p>Las condiciones para usar Yagora, sin letra pequeña.</p>}
+      secciones={en ? SECCIONES_EN : SECCIONES}
     />
   );
 }
