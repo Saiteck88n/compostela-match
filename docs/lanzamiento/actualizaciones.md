@@ -22,16 +22,23 @@ Desde `main`, limpio, con el CI en verde y con permiso del propietario:
 
 ```bash
 cd apps/mobile
-npx eas-cli@latest update --channel production --environment production --message "Qué cambia"
+npm run publicar:actualizacion -- --message "Qué cambia"
 ```
 
-Para volver atrás: `npx eas-cli@latest update:rollback` (pregunta a qué versión).
+Para volver atrás: `npx eas-cli@28.5.0 update:rollback` (pregunta a qué versión).
+
+La versión de `eas-cli` va fijada a propósito: se ejecuta con la sesión de Expo abierta.
+Antes de la primera, probar en el canal `preview` y comprobar que el entorno `production`
+de EAS tiene las dos variables `EXPO_PUBLIC_SUPABASE_*`: sin ellas la app queda sin cuentas.
 
 ## Seguridad
 
 Quien entre en la cuenta de Expo puede enviar código a todos los móviles. La firma propia
 de las actualizaciones solo está en planes de pago, así que la cuenta de Expo tiene que
 tener **verificación en dos pasos** y no se crean tokens de acceso sin necesidad.
+
+Si alguien entra en la cuenta: cambiar la contraseña, cerrar las sesiones, revocar los
+tokens, volver a la última actualización buena y cerrar las sesiones de Supabase.
 
 ## Límites del plan gratis (consultado el 25/12/2026)
 

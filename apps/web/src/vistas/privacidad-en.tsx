@@ -145,7 +145,7 @@ export const SECCIONES_EN: Seccion[] = [
     titulo: "Data outside the European Union",
     contenido: (
       <p>
-        The database is in the European Union. Some providers (Cloudflare, Resend and the notification services) are US
+        The database is in the European Union. Some providers (Cloudflare, Resend, Expo and the notification services) are US
         companies and may process data there. They do so with the safeguards the GDPR requires: the EU-US Data Privacy
         Framework or the European Commission’s standard contractual clauses.
       </p>
@@ -226,6 +226,10 @@ export function seccionCookiesEn(boton: ReactNode): Seccion {
             list, the notices you have already seen, your settings and, if you arrive through an invitation link, its code
             (valid for one day). If you turn on “Offline mode”, also a copy of the app and of your data (see “Who sees what”).
             Anything without a time limit stays until you delete it.
+          </li>
+          <li>
+            The mobile app also keeps a random identifier for that installation, which Expo uses to deliver updates. It stays
+            until you clear the app’s data or uninstall it.
           </li>
           <li>
             When you ask for the sign-in code, Cloudflare Turnstile checks that you are not an automated program. To do so it

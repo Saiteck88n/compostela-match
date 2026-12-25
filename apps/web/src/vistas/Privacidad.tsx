@@ -142,7 +142,7 @@ export const SECCIONES: Seccion[] = [
     titulo: "Datos fuera de la Unión Europea",
     contenido: (
       <p>
-        La base de datos está en la Unión Europea. Algunos proveedores (Cloudflare, Resend y los servicios de avisos)
+        La base de datos está en la Unión Europea. Algunos proveedores (Cloudflare, Resend, Expo y los servicios de avisos)
         son empresas de EE. UU. y pueden tratar datos allí. Lo hacen con las garantías que exige el RGPD: el Marco de
         Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.
       </p>
@@ -225,6 +225,10 @@ export function seccionCookies(boton: ReactNode): Seccion {
             idioma, la lista de la mochila, los avisos que ya has visto, tus ajustes y, si entras con un enlace de
             invitación, su código (sirve durante un día). Si activas el «Modo sin conexión», también una copia de la app y
             de tus datos (ver «Quién ve qué»). Lo que no tiene plazo se queda hasta que lo borres.
+          </li>
+          <li>
+            La app para móvil guarda además un identificador aleatorio de esa instalación, que usa Expo para entregar las
+            actualizaciones. Se queda hasta que borres los datos de la app o la desinstales.
           </li>
           <li>
             Al pedir el código de acceso, Cloudflare Turnstile comprueba que no eres un programa automático. Para ello
