@@ -116,7 +116,6 @@ await ctx.route(`${SERVIDOR}/**`, (r) => {
 
 const p = await ctx.newPage();
 p.setDefaultTimeout(12_000);
-// El reloj avanza: con la hora congelada, el mapa no llega a mostrar su fondo.
 await p.clock.install({ time: AHORA });
 async function captura(nombre, ruta, antes) {
   await p.goto(APP + ruta);
@@ -137,7 +136,8 @@ await captura("1-personas", "/descubre");
 await captura("2-chat", "/grupo/1");
 await captura("3-hoy", "/hoy");
 await captura("4-grupos", "/descubre?ver=grupos");
-await captura("5-ruta", "/ruta", subir(T("EL RECORRIDO", "THE ROUTE")));
+// Las etapas y no el mapa: en Android el mapa se abre en Google Maps.
+await captura("5-etapas", "/ruta", subir(T("Las 33 etapas", "The 33 stages")));
 await captura("6-credencial", "/hoy", subir(T("Tu credencial", "Your credential")));
 if (sinSimular.size) console.log("Sin simular:", [...sinSimular].join(", "));
 await b.close();

@@ -16,7 +16,7 @@ borradores con lo que pregunte Play Console ese día.
 | 3 | Acceso para el revisor: usuario y perfil creados, entrada probada | Claude + propietario | Hecho |
 | 4 | Capturas y gráfico de cabecera (1024 × 500): carpeta `google-play/` | Claude | Hecho |
 | 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Pendiente |
-| 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play y quitar de `app.json` el dominio antiguo de Vercel | Claude | Pendiente |
+| 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play (hace falta la cuenta). El dominio antiguo ya no está en `app.json` | Claude | Pendiente |
 | 7 | Avisos en Android con Firebase | Claude + propietario | Pendiente; no impide la prueba |
 | 8 | Prueba cerrada: 12 personas o más, apuntadas 14 días seguidos | Propietario | Pendiente |
 | 9 | Pedir acceso a producción | Propietario | Pendiente |
@@ -47,7 +47,7 @@ personas con Android, por si alguna se borra.
 > • Habla solo con quien también te haya elegido.
 > • Propón quedadas y ved juntos quién se apunta.
 > • Marca tu etapa y guarda tus sellos en tu credencial personal.
-> • Consulta tu ruta, el mapa y la previsión del tiempo.
+> • Consulta las etapas de tu ruta y la previsión del tiempo.
 >
 > TU PRIVACIDAD
 > • Tu GPS solo se usa en el móvil: no se envía ni se guarda.
@@ -73,7 +73,7 @@ personas con Android, por si alguna se borra.
 > • Chat only with people who chose you too.
 > • Suggest meetups and see who is joining.
 > • Mark your stage and collect stamps in your personal credential.
-> • Check your route, the map and the weather forecast.
+> • Check the stages of your route and the weather forecast.
 >
 > YOUR PRIVACY
 > • Your GPS is only used on your phone: it is never sent or stored.
@@ -104,16 +104,27 @@ español e inglés; en caso de duda vale el español.
 - ¿Se comparten con terceros? No. Supabase, Cloudflare y Resend son proveedores
   que tratan los datos por encargo nuestro.
 
-| Dato | ¿Obligatorio? | Para qué |
-|---|---|---|
-| Correo | Sí | Gestión de la cuenta |
-| Nombre de usuario e identificador | Sí | Funcionamiento de la app |
-| Fecha de nacimiento, idiomas, ruta y fechas («otra información») | Sí | Funcionamiento, edad mínima |
-| Creencias religiosas (solo si elige motivo espiritual y consiente) | No | Personalización |
-| Fotos (perfil y selfie de verificación) | Revisar al rellenar | Funcionamiento, seguridad |
-| Mensajes dentro de la app | No | Funcionamiento, seguridad |
-| Opiniones enviadas desde la app | No | Mejorar la app |
-| Ubicación | **No se recoge**: el GPS no sale del móvil | — |
+| Dato | Casilla de Google | ¿Obligatorio? | Para qué |
+|---|---|---|---|
+| Correo | Información personal → Correo | Sí | Gestión de la cuenta |
+| Nombre de usuario e identificador | Información personal → ID de usuario | Sí | Funcionamiento |
+| Fecha de nacimiento, idiomas | Información personal → Otra información | Sí | Funcionamiento, edad mínima |
+| Género y de dónde eres | Información personal → Otra información | No | Funcionamiento |
+| Creencias (solo si elige motivo espiritual y consiente) | Información personal → Creencias políticas o religiosas | No | Personalización |
+| Foto de perfil y selfie de verificación | Fotos y vídeos → Fotos | Sí (el selfie, no) | Funcionamiento, seguridad |
+| Mensajes | Mensajes → Otros mensajes en la app | No | Funcionamiento, seguridad |
+| Descripción, grupos, quedadas y opiniones | Actividad → Otro contenido generado por el usuario | Sí (la descripción) | Funcionamiento |
+| Conexiones, bloqueos, sellos y día de la última visita | Actividad → Interacciones con la app | Sí | Funcionamiento, seguridad |
+| Etapa marcada a mano («¿Dónde estás hoy?») | Ubicación → **Aproximada** | No | Funcionamiento |
+| Ubicación del GPS | **No se declara**: no sale del móvil | — | — |
+
+**La etapa como ubicación aproximada:** Google la define como la ubicación de la
+persona en una zona de 3 km² o más, y no aclara si cuenta la que alguien marca a
+mano. Como guardamos en qué tramo está hoy, la declaramos: es lo más prudente.
+Ubicación **precisa: no**.
+
+**Aviso de uso de la ubicación:** la app pide el permiso solo para «Sellar sola al
+llegar», con la app abierta. No hay permiso de ubicación en segundo plano.
 
 ## Borrador: contenido de la app
 
