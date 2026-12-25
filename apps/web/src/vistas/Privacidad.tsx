@@ -93,6 +93,10 @@ export const SECCIONES: Seccion[] = [
           de hoy, credencial y quedadas) para verlos sin cobertura. Esa copia no sale de tu dispositivo y se borra al
           quitar el modo o al cerrar sesión.
         </li>
+        <li>
+          Si activas el bloqueo de la app con huella, cara o PIN, los comprueba tu móvil. Nosotros no recibimos ni
+          guardamos esos datos: la app solo sabe si el móvil te ha reconocido.
+        </li>
         <li>Si bloqueas a alguien, dejáis de veros los dos.</li>
       </ul>
     ),

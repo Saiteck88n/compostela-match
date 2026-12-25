@@ -948,4 +948,13 @@ export const pt: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "Recomenda a Yagora a outros peregrinos",
   "Contraseña": "Palavra-passe",
   "No hemos podido entrar. Revisa el email y la contraseña.": "Não foi possível entrar. Verifica o e-mail e a palavra-passe.",
+  "Desbloquea Yagora": "Desbloqueia o Yagora",
+  "Yagora está bloqueada": "O Yagora está bloqueado",
+  "Usa la huella, la cara o el PIN de este móvil.": "Usa a impressão digital, o rosto ou o PIN deste telemóvel.",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "Este telemóvel já não tem bloqueio de ecrã. Define um nas Definições ou termina a sessão e entra de novo com o teu email.",
+  "Desbloquear": "Desbloquear",
+  "Tu móvil no tiene bloqueo de pantalla": "O teu telemóvel não tem bloqueio de ecrã",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "Define uma impressão digital, um rosto ou um PIN nas Definições do telemóvel e tenta de novo.",
+  "Bloquear la app con huella, cara o PIN": "Bloquear a app com impressão digital, rosto ou PIN",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "Ao abrir o Yagora, ou ao voltar passado um minuto, este telemóvel vai pedir a impressão digital, o rosto ou o PIN.",
 };

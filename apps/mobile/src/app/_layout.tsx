@@ -11,7 +11,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { CortinaBloqueo, PantallaBloqueo } from "@/components/BloqueoApp";
 import { OfertaAvisos } from "@/components/OfertaAvisos";
+import { useBloqueo } from "@/lib/bloqueo";
 import { IdiomaProvider, useIdioma } from "@/lib/idioma";
 import { PerfilProvider, usePerfil } from "@/lib/perfil-store";
 import { useTiempoReal } from "@/lib/tiempo-real";
@@ -22,6 +24,7 @@ function Navegacion() {
   const { cargando, sesion } = usePerfil();
   useTiempoReal(sesion?.user.id);
   const { idioma, listo: idiomaListo } = useIdioma();
+  const bloqueo = useBloqueo();
   const [fuentes, errorFuentes] = useFonts({
     SpaceGrotesk_700Bold,
     Anton_400Regular,
@@ -31,28 +34,34 @@ function Navegacion() {
     Inter_700Bold,
   });
   // Sin fuentes por un error, mejor seguir con las del sistema que bloquearse.
-  const listo = !cargando && idiomaListo && (fuentes || !!errorFuentes);
+  const listo = !cargando && bloqueo.fase !== "cargando" && idiomaListo && (fuentes || !!errorFuentes);
 
   useEffect(() => {
     if (listo) SplashScreen.hideAsync().catch(() => {});
   }, [listo]);
 
   if (!listo) return null;
+  // Al arrancar bloqueada no se monta nada de la app hasta identificarse. Se pide
+  // aunque ahora no haya sesión: puede volver sola al recuperar la cobertura.
+  if (bloqueo.sinEstrenar) return <PantallaBloqueo />;
 
   return (
-    // Al cambiar de idioma se vuelve a montar todo con los textos nuevos.
-    <Stack key={idioma} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="entrar" options={{ gestureEnabled: false }} />
-      <Stack.Screen name="bienvenida" options={{ gestureEnabled: false }} />
-      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
-      <Stack.Screen name="chat/[id]" />
-      <Stack.Screen name="grupo/[id]" />
-      <Stack.Screen name="moderacion" />
-      <Stack.Screen name="perfil" />
-      <Stack.Screen name="mapa" />
-      <Stack.Screen name="invitacion" />
-    </Stack>
+    <>
+      {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos. */}
+      <Stack key={idioma} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="entrar" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="bienvenida" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="grupo/[id]" />
+        <Stack.Screen name="moderacion" />
+        <Stack.Screen name="perfil" />
+        <Stack.Screen name="mapa" />
+        <Stack.Screen name="invitacion" />
+      </Stack>
+      <CortinaBloqueo />
+    </>
   );
 }
 

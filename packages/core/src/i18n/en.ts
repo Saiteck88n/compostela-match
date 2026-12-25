@@ -948,4 +948,13 @@ export const en: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "Recommend Yagora to other pilgrims",
   "Contraseña": "Password",
   "No hemos podido entrar. Revisa el email y la contraseña.": "We couldn't sign you in. Check your email and password.",
+  "Desbloquea Yagora": "Unlock Yagora",
+  "Yagora está bloqueada": "Yagora is locked",
+  "Usa la huella, la cara o el PIN de este móvil.": "Use this phone's fingerprint, face or PIN.",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "This phone no longer has a screen lock. Set one up in Settings, or sign out and sign in again with your email.",
+  "Desbloquear": "Unlock",
+  "Tu móvil no tiene bloqueo de pantalla": "Your phone has no screen lock",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "Set up a fingerprint, face or PIN in your phone's Settings and try again.",
+  "Bloquear la app con huella, cara o PIN": "Lock the app with fingerprint, face or PIN",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "When you open Yagora, or come back after a minute, this phone will ask for your fingerprint, face or PIN.",
 };

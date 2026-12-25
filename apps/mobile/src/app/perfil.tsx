@@ -20,6 +20,7 @@ import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
+import { AjusteBloqueo } from "@/components/AjusteBloqueo";
 import { AjustesAvisos } from "@/components/AjustesAvisos";
 import { PaseDelCamino } from "@/components/PaseDelCamino";
 import { VerificarPerfil } from "@/components/VerificarPerfil";
@@ -325,6 +326,7 @@ function PerfilConDatos() {
                 active={perfil.confirmarLectura}
                 onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
               />
+              <AjusteBloqueo />
               {perfil.motivo === "espiritual" && (
                 <Boton
                   variante="texto"

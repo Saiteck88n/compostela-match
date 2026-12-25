@@ -948,4 +948,13 @@ export const de: Diccionario = {
   "Recomienda Yagora a otros peregrinos": "Empfiehl Yagora anderen Pilgern",
   "Contraseña": "Passwort",
   "No hemos podido entrar. Revisa el email y la contraseña.": "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
+  "Desbloquea Yagora": "Entsperre Yagora",
+  "Yagora está bloqueada": "Yagora ist gesperrt",
+  "Usa la huella, la cara o el PIN de este móvil.": "Verwende Fingerabdruck, Gesicht oder PIN dieses Handys.",
+  "Este móvil ya no tiene bloqueo de pantalla. Pon uno en los Ajustes o cierra sesión y entra de nuevo con tu email.": "Dieses Handy hat keine Displaysperre mehr. Richte in den Einstellungen eine ein oder melde dich ab und mit deiner E-Mail wieder an.",
+  "Desbloquear": "Entsperren",
+  "Tu móvil no tiene bloqueo de pantalla": "Dein Handy hat keine Displaysperre",
+  "Pon una huella, una cara o un PIN en los Ajustes del móvil y vuelve a intentarlo.": "Richte in den Handy-Einstellungen Fingerabdruck, Gesicht oder PIN ein und versuche es noch einmal.",
+  "Bloquear la app con huella, cara o PIN": "App mit Fingerabdruck, Gesicht oder PIN sperren",
+  "Al abrir Yagora, o al volver después de un minuto, este móvil te pedirá la huella, la cara o el PIN.": "Beim Öffnen von Yagora oder wenn du nach einer Minute zurückkehrst, fragt dieses Handy nach Fingerabdruck, Gesicht oder PIN.",
 };

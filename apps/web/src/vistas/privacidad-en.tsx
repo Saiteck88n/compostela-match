@@ -88,6 +88,10 @@ export const SECCIONES_EN: Seccion[] = [
           meetups) is saved in your browser so you can see them without signal. That copy never leaves your device and is
           deleted when you turn the mode off or sign out.
         </li>
+        <li>
+          If you turn on the app lock with fingerprint, face or PIN, your phone does the checking. We neither receive nor
+          store that data: the app only learns whether the phone recognised you.
+        </li>
         <li>If you block someone, neither of you sees the other any more.</li>
       </ul>
     ),
