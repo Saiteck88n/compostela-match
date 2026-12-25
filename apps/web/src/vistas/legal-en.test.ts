@@ -15,7 +15,7 @@ function esqueleto(s: Seccion) {
     puntos: html.split("<li").length,
     parrafos: html.split("<p").length,
     cifras: (texto.match(/\d+/g) ?? []).sort(),
-    proveedores: ["Supabase", "Cloudflare", "Resend", "OpenStreetMap", "Google", "Apple", "Mozilla", "Microsoft", "Booking"].filter((p) => texto.includes(p)),
+    proveedores: ["Supabase", "Cloudflare", "Resend", "Expo", "OpenStreetMap", "Google", "Apple", "Mozilla", "Microsoft", "Booking"].filter((p) => texto.includes(p)),
   };
 }
 

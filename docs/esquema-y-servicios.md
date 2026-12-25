@@ -88,7 +88,7 @@ repositorio.
 | **Resend** | Emails con el código de acceso | Free (100/día) | En uso | El día del anuncio puede hacer falta Pro (20 $/mes) ese mes |
 | **GitHub** | Código, PR y CI | Free | En uso (repo **público**) | No subir nunca secretos ni documentos de terceros |
 | **Google Search Console** | Que Google indexe www | Gratis | Dominio verificado el 20/12/2026; sitemap enviado: **2.394 páginas, «Correcto»** | Revisar «Páginas» y «Rendimiento» |
-| **Expo / EAS** | Compilar la app nativa (APK) | Free | Cuenta `saiteck`, proyecto `@saiteck/compostela-match` | APK de prueba disponible |
+| **Expo / EAS** | Compilar la app nativa y enviarle actualizaciones (EAS Update) | Free | Cuenta `saiteck`, proyecto `@saiteck/compostela-match` | Actualizaciones gratis hasta 1.000 usuarios al mes, sin cobro por exceso. Ver [actualizaciones](lanzamiento/actualizaciones.md) |
 | **Firebase** | Avisos en la app nativa (futuro) | Free | Cuenta creada, **sin usar todavía** | Hará falta al publicar en Google Play |
 | **Google Play Console** | Publicar en Android | 25 $ una vez | **Pendiente** (lo crea el propietario) | |
 | **Apple Developer** | Publicar en iPhone | 99 $/año | **No**: solo si hay demanda | Mientras, la web en la pantalla de inicio |

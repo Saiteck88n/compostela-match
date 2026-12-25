@@ -103,7 +103,7 @@ español e inglés; en caso de duda vale el español.
 - ¿Recoge datos? Sí. ¿Se cifran al enviarse? Sí. ¿Se pueden borrar? Sí.
 - ¿Se comparten con terceros? Solo la **ubicación aproximada**: OpenStreetMap sirve el
   fondo del mapa, no trabaja por encargo nuestro y ve la zona que se mira. Lo demás,
-  no: Supabase, Cloudflare y Resend tratan los datos por encargo nuestro.
+  no: Supabase, Cloudflare, Resend y Expo tratan los datos por encargo nuestro.
 
 | Dato | Casilla de Google | ¿Obligatorio? | Para qué |
 |---|---|---|---|
@@ -117,6 +117,8 @@ español e inglés; en caso de duda vale el español.
 | Descripción, grupos, quedadas y opiniones | Actividad → Otro contenido generado por el usuario | Sí (la descripción) | Funcionamiento |
 | Conexiones, bloqueos, sellos y día de la última visita | Actividad → Interacciones con la app | Sí | Funcionamiento, seguridad |
 | Etapa marcada a mano («¿Dónde estás hoy?») | Ubicación → **Aproximada** | No | Funcionamiento |
+| Identificador aleatorio de la instalación (Expo, para las actualizaciones) | ID de dispositivo o de otro tipo | Sí | Funcionamiento, estadísticas |
+| Error técnico si falla una actualización (Expo) | Información y rendimiento de la app → Registros de fallos | Sí | Estadísticas |
 | Ubicación del GPS | **No se declara**: no sale del móvil | — | — |
 
 **La etapa como ubicación aproximada:** Google la define como la ubicación de la

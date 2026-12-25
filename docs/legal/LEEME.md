@@ -14,6 +14,7 @@ carpeta (por ejemplo, en tu nube personal).
 | Supabase | Transfer Impact Assessment (TIA) | Pendiente: descargarlo desde el panel (Organización → Legal Documents → View TIA in Trust Center) | Trust Center de Supabase |
 | Cloudflare (web, dominio, analítica sin cookies) | Customer DPA (incluido en sus condiciones) | `proveedores/cloudflare-dpa-2026-12-20.pdf` | https://www.cloudflare.com/cloudflare-customer-dpa/ |
 | Resend (emails con el código de acceso) | Data Processing Addendum (actualizado el 31 dic 2025) | `proveedores/resend-dpa-2026-12-20.pdf` | https://resend.com/legal/dpa |
+| Expo (compilar la app y entregar actualizaciones; EE. UU.) | **DPA pendiente**: su documentación lo menciona, pero no está publicado; hay que pedírselo. Su política declara adhesión al Marco de Privacidad UE-EE. UU. (consultada el 25/12/2026) | Pendiente | https://expo.dev/privacy · https://docs.expo.dev/eas-update/store-privacy-declarations/ |
 
 Cuando un proveedor publique una versión nueva, guarda la nueva con la fecha
 en el nombre y no borres la anterior.

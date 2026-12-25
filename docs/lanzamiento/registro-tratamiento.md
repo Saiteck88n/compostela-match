@@ -1,7 +1,7 @@
 # Registro de actividades de tratamiento (art. 30 RGPD)
 
 > Documento interno. No se publica. Revisar cuando cambie lo que hace la app.
-> Última revisión: 20/12/2026.
+> Última revisión: 25/12/2026.
 
 **Responsable:** Miguel R. · Contacto: privacidad@yagora.app
 **Delegado de protección de datos:** no designado (no obligatorio).
@@ -79,3 +79,14 @@
 | Datos | Email y contenido del mensaje |
 | Encargados | Cloudflare (Email Routing, reenvía sin guardar) y el proveedor de correo del responsable |
 | Plazo | Lo necesario para atender la solicitud y acreditarlo |
+
+## 8. Actualizaciones de la app para móvil
+
+| Campo | Contenido |
+|---|---|
+| Finalidad | Entregar correcciones y mejoras a la app instalada |
+| Base legal | Contrato (art. 6.1.b): mantener el servicio en funcionamiento |
+| Datos | Dirección IP, identificador aleatorio de la instalación, sistema y versión, y error técnico si una actualización falla |
+| Encargados | Expo (650 Industries, EE. UU.). DPA pendiente de pedir |
+| Transferencias | EE. UU.: Marco de Privacidad UE-EE. UU., según su política |
+| Plazo | Expo borra los textos de error a los 3 días; no publica el plazo del resto |
