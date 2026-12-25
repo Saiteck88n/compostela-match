@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { alternativas, traductor, type Idioma } from "@/i18n";
 import { CambiarCookies } from "@/components/BannerCookies";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
-import { AVISO_EN, ENLACE_VERSION_EN, ENTRADILLA_EN, SECCIONES_EN, seccionCookiesEn } from "./privacidad-en";
+import { ENTRADILLA_EN, SECCIONES_EN, seccionCookiesEn } from "./privacidad-en";
 
 /** El texto legal está en español y en inglés; título y descripción, en todos los idiomas. */
 export function metadatosPrivacidad(idioma: Idioma): Metadata {
@@ -249,15 +249,6 @@ export function Privacidad({ idioma }: { idioma: Idioma }) {
       ruta="/privacidad"
       titulo={t("Privacidad")}
       idiomaTexto={en ? "en" : "es"}
-      aviso={
-        en ? (
-          AVISO_EN
-        ) : (
-          <>
-            {t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")} {ENLACE_VERSION_EN}
-          </>
-        )
-      }
       entradilla={
         en ? (
           ENTRADILLA_EN
