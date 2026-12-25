@@ -90,13 +90,13 @@ personas con Android, por si alguna se borra.
 
 | Campo | Dirección |
 |---|---|
-| Política de privacidad | https://www.yagora.app/privacidad |
+| Política de privacidad | https://www.yagora.app/privacidad (inglés: `/en/privacidad`) |
 | Borrado de cuenta | https://www.yagora.app/borrar-cuenta (inglés: `/en/borrar-cuenta`) |
 | Normas contra el abuso de menores | https://www.yagora.app/en/proteccion-menores |
 | Contacto de protección de menores | privacidad@yagora.app |
 
-La política de privacidad solo está en español: conviene traducirla al menos al
-inglés antes de la revisión.
+La política de privacidad está en español e inglés; en caso de duda vale la española.
+Los términos siguen solo en español.
 
 ## Borrador: seguridad de los datos
 

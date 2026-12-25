@@ -42,6 +42,8 @@ export function PaginaLegal({
   entradilla,
   secciones,
   actualizacion = ACTUALIZACION,
+  idiomaTexto = "es",
+  aviso,
 }: {
   idioma: Idioma;
   /** Esta página sin prefijo de idioma, para el selector. */
@@ -51,6 +53,10 @@ export function PaginaLegal({
   secciones: Seccion[];
   /** Si esta página cambió después que las demás. */
   actualizacion?: Date;
+  /** Idioma en que está escrito el texto legal. */
+  idiomaTexto?: Idioma;
+  /** Sustituye al aviso de «solo en español» (que no sale en español). */
+  aviso?: ReactNode;
 }) {
   const t = traductor(idioma);
   const a = (r: string) => enlace(idioma, r);
@@ -64,11 +70,11 @@ export function PaginaLegal({
             className="rounded-xl p-3 mt-4"
             style={{ background: C.goldSoft, color: C.goldDark, fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}
           >
-            {t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")}
+            {aviso ?? t("Este texto legal aún solo está disponible en español. Pronto lo tendrás en tu idioma.")}
           </p>
         )}
-        <div lang="es" style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>
-        <div lang="es" className="mt-6 space-y-4">
+        <div lang={idiomaTexto} style={{ fontSize: 14.5, color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{entradilla}</div>
+        <div lang={idiomaTexto} className="mt-6 space-y-4">
           {secciones.map((s) => (
             <section
               key={s.titulo}
