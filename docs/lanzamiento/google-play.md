@@ -137,6 +137,17 @@ un buzón. La dirección `revision@yagora.app` (y solo ella) entra con contrase�
 3. Pone la dirección y la contraseña en Play Console → Contenido de la aplicación →
    Acceso a la aplicación, con instrucciones en inglés.
 
+Precauciones (revisión de seguridad del 25/12/2026):
+
+- La dirección es pública: si Supabase dice que **ya existe, hay que borrar ese
+  usuario y crearlo de nuevo; nunca confirmarlo**, porque puede ser de otra persona.
+- Contraseña aleatoria de 24 caracteres o más. Quien la tenga puede cambiarla.
+- `revision@yagora.app` solo debe llegar al buzón del propietario.
+- Nunca hacerla moderadora ni marcarla como bot, y sin datos ni fotos de nadie real.
+- Visible en Descubre: si está oculta, el revisor no ve a nadie.
+- El revisor puede borrarla al probar esa función: comprobar que entra antes de
+  cada envío y, si no existe, repetir los pasos 1 y 2.
+
 La contraseña nunca va al repositorio ni a un chat. Tras cada revisión se puede
 cambiar en Supabase, pero entonces también hay que cambiarla en Play Console.
 

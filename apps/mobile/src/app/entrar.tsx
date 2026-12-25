@@ -107,7 +107,9 @@ export default function Entrar() {
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {enviado
               ? tr("Te hemos mandado un código de {LARGO_CODIGO} dígitos a {emailLimpio}.", { LARGO_CODIGO, emailLimpio })
-              : tr("Sin contraseñas: te mandamos un código al correo cada vez que entres.")}
+              : conContrasena
+                ? emailLimpio
+                : tr("Sin contraseñas: te mandamos un código al correo cada vez que entres.")}
           </Text>
         </View>
 
