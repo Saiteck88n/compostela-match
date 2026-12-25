@@ -13,8 +13,8 @@ borradores con lo que pregunte Play Console ese día.
 |---|---|---|---|
 | 1 | Crear la cuenta personal, pagar 25 $ y verificar la identidad | Propietario | Pendiente |
 | 2 | Páginas de borrado de cuenta y protección de menores | Claude | Hecho |
-| 3 | Acceso para el revisor: programado; falta crear el usuario | Propietario | Pendiente |
-| 4 | Capturas y gráfico de cabecera (1024 × 500) | Claude | Pendiente |
+| 3 | Acceso para el revisor: usuario y perfil creados, entrada probada | Claude + propietario | Hecho |
+| 4 | Capturas y gráfico de cabecera (1024 × 500): carpeta `google-play/` | Claude | Hecho |
 | 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Pendiente |
 | 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play y quitar de `app.json` el dominio antiguo de Vercel | Claude | Pendiente |
 | 7 | Avisos en Android con Firebase | Claude + propietario | Pendiente; no impide la prueba |
