@@ -947,4 +947,6 @@ export const zh: Diccionario = {
   "Escribir a {usuario}": "给 {usuario} 发消息",
   "Hice el Camino con gente que conocí en Yagora. Si vas a hacerlo, encuentra con quién caminar aquí:": "我和在 Yagora 认识的人一起走完了朝圣之路。如果你也要去，在这里找同伴：",
   "Recomienda Yagora a otros peregrinos": "向其他朝圣者推荐 Yagora",
+  "Contraseña": "密码",
+  "No hemos podido entrar. Revisa el email y la contraseña.": "无法登录。请检查邮箱和密码。",
 };

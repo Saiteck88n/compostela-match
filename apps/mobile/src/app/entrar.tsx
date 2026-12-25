@@ -1,4 +1,4 @@
-import { C, idiomaApp, tr } from "@compostela/core";
+import { C, entraConContrasena, idiomaApp, tr } from "@compostela/core";
 import { Redirect } from "expo-router";
 import { ChevronLeft, ChevronRight, Mail } from "lucide-react-native";
 import { useState } from "react";
@@ -28,6 +28,7 @@ export default function Entrar() {
   // Sobreviven a cambiar el idioma (que vuelve a pintar la app).
   const [email, setEmail] = useBorrador("entrar.email", "");
   const [codigo, setCodigo] = useState("");
+  const [contrasena, setContrasena] = useState("");
   const [enviado, setEnviado] = useBorrador("entrar.enviado", false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
@@ -39,6 +40,7 @@ export default function Entrar() {
   if (!supabase || sesion) return <Redirect href="/" />;
   const sb = supabase;
   const emailLimpio = email.trim().toLowerCase();
+  const conContrasena = entraConContrasena(emailLimpio);
 
   async function pedirCodigo() {
     setError("");
@@ -66,6 +68,23 @@ export default function Entrar() {
     setEnviado(true);
   }
 
+  /** Solo la cuenta de prueba de las tiendas (ver packages/core/src/revision.ts). */
+  async function entrarConContrasena() {
+    setError("");
+    setOcupado(true);
+    const { error: e } = await sb.auth.signInWithPassword({
+      email: emailLimpio,
+      password: contrasena,
+      options: { captchaToken: captcha ?? undefined },
+    });
+    setOcupado(false);
+    if (CLAVE_CAPTCHA) {
+      setCaptcha(null);
+      setVueltaCaptcha((n) => n + 1);
+    }
+    if (e) setError(tr("No hemos podido entrar. Revisa el email y la contraseña."));
+  }
+
   async function verificar() {
     setError("");
     setOcupado(true);
@@ -88,7 +107,9 @@ export default function Entrar() {
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {enviado
               ? tr("Te hemos mandado un código de {LARGO_CODIGO} dígitos a {emailLimpio}.", { LARGO_CODIGO, emailLimpio })
-              : tr("Sin contraseñas: te mandamos un código al correo cada vez que entres.")}
+              : conContrasena
+                ? emailLimpio
+                : tr("Sin contraseñas: te mandamos un código al correo cada vez que entres.")}
           </Text>
         </View>
 
@@ -105,16 +126,36 @@ export default function Entrar() {
                 autoComplete="email"
                 textContentType="emailAddress"
                 accessibilityLabel={tr("Email")}
-                onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && !faltaCaptcha && pedirCodigo()}
+                onSubmitEditing={() => EMAIL_VALIDO.test(emailLimpio) && !faltaCaptcha && !conContrasena && pedirCodigo()}
               />
             </Pregunta>
+            {conContrasena && (
+              <Pregunta titulo={tr("Contraseña")}>
+                <Campo
+                  value={contrasena}
+                  onChangeText={setContrasena}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  accessibilityLabel={tr("Contraseña")}
+                />
+              </Pregunta>
+            )}
             {!!CLAVE_CAPTCHA && <Captcha key={vueltaCaptcha} idioma={idiomaApp()} alResolver={setCaptcha} />}
             <Boton
               iconDerecha={ChevronRight}
-              onPress={pedirCodigo}
-              disabled={ocupado || faltaCaptcha || !EMAIL_VALIDO.test(emailLimpio)}
+              onPress={conContrasena ? entrarConContrasena : pedirCodigo}
+              disabled={ocupado || faltaCaptcha || !EMAIL_VALIDO.test(emailLimpio) || (conContrasena && !contrasena)}
             >
-              {ocupado ? tr("Enviando…") : tr("Enviarme el código")}
+              {conContrasena
+                ? ocupado
+                  ? tr("Comprobando…")
+                  : tr("Entrar")
+                : ocupado
+                  ? tr("Enviando…")
+                  : tr("Enviarme el código")}
             </Boton>
           </>
         ) : (

@@ -23,3 +23,4 @@ export * from "./llegada";
 export * from "./estoy-bien";
 export * from "./cookies";
 export * from "./etapa-hoy";
+export * from "./revision";

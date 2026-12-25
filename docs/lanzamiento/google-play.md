@@ -13,7 +13,7 @@ borradores con lo que pregunte Play Console ese día.
 |---|---|---|---|
 | 1 | Crear la cuenta personal, pagar 25 $ y verificar la identidad | Propietario | Pendiente |
 | 2 | Páginas de borrado de cuenta y protección de menores | Claude | Hecho |
-| 3 | Acceso para el revisor de Google (hoy se entra con un código por correo) | Claude + propietario | Pendiente |
+| 3 | Acceso para el revisor: programado; falta crear el usuario | Propietario | Pendiente |
 | 4 | Capturas y gráfico de cabecera (1024 × 500) | Claude | Pendiente |
 | 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Pendiente |
 | 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play y quitar de `app.json` el dominio antiguo de Vercel | Claude | Pendiente |
@@ -128,10 +128,34 @@ inglés antes de la revisión.
 ## Acceso del revisor
 
 Google pide un acceso que funcione siempre, sin depender de un código que llega a
-un buzón. Propuesta: una única cuenta de prueba con contraseña, marcada como
-cuenta de prueba y oculta en Descubre. La contraseña la crea el propietario y va
-solo en Supabase y en Play Console, nunca en el repositorio. Toca el inicio de
-sesión, así que irá en su propio cambio con revisión del agente `seguridad`.
+un buzón. La dirección `revision@yagora.app` (y solo ella) entra con contraseña.
+
+1. El propietario crea el usuario en Supabase: Authentication → Users → Add user,
+   con esa dirección, una contraseña larga y única, y «Auto Confirm User».
+2. Entra una vez en la app con esa cuenta y crea el perfil. El nombre y la
+   descripción tienen que decir que es una cuenta de prueba de Yagora.
+3. Pone la dirección y la contraseña en Play Console → Contenido de la aplicación →
+   Acceso a la aplicación, con instrucciones en inglés.
+
+Precauciones (revisión de seguridad del 25/12/2026):
+
+- La dirección es pública: si Supabase dice que **ya existe, hay que borrar ese
+  usuario y crearlo de nuevo; nunca confirmarlo**, porque puede ser de otra persona.
+- Contraseña aleatoria de 24 caracteres o más. Quien la tenga puede cambiarla.
+- `revision@yagora.app` solo debe llegar al buzón del propietario.
+- Nunca hacerla moderadora ni marcarla como bot, y sin datos ni fotos de nadie real.
+- Visible en Descubre: si está oculta, el revisor no ve a nadie.
+- El revisor puede borrarla al probar esa función: comprobar que entra antes de
+  cada envío y, si no existe, repetir los pasos 1 y 2.
+
+La contraseña nunca va al repositorio ni a un chat. Tras cada revisión se puede
+cambiar en Supabase, pero entonces también hay que cambiarla en Play Console.
+
+## Cuenta de desarrollador
+
+Para verificar una cuenta personal hace falta un **móvil Android físico** (Android
+10 o posterior, sin rootear) con la app Google Play Console, y un documento de
+identidad que coincida con el perfil de pagos.
 
 Fuentes: [prueba cerrada](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en),
 [datos públicos](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en),
