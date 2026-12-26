@@ -5,31 +5,38 @@ import {
   rutaPorId,
   textoPlazas,
   type MiGrupo,
+  type InvitacionRecibida,
   type SolicitudGrupo,
   tr,
   ENLACE_WHATSAPP,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Calendar, MessageCircle, RefreshCw, Users } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
   ErrorGrupo,
+  limpiarFotosGrupo,
   misGrupos,
+  misInvitacionesGrupo,
+  responderInvitacionGrupo,
   responderSolicitud,
   salirGrupo,
   solicitudesGrupo,
   ponerEnlaceGrupo,
 } from "@/lib/grupos-remoto";
-import { fotosDe } from "@/lib/descubrir-remoto";
+import { fotosDe, fotosDeGrupos } from "@/lib/descubrir-remoto";
+import { usePerfil } from "@/lib/perfil-store";
 import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
 import { mantenerAlDia } from "@/lib/tiempo-real";
 import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
-import { InvitarGrupo } from "./InvitarGrupo";
+import { FotoGrupo } from "./FotoGrupo";
+import { IntegrantesGrupo } from "./IntegrantesGrupo";
+import { InvitacionesGrupo } from "./InvitacionesGrupo";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
 
@@ -130,7 +137,12 @@ function EnlaceWhatsApp({ g, onGuardado }: { g: MiGrupo; onGuardado: () => void 
  */
 export function GruposServidor() {
   const sb = supabase!;
+  const yo = usePerfil().sesion?.user.id ?? "";
   const [mios, setMios] = useState<MiGrupo[]>([]);
+  const [fotos, setFotos] = useState<Record<number, string>>({});
+  const [invitaciones, setInvitaciones] = useState<InvitacionRecibida[]>([]);
+  /** Las fotos de grupo que ya no se usan se borran una vez por visita. */
+  const limpiado = useRef(false);
   /** Respuestas a quedadas que aún no has visto, por grupo. */
   const [respuestas, setRespuestas] = useState<Record<number, number>>(SIN_RESPUESTAS.grupos);
   const [cargando, setCargando] = useState(true);
@@ -144,18 +156,28 @@ export function GruposServidor() {
     respuestasSinVer(sb)
       .then((r) => vivo && setRespuestas(r.grupos))
       .catch(() => {});
+    misInvitacionesGrupo(sb)
+      .then((i) => vivo && setInvitaciones(i))
+      .catch(() => {});
     misGrupos(sb)
       .then((m) => {
         if (!vivo) return;
         setMios(m);
         setError("");
+        fotosDeGrupos(sb, m.filter((g) => g.con_foto).map((g) => g.id))
+          .then((f) => vivo && setFotos(f))
+          .catch(() => {});
+        if (yo && !limpiado.current) {
+          limpiado.current = true;
+          limpiarFotosGrupo(sb, yo, m).catch(() => {});
+        }
       })
       .catch((e) => vivo && setError(msg(e)))
       .finally(() => vivo && setCargando(false));
     return () => {
       vivo = false;
     };
-  }, [sb]);
+  }, [sb, yo]);
 
   // Al entrar en la pestaña (p. ej. al volver de un chat) y cuando hay algo nuevo.
   useFocusEffect(
@@ -255,7 +277,13 @@ export function GruposServidor() {
         </View>
       ) : null}
 
-      {!cargando && mios.length === 0 && (
+      <InvitacionesGrupo
+        lista={invitaciones}
+        ocupado={ocupado}
+        onResponder={(id, si) => hacer(() => responderInvitacionGrupo(sb, id, si))}
+      />
+
+      {!cargando && mios.length === 0 && invitaciones.length === 0 && (
         <View style={[s.tarjeta, { alignItems: "center", gap: 8, backgroundColor: C.cardSoft, borderStyle: "dashed", marginBottom: 20 }]}>
           <Users color={C.sky} />
           <Text style={[t.ayuda, { fontSize: 13, textAlign: "center" }]}>
@@ -267,18 +295,15 @@ export function GruposServidor() {
       <View style={{ gap: 12, marginBottom: 28 }}>
         {mios.map((g) => (
           <View key={g.id} style={[s.tarjeta, { borderRadius: 16, borderColor: g.estado === "miembro" ? C.gold : C.line }]}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              {g.con_foto && <FotoGrupo nombre={g.nombre} uri={fotos[g.id]} />}
               <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
               <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
             </View>
             <Detalles g={g} fecha={g.fecha_inicio} semana={g.estado === "pendiente"} />
             {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
             {g.miembros.length > 0 && (
-              <Text style={[t.dim, { marginTop: 8 }]}>
-                {tr("Integrantes: {lista}", {
-                  lista: g.miembros.map((m) => (m.organiza ? tr("{usuario} (organiza)", { usuario: m.usuario }) : m.usuario)).join(" · "),
-                })}
-              </Text>
+              <IntegrantesGrupo enTarjeta grupo={g} yo={yo} foto={fotos[g.id]} alCambiar={cargar} />
             )}
             {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>{tr("El viaje de este grupo ya ha terminado.")}</Text>}
             {respuestas[g.id] ? (
@@ -307,7 +332,6 @@ export function GruposServidor() {
               </Boton>
             </Fila>
             {g.estado === "miembro" && g.vigente && <EnlaceWhatsApp g={g} onGuardado={cargar} />}
-            {g.estado === "miembro" && g.vigente && g.soy_creador && <InvitarGrupo g={g} />}
           </View>
         ))}
       </View>

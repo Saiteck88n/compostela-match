@@ -2,8 +2,12 @@ import {
   FILTRO_GRUPOS_TODOS,
   MAX_DETALLE_DENUNCIA,
   MAX_MENSAJE,
+  rutaFotoPerfil,
+  type FichaGrupo,
   type FiltroGrupos,
   type GrupoDescubrir,
+  type InvitableGrupo,
+  type InvitacionRecibida,
   type MensajeGrupo,
   type MiGrupo,
   type MotivoDenuncia,
@@ -11,7 +15,9 @@ import {
   type SolicitudGrupo,
   tr, trServidor } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { randomUUID } from "expo-crypto";
 import { avisar } from "./avisos-push";
+import { bytesDesdeDataUrl } from "./perfil-remoto";
 
 /**
  * Grupos con datos reales. Quién ve qué grupo, las plazas, los bloqueos y los
@@ -111,6 +117,87 @@ export async function salirGrupo(sb: SupabaseClient, grupo: number) {
 export async function quitarMiembro(sb: SupabaseClient, grupo: number, usuario: string) {
   const { error } = await sb.rpc("quitar_miembro", { p_grupo: grupo, p_usuario: usuario });
   if (error) fallo(error, tr("No se ha podido sacar a esa persona del grupo."));
+}
+
+// ---------- Gestionar el grupo (quien organiza) ----------
+
+export async function editarGrupo(sb: SupabaseClient, grupo: number, f: FichaGrupo) {
+  const { error } = await sb.rpc("editar_grupo", {
+    p_grupo: grupo,
+    p_nombre: f.nombre.trim(),
+    p_descripcion: f.descripcion.trim(),
+    p_plazas: f.plazas,
+  });
+  if (error) fallo(error, tr("No se han podido guardar los cambios."));
+}
+
+const PREFIJO_FOTO = "grupo-";
+
+/**
+ * Borra de mi carpeta las fotos de grupo que ya no usa ninguno (grupo cerrado,
+ * traspasado o foto cambiada). `margen`: no toca las recién subidas, por si se
+ * están poniendo desde otro dispositivo.
+ */
+export async function limpiarFotosGrupo(sb: SupabaseClient, yo: string, grupos: MiGrupo[], margen = 60 * 60_000) {
+  const enUso = new Set(grupos.map((g) => g.foto_path));
+  const { data } = await sb.storage.from("fotos").list(yo, { limit: 100, search: PREFIJO_FOTO });
+  const sobran = (data ?? [])
+    .filter((f) => f.name.startsWith(PREFIJO_FOTO) && Date.now() - Date.parse(f.created_at ?? "") > margen)
+    .map((f) => `${yo}/${f.name}`)
+    .filter((ruta) => !enUso.has(ruta));
+  if (sobran.length) await sb.storage.from("fotos").remove(sobran);
+}
+
+/** Pone una foto nueva (data URL ya reducida y sin EXIF) o la quita con null. */
+export async function cambiarFotoGrupo(sb: SupabaseClient, yo: string, g: MiGrupo, dataUrl: string | null) {
+  let ruta: string | null = null;
+  if (dataUrl) {
+    ruta = rutaFotoPerfil(yo, `${PREFIJO_FOTO}${randomUUID()}`);
+    const { error } = await sb.storage
+      .from("fotos")
+      .upload(ruta, bytesDesdeDataUrl(dataUrl), { contentType: "image/jpeg", upsert: false });
+    if (error) throw new ErrorGrupo(tr("No se ha podido subir la foto. Inténtalo de nuevo."));
+  }
+  const { error } = await sb.rpc("poner_foto_grupo", { p_grupo: g.id, p_foto: ruta });
+  if (error) {
+    if (ruta) await sb.storage.from("fotos").remove([ruta]);
+    fallo(error, tr("No se ha podido guardar la foto."));
+  }
+  if (g.foto_path) await sb.storage.from("fotos").remove([g.foto_path]);
+}
+
+/** Mis conexiones que aún no están en el grupo. */
+export async function conexionesParaGrupo(sb: SupabaseClient, grupo: number): Promise<InvitableGrupo[]> {
+  const { data, error } = await sb.rpc("conexiones_para_grupo", { p_grupo: grupo });
+  if (error) fallo(error, tr("No se han podido cargar tus conexiones."));
+  return (data ?? []) as InvitableGrupo[];
+}
+
+export async function invitarAGrupo(sb: SupabaseClient, grupo: number, usuario: string) {
+  const { error } = await sb.rpc("invitar_a_grupo", { p_grupo: grupo, p_usuario: usuario });
+  if (error) fallo(error, tr("No se ha podido enviar la invitación."));
+}
+
+/** Grupos a los que me han invitado y aún no he respondido. */
+export async function misInvitacionesGrupo(sb: SupabaseClient): Promise<InvitacionRecibida[]> {
+  const { data, error } = await sb.rpc("mis_invitaciones_grupo");
+  if (error) fallo(error, tr("No se han podido cargar tus grupos."));
+  return (data ?? []) as InvitacionRecibida[];
+}
+
+export async function responderInvitacionGrupo(sb: SupabaseClient, grupo: number, aceptar: boolean) {
+  const { error } = await sb.rpc("responder_invitacion_grupo", { p_grupo: grupo, p_aceptar: aceptar });
+  if (error) fallo(error, tr("No se ha podido responder."));
+}
+
+/** Denuncia el nombre, la descripción o la foto del grupo. */
+export async function denunciarGrupo(sb: SupabaseClient, grupo: number, motivo: MotivoDenuncia, detalle: string) {
+  const { error } = await sb.rpc("denunciar_grupo", {
+    p_grupo: grupo,
+    p_motivo: motivo,
+    p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
+  });
+  if (error) fallo(error, tr("No se ha podido enviar la denuncia."));
 }
 
 // ---------- Chat de grupo ----------

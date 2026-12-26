@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ColaVerificaciones } from "@/components/ColaVerificaciones";
+import { FotoGrupo } from "@/components/FotoGrupo";
+import { fotosDeGrupos } from "@/lib/descubrir-remoto";
 import { Boton, Etiqueta, Fila, s } from "@/components/ui";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -33,6 +35,7 @@ export default function Moderacion() {
 function ModeracionServidor() {
   const sb = supabase!;
   const [cola, setCola] = useState<DenunciaPendiente[]>([]);
+  const [fotos, setFotos] = useState<Record<number, string>>({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -45,6 +48,9 @@ function ModeracionServidor() {
         if (!vivo) return;
         setCola(c);
         setError("");
+        fotosDeGrupos(sb, c.flatMap((d) => d.grupo_id ?? []).slice(0, 50))
+          .then((f) => vivo && setFotos(f))
+          .catch(() => {});
       })
       .catch((e) => vivo && setError(e instanceof ErrorModeracion ? e.message : tr("Algo ha fallado.")))
       .finally(() => vivo && setCargando(false));
@@ -130,9 +136,10 @@ function ModeracionServidor() {
                   {d.total_abiertas > 1 ? tr(" · {total_abiertas} denuncias abiertas contra esta cuenta", { total_abiertas: d.total_abiertas }) : ""}
                 </Text>
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
+                {d.grupo_id && fotos[d.grupo_id] ? <FotoGrupo nombre={d.texto_denunciado ?? ""} uri={fotos[d.grupo_id]} lado={160} /> : d.con_foto ? <Text style={t.ayuda}>{tr("La foto denunciada ya no está o no se ha podido cargar.")}</Text> : null}
                 {d.texto_denunciado ? (
                   <View style={{ backgroundColor: C.cardSoft, borderRadius: 10, padding: 10, gap: 4 }}>
-                    <Text style={t.etiqueta}>{tr("MENSAJE DENUNCIADO")}</Text>
+                    <Text style={t.etiqueta}>{d.grupo_id ? tr("GRUPO O MENSAJES DENUNCIADOS") : tr("MENSAJE DENUNCIADO")}</Text>
                     <Text style={t.cuerpo}>{d.texto_denunciado}</Text>
                     {d.pruebas.map((p, i) => (
                       <Text key={i} style={[t.cuerpo, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 4 }]}>

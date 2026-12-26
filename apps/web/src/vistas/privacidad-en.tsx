@@ -33,7 +33,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Who you chose to walk with or passed on, and your connections, messages and groups.</li>
         <li>The stage you say you are on today, if you mark it (that day only).</li>
-        <li>Any blocks and reports you make, and a copy of the messages reported.</li>
+        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
         <li>
           If you ask to verify your profile: a selfie making the gesture we ask for. Only you and our moderators see it;
           they compare it with your photo by hand (with no automatic facial recognition, so it is not biometric data). It
@@ -73,7 +73,14 @@ export const SECCIONES_EN: Seccion[] = [
           range (not your exact age) and the week you start (not the day).
         </li>
         <li>Your connections also see your age and your dates. A connection expires 7 days after the trip.</li>
-        <li>In a group, its members see your name and what you write.</li>
+        <li>
+          In a group, its members see your name and what you write. The group photo, if the organiser adds one, is only seen by
+          its members (and by our team, if someone reports the group).
+        </li>
+        <li>
+          If a connection invites you to their group, you only join if you accept. If you say no, we don’t tell them. The
+          invitation expires after 30 days and its record is deleted with the group.
+        </li>
         <li>
           Nobody sees your email. Nor your location: if you tap “Where am I” on the map or turn on “Stamp automatically on
           arrival”, it is used only on your phone to centre the map, suggest your stage or stamp it when you reach its
@@ -162,11 +169,15 @@ export const SECCIONES_EN: Seccion[] = [
         <li>Messages: deleted 30 days after the connection ends and, in any case, after 180 days.</li>
         <li>Groups and their chat: 30 days after the group’s trip ends.</li>
         <li>
+          Group photo: until the person who added it changes or removes it. If the group closes or the organiser changes, it
+          stops being visible at once, and the file is deleted when that person next opens their groups or deletes their account.
+        </li>
+        <li>
           Feedback you send us from the app (“Send us your feedback”): two years, or until you delete your account. Only the
           Yagora team reads it. Basis: our legitimate interest in improving the service.
         </li>
         <li>
-          Copies of reported messages: one year after the report is resolved, even if the person who wrote them has deleted
+          Copies of reported messages and group texts: one year after the report is resolved, even if the person who wrote them has deleted
           their account.
         </li>
         <li>

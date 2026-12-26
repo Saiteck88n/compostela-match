@@ -38,7 +38,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
-        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
+        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
         <li>
           Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de
           moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático, así que no es un dato
@@ -78,7 +78,14 @@ export const SECCIONES: Seccion[] = [
           de edad (no la edad exacta) y la semana en que empiezas (no el día).
         </li>
         <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
-        <li>En un grupo, sus miembros ven tu nombre y lo que escribes.</li>
+        <li>
+          En un grupo, sus miembros ven tu nombre y lo que escribes. La foto del grupo, si quien organiza pone una, solo la ven
+          sus miembros (y nuestro equipo, si alguien denuncia el grupo).
+        </li>
+        <li>
+          Si una conexión te invita a su grupo, solo entras si aceptas. Si dices que no, no se lo contamos. La invitación
+          caduca a los 30 días y su registro se borra con el grupo.
+        </li>
         <li>
           Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa o activas «Sellar sola al
           llegar», se usa solo en tu móvil para centrar el mapa, sugerirte la etapa o sellarla al llegar a su final. No
@@ -161,11 +168,15 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>Grupos y su chat: 30 días después de que termine el viaje del grupo.</li>
         <li>
+          Foto de un grupo: hasta que quien la puso la cambie o la quite. Si el grupo se cierra o cambia quien organiza, deja
+          de verse al momento, y el fichero se borra cuando esa persona vuelve a abrir sus grupos o borra su cuenta.
+        </li>
+        <li>
           Opiniones que nos envías desde la app («Envíanos tu opinión»): dos años, o hasta que borres tu cuenta. Solo
           las lee el equipo de Yagora. Base: nuestro interés legítimo en mejorar el servicio.
         </li>
         <li>
-          Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
+          Copias de mensajes y textos de grupos denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
           borrado su cuenta.
         </li>
         <li>

@@ -1,7 +1,7 @@
 import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
-import { enumerar } from "./validacion";
+import { PLAZAS_MAX, PLAZAS_MIN, enumerar } from "./validacion";
 import type { Busca, Idioma, Modo, Parada, Ritmo } from "./types";
 
 /**
@@ -193,6 +193,43 @@ export type MiGrupo = {
   miembros: MiembroGrupo[];
   /** Enlace de invitación al grupo de WhatsApp (solo lo ven los miembros). */
   enlace_whatsapp: string | null;
+  /** Si hay foto (solo miembros). La imagen se pide aparte. */
+  con_foto: boolean;
+  /** Fichero de la foto; solo lo recibe quien organiza. */
+  foto_path: string | null;
+};
+
+/** Lo que quien organiza puede cambiar del grupo. */
+export type FichaGrupo = { nombre: string; descripcion: string; plazas: number };
+
+/** Mismas reglas que `editar_grupo()`: no caben menos plazas que integrantes. */
+export function fichaGrupoValida(f: FichaGrupo, integrantes: number): boolean {
+  return (
+    f.nombre.trim().length > 0 &&
+    f.nombre.trim().length <= 40 &&
+    f.descripcion.trim().length <= 240 &&
+    Number.isInteger(f.plazas) &&
+    f.plazas >= Math.max(PLAZAS_MIN, integrantes) &&
+    f.plazas <= PLAZAS_MAX
+  );
+}
+
+/** Una conexión a la que se puede invitar (`conexiones_para_grupo()`). */
+export type InvitableGrupo = { id: string; usuario: string; invitada: boolean };
+
+/** Un grupo al que me han invitado y aún no he respondido. */
+export type InvitacionRecibida = {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  ruta_id: string;
+  modo: Modo;
+  ritmo: Ritmo;
+  /** Lunes de la semana de salida: el día exacto solo lo ven los miembros. */
+  semana_inicio: string | null;
+  plazas: number;
+  ocupadas: number;
+  organiza: string;
 };
 
 /** Enlace de invitación de WhatsApp válido (la misma regla que la base de datos). */

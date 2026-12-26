@@ -26,7 +26,7 @@ const BUCKET = "fotos";
 /** Las URLs firmadas de la foto propia caducan en una hora. */
 const VIDA_URL_FOTO = 60 * 60;
 
-function bytesDesdeDataUrl(dataUrl: string): Uint8Array {
+export function bytesDesdeDataUrl(dataUrl: string): Uint8Array {
   const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
   const binario = atob(base64);
   const bytes = new Uint8Array(binario.length);

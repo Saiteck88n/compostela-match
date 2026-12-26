@@ -43,10 +43,20 @@ export async function recuentoRuta(sb: SupabaseClient): Promise<RecuentoRuta | n
   return data[0] as RecuentoRuta;
 }
 
-export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record<string, string>> {
+export const fotosDe = (sb: SupabaseClient, ids: string[]) => pedirFotos(sb, "fotos", ids);
+
+/** Lo mismo para las fotos de los grupos de los que soy miembro, por id de grupo. */
+export const fotosDeGrupos = (sb: SupabaseClient, ids: number[]): Promise<Record<number, string>> =>
+  pedirFotos(sb, "grupos", ids);
+
+async function pedirFotos(
+  sb: SupabaseClient,
+  de: "fotos" | "grupos",
+  ids: (string | number)[],
+): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
-  const { data, error } = await sb.functions.invoke<{ fotos: Record<string, string> }>("fotos", {
-    body: { ids },
+  const { data, error } = await sb.functions.invoke<Partial<Record<"fotos" | "grupos", Record<string, string>>>>("fotos", {
+    body: de === "fotos" ? { ids } : { grupos: ids },
   });
   // Sin fotos la app sigue funcionando (se muestra la inicial). Avisamos en
   // consola (sin datos personales) para poder diagnosticarlo.
@@ -56,7 +66,7 @@ export async function fotosDe(sb: SupabaseClient, ids: string[]): Promise<Record
   }
   // La función devuelve rutas firmadas; les ponemos delante la URL pública.
   const fotos: Record<string, string> = {};
-  for (const [id, ruta] of Object.entries(data.fotos ?? {})) {
+  for (const [id, ruta] of Object.entries(data[de] ?? {})) {
     if (typeof ruta === "string" && ruta.startsWith("/storage/v1/object/sign/fotos/")) {
       fotos[id] = `${urlServidor}${ruta}`;
     }

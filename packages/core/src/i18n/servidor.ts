@@ -9,6 +9,8 @@ export function catalogoServidor(): string[] {
   return [
     tr("El grupo está completo."),
     tr("El grupo ya está completo."),
+    tr("No puede haber menos plazas que integrantes."),
+    tr("Has invitado a mucha gente hoy. Vuelve mañana."),
     tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
     tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),
     tr("Has pedido plaza en muchos grupos hoy. Vuelve a intentarlo mañana."),

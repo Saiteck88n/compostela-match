@@ -183,6 +183,7 @@ export function Boton({
   icon: Icon,
   iconDerecha: IconDer,
   style,
+  accessibilityLabel,
 }: {
   children: string;
   onPress: () => void;
@@ -191,6 +192,8 @@ export function Boton({
   icon?: LucideIcon;
   iconDerecha?: LucideIcon;
   style?: ViewStyle;
+  /** Solo si el texto del botón no basta (p. ej. varios «Invitar» seguidos). */
+  accessibilityLabel?: string;
 }) {
   const fondo = { oscuro: C.text, oro: C.gold, suave: C.cardSoft, texto: "transparent" }[variante];
   const color = { oscuro: C.card, oro: C.onGold, suave: C.text, texto: C.textDim }[variante];
@@ -199,6 +202,7 @@ export function Boton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         s.boton,
