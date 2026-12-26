@@ -73,7 +73,14 @@ export const SECCIONES_EN: Seccion[] = [
           range (not your exact age) and the week you start (not the day).
         </li>
         <li>Your connections also see your age and your dates. A connection expires 7 days after the trip.</li>
-        <li>In a group, its members see your name and what you write.</li>
+        <li>
+          In a group, its members see your name and what you write. The group photo, if the organiser adds one, is only seen by
+          its members (and by our team, if someone reports the group).
+        </li>
+        <li>
+          If a connection invites you to their group, you only join if you accept. If you say no, we don’t tell them. The
+          invitation expires after 30 days.
+        </li>
         <li>
           Nobody sees your email. Nor your location: if you tap “Where am I” on the map or turn on “Stamp automatically on
           arrival”, it is used only on your phone to centre the map, suggest your stage or stamp it when you reach its
@@ -161,6 +168,10 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Messages: deleted 30 days after the connection ends and, in any case, after 180 days.</li>
         <li>Groups and their chat: 30 days after the group’s trip ends.</li>
+        <li>
+          Group photo: until the person who added it changes or removes it. If the group closes or the organiser changes, it
+          stops being visible at once, and the file is deleted when that person next opens their groups or deletes their account.
+        </li>
         <li>
           Feedback you send us from the app (“Send us your feedback”): two years, or until you delete your account. Only the
           Yagora team reads it. Basis: our legitimate interest in improving the service.

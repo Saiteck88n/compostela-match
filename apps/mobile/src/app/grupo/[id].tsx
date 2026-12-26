@@ -14,7 +14,9 @@ import { useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
+import { FotoGrupo } from "@/components/FotoGrupo";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
+import { fotosDeGrupos } from "@/lib/descubrir-remoto";
 import { Quedadas } from "@/components/Quedadas";
 import { SeparadorDia } from "@/components/SeparadorDia";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
@@ -50,6 +52,7 @@ function ChatGrupoServidor() {
   const sb = supabase!;
   const premium = usePlan()?.premium === true;
   const [grupo, setGrupo] = useState<MiGrupo | null>(null);
+  const [foto, setFoto] = useState<string>();
   const nombre = grupo?.nombre ?? "";
   const { sesion } = usePerfil();
   const [recargaGrupo, setRecargaGrupo] = useState(0);
@@ -64,7 +67,12 @@ function ChatGrupoServidor() {
   useEffect(() => {
     let vivo = true;
     misGrupos(sb)
-      .then((g) => vivo && setGrupo(g.find((x) => x.id === id) ?? null))
+      .then((lista) => {
+        if (!vivo) return;
+        const g = lista.find((x) => x.id === id) ?? null;
+        setGrupo(g);
+        return fotosDeGrupos(sb, g?.con_foto ? [id] : []).then((f) => vivo && setFoto(f[id]));
+      })
       .catch(() => {});
     return () => {
       vivo = false;
@@ -149,11 +157,12 @@ function ChatGrupoServidor() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
+        {foto && <FotoGrupo nombre={nombre} uri={foto} lado={36} />}
         <Text style={[t.titulo, { flex: 1 }]} numberOfLines={1}>
           {nombre || tr("Grupo")}
         </Text>
         {grupo && grupo.estado === "miembro" && grupo.miembros.length > 0 && (
-          <IntegrantesGrupo grupo={grupo} yo={sesion?.user.id ?? ""} alCambiar={() => setRecargaGrupo((n) => n + 1)} />
+          <IntegrantesGrupo grupo={grupo} foto={foto} yo={sesion?.user.id ?? ""} alCambiar={() => setRecargaGrupo((n) => n + 1)} />
         )}
       </View>
 

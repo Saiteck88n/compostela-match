@@ -13,6 +13,8 @@ export type DenunciaPendiente = {
   pruebas: string[];
   creado_en: string;
   total_abiertas: number;
+  /** Si se denunció la ficha de un grupo: para ver su foto. */
+  grupo_id: number | null;
 };
 
 export class ErrorModeracion extends Error {}

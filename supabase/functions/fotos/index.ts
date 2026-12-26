@@ -1,10 +1,11 @@
 // Edge Function "fotos": URLs firmadas y de vida corta para las fotos de otros
-// peregrinos.
+// peregrinos ({ ids }) y de los grupos ({ grupos }).
 //
 // Por qué existe: nadie puede leer ni firmar fotos ajenas directamente en
 // Storage (ver migración 20261128150000). Esta función:
 //   1. Pregunta a la base de datos, CON LOS PERMISOS DE QUIEN LLAMA, qué fotos
-//      puede ver (fotos_visibles: perfiles visibles, sin bloqueos, etc.).
+//      puede ver (fotos_visibles y fotos_grupos_visibles: perfiles visibles,
+//      sin bloqueos, grupos de los que es miembro, etc.).
 //   2. Solo para esas, firma URLs que caducan en 10 minutos.
 // La clave de servicio la inyecta Supabase en el servidor; nunca sale de aquí.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -67,19 +68,28 @@ Deno.serve(async (req) => {
   if (!autorizacion) return responder({ error: "Sin sesión" }, 401);
 
   let ids: string[];
+  let grupos: number[];
   try {
     const texto = await req.text();
     if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
     const cuerpo = JSON.parse(texto);
-    if (!Array.isArray(cuerpo?.ids) || cuerpo.ids.length > MAX_IDS) {
+    const pedidos = cuerpo?.ids ?? [];
+    const pedidosGrupos = cuerpo?.grupos ?? [];
+    if (
+      (cuerpo?.ids === undefined && cuerpo?.grupos === undefined) ||
+      !Array.isArray(pedidos) || pedidos.length > MAX_IDS ||
+      !Array.isArray(pedidosGrupos) || pedidosGrupos.length > MAX_IDS
+    ) {
       return responder({ error: "Petición no válida" }, 400);
     }
-    ids = cuerpo.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x));
+    ids = pedidos.filter((x: unknown) => typeof x === "string" && UUID.test(x));
+    grupos = pedidosGrupos.filter((x: unknown) => Number.isSafeInteger(x) && (x as number) > 0);
   } catch {
     return responder({ error: "Petición no válida" }, 400);
   }
-  if (ids.length === 0) return responder({ fotos: {} });
+  if (ids.length === 0 && grupos.length === 0) return responder({ fotos: {}, grupos: {} });
   ids = [...new Set(ids)];
+  grupos = [...new Set(grupos)];
 
   const url = Deno.env.get("SUPABASE_URL");
   const publica = clave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
@@ -94,18 +104,26 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: autorizacion } },
     auth: { persistSession: false },
   });
-  const { data: visibles, error } = await comoUsuario.rpc("fotos_visibles", { p_ids: ids });
-  if (error) {
-    registrar("fotos_visibles", error);
+  type Fila = { id: string | number; foto_path: string };
+  const nada = { data: [] as Fila[], error: null };
+  const [personas, deGrupo] = await Promise.all([
+    ids.length ? comoUsuario.rpc("fotos_visibles", { p_ids: ids }) : nada,
+    grupos.length ? comoUsuario.rpc("fotos_grupos_visibles", { p_ids: grupos }) : nada,
+  ]);
+  if (personas.error || deGrupo.error) {
+    registrar(personas.error ? "fotos_visibles" : "fotos_grupos_visibles", personas.error ?? deGrupo.error);
     return responder({ error: "No autorizado" }, 403);
   }
-  if (!visibles?.length) return responder({ fotos: {} });
+  const filas = [
+    ...((personas.data ?? []) as Fila[]).map((f) => ({ ...f, de: "fotos" as const })),
+    ...((deGrupo.data ?? []) as Fila[]).map((f) => ({ ...f, de: "grupos" as const })),
+  ];
+  if (!filas.length) return responder({ fotos: {}, grupos: {} });
 
   // Solo ahora, y solo para lo permitido, se firma con la clave de servicio.
   const admin = createClient(url, secreta, {
     auth: { persistSession: false },
   });
-  const filas = visibles as { id: string; foto_path: string }[];
   const { data: firmadas, error: errorFirma } = await admin.storage
     .from("fotos")
     .createSignedUrls(filas.map((f) => f.foto_path), VIDA_URL);
@@ -117,12 +135,12 @@ Deno.serve(async (req) => {
   // Solo devolvemos la ruta firmada (/storage/v1/object/sign/...?token=...):
   // dentro del servidor la URL base es interna y el navegador no la alcanza.
   // La app le antepone la dirección pública de Supabase que ya conoce.
-  const fotos: Record<string, string> = {};
+  const salida: Record<"fotos" | "grupos", Record<string, string>> = { fotos: {}, grupos: {} };
   filas.forEach((f, i) => {
     const firmada = firmadas[i];
     if (!firmada?.signedUrl || firmada.error) return;
     const u = new URL(firmada.signedUrl);
-    fotos[f.id] = u.pathname + u.search;
+    salida[f.de][f.id] = u.pathname + u.search;
   });
-  return responder({ fotos, caducan_en: VIDA_URL });
+  return responder({ ...salida, caducan_en: VIDA_URL });
 });
