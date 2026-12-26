@@ -982,4 +982,5 @@ export const pt: Diccionario = {
   "Verá la invitación en Chats → Grupos y entrará solo si acepta.": "Verá o convite em Chats → Grupos e só entra se aceitar.",
   "{usuario} te invita a su grupo": "{usuario} convida-te para o seu grupo",
   "¿Quitar la foto del grupo?": "Remover a foto do grupo?",
+  "La foto denunciada ya no está o no se ha podido cargar.": "A foto denunciada já não existe ou não foi possível carregá-la.",
 };

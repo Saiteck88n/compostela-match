@@ -38,7 +38,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
-        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes denunciados.</li>
+        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
         <li>
           Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de
           moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático, así que no es un dato
@@ -84,7 +84,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Si una conexión te invita a su grupo, solo entras si aceptas. Si dices que no, no se lo contamos. La invitación
-          caduca a los 30 días.
+          caduca a los 30 días y su registro se borra con el grupo.
         </li>
         <li>
           Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa o activas «Sellar sola al
@@ -176,7 +176,7 @@ export const SECCIONES: Seccion[] = [
           las lee el equipo de Yagora. Base: nuestro interés legítimo en mejorar el servicio.
         </li>
         <li>
-          Copias de mensajes denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
+          Copias de mensajes y textos de grupos denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
           borrado su cuenta.
         </li>
         <li>

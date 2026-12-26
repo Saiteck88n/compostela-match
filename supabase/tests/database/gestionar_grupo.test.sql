@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(53);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -80,6 +80,14 @@ select invitar_a_grupo(current_setting('prueba.g')::bigint, '00000000-0000-0000-
 select pg_temp.como('00000000-0000-0000-0000-0000000000c9');
 select is((select count(*)::int from mis_invitaciones_grupo()), 0, 'y no puede insistir');
 
+-- Una invitación caduca a los 30 días sin que quien invitó lo note.
+reset role;
+update grupo_invitados set creado_en = now() - interval '31 days', rechazada = false where usuario_id = '00000000-0000-0000-0000-0000000000c9';
+select pg_temp.como('00000000-0000-0000-0000-0000000000c9');
+select is((select count(*)::int from mis_invitaciones_grupo()), 0, 'a los 30 días caduca');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select ok((select invitada from conexiones_para_grupo(current_setting('prueba.g')::bigint) where usuario = 'carla'), 'y Ana la ve igual que un no');
+
 -- Un bloqueo con alguien de dentro: no se ve la invitación ni se revela.
 reset role;
 insert into bloqueos (bloqueador_id, bloqueado_id) values ('00000000-0000-0000-0000-0000000000d9', '00000000-0000-0000-0000-0000000000b9');
@@ -131,6 +139,24 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000f9');
 select is((select usuario || '|' || texto_denunciado from denuncias_pendientes() where grupo_id = current_setting('prueba.g')::bigint), 'ana|Alba', 'llega a moderación con el grupo');
 select is((select count(*)::int from fotos_grupos_visibles(array[current_setting('prueba.g')::bigint])), 1, 'y ahora sí ve la foto');
 
+-- Con quien organiza oculto o bloqueado, la foto no se ve.
+reset role;
+insert into bloqueos (bloqueador_id, bloqueado_id) values ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000a9');
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select is((select count(*)::int from fotos_grupos_visibles(array[current_setting('prueba.g')::bigint])), 0, 'Bea bloquea a Ana y deja de ver la foto');
+reset role;
+delete from bloqueos;
+update perfiles set visible = false where id = '00000000-0000-0000-0000-0000000000a9';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select is((select count(*)::int from fotos_grupos_visibles(array[current_setting('prueba.g')::bigint])), 0, 'con Ana oculta tampoco');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select throws_ok($$ select poner_foto_grupo(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000a9/grupo-uno.jpg') $$, '42501', null, 'oculta no puede poner foto');
+select lives_ok($$ select poner_foto_grupo(current_setting('prueba.g')::bigint, null) $$, 'pero sí quitarla');
+reset role;
+update perfiles set visible = true where id = '00000000-0000-0000-0000-0000000000a9';
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select poner_foto_grupo(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000a9/grupo-uno.jpg');
+
 -- Sacar a alguien y volver a invitarle
 select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
 select quitar_miembro(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000d9');
@@ -147,6 +173,13 @@ select ok((select soy_creador and not con_foto from mis_grupos() where id = curr
 select pg_temp.como('00000000-0000-0000-0000-0000000000d9');
 select is((select count(*)::int from mis_invitaciones_grupo()), 0, 'la invitación de Ana ya no vale');
 select is(jsonb_array_length(exportar_mis_datos() -> 'invitaciones_grupo_recibidas'), 1, 'pero sale en la descarga de datos');
+
+-- La foto de Bea no puede salir en la denuncia contra Ana.
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select poner_foto_grupo(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000b9/grupo-dos.jpg');
+select pg_temp.como('00000000-0000-0000-0000-0000000000f9');
+select is((select count(*)::int from fotos_grupos_visibles(array[current_setting('prueba.g')::bigint])), 0, 'moderación no ve la foto de quien no fue denunciada');
+select ok((select con_foto from denuncias_pendientes() where grupo_id = current_setting('prueba.g')::bigint), 'y sabe que la denunciada ya no está');
 
 select * from finish();
 rollback;

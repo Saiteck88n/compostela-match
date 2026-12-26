@@ -982,4 +982,5 @@ export const zh: Diccionario = {
   "Verá la invitación en Chats → Grupos y entrará solo si acepta.": "对方会在“聊天 → 群组”中看到邀请，接受后才会加入。",
   "{usuario} te invita a su grupo": "{usuario} 邀请你加入群组",
   "¿Quitar la foto del grupo?": "移除群组照片？",
+  "La foto denunciada ya no está o no se ha podido cargar.": "被举报的照片已不存在或无法加载。",
 };

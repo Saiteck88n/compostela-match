@@ -982,4 +982,5 @@ export const en: Diccionario = {
   "Verá la invitación en Chats → Grupos y entrará solo si acepta.": "They’ll see the invitation in Chats → Groups and will only join if they accept.",
   "{usuario} te invita a su grupo": "{usuario} invites you to their group",
   "¿Quitar la foto del grupo?": "Remove the group photo?",
+  "La foto denunciada ya no está o no se ha podido cargar.": "The reported photo is gone or couldn’t be loaded.",
 };

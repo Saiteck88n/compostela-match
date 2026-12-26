@@ -982,4 +982,5 @@ export const ja: Diccionario = {
   "Verá la invitación en Chats → Grupos y entrará solo si acepta.": "相手には「チャット → グループ」に招待が表示され、承諾した場合だけ参加します。",
   "{usuario} te invita a su grupo": "{usuario}さんがグループに招待しています",
   "¿Quitar la foto del grupo?": "グループの写真を削除しますか？",
+  "La foto denunciada ya no está o no se ha podido cargar.": "通報された写真は削除されたか、読み込めませんでした。",
 };

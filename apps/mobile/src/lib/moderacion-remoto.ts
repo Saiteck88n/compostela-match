@@ -15,6 +15,8 @@ export type DenunciaPendiente = {
   total_abiertas: number;
   /** Si se denunció la ficha de un grupo: para ver su foto. */
   grupo_id: number | null;
+  /** El grupo tenía foto al denunciarlo (puede que ya la hayan quitado). */
+  con_foto: boolean;
 };
 
 export class ErrorModeracion extends Error {}

@@ -33,7 +33,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Who you chose to walk with or passed on, and your connections, messages and groups.</li>
         <li>The stage you say you are on today, if you mark it (that day only).</li>
-        <li>Any blocks and reports you make, and a copy of the messages reported.</li>
+        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
         <li>
           If you ask to verify your profile: a selfie making the gesture we ask for. Only you and our moderators see it;
           they compare it with your photo by hand (with no automatic facial recognition, so it is not biometric data). It
@@ -79,7 +79,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>
           If a connection invites you to their group, you only join if you accept. If you say no, we don’t tell them. The
-          invitation expires after 30 days.
+          invitation expires after 30 days and its record is deleted with the group.
         </li>
         <li>
           Nobody sees your email. Nor your location: if you tap “Where am I” on the map or turn on “Stamp automatically on
@@ -177,7 +177,7 @@ export const SECCIONES_EN: Seccion[] = [
           Yagora team reads it. Basis: our legitimate interest in improving the service.
         </li>
         <li>
-          Copies of reported messages: one year after the report is resolved, even if the person who wrote them has deleted
+          Copies of reported messages and group texts: one year after the report is resolved, even if the person who wrote them has deleted
           their account.
         </li>
         <li>

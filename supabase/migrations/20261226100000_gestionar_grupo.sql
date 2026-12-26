@@ -59,8 +59,9 @@ begin
     raise exception 'Sin sesión' using errcode = 'insufficient_privilege';
   end if;
   perform public.bloquear_grupo(p_grupo);
-  if not public.puede_participar(yo)
-     or not exists (select 1 from public.grupos g where g.id = p_grupo and g.creador_id = yo and public.grupo_vigente(g)) then
+  -- Quitar la propia foto se puede siempre, también con el perfil oculto o el viaje terminado.
+  if not exists (select 1 from public.grupos g where g.id = p_grupo and g.creador_id = yo
+                 and (p_foto is null or (public.puede_participar(yo) and public.grupo_vigente(g)))) then
     raise exception 'Solo quien organiza puede cambiar el grupo' using errcode = 'insufficient_privilege';
   end if;
   if p_foto is not null and (
@@ -73,6 +74,16 @@ end;
 $$;
 revoke all on function public.poner_foto_grupo(bigint, text) from public, anon;
 grant execute on function public.poner_foto_grupo(bigint, text) to authenticated;
+
+-- Con las fotos de grupo, 5 ficheros por persona se quedan cortos.
+drop policy if exists "fotos: el dueño sube a su carpeta" on storage.objects;
+create policy "fotos: el dueño sube a su carpeta"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'fotos'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and public.mis_ficheros('fotos') < 12
+  );
 
 -- La foto es de quien organizaba: al traspasar el grupo se quita.
 create or replace function public.traspasar_grupo(p_grupo bigint, saliente uuid)
@@ -208,7 +219,8 @@ create trigger grupo_miembros_olvidar_invitacion after insert or update of estad
 for each row execute function public.olvidar_invitacion_grupo();
 
 -- Mis conexiones que no están en el grupo ni han pedido plaza. «invitada» no
--- distingue si ha dicho que no: quien organiza no tiene por qué saberlo.
+-- distingue si ha dicho que no ni si la invitación ha caducado: cualquier
+-- diferencia delataría el rechazo.
 create function public.conexiones_para_grupo(p_grupo bigint)
 returns table (id uuid, usuario text, invitada boolean)
 language sql
@@ -218,8 +230,7 @@ set search_path = ''
 as $$
   select p.id, p.usuario,
     exists (select 1 from public.grupo_invitados i
-            where i.grupo_id = g.id and i.usuario_id = p.id and i.invitado_por = g.creador_id
-              and (i.rechazada or i.creado_en > now() - interval '30 days'))
+            where i.grupo_id = g.id and i.usuario_id = p.id and i.invitado_por = g.creador_id)
   from public.grupos g
   join public.interacciones mia on mia.de_id = g.creador_id and mia.tipo = 'juntos'
   join public.perfiles p on p.id = mia.a_id
@@ -355,7 +366,9 @@ grant execute on function public.responder_invitacion_grupo(bigint, boolean) to 
 -- ---------------------------------------------------------------------------
 -- Denunciar la ficha del grupo (nombre, descripción y foto)
 -- ---------------------------------------------------------------------------
-alter table public.denuncias add column grupo_id bigint references public.grupos (id) on delete set null;
+alter table public.denuncias
+  add column grupo_id bigint references public.grupos (id) on delete set null,
+  add column foto_path text;  -- la foto que tenía el grupo al denunciarlo
 create index denuncias_grupo on public.denuncias (grupo_id) where grupo_id is not null;
 alter table public.denuncia_mensajes drop constraint denuncia_mensajes_origen_check;
 alter table public.denuncia_mensajes add constraint denuncia_mensajes_origen_check
@@ -382,13 +395,13 @@ begin
   select d.id into abierta from public.denuncias d
   where d.denunciante_id = yo and d.denunciado_id = g.creador_id and d.estado = 'pendiente';
   if abierta is null then
-    insert into public.denuncias (denunciante_id, denunciado_id, motivo, detalle, texto_denunciado, grupo_id)
-    values (yo, g.creador_id, p_motivo, left(coalesce(p_detalle, ''), 500), v_texto, g.id);
+    insert into public.denuncias (denunciante_id, denunciado_id, motivo, detalle, texto_denunciado, grupo_id, foto_path)
+    values (yo, g.creador_id, p_motivo, left(coalesce(p_detalle, ''), 500), v_texto, g.id, g.foto_path);
   else
     if (select count(*) from public.denuncia_mensajes where denuncia_id = abierta) >= 20 then
       raise exception 'Ya has aportado muchas pruebas a esta denuncia.' using errcode = 'P0001';
     end if;
-    update public.denuncias set grupo_id = g.id where id = abierta;
+    update public.denuncias set grupo_id = g.id, foto_path = g.foto_path where id = abierta;
     insert into public.denuncia_mensajes (denuncia_id, origen, mensaje_id, texto)
     values (abierta, 'ficha', g.id, v_texto)
     on conflict do nothing;
@@ -402,7 +415,8 @@ grant execute on function public.denunciar_grupo(bigint, text, text) to authenti
 drop function public.denuncias_pendientes();
 create function public.denuncias_pendientes()
 returns table (id bigint, denunciado_id uuid, usuario text, motivo text, detalle text,
-               texto_denunciado text, pruebas text[], creado_en timestamptz, total_abiertas bigint, grupo_id bigint)
+               texto_denunciado text, pruebas text[], creado_en timestamptz, total_abiertas bigint,
+               grupo_id bigint, con_foto boolean)
 language sql
 stable
 security definer
@@ -410,7 +424,7 @@ set search_path = ''
 as $$
   select d.id, d.denunciado_id, p.usuario, d.motivo, d.detalle, d.texto_denunciado,
          array(select dm.texto from public.denuncia_mensajes dm where dm.denuncia_id = d.id order by dm.creado_en),
-         d.creado_en, count(*) over (partition by d.denunciado_id), d.grupo_id
+         d.creado_en, count(*) over (partition by d.denunciado_id), d.grupo_id, d.foto_path is not null
   from public.denuncias d
   left join public.perfiles p on p.id = d.denunciado_id
   where d.estado = 'pendiente' and public.es_moderador((select auth.uid()))
@@ -437,37 +451,17 @@ as $$
        and public.puede_participar(g.creador_id)
        and not public.hay_bloqueo((select auth.uid()), g.creador_id))
       or (public.es_moderador((select auth.uid()))
-          and exists (select 1 from public.denuncias d where d.grupo_id = g.id and d.estado = 'pendiente'))
+          and exists (select 1 from public.denuncias d where d.grupo_id = g.id and d.estado = 'pendiente'
+                        -- Solo la foto denunciada y de la persona denunciada, no la que haya después.
+                        and d.denunciado_id = g.creador_id and d.foto_path = g.foto_path))
     );
 $$;
 revoke all on function public.fotos_grupos_visibles(bigint[]) from public, anon;
 grant execute on function public.fotos_grupos_visibles(bigint[]) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Retención y descarga de datos
+-- Descarga de datos
 -- ---------------------------------------------------------------------------
-create or replace function public.purgar_grupos_antiguos()
-returns int
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  n int;
-begin
-  -- Viaje terminado hace más de 30 días (o grupo sin fecha de hace un año).
-  delete from public.grupos g
-  where (g.fecha_inicio is not null and g.fecha_inicio + g.dias + 30 < current_date)
-     or (g.fecha_inicio is null and g.creado_en < now() - interval '365 days');
-  get diagnostics n = row_count;
-  delete from public.grupo_mensajes where creado_en < now() - interval '180 days';
-  -- Invitaciones sin responder: caducan a los 30 días.
-  delete from public.grupo_invitados where not rechazada and creado_en < now() - interval '30 days';
-  return n;
-end;
-$$;
-revoke all on function public.purgar_grupos_antiguos() from public, anon, authenticated;
-
 -- Igual que en 20261223090000_respuestas_quedada.sql, con las invitaciones a grupos.
 create or replace function public.exportar_mis_datos()
 returns jsonb
@@ -511,7 +505,9 @@ as $$
     'grupos', coalesce((
       select jsonb_agg(jsonb_build_object('grupo', g.nombre, 'estado', m.estado,
                                           'organizo', g.creador_id = m.usuario_id, 'desde', m.creado_en,
-                                          'presentacion', nullif(m.presentacion, '')))
+                                          'presentacion', nullif(m.presentacion, ''),
+                                          'descripcion', case when g.creador_id = m.usuario_id then g.descripcion end,
+                                          'foto', case when g.creador_id = m.usuario_id then g.foto_path end))
       from public.grupo_miembros m join public.grupos g on g.id = m.grupo_id
       where m.usuario_id = (select auth.uid())
     ), '[]'::jsonb),

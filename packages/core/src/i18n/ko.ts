@@ -982,4 +982,5 @@ export const ko: Diccionario = {
   "Verá la invitación en Chats → Grupos y entrará solo si acepta.": "상대방은 채팅 → 그룹에서 초대를 보게 되며, 수락해야만 들어옵니다.",
   "{usuario} te invita a su grupo": "{usuario} 님이 그룹에 초대했습니다",
   "¿Quitar la foto del grupo?": "그룹 사진을 삭제할까요?",
+  "La foto denunciada ya no está o no se ha podido cargar.": "신고된 사진이 더 이상 없거나 불러올 수 없습니다.",
 };
