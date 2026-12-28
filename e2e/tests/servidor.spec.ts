@@ -243,7 +243,8 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   // Dentro de la conversación, los tres puntos: deshacer, bloquear y denunciar.
   await a.getByRole("button", { name: `Abrir chat con ${nombreB}` }).click();
   // (La lista de chats, con sus propios botones, sigue montada detrás.)
-  const enChat = (name: string) => a.getByRole("button", { name, exact: true }).filter({ visible: true });
+  await expect(a.getByLabel("Mensaje", { exact: true })).toBeVisible({ timeout: 15_000 });
+  const enChat = (name: string) => a.getByRole("button", { name, exact: true }).last();
   await enChat("Más opciones").click();
   await expect(enChat("Bloquear")).toBeVisible();
   await expect(enChat("Denunciar")).toBeVisible();
