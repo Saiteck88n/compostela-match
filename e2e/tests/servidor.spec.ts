@@ -144,6 +144,7 @@ test("el nombre de usuario no se puede repetir", async ({ browser }) => {
 });
 
 test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ browser }) => {
+  test.setTimeout(90_000); // es la más larga: dos personas, chat, quedada y despedida
   const nombreA = `alba_${Date.now() % 1_000_000}`;
   const nombreB = `bruno_${Date.now() % 1_000_000}`;
 
@@ -241,11 +242,13 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
 
   // Dentro de la conversación, los tres puntos: deshacer, bloquear y denunciar.
   await a.getByRole("button", { name: `Abrir chat con ${nombreB}` }).click();
-  await a.getByRole("button", { name: "Más opciones", exact: true }).click();
-  await expect(a.getByRole("button", { name: "Bloquear", exact: true })).toBeVisible();
-  await expect(a.getByRole("button", { name: "Denunciar", exact: true })).toBeVisible();
-  await a.getByRole("button", { name: "Deshacer conexión" }).click();
-  await a.getByRole("button", { name: "Deshacer", exact: true }).click();
+  // (La lista de chats, con sus propios botones, sigue montada detrás.)
+  const enChat = (name: string) => a.getByRole("button", { name, exact: true }).filter({ visible: true });
+  await enChat("Más opciones").click();
+  await expect(enChat("Bloquear")).toBeVisible();
+  await expect(enChat("Denunciar")).toBeVisible();
+  a.once("dialog", (d) => d.accept());
+  await enChat("Deshacer conexión").click();
   await expect(a).toHaveURL(/\/chats/, { timeout: 15_000 });
   await expect(a.getByRole("button", { name: `Abrir chat con ${nombreB}` })).toHaveCount(0, { timeout: 20_000 });
 
