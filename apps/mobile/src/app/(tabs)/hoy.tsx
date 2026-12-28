@@ -321,7 +321,7 @@ export default function HoyTab() {
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
           <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Cerca de ti hoy")}</Text>
           <Pressable onPress={() => router.push("/mapa")} accessibilityRole="link" style={{ minHeight: 36, justifyContent: "center" }}>
-            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Ver en el mapa vivo")}</Text>
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Mapa vivo")}</Text>
           </Pressable>
         </View>
         {cerca.length > 0 ? (

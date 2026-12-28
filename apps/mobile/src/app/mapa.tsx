@@ -1,11 +1,9 @@
 import {
   C,
-  RITMO_LABEL,
   formatFecha,
   rutaPorId,
   tr,
   type GrupoDescubrir,
-  type TarjetaDescubrir,
 } from "@compostela/core";
 import { Redirect, router } from "expo-router";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react-native";
@@ -13,20 +11,17 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { Pantalla } from "@/components/Pantalla";
-import { Chip, Fila, s } from "@/components/ui";
-import { cargarDescubrir } from "@/lib/descubrir-remoto";
+import { Boton, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { descubrirGrupos } from "@/lib/grupos-remoto";
 import { peregrinosHoyPorEtapa } from "@/lib/hoy-remoto";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
-type Filtro = "cerca" | "idioma" | "grupos";
-
 /**
  * Mapa vivo: tu ruta con cuántos peregrinos hay hoy en cada etapa (agregado,
- * 3 o más) y, debajo, quién está cerca de ti y qué grupos salen. Nunca se
- * muestra dónde está una persona concreta.
+ * 3 o más) y, debajo, qué grupos salen. No hay nombres de personas: junto a un
+ * mapa parecería que se las localiza. A la gente se la encuentra en Descubre.
  */
 export default function MapaVivo() {
   const { perfil } = usePerfil();
@@ -38,17 +33,12 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
   const sb = supabase;
   const ruta = rutaPorId(rutaId);
   const [recuentos, setRecuentos] = useState<Map<number, number>>(new Map());
-  const [gente, setGente] = useState<TarjetaDescubrir[]>([]);
   const [grupos, setGrupos] = useState<GrupoDescubrir[]>([]);
-  const [filtro, setFiltro] = useState<Filtro>("cerca");
 
   useEffect(() => {
     if (!sb) return;
     let vivo = true;
     peregrinosHoyPorEtapa(sb).then((m) => vivo && setRecuentos(m));
-    cargarDescubrir(sb)
-      .then((ts) => vivo && setGente(ts.filter((x) => x.ruta_id === rutaId)))
-      .catch(() => {});
     descubrirGrupos(sb)
       .then((gs) => vivo && setGrupos(gs.filter((g) => g.ruta_id === rutaId)))
       .catch(() => {});
@@ -58,9 +48,6 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
   }, [sb, rutaId]);
 
   const total = [...recuentos.values()].reduce((a, n) => a + n, 0);
-  const cerca = gente.filter((p) => p.cerca_hoy);
-  const conIdioma = gente.filter((p) => p.idiomas_comunes.length > 0);
-  const lista = filtro === "cerca" ? cerca : filtro === "idioma" ? conIdioma : [];
 
   return (
     <Pantalla>
@@ -92,68 +79,15 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
           {tr("Los números del mapa cuentan a quien ha marcado «Hoy estoy en…» en esa etapa. Solo salen etapas con 3 o más personas, para que nadie pueda ser localizado.")}
         </Text>
 
-        <Fila>
-          <Chip active={filtro === "cerca"} onPress={() => setFiltro("cerca")}>
-            {tr("Cerca de ti ({n})", { n: cerca.length })}
-          </Chip>
-          <Chip active={filtro === "idioma"} onPress={() => setFiltro("idioma")}>
-            {tr("Hablan tu idioma ({n})", { n: conIdioma.length })}
-          </Chip>
-          <Chip active={filtro === "grupos"} onPress={() => setFiltro("grupos")}>
-            {tr("Grupos ({n})", { n: grupos.length })}
-          </Chip>
-        </Fila>
+        <Text style={t.ayuda}>{tr("El mapa solo enseña números, nunca nombres. A las personas las encuentras en Descubre.")}</Text>
+        <Boton variante="suave" icon={Users} onPress={() => router.navigate("/descubre")}>
+          {tr("Buscar gente en Descubre")}
+        </Boton>
+      </View>
 
-        {filtro !== "grupos" ? (
-          lista.length === 0 ? (
-            <Text style={[t.ayuda, { textAlign: "center", paddingVertical: 8 }]}>
-              {filtro === "cerca"
-                ? tr("Nadie cerca hoy todavía. Marca tu etapa en Hoy para encontraros.")
-                : tr("Nadie más en tu ruta habla tus idiomas por ahora.")}
-            </Text>
-          ) : (
-            lista.slice(0, 20).map((p) => (
-              <Pressable
-                key={p.id}
-                onPress={() => router.navigate("/descubre")}
-                accessibilityRole="button"
-                accessibilityLabel={tr("Ver a {usuario} en Descubre", { usuario: p.usuario })}
-                style={({ pressed }) => ({
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: 8,
-                  borderRadius: 14,
-                  backgroundColor: pressed ? C.skySoft : "transparent",
-                })}
-              >
-                <View
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    backgroundColor: p.es_bot ? C.goldDark : C.coral,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 17 }}>{p.usuario[0]?.toUpperCase()}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text }} numberOfLines={1}>
-                    {p.usuario}
-                    {p.es_bot ? ` · ${tr("Bot")}` : ""}
-                  </Text>
-                  <Text style={t.dim} numberOfLines={1}>
-                    {p.cerca_hoy ? tr("Cerca de ti hoy") : tr("{tramo} años", { tramo: p.edad_tramo })} ·{" "}
-                    {p.modo === "pie" ? tr("a pie") : tr("en bici")} · {RITMO_LABEL[p.ritmo].toLowerCase()}
-                  </Text>
-                </View>
-                <ChevronRight size={16} color={C.textDim} />
-              </Pressable>
-            ))
-          )
-        ) : grupos.length === 0 ? (
+      <View style={[s.tarjeta, { marginTop: 16, gap: 12 }]}>
+        <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Grupos que salen en tu ruta")}</Text>
+        {grupos.length === 0 ? (
           <Text style={[t.ayuda, { textAlign: "center", paddingVertical: 8 }]}>
             {tr("No hay grupos abiertos en tu ruta. Puedes crear uno en Grupos.")}
           </Text>
