@@ -5,6 +5,8 @@ import {
   diasEstimados,
   etapasDeRuta,
   formatFecha,
+  kmDesde,
+  opcionesSalida,
   rutaPorId,
   tr,
   viajeEnBlanco,
@@ -21,6 +23,7 @@ import { etapaHoyQuitada } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { borrarCamino, misCaminos } from "@/lib/sellos-remoto";
 import { supabase } from "@/lib/supabase";
+import { AvisoCompostela } from "./AvisoCompostela";
 import { CampoDias } from "./campos";
 import { FechaSalida } from "./FechaSalida";
 import { Boton, OpcionCard, Selector, s } from "./ui";
@@ -90,9 +93,10 @@ export function PrepararOtroCamino({ alEmpezar }: { alEmpezar: () => void }) {
                 <Selector
                   titulo={tr("Dónde empiezas")}
                   valor={viaje.etapa}
-                  opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: e.from }))}
+                  opciones={opcionesSalida(viaje.rutaId)}
                   onCambio={(etapa) => setViaje((v) => ({ ...v, etapa }))}
                 />
+                <AvisoCompostela rutaId={viaje.rutaId} etapa={viaje.etapa} modo={perfil.modo} onEmpezarEn={(etapa) => setViaje((v) => ({ ...v, etapa }))} />
               </>
             )}
             <Text style={t.etiqueta}>{tr("CUÁNDO SALES")}</Text>
@@ -100,7 +104,7 @@ export function PrepararOtroCamino({ alEmpezar }: { alEmpezar: () => void }) {
             <Text style={t.etiqueta}>{tr("DÍAS DISPONIBLES")}</Text>
             <CampoDias
               valor={viaje.dias}
-              sugerido={diasEstimados(perfil.ritmo, rutaPorId(viaje.rutaId).km)}
+              sugerido={diasEstimados(perfil.ritmo, kmDesde(viaje.rutaId, viaje.etapa), perfil.modo)}
               onCambio={(dias) => setViaje((v) => ({ ...v, dias }))}
             />
             {!perfil.visible && (

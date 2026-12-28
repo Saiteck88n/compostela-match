@@ -78,6 +78,11 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Your connections also see your age and your dates. A connection expires 7 days after the trip.</li>
         <li>
+          If you ask to join a group, its organiser also sees, while deciding: your route and where you start, the stops you
+          like, where you prefer to sleep, how sociable you are, whether you are an early riser, whether your profile is
+          verified and which month you joined Yagora.
+        </li>
+        <li>
           In a group, its members see your name and what you write. The group photo, if the organiser adds one, is only seen by
           its members (and by our team, if someone reports the group).
         </li>

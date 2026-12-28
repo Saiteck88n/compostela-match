@@ -86,13 +86,20 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
     p_ritmo: g.ritmo,
     p_fecha: g.fecha || null,
     p_plazas: g.plazas,
+    p_ruta: g.rutaId,
+    p_etapa: g.etapa,
   });
   if (error) fallo(error, tr("No se ha podido crear el grupo."));
   return Number(data);
 }
 
 export async function solicitarUnirse(sb: SupabaseClient, grupo: number, presentacion = "") {
-  const { error } = await sb.rpc("solicitar_unirse", { p_grupo: grupo, p_presentacion: presentacion.trim().slice(0, 280) });
+  // `p_ficha`: esta app ya avisa, antes de enviar, de qué verá quien organiza.
+  const { error } = await sb.rpc("solicitar_unirse", {
+    p_grupo: grupo,
+    p_presentacion: presentacion.trim().slice(0, 280),
+    p_ficha: true,
+  });
   if (error) fallo(error, tr("No se ha podido enviar la solicitud."));
   avisar(sb, { tipo: "solicitud", ref: grupo });
 }
@@ -268,6 +275,7 @@ export type GrupoInvitacion = {
   ocupadas: number;
   organiza: string;
   ya_dentro: boolean;
+  etapa_inicio: number | null;
 };
 
 /** A qué grupo invita un código (null si ya no vale). */

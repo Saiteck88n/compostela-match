@@ -11,11 +11,11 @@ borradores con lo que pregunte Play Console ese día.
 
 | # | Paso | Quién | Estado |
 |---|---|---|---|
-| 1 | Crear la cuenta personal, pagar 25 $ y verificar la identidad | Propietario | Pendiente |
+| 1 | Crear la cuenta personal, pagar 25 $ y verificar la identidad | Propietario | Hecho |
 | 2 | Páginas de borrado de cuenta y protección de menores | Claude | Hecho |
 | 3 | Acceso para el revisor: usuario y perfil creados, entrada probada | Claude + propietario | Hecho |
 | 4 | Capturas y gráfico de cabecera (1024 × 500): carpeta `google-play/` | Claude | Hecho |
-| 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Pendiente |
+| 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Hecho (compilación 4, en prueba interna) |
 | 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play (hace falta la cuenta). El dominio antiguo ya no está en `app.json` | Claude | Pendiente |
 | 7 | Avisos en Android con Firebase | Claude + propietario | Pendiente; no impide la prueba |
 | 8 | Prueba cerrada: 12 personas o más, apuntadas 14 días seguidos | Propietario | Pendiente |

@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(12);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -42,6 +42,21 @@ select is((select count(*) from sellos)::int, 0, 'Bea no ve los sellos de Ana');
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
 select lives_ok($$ delete from sellos where etapa = 5 $$, 'Ana puede borrar un sello suyo');
+
+-- En bici un día junta varias etapas.
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+update perfiles set modo = 'bici', etapa = 3 where id = '00000000-0000-0000-0000-0000000000b8';
+select marcar_etapa_hoy(5);
+select is((select array_agg(etapa order by etapa) from sellos), array[3, 4, 5]::smallint[], 'en bici se sella desde tu salida hasta donde llegas');
+select marcar_etapa_hoy(7);
+select is((select array_agg(etapa order by etapa) from sellos), array[3, 4, 5, 6, 7]::smallint[], 'y al día siguiente, desde el último sello');
+select marcar_etapa_hoy(30);
+select is((select array_agg(etapa order by etapa) from sellos), array[3, 4, 5, 6, 7, 30]::smallint[], 'con un salto grande solo se sella la marcada');
+reset role;
+update public.perfiles set cambios_etapa_hoy = 0 where id = '00000000-0000-0000-0000-0000000000b8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
+select marcar_etapa_hoy(1);
+select is((select count(*) from sellos)::int, 7, 'marcar una anterior a la salida sella solo esa');
 
 select * from finish();
 rollback;

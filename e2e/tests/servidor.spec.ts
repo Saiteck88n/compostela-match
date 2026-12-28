@@ -239,6 +239,16 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await expect(a.getByRole("button", { name: `Abrir chat con ${nombreB}` })).toBeVisible({ timeout: 20_000 });
   await expect(a.getByRole("button", { name: /respuesta nueva/ })).toHaveCount(0);
 
+  // Dentro de la conversación, los tres puntos: deshacer, bloquear y denunciar.
+  await a.getByRole("button", { name: `Abrir chat con ${nombreB}` }).click();
+  await a.getByRole("button", { name: "Más opciones", exact: true }).click();
+  await expect(a.getByRole("button", { name: "Bloquear", exact: true })).toBeVisible();
+  await expect(a.getByRole("button", { name: "Denunciar", exact: true })).toBeVisible();
+  await a.getByRole("button", { name: "Deshacer conexión" }).click();
+  await a.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(a).toHaveURL(/\/chats/, { timeout: 15_000 });
+  await expect(a.getByRole("button", { name: `Abrir chat con ${nombreB}` })).toHaveCount(0, { timeout: 20_000 });
+
   // Quien ya has decidido no se repite: Alba no vuelve a salir en el mazo de Bruno
   // (puede haber gente de otras rutas, que ahora también se ve).
   await b.goto("/descubre");
@@ -296,6 +306,11 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   // Con la lista vacía hay dos botones «Crear grupo» (cabecera y estado vacío): vale cualquiera.
   await a.getByRole("button", { name: "Crear grupo" }).first().click();
   await a.getByLabel("Nombre del grupo").fill(grupo);
+  // La salida del grupo: la segunda de su ruta.
+  await a.getByRole("button", { name: /^Desde dónde salís/ }).click();
+  const salida = a.getByRole("radio", { name: / · \d+ km$/ }).nth(1);
+  const pueblo = ((await salida.getAttribute("aria-label")) ?? (await salida.innerText())).split(" · ")[0].trim();
+  await salida.click();
   await a.getByRole("button", { name: "Publicar grupo" }).click();
   await expect(a).toHaveURL(/\/chats\?ver=grupos$/);
   await expect(a.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
@@ -309,6 +324,7 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   // Un grupo cada vez, como las personas: el más nuevo de su ruta sale primero.
   await b.getByRole("button", { name: "Mi ruta" }).click();
   await expect(b.getByText(grupo, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(b.getByText(new RegExp(` · desde ${pueblo}$`))).toBeVisible();
   await b.getByRole("button", { name: "Pedir plaza" }).click();
   // Se puede presentar antes de enviar la petición.
   await b.getByLabel("Preséntate a quien organiza").fill("Salgo de Ponferrada y voy tranquilo");
@@ -324,6 +340,10 @@ test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo",
   await a.getByRole("button", { name: "Solicitudes (1)" }).click();
   await expect(a.getByText(new RegExp(`${pide} · 26-35`))).toBeVisible();
   await expect(a.getByText("«Salgo de Ponferrada y voy tranquilo»")).toBeVisible();
+  // Algo más para decidir: verificación, antigüedad y cómo hace el Camino.
+  await expect(a.getByText("Sin verificar")).toBeVisible();
+  await expect(a.getByText(/^En Yagora desde /)).toBeVisible();
+  await expect(a.getByText("Su Camino", { exact: true })).toBeVisible();
   await a.getByRole("button", { name: "Aceptar" }).click();
   await expect(a.getByText("No quedan solicitudes por responder.")).toBeVisible();
   await a.getByRole("button", { name: "Cerrar", exact: true }).click();

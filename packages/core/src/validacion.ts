@@ -142,6 +142,9 @@ export type NuevoGrupo = {
   ritmo: Ritmo;
   plazas: number;
   fecha: string;
+  rutaId: string;
+  /** Etapa de la ruta desde la que sale el grupo. */
+  etapa: number;
 };
 
 export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
@@ -151,7 +154,14 @@ export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
   ritmo: "moderado",
   plazas: 4,
   fecha: "",
+  rutaId: "frances",
+  etapa: 1,
 };
+
+/** Grupo nuevo con la ruta, la salida, el modo y el ritmo de quien lo crea (los puede cambiar). */
+export function grupoEnBlanco(p: Pick<PerfilUsuario, "rutaId" | "etapa" | "modo" | "ritmo">): NuevoGrupo {
+  return { ...NUEVO_GRUPO_VACIO, rutaId: p.rutaId, etapa: p.etapa, modo: p.modo, ritmo: p.ritmo };
+}
 
 export function grupoValido(g: NuevoGrupo): boolean {
   return (

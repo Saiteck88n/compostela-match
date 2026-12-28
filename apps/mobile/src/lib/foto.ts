@@ -3,7 +3,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { Platform } from "react-native";
 
-const FOTO_LADO = 512;
+const FOTO_LADO = 800;
 const FOTO_CALIDAD = 0.82;
 
 export type ResultadoFoto =
@@ -12,7 +12,7 @@ export type ResultadoFoto =
   | { ok: false; cancelada: false; error: string };
 
 /**
- * Pide una foto (galería o cámara), la recorta cuadrada y la reduce a 512 px.
+ * Pide una foto (galería o cámara), la recorta cuadrada y la reduce a 800 px.
  *
  * Privacidad: no pedimos EXIF y la imagen se vuelve a codificar desde cero, así
  * que la foto final no lleva metadatos (ni GPS, ni modelo del móvil, ni fecha).

@@ -6,7 +6,8 @@ import {
   MOTIVO_LABEL,
   PARADAS,
   PARADAS_LABEL,
-  RITMO_KMDIA,
+  kmAlDia,
+  kmDesde,
   RITMO_LABEL,
   RITMOS,
   URL_PRIVACIDAD,
@@ -51,7 +52,7 @@ function PerfilConDatos() {
   const { perfil, actualizar, borrar, modo, cerrarSesion, sesion, errorGuardado, retirarSensible } =
     usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
-  const dias = diasEstimados(perfil.ritmo, ruta.km);
+  const dias = diasEstimados(perfil.ritmo, kmDesde(ruta.id, perfil.etapa), perfil.modo);
   const [editando, setEditando] = useState(false);
   const { idioma, cambiarIdioma } = useIdioma();
   // Solo para moderadores (el servidor responde sobre ti, nunca sobre otros).
@@ -213,7 +214,7 @@ function PerfilConDatos() {
             ))}
           </Fila>
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-            {tr("~{km} km/día · terminarías la ruta en", { km: RITMO_KMDIA[perfil.ritmo] })}{" "}
+            {tr("~{km} km/día · harías tu Camino en", { km: kmAlDia(perfil.ritmo, perfil.modo) })}{" "}
             <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{tr("{n} días", { n: dias })}</Text>
           </Text>
         </View>

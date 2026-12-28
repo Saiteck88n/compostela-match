@@ -1479,6 +1479,48 @@ export const QUE_VISITAR: LugarVisitar[] = [
 
 export const CONSEJOS: Consejo[] = [
   {
+    "id": "bici-compostela",
+    "titulo": "En bici, 200 km para la Compostela",
+    "texto": "Tienen que ser 200 km seguidos hacia Santiago por un mismo camino oficial. En el Francés, desde Ponferrada van muy justos según nuestra división de etapas: saliendo de Foncebadón o Astorga vas con margen.",
+    "fuente": "https://oficinadelperegrino.com/peregrinacion/la-compostela/",
+    "soloBici": true
+  },
+  {
+    "id": "bici-km",
+    "titulo": "Entre 50 y 80 km al día",
+    "texto": "Lo más frecuente son 60 a 80 km diarios, a unos 11-13 km por hora. Si no tienes costumbre, empieza con unos 50. Cambia tu ritmo en el perfil y te repartimos las etapas por días.",
+    "fuente": "https://www.pilgrim.es/planificar/camino-santiago-bicicleta/",
+    "soloBici": true
+  },
+  {
+    "id": "bici-albergues",
+    "titulo": "En los albergues públicos, primero quien va a pie",
+    "texto": "Los albergues públicos dan preferencia a los peregrinos a pie hasta las 8 de la tarde. Los privados no distinguen: en temporada alta, reserva o llama antes y pregunta dónde guardar la bici.",
+    "fuente": "https://www.pilgrim.es/planificar/camino-santiago-bicicleta/",
+    "soloBici": true
+  },
+  {
+    "id": "bici-carretera",
+    "titulo": "Algunos tramos no se pueden pedalear",
+    "texto": "No todo el trazado a pie sirve para la bici: a veces toca desviarse a la carretera más cercana. Lleva el recorrido en bici descargado en el móvil, porque nuestro mapa es el de a pie.",
+    "fuente": "https://www.pilgrim.es/planificar/camino-santiago-bicicleta/",
+    "soloBici": true
+  },
+  {
+    "id": "bici-equipo",
+    "titulo": "Bici de montaña, ligera y con poca carga",
+    "texto": "Se recomienda una bici de montaña lo más ligera posible, no pasar de unos 15 kg de carga y no estrenar nada durante el Camino. Con una de paseo tendrás que buscar la carretera.",
+    "fuente": "https://www.spain.info/es/descubrir-espana/bicicleta-camino-santiago/",
+    "soloBici": true
+  },
+  {
+    "id": "bici-electrica",
+    "titulo": "¿Bici eléctrica? Pregunta antes",
+    "texto": "Hay guías que dicen que con bici eléctrica no dan la Compostela y otras que la Oficina del Peregrino no se ha pronunciado. Si la quieres, pregúntaselo a la Oficina antes de salir.",
+    "fuente": "https://americanpilgrims.org/cycling/",
+    "soloBici": true
+  },
+  {
     "id": "credencial",
     "titulo": "Consigue la credencial antes de salir",
     "texto": "Se obtiene en la Oficina del Peregrino, parroquias, asociaciones de Amigos del Camino, albergues y otras entidades autorizadas, en España y fuera. Sirve para alojarte en albergues de peregrinos y para pedir la Compostela.",

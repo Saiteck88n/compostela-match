@@ -19,12 +19,14 @@ import {
   URL_NORMAS,
   URL_PRIVACIDAD,
   URL_TERMINOS,
-  RITMO_KMDIA,
   RITMO_LABEL,
   RITMOS,
   RUTAS,
   SOCIABILIDADES,
   diasEstimados,
+  kmAlDia,
+  kmDesde,
+  opcionesSalida,
   etapasDeRuta,
   faltasPaso,
   motivoEsSensible,
@@ -39,6 +41,7 @@ import { Redirect } from "expo-router";
 import { Bike, Camera, ChevronLeft, ChevronRight, Footprints, Image as ImageIcon } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Image, Linking, Text, View } from "react-native";
+import { AvisoCompostela } from "@/components/AvisoCompostela";
 import { CampoDias, CampoFecha } from "@/components/campos";
 import { FechaSalida } from "@/components/FechaSalida";
 import { Pantalla } from "@/components/Pantalla";
@@ -311,6 +314,8 @@ export default function Bienvenida() {
               </Fila>
             </Pregunta>
 
+            <AvisoCompostela rutaId={p.rutaId} etapa={p.etapa} modo={p.modo} onEmpezarEn={(v) => set("etapa", v)} />
+
             <Pregunta titulo={tr("Tu ritmo")}>
               <Fila>
                 {RITMOS.map((r) => (
@@ -320,9 +325,9 @@ export default function Bienvenida() {
                 ))}
               </Fila>
               <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-                {tr("~{km} km/día · la ruta entera en", { km: RITMO_KMDIA[p.ritmo] })}{" "}
+                {tr("~{km} km/día · harías tu Camino en", { km: kmAlDia(p.ritmo, p.modo) })}{" "}
                 <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>
-                  {tr("{n} días", { n: diasEstimados(p.ritmo, ruta.km) })}
+                  {tr("{n} días", { n: diasEstimados(p.ritmo, kmDesde(ruta.id, p.etapa), p.modo) })}
                 </Text>
               </Text>
             </Pregunta>
@@ -332,7 +337,7 @@ export default function Bienvenida() {
             </Pregunta>
 
             <Pregunta titulo={tr("Días disponibles")}>
-              <CampoDias valor={p.dias} sugerido={diasEstimados(p.ritmo, ruta.km)} onCambio={(n) => set("dias", n)} />
+              <CampoDias valor={p.dias} sugerido={diasEstimados(p.ritmo, kmDesde(ruta.id, p.etapa), p.modo)} onCambio={(n) => set("dias", n)} />
             </Pregunta>
 
             <Pregunta titulo={tr("Dónde empiezas")}>
@@ -340,7 +345,7 @@ export default function Bienvenida() {
                 <Selector
                   titulo={tr("Dónde empiezas")}
                   valor={p.etapa}
-                  opciones={etapas.map((s) => ({ valor: s.id, etiqueta: s.from }))}
+                  opciones={opcionesSalida(p.rutaId)}
                   onCambio={(v) => set("etapa", v)}
                 />
               ) : (

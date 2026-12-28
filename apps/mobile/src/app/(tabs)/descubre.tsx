@@ -17,6 +17,8 @@ import { Calendar, Handshake, Sparkles, UserRound, Users, X, type LucideIcon } f
 import { useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { AntesDelContenido, Pantalla } from "@/components/Pantalla";
+import { Compatibilidad } from "@/components/Compatibilidad";
+import { FotoGrande } from "@/components/FotoGrande";
 import { AvatarStack, ModoIcon, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
 import { DescubreServidor } from "@/components/DescubreServidor";
@@ -59,22 +61,16 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
     <>
       {esPersona(item) ? (
         <View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: item.color, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 19 }}>{item.nombre[0]}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>
-                {item.nombre}, {item.edad}
-              </Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
-                <ModoIcon modo={item.modo} color={C.textDim} />
-                <Text style={t.dim}>{modoTxt}</Text>
+          <View style={{ marginHorizontal: -20, marginTop: -20, borderTopLeftRadius: 19, borderTopRightRadius: 19, overflow: "hidden" }}>
+            <FotoGrande etiqueta="" color={item.color} relleno={item.nombre[0]} titulo={`${item.nombre}, ${item.edad}`}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <ModoIcon modo={item.modo} color={C.blanco} />
+                <Text style={[t.dim, { color: C.blanco }]}>{modoTxt}</Text>
               </View>
-              <Text style={[t.etiqueta, { marginTop: 2, letterSpacing: 0 }]}>{rutaPorId(item.rutaId).nombre}</Text>
-            </View>
+            </FotoGrande>
           </View>
-          <Text style={[t.cuerpo, { marginTop: 16, lineHeight: 21 }]}>{item.bio}</Text>
+          <Text style={[t.etiqueta, { marginTop: 14, letterSpacing: 0 }]}>{rutaPorId(item.rutaId).nombre}</Text>
+          <Text style={[t.cuerpo, { marginTop: 8, lineHeight: 21 }]}>{item.bio}</Text>
         </View>
       ) : (
         <View>
@@ -98,15 +94,7 @@ function ContenidoTarjeta({ item, perfil }: { item: Card; perfil: PerfilUsuario 
         </View>
       )}
 
-      <View accessibilityLabel={tr("Compatibilidad {score} por ciento", { score })}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
-          <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.textDim }}>{tr("COMPATIBILIDAD")}</Text>
-          <Text style={{ fontFamily: F.heavy, fontSize: 11, color: C.goldDark }}>{score}%</Text>
-        </View>
-        <View style={{ height: 8, borderRadius: 4, backgroundColor: C.cardSoft }}>
-          <View style={{ height: 8, borderRadius: 4, width: `${score}%`, backgroundColor: C.gold }} />
-        </View>
-      </View>
+      <Compatibilidad score={score} />
     </>
   );
 }
@@ -204,7 +192,7 @@ function DescubreDemo() {
         })}
       </View>
 
-      <View style={{ height: 320 }}>
+      <View style={{ height: modo === "personas" ? 510 : 320 }}>
         {!current && (
           <View style={[s.tarjeta, { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, borderStyle: "dashed" }]}>
             <Sparkles color={C.gold} />

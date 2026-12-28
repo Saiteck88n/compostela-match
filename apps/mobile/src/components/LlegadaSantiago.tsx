@@ -85,14 +85,14 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
   ];
 
   return (
-    <View style={[s.tarjeta, { gap: 12, backgroundColor: C.sky, borderColor: C.sky }]}>
+    <View style={[s.tarjeta, { gap: 12, backgroundColor: C.marca, borderColor: C.sky }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Award size={28} color={C.gold} />
         <Text style={{ fontFamily: F.display, fontSize: 21, color: C.blanco, flex: 1 }}>
           {resumen.completo ? tr("¡Has llegado a {lugar}!", { lugar: resumen.llegada }) : tr("Tu Camino")}
         </Text>
       </View>
-      <Text style={{ fontFamily: F.body, fontSize: 14, color: C.skySoft }}>
+      <Text style={{ fontFamily: F.body, fontSize: 14, color: C.sobreMarca }}>
         {resumen.completo
           ? tr("Ultreia et suseia. Gracias por caminar con nosotros: esto es lo que has recorrido.")
           : tr("Tu viaje ha terminado. Esto es lo que has recorrido.")}
@@ -101,7 +101,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
         {cifras.map(([n, etiqueta]) => (
           <View key={etiqueta} style={{ alignItems: "center" }}>
             <Text style={{ fontFamily: F.display, fontSize: 24, color: C.gold }}>{n}</Text>
-            <Text style={{ fontFamily: F.body, fontSize: 12, color: C.skySoft }}>{etiqueta}</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 12, color: C.sobreMarca }}>{etiqueta}</Text>
           </View>
         ))}
       </View>
@@ -119,7 +119,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
             <Heart size={18} color={C.gold} />
             <Text style={{ fontFamily: F.display, fontSize: 18, color: C.blanco }}>{tr("Tu familia del Camino")}</Text>
           </View>
-          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
+          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.sobreMarca }}>
             {tr("Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.")}
           </Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -167,7 +167,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
           {tr("Dejar de aparecer en Descubre")}
         </Boton>
       )}
-      <Text style={[t.ayuda, { color: C.skySoft, fontSize: 12 }]}>
+      <Text style={[t.ayuda, { color: C.sobreMarca, fontSize: 12 }]}>
         {tr("La Compostela la da la Oficina del Peregrino con tu credencial de papel sellada; la de la app es tu recuerdo.")}
       </Text>
     </View>

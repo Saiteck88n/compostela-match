@@ -55,7 +55,8 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   // Las pestañas de abajo muestran su texto entero (en móvil se llegaba a cortar).
   await irA(page, "hoy");
   // La pantalla de inicio: tu etapa, quién camina cerca y tu credencial.
-  await expect(page.getByText("Saint-Jean-Pied-de-Port → Roncesvalles").first()).toBeVisible();
+  // En bici, el primer día junta tres etapas de a pie.
+  await expect(page.getByText("Saint-Jean-Pied-de-Port → Pamplona").first()).toBeVisible();
   await expect(page.getByText("Tu credencial", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   for (const nombre of ["Hoy", "Ruta", "Descubre", "Chats", "Guía"]) {
@@ -65,17 +66,22 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
 
   // Ruta.
   await irA(page, "ruta");
-  await expect(page.getByText("Las 33 etapas")).toBeVisible();
+  // En bici las etapas se juntan por días y se explica el mínimo de 200 km.
+  await expect(page.getByText(/^Tus \d+ días en bici desde Saint-Jean-Pied-de-Port$/)).toBeVisible();
+  await expect(page.getByText(/Para la Compostela en bici hacen falta 200 km/).last()).toBeVisible();
+  await page.getByRole("link", { name: /Consejos para hacerlo en bici/ }).click();
+  await expect(page.getByText("En bici, 200 km para la Compostela")).toBeVisible();
+  await irA(page, "ruta");
   // Mapa del recorrido (OpenStreetMap) y aviso de que la ubicación no sale del móvil.
   // (La pestaña Hoy tiene su propio mapa pequeño: aquí miramos el de Ruta, el último.)
   const mapa = page.getByRole("region", { name: "Mapa del recorrido" }).last();
   await expect(mapa).toBeVisible();
   await expect(mapa.locator(".leaflet-interactive").first()).toBeVisible();
   await expect(page.getByText(/no se guarda ni se comparte/).last()).toBeVisible();
-  await page.getByRole("button", { name: /Dónde dormir y comer en Roncesvalles/ }).click();
+  await page.getByRole("button", { name: /Dónde dormir y comer en Pamplona/ }).click();
   // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.
-  await expect(page.getByRole("link", { name: /Albergues en Roncesvalles, abre Google Maps/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Hoteles y hostales en Roncesvalles, abre Booking/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Albergues en Pamplona, abre Google Maps/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Hoteles y hostales en Pamplona, abre Booking/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo|valoraciones y precios/)).toHaveCount(0);
 
   // Descubre: "Caminar juntos" suma una conexión y pasa a la siguiente tarjeta.
@@ -90,8 +96,28 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await page.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByRole("button", { name: "Publicar grupo" })).toBeDisabled();
   await page.getByLabel("Nombre del grupo").fill("Meseta tranquila");
+  // Qué Camino y desde dónde: lo ve quien busca grupo.
+  await page.getByRole("button", { name: /^Desde dónde salís/ }).click();
+  await page.getByRole("radio", { name: /^Sarria · 114 km/ }).click();
   await page.getByRole("button", { name: "Publicar grupo" }).click();
   await expect(page.getByText("Meseta tranquila")).toBeVisible();
+  await expect(page.getByText("Camino Francés · desde Sarria")).toBeVisible();
+});
+
+test("si sales desde Sarria, tu Camino empieza en tu etapa 1", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "gallega", legal: false });
+  await irA(page, "ruta");
+  await expect(page.getByText("Las 33 etapas")).toBeVisible();
+  await page.getByRole("button", { name: /^Desde dónde empiezas/ }).filter({ visible: true }).click();
+  await page.getByRole("radio", { name: /^Sarria · 114 km/ }).click();
+  await expect(page.getByText("Tus 5 etapas desde Sarria")).toBeVisible();
+  await expect(page.getByLabel(/^Etapa 1(,|$)/)).toBeVisible();
+  await expect(page.getByLabel(/^Etapa 6(,|$)/)).toHaveCount(0);
+  // Hoy: la primera es la tuya, y la credencial no enseña las que no haces.
+  await irA(page, "hoy");
+  await expect(page.getByText("ETAPA 1 DE 5")).toBeVisible();
+  await expect(page.getByText(/^0 de 5 etapas/)).toBeVisible();
+  await expect(page.getByLabel(/: sin sellar$/)).toHaveCount(5);
 });
 
 async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Page) {

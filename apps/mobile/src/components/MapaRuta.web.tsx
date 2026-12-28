@@ -3,6 +3,9 @@ import {
   C,
   puntoMasCercano,
   puntosDeRuta,
+  puntosDesde,
+  rotuloPunto,
+  type Modo,
   type PuntoRuta,
   tr,
 } from "@compostela/core";
@@ -27,8 +30,14 @@ export function MapaRuta({
   alto = 320,
   onSugerirEtapa,
   recuentos,
+  desde = 1,
+  modo = "pie",
 }: {
   rutaId: string;
+  /** Etapa de salida: el mapa empieza ahí y numera desde ahí. */
+  desde?: number;
+  /** En bici no se numeran las etapas (cada día junta varias). */
+  modo?: Modo;
   /** Etapa a resaltar (la de hoy o la de salida). */
   destacada?: number | null;
   /** Alto del mapa en píxeles (320 por defecto). */
@@ -44,11 +53,11 @@ export function MapaRuta({
   const [aviso, setAviso] = useState("");
   const [cercana, setCercana] = useState<PuntoRuta | null>(null);
 
-  const puntos = puntosDeRuta(rutaId);
+  const puntos = puntosDesde(puntosDeRuta(rutaId), desde);
 
   // Solo se redibuja si cambia la ruta o la etapa destacada.
   useEffect(() => {
-    const puntos = puntosDeRuta(rutaId);
+    const puntos = puntosDesde(puntosDeRuta(rutaId), desde);
     if (!caja.current || puntos.length === 0) return;
     const m = L.map(caja.current, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
     // El fondo llega aparte (puede tardar un poco); la ruta se ve desde el principio.
@@ -58,25 +67,25 @@ export function MapaRuta({
     });
     const linea = L.polyline(
       puntos.map((p) => [p.lat, p.lon] as [number, number]),
-      { color: C.sky, weight: 4, opacity: 0.85 },
+      { color: C.marca, weight: 4, opacity: 0.85 },
     ).addTo(m);
-    for (const p of puntos) {
+    for (const [i, p] of puntos.entries()) {
       const es = destacada != null && p.orden === destacada;
       L.circleMarker([p.lat, p.lon], {
-        radius: es ? 7 : p.orden === 0 || p.orden === puntos.length - 1 ? 6 : 3.5,
-        color: C.sky,
+        radius: es ? 7 : i === 0 || i === puntos.length - 1 ? 6 : 3.5,
+        color: C.marca,
         weight: es ? 2 : 1.5,
         fillColor: es ? C.gold : C.blanco,
         fillOpacity: 1,
       })
-        .bindTooltip(p.orden === 0 ? tr("Salida: {nombre}", { nombre: p.nombre }) : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }))
+        .bindTooltip(rotuloPunto(p, desde, modo))
         .addTo(m);
     }
     // Icono anónimo con el número de peregrinos a mitad de cada etapa con gente hoy.
     for (const [etapa, n] of recuentos ?? []) {
       const fin = puntos.find((p) => p.orden === etapa);
       const ini = puntos.find((p) => p.orden === etapa - 1) ?? fin;
-      if (!fin || !ini) continue;
+      if (!fin || !ini || etapa < desde) continue;
       const texto = n >= 50 ? "50+" : String(n);
       L.marker([(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2], {
         icon: L.divIcon({
@@ -87,7 +96,7 @@ export function MapaRuta({
         }),
         keyboard: false,
       })
-        .bindTooltip(tr("Etapa {orden}: {n} peregrinos hoy", { orden: etapa, n: texto }))
+        .bindTooltip(tr("{etapa}: {n} peregrinos hoy", { etapa: `${ini.nombre} → ${fin.nombre}`, n: texto }))
         .addTo(m);
     }
     m.fitBounds(linea.getBounds(), { padding: [10, 10] });
@@ -98,7 +107,7 @@ export function MapaRuta({
       mapa.current = null;
       yo.current = null;
     };
-  }, [rutaId, destacada, recuentos]);
+  }, [rutaId, destacada, recuentos, desde, modo]);
 
   function localizar() {
     if (!("geolocation" in navigator)) {
@@ -143,9 +152,9 @@ export function MapaRuta({
         <Boton variante="suave" icon={LocateFixed} onPress={localizar}>
           {tr("Dónde estoy")}
         </Boton>
-        {cercana && onSugerirEtapa && cercana.orden > 0 ? (
+        {cercana && onSugerirEtapa && cercana.orden >= desde ? (
           <Boton variante="oro" onPress={() => onSugerirEtapa(cercana.orden)}>
-            {tr("Hoy estoy en la etapa {orden}", { orden: cercana.orden })}
+            {modo === "bici" ? tr("Hoy llego a {pueblo}", { pueblo: cercana.nombre }) : tr("Hoy estoy en la etapa {orden}", { orden: cercana.orden - desde + 1 })}
           </Boton>
         ) : null}
       </View>

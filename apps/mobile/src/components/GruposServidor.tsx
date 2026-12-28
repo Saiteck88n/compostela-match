@@ -2,7 +2,7 @@ import {
   C,
   RITMO_LABEL,
   formatFecha,
-  rutaPorId,
+  rutaYSalida,
   textoPlazas,
   type MiGrupo,
   type InvitacionRecibida,
@@ -13,7 +13,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { Calendar, MessageCircle, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, ScrollView, Text, View, Linking } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -34,6 +34,7 @@ import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
 import { mantenerAlDia } from "@/lib/tiempo-real";
 import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
+import { FichaSolicitud } from "./FichaSolicitud";
 import { FotoGrupo } from "./FotoGrupo";
 import { IntegrantesGrupo } from "./IntegrantesGrupo";
 import { InvitacionesGrupo } from "./InvitacionesGrupo";
@@ -43,10 +44,10 @@ import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
 const msg = (e: unknown) => (e instanceof ErrorGrupo ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
 /** Línea con ruta, modo, ritmo y fecha de un grupo. */
-function Detalles({ g, fecha, semana }: { g: { ruta_id: string; modo: MiGrupo["modo"]; ritmo: MiGrupo["ritmo"] }; fecha: string | null; semana: boolean }) {
+function Detalles({ g, fecha, semana }: { g: { ruta_id: string; etapa_inicio: number | null; modo: MiGrupo["modo"]; ritmo: MiGrupo["ritmo"] }; fecha: string | null; semana: boolean }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-      <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(g.ruta_id).nombre}</Text>
+      <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaYSalida(g.ruta_id, g.etapa_inicio)}</Text>
       <ModoIcon modo={g.modo} color={C.textDim} />
       <Text style={t.dim}>
         {g.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[g.ritmo]}
@@ -349,44 +350,14 @@ export function GruposServidor() {
               <Text style={[t.ayuda, { textAlign: "center", marginTop: 24 }]}>{tr("No quedan solicitudes por responder.")}</Text>
             ) : (
               solicitudes.map((x) => (
-                <View key={x.usuario_id} style={[s.tarjeta, { gap: 6 }]}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                    {fotosSolicitudes[x.usuario_id] ? (
-                      <Image
-                        source={{ uri: fotosSolicitudes[x.usuario_id] }}
-                        accessibilityLabel={tr("Foto de {usuario}", { usuario: x.usuario })}
-                        style={{ width: 52, height: 52, borderRadius: 26 }}
-                      />
-                    ) : (
-                      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.skySoft, alignItems: "center", justifyContent: "center" }}>
-                        <Text style={{ fontFamily: F.display, fontSize: 20, color: C.skyDark }}>{x.usuario[0]?.toUpperCase()}</Text>
-                      </View>
-                    )}
-                    <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>
-                      {x.usuario} · {x.edad_tramo}
-                    </Text>
-                  </View>
-                  {x.presentacion ? (
-                    <View style={{ backgroundColor: C.goldSoft, borderRadius: 12, padding: 10 }}>
-                      <Text style={[t.cuerpo, { fontSize: 14 }]}>{`«${x.presentacion}»`}</Text>
-                    </View>
-                  ) : null}
-                  <Text style={t.dim}>
-                    {x.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[x.ritmo]}
-                    {x.semanas_coincidencia > 0
-                      ? (x.semanas_coincidencia === 1 ? tr(" · Coincidís 1 semana") : tr(" · Coincidís {n} semanas", { n: x.semanas_coincidencia }))
-                      : ""}
-                  </Text>
-                  {x.descripcion ? <Text style={[t.cuerpo, { fontSize: 13 }]}>{x.descripcion}</Text> : null}
-                  <Fila style={{ marginTop: 6 }}>
-                    <Boton variante="oro" disabled={ocupado} onPress={() => responder(x.usuario_id, true)}>
-                      {tr("Aceptar")}
-                    </Boton>
-                    <Boton variante="suave" disabled={ocupado} onPress={() => responder(x.usuario_id, false)}>
-                      {tr("Rechazar")}
-                    </Boton>
-                  </Fila>
-                </View>
+                <FichaSolicitud
+                  key={x.usuario_id}
+                  x={x}
+                  grupo={revisando}
+                  foto={fotosSolicitudes[x.usuario_id]}
+                  ocupado={ocupado}
+                  onResponder={(si) => responder(x.usuario_id, si)}
+                />
               ))
             )}
           </ScrollView>

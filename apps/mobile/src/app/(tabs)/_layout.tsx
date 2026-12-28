@@ -41,7 +41,7 @@ export default function TabsLayout() {
         headerShown: false,
         // Pestaña activa = señal del Camino: amarillo sobre azul.
         tabBarActiveTintColor: C.gold,
-        tabBarActiveBackgroundColor: C.sky,
+        tabBarActiveBackgroundColor: C.marca,
         tabBarInactiveTintColor: C.textDim,
         tabBarLabelStyle: { fontFamily: F.bold, fontSize: 11, lineHeight: 15 },
         // Altura propia (la estándar de 49 corta el texto en el iPhone) más la

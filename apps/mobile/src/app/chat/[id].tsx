@@ -8,7 +8,7 @@ import {
   localeApp,
 } from "@compostela/core";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, Send } from "lucide-react-native";
+import { ChevronLeft, EllipsisVertical, Flag, HeartOff, Send, ShieldOff } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,7 +16,8 @@ import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
 import { SeparadorDia } from "@/components/SeparadorDia";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
-import { Campo } from "@/components/ui";
+import { useAccionesConexion } from "@/components/acciones-conexion";
+import { Boton, Campo, s } from "@/components/ui";
 import {
   ErrorChat,
   denunciarMensaje,
@@ -56,7 +57,14 @@ function ChatServidor() {
   const [enviando, setEnviando] = useState(false);
   const [aDenunciar, setADenunciar] = useState<Mensaje | null>(null);
   const [recarga, setRecarga] = useState(0);
-  const { perfil } = usePerfilSeguro();
+  const { perfil, sesion } = usePerfilSeguro();
+  const [menu, setMenu] = useState(false);
+  const acciones = useAccionesConexion(sesion?.user.id ?? "", () => (router.canGoBack() ? router.back() : router.replace("/chats")));
+  /** Cierra el menú y hace lo elegido con esta persona. */
+  const elegir = (accion: (p: { id: string; usuario: string }) => void) => () => {
+    setMenu(false);
+    accion({ id, usuario: nombre || tr("esta persona") });
+  };
   /** Ideas para el primer mensaje, según lo que tenéis en común. */
   const [ideas, setIdeas] = useState<string[]>([]);
 
@@ -153,7 +161,18 @@ function ChatServidor() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Volver")} hitSlop={10} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
           <ChevronLeft color={C.text} />
         </Pressable>
-        <Text style={t.titulo}>{nombre || tr("Conversación")}</Text>
+        <Text style={[t.titulo, { flex: 1 }]} numberOfLines={1}>
+          {nombre || tr("Conversación")}
+        </Text>
+          <Pressable
+            onPress={() => setMenu((m) => !m)}
+            accessibilityRole="button"
+            accessibilityLabel={tr("Más opciones")}
+            accessibilityState={{ expanded: menu }}
+            style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          >
+            <EllipsisVertical color={C.text} />
+          </Pressable>
       </View>
 
       <Quedadas
@@ -204,7 +223,7 @@ function ChatServidor() {
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
-                  backgroundColor: item.mio ? C.sky : C.card,
+                  backgroundColor: item.mio ? C.marca : C.card,
                   borderWidth: item.mio ? 0 : 1,
                   borderColor: C.line,
                   borderRadius: 16,
@@ -214,7 +233,7 @@ function ChatServidor() {
               >
                 <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
-                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
+                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
                   {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
                 </Text>
@@ -258,6 +277,30 @@ function ChatServidor() {
         onCerrar={() => setADenunciar(null)}
         onEnviar={enviarDenuncia}
       />
+      {acciones.dialogo}
+
+      {menu && (
+        // Al final para quedar por encima de todo; tocar fuera lo cierra.
+        <SafeAreaView edges={["top"]} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
+          <Pressable
+            onPress={() => setMenu(false)}
+            accessibilityRole="button"
+            accessibilityLabel={tr("Cerrar")}
+            style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
+          />
+          <View style={[s.tarjeta, { alignSelf: "flex-end", marginTop: 60, marginRight: 12, padding: 6, alignItems: "flex-start", boxShadow: "0 6px 20px rgba(0, 20, 70, 0.18)" }]}>
+            <Boton variante="texto" icon={HeartOff} onPress={elegir(acciones.deshacer)}>
+              {tr("Deshacer conexión")}
+            </Boton>
+            <Boton variante="texto" icon={ShieldOff} onPress={elegir(acciones.bloquearA)}>
+              {tr("Bloquear")}
+            </Boton>
+            <Boton variante="texto" icon={Flag} onPress={elegir(acciones.denunciarA)}>
+              {tr("Denunciar")}
+            </Boton>
+          </View>
+        </SafeAreaView>
+      )}
     </SafeAreaView>
   );
 }

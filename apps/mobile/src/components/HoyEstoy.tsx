@@ -1,7 +1,8 @@
 import {
   C,
-  etapasDeRuta,
   hoyISO,
+  misEtapas,
+  nombreEtapa,
   rutaPorId,
   viajeEnCurso,
   tr,
@@ -16,12 +17,6 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Boton, Selector, s } from "./ui";
 
-/** Nombre de una etapa por su número: con pueblos si los tenemos cargados. */
-export function nombreEtapa(rutaId: string, orden: number): string {
-  const e = etapasDeRuta(rutaId).find((x) => x.orden === orden);
-  return e ? tr("Etapa {orden}: {from} → {to}", { orden, from: e.from, to: e.to }) : tr("Etapa {n}", { n: orden });
-}
-
 /**
  * Tarjeta «¿Dónde estás hoy?». Las conexiones ven la etapa; el resto, nada
  * con tu nombre: solo cuánta gente hay por etapa. Se borra sola al acabar el día.
@@ -32,7 +27,12 @@ export function HoyEstoy() {
   const uid = sesion?.user.id;
   const ruta = rutaPorId(perfil.rutaId);
   const { etapa: hoy, buscando } = useEtapaHoy(uid, ruta.id);
-  const [eleccion, setEleccion] = useState(1);
+  // En bici cada día junta varias etapas: los pueblos, sin número.
+  const desde = perfil.modo === "pie" ? perfil.etapa : undefined;
+  const [elegida, setEleccion] = useState<number | null>(null);
+  const opciones = misEtapas(ruta.id, perfil.etapa).map((e) => ({ valor: e.orden, etiqueta: nombreEtapa(ruta.id, e.orden, desde) }));
+  // Si cambia tu salida o tu ruta, lo elegido antes puede ya no estar.
+  const eleccion = opciones.some((o) => o.valor === elegida) ? elegida! : (opciones[0]?.valor ?? 1);
   const [ocupado, setOcupado] = useState(false);
 
   // El selector sigue a la etapa aunque se cambie desde otra pantalla.
@@ -67,11 +67,6 @@ export function HoyEstoy() {
     );
   }
 
-  const opciones = Array.from({ length: ruta.etapas }, (_, i) => ({
-    valor: i + 1,
-    etiqueta: nombreEtapa(ruta.id, i + 1),
-  }));
-
   return (
     <View style={[s.tarjeta, { gap: 12, marginBottom: 20, borderColor: hoy ? C.gold : C.line }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -80,11 +75,14 @@ export function HoyEstoy() {
       </View>
       {hoy ? (
         <Text style={t.cuerpo}>
-          {tr("Hoy estás en: {etapa}", { etapa: nombreEtapa(ruta.id, hoy) })}
+          {tr("Hoy estás en: {etapa}", { etapa: nombreEtapa(ruta.id, hoy, desde) })}
         </Text>
       ) : (
         <Text style={t.ayuda}>{tr("Márcalo cuando estés caminando y verás qué conexiones están cerca de ti hoy.")}</Text>
       )}
+      {perfil.modo === "bici" ? (
+        <Text style={t.ayuda}>{tr("En bici, elige la etapa en la que acabas hoy: se sellan también las que pasas por el camino.")}</Text>
+      ) : null}
       <Selector titulo={tr("Etapa de hoy")} valor={eleccion} opciones={opciones} onCambio={setEleccion} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         <Boton variante="oro" onPress={() => guardar(eleccion)} disabled={ocupado || buscando || hoy === eleccion}>

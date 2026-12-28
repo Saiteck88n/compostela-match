@@ -13,7 +13,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X, BadgeCheck } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { useBloqueo } from "@/lib/bloqueo";
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
@@ -33,6 +33,8 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { verificadosDe } from "@/lib/verificacion-remoto";
 import { Denunciar } from "./Denunciar";
+import { Compatibilidad } from "./Compatibilidad";
+import { FotoGrande } from "./FotoGrande";
 import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Pantalla } from "./Pantalla";
@@ -300,59 +302,55 @@ export function DescubreServidor() {
       ) : (
         <>
           <TarjetaDeslizable idTarjeta={actual.id} desactivada={ocupado} onDeslizar={elegir}>
-          <View style={[s.tarjeta, { padding: 20, gap: 14 }]}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-              {fotos[actual.id] ? (
-                <Image
-                  source={{ uri: fotos[actual.id] }}
-                  accessibilityLabel={tr("Foto de {usuario}", { usuario: actual.usuario })}
-                  style={{ width: 72, height: 72, borderRadius: 36 }}
-                />
-              ) : (
-                <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: actual.es_bot ? C.goldDark : C.sky, alignItems: "center", justifyContent: "center" }}>
-                  {actual.es_bot ? (
-                    <Bot size={34} color={C.blanco} accessibilityLabel={tr("Bot")} />
-                  ) : (
-                    <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 26 }}>
-                      {actual.usuario[0]?.toUpperCase()}
-                    </Text>
-                  )}
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>{actual.usuario}</Text>
-                  {verificados.has(actual.id) && (
-                    <BadgeCheck size={18} color={C.sky} accessibilityLabel={tr("Perfil verificado")} />
-                  )}
-                </View>
-                {actual.es_bot && <EtiquetaBot />}
-                <Text style={t.dim}>{tr("{tramo} años", { tramo: actual.edad_tramo })}</Text>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
-                  <ModoIcon modo={actual.modo} color={C.textDim} />
-                  <Text style={t.dim}>
-                    {actual.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[actual.ritmo]}
-                  </Text>
-                </View>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2, flexWrap: "wrap" }}>
-                  <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
-                  {actual.ruta_id !== perfil.rutaId ? (
-                    <Etiqueta fondo={C.cardSoft} color={C.textDim}>
-                      {tr("Otra ruta")}
-                    </Etiqueta>
-                  ) : null}
-                </View>
+          <View style={[s.tarjeta, { padding: 0, overflow: "hidden" }]}>
+            <FotoGrande
+              uri={fotos[actual.id]}
+              etiqueta={tr("Foto de {usuario}", { usuario: actual.usuario })}
+              relleno={actual.es_bot ? <Bot size={96} color={C.blanco} accessibilityLabel={tr("Bot")} /> : (actual.usuario[0]?.toUpperCase() ?? "")}
+              titulo={actual.usuario}
+              marca={verificados.has(actual.id) ? <BadgeCheck size={20} color={C.gold} accessibilityLabel={tr("Perfil verificado")} /> : null}
+              esquina={
+                <Pressable
+                  onPress={() => setMenuAbierto((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr("Más opciones: bloquear o denunciar")}
+                  accessibilityState={{ expanded: menuAbierto }}
+                  style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(20, 18, 15, 0.62)", alignItems: "center", justifyContent: "center" }}
+                >
+                  <MoreHorizontal size={20} color={C.blanco} />
+                </Pressable>
+              }
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <ModoIcon modo={actual.modo} color={C.blanco} />
+                <Text style={[t.dim, { color: C.blanco }]}>
+                  {tr("{tramo} años", { tramo: actual.edad_tramo })} · {actual.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[actual.ritmo]}
+                </Text>
               </View>
-              <Pressable
-                onPress={() => setMenuAbierto((v) => !v)}
-                accessibilityRole="button"
-                accessibilityLabel={tr("Más opciones: bloquear o denunciar")}
-                accessibilityState={{ expanded: menuAbierto }}
-                hitSlop={8}
-                style={{ alignSelf: "flex-start", width: 44, height: 44, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 }}
-              >
-                <MoreHorizontal size={20} color={C.textDim} />
-              </Pressable>
+            </FotoGrande>
+            <View style={{ padding: 18, gap: 12 }}>
+            {menuAbierto && (
+              <View style={{ flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: C.line, paddingBottom: 10 }}>
+                <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
+                  {tr("Bloquear")}
+                </Boton>
+                <Boton
+                  variante="texto"
+                  icon={Flag}
+                  onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
+                >
+                  {tr("Denunciar")}
+                </Boton>
+              </View>
+            )}
+            {actual.es_bot && <EtiquetaBot />}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
+              {actual.ruta_id !== perfil.rutaId ? (
+                <Etiqueta fondo={C.cardSoft} color={C.textDim}>
+                  {tr("Otra ruta")}
+                </Etiqueta>
+              ) : null}
             </View>
 
             {actual.semana_inicio ? (
@@ -371,21 +369,9 @@ export function DescubreServidor() {
             </Fila>
 
             {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
+            <Compatibilidad score={actual.puntuacion} />
 
-            {menuAbierto && (
-              <View style={{ flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-                <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(actual.id, actual.usuario, false)}>
-                  {tr("Bloquear")}
-                </Boton>
-                <Boton
-                  variante="texto"
-                  icon={Flag}
-                  onPress={() => setDenunciado({ id: actual.id, usuario: actual.usuario, conexion: false })}
-                >
-                  {tr("Denunciar")}
-                </Boton>
-              </View>
-            )}
+            </View>
           </View>
           </TarjetaDeslizable>
 

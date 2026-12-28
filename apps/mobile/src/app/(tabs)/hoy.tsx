@@ -6,15 +6,18 @@ import {
   formatNum,
   hoyISO,
   lugaresDeEtapa,
+  misEtapas,
   mostrarResumenCamino,
   peregrinosCerca,
   resumenCamino,
   textoCuando,
+  tramosDeCamino,
   rutaPorId,
   tr,
   viajeEnCurso,
   type Conexion,
   type RecuentoRuta,
+  type Tramo,
 } from "@compostela/core";
 import { router } from "expo-router";
 import { ChevronRight, CloudOff, MapPin, Navigation, Share2, Sparkles, Users } from "lucide-react-native";
@@ -109,16 +112,20 @@ export default function HoyTab() {
   const cerca = conexionesCerca(conexiones, ruta.id, marcada).slice(0, 3);
   const anonimos = peregrinosCerca(porEtapa, marcada);
 
+  // Tu Camino, contado desde donde empiezas: a pie, una etapa cada día; en bici, varias.
+  const enBici = perfil.modo === "bici";
+  const visibles = misEtapas(ruta.id, perfil.etapa);
+  const tramos = tramosDeCamino(visibles, perfil.modo, perfil.ritmo);
+  const selladoTramo = (x: Tramo) => x.etapas.every((e) => sellos.includes(e.orden));
   // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
-  const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
-  const ordenHoy = marcada ?? sugerida;
-  const etapaHoy = etapas.find((e) => e.orden === ordenHoy) ?? etapas.find((e) => e.orden === perfil.etapa) ?? etapas[0];
-  const visibles = etapas.filter((e) => e.orden >= perfil.etapa);
+  const etapaHoy =
+    tramos.find((x) => x.etapas.some((e) => e.orden === marcada)) ?? (deViaje ? tramos[diaDeViaje - 1] : undefined) ?? tramos[0];
+  const marcadaHoy = !!etapaHoy && etapaHoy.etapas.some((e) => e.orden === marcada);
 
   // Sello automático al llegar al final de una etapa (opcional, solo en el dispositivo).
   const [selloSolo, setSelloSolo] = useSelloAutomaticoActivo();
-  useSelloAutomatico(selloSolo && deViaje && !!sb, ruta.id, sellos, (p) => {
-    avisar(tr("¡Sello conseguido!"), tr("Has llegado a {nombre}: la etapa {n} queda sellada en tu credencial.", { nombre: p.nombre, n: p.orden }));
+  useSelloAutomatico(selloSolo && deViaje && !!sb, ruta.id, perfil.etapa, sellos, (p) => {
+    avisar(tr("¡Sello conseguido!"), tr("Has llegado a {nombre}: la etapa queda sellada en tu credencial.", { nombre: p.nombre }));
   });
   async function cambiarSelloSolo() {
     if (selloSolo) {
@@ -145,7 +152,7 @@ export default function HoyTab() {
     diasViaje: perfil.dias,
     hoy,
   });
-  const lugares = etapaHoy ? lugaresDeEtapa(ruta.id, etapaHoy) : [];
+  const lugares = etapaHoy ? etapaHoy.etapas.flatMap((e) => lugaresDeEtapa(ruta.id, e)) : [];
 
   async function marcar() {
     if (!sb || !etapaHoy) return;
@@ -197,17 +204,19 @@ export default function HoyTab() {
 
       {resumen.terminado ? null : deViaje && buscando ? (
         // Sin esto se vería un momento la etapa que te tocaría, no la que marcaste.
-        <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
-          <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.skySoft, textAlign: "center" }}>{tr("Cargando…")}</Text>
+        <View style={{ backgroundColor: C.marca, borderRadius: 22, padding: 18, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
+          <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.sobreMarca, textAlign: "center" }}>{tr("Cargando…")}</Text>
         </View>
       ) : etapaHoy ? (
-        <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
+        <View style={{ backgroundColor: C.marca, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Navigation size={18} color={C.gold} />
             <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.gold, letterSpacing: espaciado(1) }}>
-              {tr("ETAPA {n} DE {total}", { n: etapaHoy.orden, total: etapas.length })}
+              {enBici
+                ? tr("DÍA EN BICI {n} DE {total}", { n: etapaHoy.numero, total: tramos.length })
+                : tr("ETAPA {n} DE {total}", { n: etapaHoy.numero, total: tramos.length })}
             </Text>
-            {marcada === etapaHoy.orden ? (
+            {marcadaHoy ? (
               <Etiqueta fondo={C.gold} color={C.onGold}>
                 {tr("Marcada hoy")}
               </Etiqueta>
@@ -219,20 +228,20 @@ export default function HoyTab() {
           <View style={{ flexDirection: "row", gap: 20 }}>
             <View>
               <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatNum(etapaHoy.km)}</Text>
-              <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>km</Text>
+              <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>km</Text>
             </View>
             {recuento ? (
               <View>
                 <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>
                   {recuento.coinciden >= 50 ? "50+" : recuento.coinciden}
                 </Text>
-                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("en tus fechas")}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>{tr("en tus fechas")}</Text>
               </View>
             ) : null}
             {perfil.fechaInicio && !deViaje ? (
               <View>
                 <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatFecha(perfil.fechaInicio)}</Text>
-                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.skySoft }}>{tr("salida")}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>{tr("salida")}</Text>
               </View>
             ) : null}
           </View>
@@ -240,13 +249,13 @@ export default function HoyTab() {
             <TiempoEtapa lat={etapaHoy.lat} lon={etapaHoy.lon} lugar={etapaHoy.to} />
           ) : null}
           {deViaje && sb ? (
-            <Boton variante="oro" onPress={marcar} disabled={ocupado || marcada === etapaHoy.orden}>
-              {marcada === etapaHoy.orden ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
+            <Boton variante="oro" onPress={marcar} disabled={ocupado || marcadaHoy}>
+              {marcadaHoy ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
             </Boton>
           ) : null}
-          {deViaje ? <EstoyBien etapa={etapaHoy} llegado={sellos.includes(etapaHoy.orden)} /> : null}
+          {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
           {deViaje && sb ? null : (
-            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
+            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.sobreMarca }}>
               {perfil.fechaInicio
                 ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")
                 : tr("Pon tu fecha de salida en el perfil para ver tu día a día.")}
@@ -388,7 +397,7 @@ export default function HoyTab() {
       {/* Mapa del tramo */}
       <View style={{ marginBottom: 22, gap: 10 }}>
         <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Tu tramo")}</Text>
-        <MapaRuta rutaId={ruta.id} destacada={etapaHoy?.orden ?? null} alto={200} />
+        <MapaRuta rutaId={ruta.id} desde={perfil.etapa} modo={perfil.modo} destacada={etapaHoy?.orden ?? null} alto={200} />
       </View>
 
       {/* Lo que hay que ver hoy (de la Guía) */}
@@ -412,20 +421,28 @@ export default function HoyTab() {
         <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text }}>{tr("Tu credencial")}</Text>
         <View style={[s.tarjeta, { gap: 12 }]}>
           <Text style={[t.dim, { fontSize: 13 }]}>
-            {tr("{n} de {total} etapas · {km} km", {
-              n: visibles.filter((e) => sellos.includes(e.orden)).length,
-              total: visibles.length,
-              km: formatNum(kmSellados, 0),
-            })}
+            {enBici
+              ? tr("{n} de {total} días · {km} km", {
+                  n: tramos.filter(selladoTramo).length,
+                  total: tramos.length,
+                  km: formatNum(kmSellados, 0),
+                })
+              : tr("{n} de {total} etapas · {km} km", {
+                  n: tramos.filter(selladoTramo).length,
+                  total: tramos.length,
+                  km: formatNum(kmSellados, 0),
+                })}
           </Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {visibles.map((e, i) => {
-              const sellada = sellos.includes(e.orden);
+            {tramos.map((e, i) => {
+              const sellada = selladoTramo(e);
               return (
                 <View
                   key={e.orden}
                   accessibilityLabel={
-                    sellada ? tr("Etapa {n}: sellada", { n: e.orden }) : tr("Etapa {n}: sin sellar", { n: e.orden })
+                    sellada
+                      ? tr("{etapa}: sellada", { etapa: `${e.from} → ${e.to}` })
+                      : tr("{etapa}: sin sellar", { etapa: `${e.from} → ${e.to}` })
                   }
                   style={{
                     width: 42,
@@ -440,14 +457,16 @@ export default function HoyTab() {
                     transform: [{ rotate: sellada ? `${((i * 37) % 17) - 8}deg` : "0deg" }],
                   }}
                 >
-                  <Text style={{ fontFamily: F.heavy, fontSize: 13, color: sellada ? C.goldDark : C.textDim }}>{e.orden}</Text>
+                  <Text style={{ fontFamily: F.heavy, fontSize: 13, color: sellada ? C.goldDark : C.textDim }}>{e.numero}</Text>
                 </View>
               );
             })}
           </View>
           <Text style={[t.ayuda, { fontSize: 13 }]}>
             {sb
-              ? tr("Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.")
+              ? enBici
+                ? tr("Al marcar dónde acabas el día se sellan también las etapas que has pasado. Solo tú ves tu credencial.")
+                : tr("Cada vez que marcas tu etapa queda sellada. Solo tú ves tu credencial.")
               : tr("Los sellos se guardan cuando entras con tu cuenta.")}
           </Text>
           {sb && selloAutomaticoDisponible && (
