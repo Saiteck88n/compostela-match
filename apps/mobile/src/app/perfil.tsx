@@ -50,7 +50,7 @@ export default function Perfil() {
 }
 
 function PerfilConDatos() {
-  const { perfil, actualizar, borrar, modo, cerrarSesion, sesion, errorGuardado, retirarSensible } =
+  const { perfil, actualizar, elegirFiltroGenero, borrar, modo, cerrarSesion, sesion, errorGuardado, retirarSensible } =
     usePerfilSeguro();
   const ruta = rutaPorId(perfil.rutaId);
   const dias = diasEstimados(perfil.ritmo, kmDesde(ruta.id, perfil.etapa), perfil.modo);
@@ -318,6 +318,21 @@ function PerfilConDatos() {
                   }
                   active={perfil.soloMujeres}
                   onPress={() => actualizar((p) => ({ ...p, soloMujeres: !p.soloMujeres }))}
+                />
+              )}
+              {(perfil.genero === "mujer" || perfil.genero === "hombre") && (
+                <OpcionCard
+                  titulo={tr("Salir al buscar por hombre o mujer")}
+                  descripcion={
+                    perfil.enFiltroGenero
+                      ? tr("Quien filtre por tu género en Descubre puede encontrarte, y así sabrá cuál es.")
+                      : tr("No sales cuando alguien filtra por hombre o mujer. En Descubre sigues saliendo como siempre.")
+                  }
+                  active={perfil.enFiltroGenero === true}
+                  onPress={async () => {
+                    const r = await elegirFiltroGenero(perfil.enFiltroGenero !== true);
+                    if (!r.ok) avisar(tr("No se ha podido guardar"), r.error);
+                  }}
                 />
               )}
               <OpcionCard

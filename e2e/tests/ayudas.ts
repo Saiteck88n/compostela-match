@@ -45,7 +45,7 @@ const boton = (page: Page, nombre: string | RegExp) => page.getByRole("button", 
 export async function completarBienvenida(
   page: Page,
   /** `salida`: fecha de salida ISO (por defecto, dentro de 30 días). */
-  opciones: { usuario: string; legal: boolean; ruta?: RegExp; salida?: string },
+  opciones: { usuario: string; legal: boolean; ruta?: RegExp; salida?: string; genero?: "Mujer" | "Hombre" },
 ) {
   await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
 
@@ -56,6 +56,7 @@ export async function completarBienvenida(
   await expect(page.getByLabel("Tu foto de perfil")).toBeVisible();
   await page.getByLabel("Nombre de usuario").fill(opciones.usuario);
   await page.getByLabel("Fecha de nacimiento").fill(nacidoHace(30));
+  if (opciones.genero) await page.getByRole("button", { name: opciones.genero, exact: true }).click();
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
 

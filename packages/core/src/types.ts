@@ -89,6 +89,8 @@ export type PerfilUsuario = {
   avisoActividad: boolean;
   /** Solo para mujeres: ver y ser vista solo por mujeres. */
   soloMujeres: boolean;
+  /** Si sale cuando alguien filtra por hombre o mujer. null: aún no ha elegido (no sale). */
+  enFiltroGenero: boolean | null;
 };
 
 /** Lo mínimo que necesita el cálculo de compatibilidad. */

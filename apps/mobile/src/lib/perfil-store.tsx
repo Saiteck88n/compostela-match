@@ -19,6 +19,7 @@ import {
   ErrorPerfil,
   borrarCuenta,
   cargarPerfil,
+  guardarFiltroGenero,
   guardarPerfilRemoto,
   renovarUrlFoto,
   retirarConsentimientoSensible,
@@ -67,7 +68,7 @@ type Estado = {
  * nacimiento, género, origen, descripción, motivo ni foto.
  */
 function perfilParaCopia(p: PerfilUsuario): PerfilUsuario {
-  return { ...p, fechaNacimiento: "", genero: PERFIL_VACIO.genero, foto: "", descripcion: "", origen: "", motivo: PERFIL_VACIO.motivo, soloMujeres: false };
+  return { ...p, fechaNacimiento: "", genero: PERFIL_VACIO.genero, foto: "", descripcion: "", origen: "", motivo: PERFIL_VACIO.motivo, soloMujeres: false, enFiltroGenero: null };
 }
 
 type PerfilContexto = Estado & {
@@ -77,6 +78,8 @@ type PerfilContexto = Estado & {
     opciones?: { aceptaLegal?: boolean; aceptaSensible?: boolean },
   ) => Promise<Resultado>;
   actualizar: (cambio: (p: PerfilUsuario) => PerfilUsuario) => void;
+  /** Elige si sale cuando alguien filtra por su género. */
+  elegirFiltroGenero: (salir: boolean) => Promise<Resultado>;
   /** Guarda el viaje terminado y pone el nuevo (en el servidor, todo a la vez). */
   empezarViaje: (viaje: NuevoViaje, visible: boolean) => Promise<Resultado>;
   /** Local: borra el perfil del móvil. Servidor: borra la cuenta entera. */
@@ -283,6 +286,32 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const elegirFiltroGenero = useCallback<PerfilContexto["elegirFiltroGenero"]>(
+    async (salir) => {
+      if (!supabase) {
+        actualizar((p) => ({ ...p, enFiltroGenero: salir }));
+        return { ok: true };
+      }
+      if (estado.sinConexion) return { ok: false, error: SIN_RED_NO_GUARDA() };
+      const uid = estado.sesion?.user.id;
+      if (!uid) return { ok: false, error: tr("Tu sesión ha caducado. Vuelve a entrar.") };
+      // Un cambio de género por guardar borraría la elección si llegara después.
+      if (temporizador.current) clearTimeout(temporizador.current);
+      const aplazado = pendiente.current;
+      pendiente.current = null;
+      try {
+        await enVuelo.current?.catch(() => {});
+        if (aplazado) await guardarPerfilRemoto(supabase, uid, aplazado);
+        await guardarFiltroGenero(supabase, uid, salir);
+        setEstado((e) => (e.perfil ? { ...e, perfil: { ...e.perfil, enFiltroGenero: salir } } : e));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: mensaje(e) };
+      }
+    },
+    [actualizar, estado.sesion, estado.sinConexion],
+  );
+
   const empezarViaje = useCallback<PerfilContexto["empezarViaje"]>(
     async (viaje, visible) => {
       const nuevo = (p: PerfilUsuario): PerfilUsuario => ({ ...p, ...viaje, visible });
@@ -387,13 +416,14 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       modo: supabase ? "servidor" : "local",
       guardar,
       actualizar,
+      elegirFiltroGenero,
       borrar,
       empezarViaje,
       cerrarSesion,
       reintentar,
       retirarSensible,
     }),
-    [estado, guardar, actualizar, empezarViaje, borrar, cerrarSesion, reintentar, retirarSensible],
+    [estado, guardar, actualizar, elegirFiltroGenero, empezarViaje, borrar, cerrarSesion, reintentar, retirarSensible],
   );
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;

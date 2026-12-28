@@ -13,7 +13,7 @@
 | Finalidad | Prestar el servicio: cuenta, perfil y emparejamiento con peregrinos y grupos |
 | Base legal | Contrato (art. 6.1.b) |
 | Interesados | Personas usuarias mayores de 18 años |
-| Datos | Email, nombre de usuario, fecha de nacimiento, foto, descripción, idiomas, género (opcional), ruta, fechas, ritmo, paradas, preferencias |
+| Datos | Email, nombre de usuario, fecha de nacimiento, foto, descripción, idiomas, género (opcional; se usa en «Solo mujeres» y, si la persona lo elige, para encontrarla al filtrar), ruta, fechas, ritmo, paradas, preferencias |
 | Categorías especiales | Creencias (motivo espiritual), solo con consentimiento explícito (art. 9.2.a) |
 | Destinatarios | Otras personas usuarias, según lo descrito en la política («Quién ve qué») |
 | Encargados | Supabase (UE, Irlanda), Cloudflare, Resend |

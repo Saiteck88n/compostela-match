@@ -145,6 +145,8 @@ export type NuevoGrupo = {
   rutaId: string;
   /** Etapa de la ruta desde la que sale el grupo. */
   etapa: number;
+  /** Privado: no sale en Descubre; solo se entra con invitación o enlace. */
+  privado: boolean;
 };
 
 export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
@@ -156,6 +158,7 @@ export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
   fecha: "",
   rutaId: "frances",
   etapa: 1,
+  privado: false,
 };
 
 /** Grupo nuevo con la ruta, la salida, el modo y el ritmo de quien lo crea (los puede cambiar). */

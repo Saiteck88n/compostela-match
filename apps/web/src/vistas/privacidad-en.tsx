@@ -76,6 +76,11 @@ export const SECCIONES_EN: Seccion[] = [
           People who are not yet your connection see your username, photo, description, languages, how you walk, your age
           range (not your exact age) and the week you start (not the day).
         </li>
+        <li>
+          Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in
+          Discover: you only appear if you say yes, and whoever finds you that way will know it. You can change this at any time in
+          your profile. We also use it for “Women only”: whoever turns that on sees only women, so they can infer that you are one.
+        </li>
         <li>Your connections also see your age and your dates. A connection expires 7 days after the trip.</li>
         <li>
           If you ask to join a group, its organiser also sees, while deciding: your route and where you start, the stops you

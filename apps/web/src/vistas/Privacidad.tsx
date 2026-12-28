@@ -81,6 +81,11 @@ export const SECCIONES: Seccion[] = [
           Quien aún no es tu conexión ve tu nombre de usuario, foto, descripción, idiomas, cómo caminas, tu tramo
           de edad (no la edad exacta) y la semana en que empiezas (no el día).
         </li>
+        <li>
+          Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en
+          Descubre: solo sales si dices que sí, y quien te encuentre así sabrá cuál es. Lo cambias cuando quieras en tu perfil.
+          También lo usamos para «Solo mujeres»: quien activa esa opción solo ve a mujeres, así que puede deducir que lo eres.
+        </li>
         <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
         <li>
           Si pides plaza en un grupo, quien lo organiza ve además, mientras decide: tu ruta y desde dónde sales, qué paradas te

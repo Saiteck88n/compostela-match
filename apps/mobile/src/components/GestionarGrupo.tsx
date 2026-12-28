@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { CampoNumero } from "./campos";
 import { FotoGrupo } from "./FotoGrupo";
 import { InvitarGrupo } from "./InvitarGrupo";
+import { PrivacidadGrupo } from "./PrivacidadGrupo";
 import { Boton, Campo, Fila, s } from "./ui";
 
 const motivo = (e: unknown) => (e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
@@ -31,11 +32,15 @@ export function FichaDelGrupo({
     nombre: grupo.nombre,
     descripcion: grupo.descripcion,
     plazas: grupo.plazas,
+    privado: grupo.privado,
   });
   const [ocupado, setOcupado] = useState(false);
   const integrantes = grupo.miembros.length;
   const cambiada =
-    ficha.nombre.trim() !== grupo.nombre || ficha.descripcion.trim() !== grupo.descripcion || ficha.plazas !== grupo.plazas;
+    ficha.nombre.trim() !== grupo.nombre ||
+    ficha.descripcion.trim() !== grupo.descripcion ||
+    ficha.plazas !== grupo.plazas ||
+    ficha.privado !== grupo.privado;
 
   async function hacer(accion: () => Promise<void>) {
     setOcupado(true);
@@ -112,9 +117,10 @@ export function FichaDelGrupo({
           etiqueta={tr("plazas")}
         />
       </View>
+      <PrivacidadGrupo privado={ficha.privado} onCambio={(privado) => setFicha((f) => ({ ...f, privado }))} />
       <Boton
         variante="oro"
-        onPress={() => hacer(() => editarGrupo(sb, grupo.id, ficha))}
+        onPress={() => hacer(() => editarGrupo(sb, grupo.id, ficha, grupo.privado))}
         disabled={!cambiada || !fichaGrupoValida(ficha, integrantes) || ocupado}
       >
         {ocupado ? tr("Guardando…") : tr("Guardar cambios")}

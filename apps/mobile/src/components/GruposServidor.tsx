@@ -11,7 +11,7 @@ import {
   ENLACE_WHATSAPP,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Calendar, MessageCircle, RefreshCw, Users } from "lucide-react-native";
+import { Calendar, Lock, MessageCircle, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -301,6 +301,12 @@ export function GruposServidor() {
               <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
               <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
             </View>
+            {g.privado && (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
+                <Lock size={12} color={C.textDim} />
+                <Text style={t.dim}>{tr("Grupo privado")}</Text>
+              </View>
+            )}
             <Detalles g={g} fecha={g.fecha_inicio} semana={g.estado === "pendiente"} />
             {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
             {g.miembros.length > 0 && (
