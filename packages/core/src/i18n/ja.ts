@@ -1066,4 +1066,6 @@ export const ja: Diccionario = {
   "Sale en Descubre. Cualquiera puede pedir plaza y tú decides quién entra.": "「見つける」に表示されます。誰でも参加をリクエストでき、誰を入れるかはあなたが決めます。",
   "Crear grupo privado": "非公開グループを作成",
   "Grupo privado": "非公開グループ",
+  "Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.": "アプリを閉じていても、チャットやグループの新しいメッセージをお知らせします。",
+  "Tienes los avisos apagados: no sabrás cuándo te escriben.": "通知がオフです。メッセージが届いても気づけません。",
 };

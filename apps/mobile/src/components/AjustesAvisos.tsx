@@ -13,6 +13,7 @@ import {
 import { avisar } from "@/lib/dialogos";
 import { t } from "@/lib/estilo";
 import { useIdioma } from "@/lib/idioma";
+import { recordarAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -45,7 +46,9 @@ export function AjustesAvisos() {
   async function cambiar(activar: boolean) {
     setOcupado(true);
     try {
-      setEstado(activar ? await activarAvisos(sb) : await desactivarAvisos(sb));
+      const nuevo = activar ? await activarAvisos(sb) : await desactivarAvisos(sb);
+      setEstado(nuevo);
+      if (!activar || nuevo === "activos") await recordarAvisos(activar);
     } catch {
       avisar(
         tr("No se han podido activar los avisos"),
