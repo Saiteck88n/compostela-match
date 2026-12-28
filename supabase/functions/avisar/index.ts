@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
       const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
       const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
-        : tipo === "etapa" ? "/descubre"
+        : tipo === "etapa" ? "/mapa"
         : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
       // En los avisos de actividad la etiqueta no lleva a nadie (y sustituye al anterior).
       const etiqueta = tipo === "etapa" ? "etapa" : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;

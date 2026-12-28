@@ -33,7 +33,7 @@ const perfil = {
 const persona = (n, usuario, edad_tramo, descripcion, extra = {}) => ({
   id: uid(n), usuario, edad_tramo, descripcion, idiomas: ["es", "en"], modo: "pie", ritmo: "moderado", ruta_id: "frances",
   semana_inicio: "2027-05-10", paradas: ["comer"], busca: "ambos", semanas_coincidencia: 4, idiomas_comunes: ["es", "en"],
-  puntuacion: 90, cerca_hoy: true, es_bot: false, ...extra,
+  puntuacion: 90, es_bot: false, ...extra,
 });
 const gente = [
   persona(14, "Nora", "26-35", T("Mi primer Camino. Madrugo, camino sin prisa y siempre encuentro la mejor tortilla del pueblo.", "My first Camino. Early starts, no rush, and I always find the best tortilla in town.")),
