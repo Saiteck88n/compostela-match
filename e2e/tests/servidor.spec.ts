@@ -28,8 +28,6 @@ async function leerCodigo(email: string, despuesDe: number): Promise<string> {
 }
 
 async function entrar(page: Page, email: string) {
-  // Avisos apagados a propósito: ni la ventana «¿Te avisamos?» ni la tarjeta tapan los pasos.
-  await page.addInitScript(() => window.localStorage.setItem("compostela:avisos-ofrecidos", "no"));
   await page.goto("/");
   await expect(page).toHaveURL(/\/entrar$/);
   await page.getByLabel("Email").fill(email);
@@ -636,7 +634,7 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
 test("los avisos se ofrecen al entrar y, con «Ahora no», quedan a mano en Chats", async ({ page }) => {
   // Navegador simulado: permiso sin decidir hasta que se pulsa el botón.
   await page.addInitScript(() => {
-    let permiso = "default";
+    let permiso = localStorage.getItem("prueba:permiso") ?? "denied"; // durante el alta, sin ofertas
     let sus: unknown = null;
     const suscripcion = { endpoint: "https://fcm.googleapis.com/fcm/send/prueba-e2e", toJSON: () => ({ keys: { p256dh: "p", auth: "a" } }), unsubscribe: async () => true };
     const registro = { pushManager: { getSubscription: async () => sus, subscribe: async () => (sus = suscripcion) } };
@@ -657,8 +655,7 @@ test("los avisos se ofrecen al entrar y, con «Ahora no», quedan a mano en Chat
   await entrar(page, emailUnico("campana"));
   await completarBienvenida(page, { usuario: `campana_${Date.now() % 1_000_000}`, legal: true });
   await irA(page, "hoy");
-  // `entrar` los deja como apagados a propósito: se quita para ver lo que ve quien llega de nuevas.
-  await page.addInitScript(() => window.localStorage.removeItem("compostela:avisos-ofrecidos"));
+  await page.evaluate(() => localStorage.setItem("prueba:permiso", "default"));
   await page.reload();
   await expect(page.getByText("¿Te avisamos?")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Ahora no" }).click();

@@ -1066,6 +1066,7 @@ export const zh: Diccionario = {
   "Sale en Descubre. Cualquiera puede pedir plaza y tú decides quién entra.": "会出现在“发现”中。任何人都可以申请加入，由你决定谁能进入。",
   "Crear grupo privado": "创建私密群组",
   "Grupo privado": "私密群组",
-  "Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.": "即使关闭应用，我们也会通知你聊天和群组中的新消息。",
+  "Te avisamos de mensajes en tus chats y grupos, peticiones de grupo, conexiones y actividad en tu etapa, aunque tengas la app cerrada.": "即使关闭应用，我们也会通知你聊天和群组消息、群组申请、新的联系以及你所在路段的动态。",
+  "No quiero avisos": "我不想要通知",
   "Tienes los avisos apagados: no sabrás cuándo te escriben.": "你的通知已关闭：有人给你发消息时你不会知道。",
 };

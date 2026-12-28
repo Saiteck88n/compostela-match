@@ -150,10 +150,11 @@ export const SECCIONES: Seccion[] = [
           la etapa, nunca las tuyas.
         </li>
         <li>
-          Avisos (solo si los activas en Perfil → Avisos): el servicio de avisos de tu navegador (Google, Apple,
+          Avisos (solo si los aceptas; te los ofrecemos al entrar y los apagas cuando quieras en Perfil → Avisos): el servicio de avisos de tu navegador (Google, Apple,
           Mozilla o Microsoft) entrega la notificación cifrada. Guardamos la dirección de ese servicio para tu
           dispositivo, sus claves públicas, el idioma y la fecha, hasta que desactives los avisos, cierres sesión o
-          borres la cuenta. El aviso dice quién te escribe o qué grupo, nunca el texto del mensaje, y puede verse
+          borres la cuenta. Si vuelves a entrar con tu cuenta en ese dispositivo y los tenías puestos, se activan de
+          nuevo. El aviso dice quién te escribe o qué grupo, nunca el texto del mensaje, y puede verse
           en la pantalla de bloqueo.
         </li>
       </ul>

@@ -33,7 +33,7 @@ export function OfertaAvisos() {
 
   const texto =
     motivo === "inicio"
-      ? tr("Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.")
+      ? tr("Te avisamos de mensajes en tus chats y grupos, peticiones de grupo, conexiones y actividad en tu etapa, aunque tengas la app cerrada.")
       : motivo === "conexion"
       ? tr("Si esa persona también quiere caminar contigo, te avisamos al momento, aunque tengas la app cerrada.")
       : motivo === "grupo"

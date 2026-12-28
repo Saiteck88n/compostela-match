@@ -21,7 +21,7 @@ import { supabase } from "@/lib/supabase";
 export function AjustesAvisos() {
   const { perfil, actualizar } = usePerfilSeguro();
   const { idioma } = useIdioma();
-  const [estado, setEstado] = useState<EstadoAvisos | null>(null);
+  const [estado, setEstado] = useState<EstadoAvisos | "sin-conexion" | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function AjustesAvisos() {
     let vivo = true;
     estadoAvisos(supabase)
       .then((e) => vivo && setEstado(e))
-      .catch(() => vivo && setEstado("no-disponible"));
+      .catch(() => vivo && setEstado("sin-conexion"));
     return () => {
       vivo = false;
     };
@@ -62,6 +62,7 @@ export function AjustesAvisos() {
   return (
     <View style={[s.tarjeta, { gap: 6 }]}>
       <Text style={t.etiqueta}>{tr("AVISOS")}</Text>
+      {estado === "sin-conexion" && <Text style={t.ayuda}>{tr("Comprueba tu conexión e inténtalo de nuevo.")}</Text>}
       {estado === "no-disponible" && (
         <Text style={t.ayuda}>
           {tr(

@@ -65,14 +65,28 @@ export async function estadoAvisos(sb: SupabaseClient): Promise<EstadoAvisos> {
   const reg = await navigator.serviceWorker.getRegistration("/");
   const sus = await reg?.pushManager.getSubscription();
   if (!sus) return "inactivos";
-  const { data } = await sb.rpc("aviso_push_activo", {
+  const { data, error } = await sb.rpc("aviso_push_activo", {
     p_endpoint: sus.endpoint,
   });
+  // Sin cobertura no se sabe: mejor no decir que están apagados.
+  if (error) throw error;
   return data === true ? "activos" : "inactivos";
 }
 
+/** Activación a medias: al cerrar sesión hay que esperarla para poder deshacerla. */
+let activando: Promise<unknown> | null = null;
+
 /** Pide permiso y registra este dispositivo. Devuelve el estado final. */
-export async function activarAvisos(sb: SupabaseClient): Promise<EstadoAvisos> {
+export function activarAvisos(sb: SupabaseClient): Promise<EstadoAvisos> {
+  const p = activar(sb);
+  const fin = p.catch(() => {}).finally(() => {
+    if (activando === fin) activando = null;
+  });
+  activando = fin;
+  return p;
+}
+
+async function activar(sb: SupabaseClient): Promise<EstadoAvisos> {
   if (!soportado()) return estadoAvisos(sb);
   const permiso = await Notification.requestPermission();
   if (permiso !== "granted")
@@ -114,6 +128,7 @@ export async function desactivarAvisos(
 export async function olvidarEsteDispositivo(sb: SupabaseClient) {
   if (!soportado()) return;
   try {
+    if (activando) await Promise.race([activando, new Promise((r) => setTimeout(r, 5000))]);
     const reg = await navigator.serviceWorker.getRegistration("/");
     const sus = await reg?.pushManager.getSubscription();
     if (!sus) return;

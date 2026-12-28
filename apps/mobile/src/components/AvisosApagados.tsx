@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { activarAvisos, estadoAvisos } from "@/lib/avisos-push";
 import { avisar } from "@/lib/dialogos";
 import { t } from "@/lib/estilo";
-import { alCambiarAvisos, avisosApagados, recordarAvisos } from "@/lib/ofrecer-avisos";
+import { alCambiarAvisos, avisosRechazados, recordarAvisos } from "@/lib/ofrecer-avisos";
 import { supabase } from "@/lib/supabase";
 import { Boton, s } from "./ui";
 
@@ -23,7 +23,7 @@ export function AvisosApagados() {
       if (!supabase) return;
       const estado = await estadoAvisos(supabase);
       const cual =
-        estado === "inactivos" && !(await avisosApagados())
+        estado === "inactivos" && !(await avisosRechazados())
           ? "activar"
           : estado === "instalar-primero" && !(await AsyncStorage.getItem(CLAVE_IPHONE))
             ? "iphone"
@@ -66,9 +66,14 @@ export function AvisosApagados() {
           : tr("En iPhone, los avisos solo funcionan con la app en la pantalla de inicio: toca Compartir y «Añadir a pantalla de inicio», y ábrela desde ahí.")}
       </Text>
       {ver === "activar" ? (
-        <Boton variante="oro" icon={Bell} onPress={activar} disabled={ocupado}>
-          {tr("Activar avisos")}
-        </Boton>
+        <>
+          <Boton variante="oro" icon={Bell} onPress={activar} disabled={ocupado}>
+            {tr("Activar avisos")}
+          </Boton>
+          <Boton variante="texto" onPress={() => void recordarAvisos(false)} disabled={ocupado}>
+            {tr("No quiero avisos")}
+          </Boton>
+        </>
       ) : (
         <Boton
           variante="suave"

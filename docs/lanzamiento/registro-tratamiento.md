@@ -65,7 +65,7 @@
 | Campo | Contenido |
 |---|---|
 | Finalidad | Avisar de mensajes, solicitudes y actividad |
-| Base legal | Consentimiento (activación en Perfil → Avisos) |
+| Base legal | Consentimiento (se pide al entrar, en Chats o en Perfil → Avisos; se retira en Perfil → Avisos) |
 | Datos | Dirección del servicio de avisos del dispositivo, claves públicas, idioma y fecha |
 | Encargados | Servicios de avisos del navegador (Google, Apple, Mozilla, Microsoft). En la app nativa: Expo y Firebase (pendiente) |
 | Plazo | Hasta desactivar avisos, cerrar sesión o borrar la cuenta |

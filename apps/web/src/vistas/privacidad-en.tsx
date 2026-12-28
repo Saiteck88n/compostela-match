@@ -153,10 +153,11 @@ export const SECCIONES_EN: Seccion[] = [
           the coordinates of the town where the stage ends, never yours.
         </li>
         <li>
-          Notifications (only if you turn them on in Profile → Notifications): your browser’s notification service (Google,
+          Notifications (only if you accept them; we offer them when you enter the app and you can turn them off at any time in
+          Profile → Notifications): your browser’s notification service (Google,
           Apple, Mozilla or Microsoft) delivers the encrypted notification. We keep that service’s address for your device,
-          its public keys, the language and the date until you turn notifications off, sign out or delete your account. The
-          notification says who is writing to you or which group, never the text of the message, and may be visible on the
+          its public keys, the language and the date until you turn notifications off, sign out or delete your account. If you
+          sign back in on that device and had them on, they are turned on again. The notification says who is writing to you or which group, never the text of the message, and may be visible on the
           lock screen.
         </li>
       </ul>

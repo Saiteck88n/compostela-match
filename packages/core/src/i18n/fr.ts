@@ -1066,6 +1066,7 @@ export const fr: Diccionario = {
   "Sale en Descubre. Cualquiera puede pedir plaza y tú decides quién entra.": "Il apparaît dans Découvrir. Tout le monde peut demander une place et tu décides qui entre.",
   "Crear grupo privado": "Créer un groupe privé",
   "Grupo privado": "Groupe privé",
-  "Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.": "Nous te prévenons des nouveaux messages dans tes discussions et groupes, même quand l'app est fermée.",
+  "Te avisamos de mensajes en tus chats y grupos, peticiones de grupo, conexiones y actividad en tu etapa, aunque tengas la app cerrada.": "Nous te prévenons des messages dans tes discussions et groupes, des demandes de groupe, des connexions et de l'activité sur ton étape, même quand l'app est fermée.",
+  "No quiero avisos": "Je ne veux pas de notifications",
   "Tienes los avisos apagados: no sabrás cuándo te escriben.": "Tes notifications sont désactivées : tu ne sauras pas quand on t'écrit.",
 };

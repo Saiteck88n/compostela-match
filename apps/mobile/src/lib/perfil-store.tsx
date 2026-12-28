@@ -1,4 +1,5 @@
 import { olvidarEsteDispositivo } from "./avisos-push";
+import { olvidarEleccionAvisos } from "./ofrecer-avisos";
 import { tr } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
@@ -355,7 +356,10 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       }
       const uid = estado.sesion?.user.id;
-      if (uid) await borrarCuenta(supabase, uid);
+      if (uid) {
+        await borrarCuenta(supabase, uid);
+        await olvidarEleccionAvisos(uid);
+      }
       await desactivarSinConexion();
       await olvidarBloqueo();
       olvidarInvitacion();

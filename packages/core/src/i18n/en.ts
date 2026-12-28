@@ -1066,6 +1066,7 @@ export const en: Diccionario = {
   "Sale en Descubre. Cualquiera puede pedir plaza y tú decides quién entra.": "It appears in Discover. Anyone can ask to join and you decide who gets in.",
   "Crear grupo privado": "Create private group",
   "Grupo privado": "Private group",
-  "Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.": "We'll let you know about new messages in your chats and groups, even when the app is closed.",
+  "Te avisamos de mensajes en tus chats y grupos, peticiones de grupo, conexiones y actividad en tu etapa, aunque tengas la app cerrada.": "We'll let you know about messages in your chats and groups, group requests, connections and activity on your stage, even when the app is closed.",
+  "No quiero avisos": "I don't want notifications",
   "Tienes los avisos apagados: no sabrás cuándo te escriben.": "Your notifications are off: you won't know when someone writes to you.",
 };

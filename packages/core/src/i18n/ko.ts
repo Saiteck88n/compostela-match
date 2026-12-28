@@ -1066,6 +1066,7 @@ export const ko: Diccionario = {
   "Sale en Descubre. Cualquiera puede pedir plaza y tú decides quién entra.": "'탐색'에 표시됩니다. 누구나 참가를 요청할 수 있고 누구를 받을지는 당신이 결정합니다.",
   "Crear grupo privado": "비공개 그룹 만들기",
   "Grupo privado": "비공개 그룹",
-  "Te avisamos de mensajes nuevos en tus chats y grupos, aunque tengas la app cerrada.": "앱을 닫아도 채팅과 그룹의 새 메시지를 알려 드립니다.",
+  "Te avisamos de mensajes en tus chats y grupos, peticiones de grupo, conexiones y actividad en tu etapa, aunque tengas la app cerrada.": "앱을 닫아도 채팅과 그룹 메시지, 그룹 참가 요청, 연결, 내 구간의 활동을 알려 드립니다.",
+  "No quiero avisos": "알림을 원하지 않아요",
   "Tienes los avisos apagados: no sabrás cuándo te escriben.": "알림이 꺼져 있어 누가 메시지를 보내도 알 수 없습니다.",
 };
