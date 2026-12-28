@@ -23,8 +23,8 @@ export function nombreEtapa(rutaId: string, orden: number): string {
 }
 
 /**
- * Tarjeta «¿Dónde estás hoy?». Las conexiones ven la etapa; el resto solo que
- * estás cerca. Se borra sola al acabar el día.
+ * Tarjeta «¿Dónde estás hoy?». Las conexiones ven la etapa; el resto, nada
+ * con tu nombre: solo cuánta gente hay por etapa. Se borra sola al acabar el día.
  */
 export function HoyEstoy() {
   const { perfil, sesion } = usePerfilSeguro();
@@ -61,7 +61,7 @@ export function HoyEstoy() {
       <View style={[s.tarjeta, { gap: 6, marginBottom: 20, flexDirection: "row", alignItems: "center" }]}>
         <Navigation size={18} color={C.textDim} />
         <Text style={[t.ayuda, { flex: 1 }]}>
-          {tr("Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver quién camina cerca de ti.")}
+          {tr("Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver qué conexiones caminan cerca de ti.")}
         </Text>
       </View>
     );
@@ -83,7 +83,7 @@ export function HoyEstoy() {
           {tr("Hoy estás en: {etapa}", { etapa: nombreEtapa(ruta.id, hoy) })}
         </Text>
       ) : (
-        <Text style={t.ayuda}>{tr("Márcalo cuando estés caminando y verás quién está cerca de ti hoy.")}</Text>
+        <Text style={t.ayuda}>{tr("Márcalo cuando estés caminando y verás qué conexiones están cerca de ti hoy.")}</Text>
       )}
       <Selector titulo={tr("Etapa de hoy")} valor={eleccion} opciones={opciones} onCambio={setEleccion} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -97,7 +97,7 @@ export function HoyEstoy() {
         ) : null}
       </View>
       <Text style={[t.ayuda, { fontSize: 12 }]}>
-        {tr("Tus conexiones ven en qué etapa estás; el resto solo que estás cerca. Se borra al acabar el día. Tu ubicación nunca sale del dispositivo.")}
+        {tr("Solo tus conexiones ven en qué etapa estás. El resto ve cuánta gente hay por etapa, sin nombres. Se borra al acabar el día. Tu ubicación nunca sale del dispositivo.")}
       </Text>
     </View>
   );

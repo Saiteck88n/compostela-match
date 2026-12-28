@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { t } from "@/lib/estilo";
 import { capaFondo } from "@/lib/fondo-mapa";
+import { CSS_PEREGRINOS, SVG_PEREGRINO, TAMANO_PEREGRINOS } from "@/lib/icono-peregrinos";
 import { Boton } from "./ui";
 
 /**
@@ -71,7 +72,7 @@ export function MapaRuta({
         .bindTooltip(p.orden === 0 ? tr("Salida: {nombre}", { nombre: p.nombre }) : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }))
         .addTo(m);
     }
-    // Burbuja con el número de peregrinos a mitad de cada etapa con gente hoy.
+    // Icono anónimo con el número de peregrinos a mitad de cada etapa con gente hoy.
     for (const [etapa, n] of recuentos ?? []) {
       const fin = puntos.find((p) => p.orden === etapa);
       const ini = puntos.find((p) => p.orden === etapa - 1) ?? fin;
@@ -80,9 +81,9 @@ export function MapaRuta({
       L.marker([(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2], {
         icon: L.divIcon({
           className: "",
-          html: `<div style="width:max-content;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:15px;background:${C.coral};color:${C.blanco};border:3px solid ${C.blanco};font:700 13px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)">${texto}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15],
+          html: `<div style="${CSS_PEREGRINOS}">${SVG_PEREGRINO}${texto}</div>`,
+          iconSize: TAMANO_PEREGRINOS,
+          iconAnchor: [TAMANO_PEREGRINOS[0] / 2, TAMANO_PEREGRINOS[1] / 2],
         }),
         keyboard: false,
       })

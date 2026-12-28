@@ -96,8 +96,8 @@ export const SECCIONES: Seccion[] = [
           la guardamos ni la enviamos: solo se guarda el número de etapa, como cuando la marcas a mano.
         </li>
         <li>
-          Si marcas «Hoy estoy en…», tus conexiones ven en qué etapa estás hoy y el resto solo que estás cerca. Se
-          borra al acabar el día.
+          Si marcas «Hoy estoy en…», solo tus conexiones ven en qué etapa estás. El resto ve cuánta gente hay en
+          cada etapa, sin nombres y solo si son 3 o más. Se borra al acabar el día.
         </li>
         <li>
           Si activas el «Modo sin conexión», se guarda en tu navegador una copia de la app y de tus datos (perfil, etapa

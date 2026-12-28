@@ -1,3 +1,5 @@
+import type { Conexion } from "./comunidad";
+
 /**
  * La etapa de hoy, en un solo sitio para todas las pantallas. Al cambiarla se
  * ve al momento; si el servidor no la acepta, vuelve la anterior.
@@ -102,4 +104,20 @@ export function crearEtapaHoy({ leer, guardar, hoy, ahora = Date.now }: Dependen
       }
     },
   };
+}
+
+/** Tus conexiones que hoy están en tu ruta, a una etapa o menos. Sin tu etapa marcada, ninguna. */
+export function conexionesCerca<T extends Pick<Conexion, "ruta_id" | "etapa_hoy">>(
+  conexiones: T[],
+  rutaId: string,
+  etapa: number | null,
+): T[] {
+  if (etapa === null) return [];
+  return conexiones.filter((c) => c.ruta_id === rutaId && c.etapa_hoy !== null && Math.abs(c.etapa_hoy - etapa) <= 1);
+}
+
+/** Cuánta gente hay hoy en tu etapa y las de al lado (cifras por tramos y sin nombres; 0 si son pocos). */
+export function peregrinosCerca(recuentos: ReadonlyMap<number, number>, etapa: number | null): number {
+  if (etapa === null) return 0;
+  return [etapa - 1, etapa, etapa + 1].reduce((a, e) => a + (recuentos.get(e) ?? 0), 0);
 }

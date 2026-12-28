@@ -1,4 +1,4 @@
--- Tests de «Hoy estoy en…»: cerca de ti sin revelar la etapa a desconocidos.
+-- Tests de «Hoy estoy en…»: la etapa solo la ven las conexiones; el resto, nada.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -55,10 +55,10 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000b5');
 select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), false,
   'si Bea no ha marcado su etapa, no ve a nadie cerca');
 select lives_ok($$ select marcar_etapa_hoy(6) $$, 'Bea marca la etapa 6');
-select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), true,
-  'y ve que Ana está cerca hoy (a una etapa)');
+select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), false,
+  'aunque Ana esté a una etapa, no se dice: no son conexión');
 select lives_ok($$ select marcar_etapa_hoy(9) $$, 'Bea avanza a la 9');
-select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), false, 'y ya no está cerca');
+select is((select cerca_hoy from descubrir_perfiles() where usuario = 'ana'), false, 'ni al moverse');
 select lives_ok($$ select marcar_etapa_hoy(4) $$, 'tercer cambio del día');
 select throws_ok($$ select marcar_etapa_hoy(5) $$, 'P0001', null,
   'el cuarto no: así no se puede buscar a nadie probando etapas');

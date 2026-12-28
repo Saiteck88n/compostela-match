@@ -1,4 +1,5 @@
 import { C, tr, type PuntoRuta } from "@compostela/core";
+import { CSS_PEREGRINOS, SVG_PEREGRINO, TAMANO_PEREGRINOS } from "./icono-peregrinos";
 import { LEAFLET_CSS, LEAFLET_JS } from "./leaflet-incrustado";
 
 /**
@@ -69,6 +70,8 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
     burbujas,
     teselas,
     atribucion,
+    icono: SVG_PEREGRINO,
+    tamano: TAMANO_PEREGRINOS,
     linea: C.sky,
     oro: C.gold,
     sobreOro: C.onGold,
@@ -79,7 +82,7 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>${LEAFLET_CSS}
 html,body,#m{margin:0;height:100%;background:${C.cardSoft}}
-.n{width:max-content;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:15px;background:${C.coral};color:${C.blanco};border:3px solid ${C.blanco};font:700 13px/24px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}</style>
+.n{${CSS_PEREGRINOS}}</style>
 </head><body><div id="m"></div><script>${LEAFLET_JS}</script><script>
 (function(){
 var d=${json(datos)};
@@ -88,7 +91,7 @@ var linea=L.polyline(d.marcas.map(function(p){return p.ll}),{color:d.linea,weigh
 d.marcas.forEach(function(p){
 L.circleMarker(p.ll,{radius:p.radio,color:d.linea,weight:p.grosor,fillColor:p.relleno,fillOpacity:1}).bindTooltip(p.texto).addTo(m)});
 d.burbujas.forEach(function(b){
-L.marker(b.ll,{icon:L.divIcon({className:"",html:'<div class="n">'+b.n+"</div>",iconSize:[30,30],iconAnchor:[15,15]}),keyboard:false}).bindTooltip(b.texto).addTo(m)});
+L.marker(b.ll,{icon:L.divIcon({className:"",html:'<div class="n">'+d.icono+b.n+"</div>",iconSize:d.tamano,iconAnchor:[d.tamano[0]/2,d.tamano[1]/2]}),keyboard:false}).bindTooltip(b.texto).addTo(m)});
 function encajar(){m.fitBounds(linea.getBounds(),{padding:[10,10]})}
 encajar();
 L.tileLayer(d.teselas,{maxZoom:18,attribution:d.atribucion}).addTo(m);

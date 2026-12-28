@@ -1,18 +1,20 @@
 import {
   C,
+  conexionesCerca,
   etapasDeRuta,
   formatFecha,
   formatNum,
   hoyISO,
   lugaresDeEtapa,
   mostrarResumenCamino,
+  peregrinosCerca,
   resumenCamino,
   textoCuando,
   rutaPorId,
   tr,
   viajeEnCurso,
+  type Conexion,
   type RecuentoRuta,
-  type TarjetaDescubrir,
 } from "@compostela/core";
 import { router } from "expo-router";
 import { ChevronRight, CloudOff, MapPin, Navigation, Share2, Sparkles, Users } from "lucide-react-native";
@@ -28,9 +30,9 @@ import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { compartirTexto } from "@/lib/compartir";
 import { avisar, avisarConAjustes } from "@/lib/dialogos";
-import { cargarDescubrir, fotosDe, recuentoRuta } from "@/lib/descubrir-remoto";
+import { fotosDe, misConexiones, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
-import { ErrorHoy, cambiarEtapaHoy, useEtapaHoy } from "@/lib/hoy-remoto";
+import { ErrorHoy, cambiarEtapaHoy, peregrinosHoyPorEtapa, useEtapaHoy } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import {
   pedirPermisoUbicacion,
@@ -65,7 +67,8 @@ export default function HoyTab() {
 
   const { etapa: marcada, buscando, guardadas } = useEtapaHoy(sesion?.user.id, ruta.id);
   const [sellos, setSellos] = useState<number[]>([]);
-  const [cerca, setCerca] = useState<TarjetaDescubrir[]>([]);
+  const [conexiones, setConexiones] = useState<Conexion[]>([]);
+  const [porEtapa, setPorEtapa] = useState<Map<number, number>>(new Map());
   const [fotosCerca, setFotosCerca] = useState<Record<string, string>>({});
   const [quedadas, setQuedadas] = useState<MiQuedada[]>([]);
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
@@ -81,13 +84,14 @@ export default function HoyTab() {
     misSellos(sb, ruta.id)
       .then((x) => vivo && setSellos(x))
       .catch(() => {});
-    cargarDescubrir(sb)
-      .then(async (ts) => {
-        const c = ts.filter((x) => x.cerca_hoy).slice(0, 3);
+    peregrinosHoyPorEtapa(sb).then((m) => vivo && setPorEtapa(m));
+    misConexiones(sb)
+      .then(async (cs) => {
+        const enCamino = cs.filter((c) => c.etapa_hoy !== null && c.ruta_id === ruta.id);
         if (!vivo) return;
-        setCerca(c);
-        if (c.length) {
-          const f = await fotosDe(sb, c.map((x) => x.id)).catch(() => ({}) as Record<string, string>);
+        setConexiones(enCamino);
+        if (enCamino.length) {
+          const f = await fotosDe(sb, enCamino.map((x) => x.id)).catch(() => ({}) as Record<string, string>);
           if (vivo) setFotosCerca(f);
         }
       })
@@ -100,6 +104,10 @@ export default function HoyTab() {
     };
     // Al cambiar la etapa o volver la cobertura se recarga todo.
   }, [sb, ruta.id, guardadas, sinRed, viajes]);
+
+  // Con nombre, solo tus conexiones; del resto, cuántos hay (y solo si son 3 o más).
+  const cerca = conexionesCerca(conexiones, ruta.id, marcada).slice(0, 3);
+  const anonimos = peregrinosCerca(porEtapa, marcada);
 
   // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
   const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
@@ -338,9 +346,9 @@ export default function HoyTab() {
             {cerca.map((p) => (
               <Pressable
                 key={p.id}
-                onPress={() => router.navigate("/descubre")}
+                onPress={() => router.push({ pathname: "/chat/[id]", params: { id: p.id } })}
                 accessibilityRole="button"
-                accessibilityLabel={tr("Ver a {usuario} en Descubre", { usuario: p.usuario })}
+                accessibilityLabel={tr("Escribir a {usuario}", { usuario: p.usuario })}
                 style={({ pressed }) => [s.tarjeta, { flex: 1, alignItems: "center", gap: 6, padding: 12, backgroundColor: pressed ? C.skySoft : C.card }]}
               >
                 {fotosCerca[p.id] ? (
@@ -361,10 +369,19 @@ export default function HoyTab() {
             <Users size={20} color={C.sky} />
             <Text style={[t.ayuda, { flex: 1, fontSize: 13 }]}>
               {deViaje
-                ? tr("Marca tu etapa y verás aquí quién camina a una etapa o menos de ti.")
+                ? marcada === null
+                  ? tr("Marca tu etapa y verás aquí a tus conexiones que estén a una etapa o menos de ti.")
+                  : tr("Hoy no tienes conexiones a una etapa o menos de ti.")
                 : tr("Cuando estés caminando, aquí verás quién va a tu lado ese día.")}
             </Text>
           </View>
+        )}
+        {anonimos > 0 && (
+          <Text style={[t.ayuda, { fontSize: 13 }]}>
+            {tr("Hoy hay unos {n} peregrinos en tu etapa y las de al lado. No se dice quiénes son.", {
+              n: anonimos >= 50 ? "50+" : anonimos,
+            })}
+          </Text>
         )}
       </View>
 

@@ -363,11 +363,6 @@ export function DescubreServidor() {
             ) : null}
 
             <Fila>
-              {actual.cerca_hoy && (
-                <Etiqueta fondo={C.sky} color={C.blanco}>
-                  {tr("Cerca de ti hoy")}
-                </Etiqueta>
-              )}
               {razones.map((r) => (
                 <Etiqueta key={r} fondo={r === tr("Sin idioma en común") ? C.coralSoft : C.goldSoft} color={r === tr("Sin idioma en común") ? C.coral : C.goldDark}>
                   {r}
