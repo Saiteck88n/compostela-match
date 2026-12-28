@@ -1031,4 +1031,10 @@ export const zh: Diccionario = {
   "Hoy llego a {pueblo}": "今天到达{pueblo}",
   "{etapa}: {n} peregrinos hoy": "{etapa}：今天{n}位朝圣者",
   "esta persona": "此人",
+  "COLORES DE LA APP": "应用配色",
+  "Como el móvil": "跟随手机",
+  "Claro": "浅色",
+  "Oscuro": "深色",
+  "No se ha podido cambiar ahora": "暂时无法更改",
+  "Cierra la app y vuelve a abrirla para ver los colores nuevos.": "关闭应用后重新打开即可看到新配色。",
 };

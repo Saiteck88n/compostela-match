@@ -19,7 +19,7 @@ export function InsigniaQuedada({ n }: { n: number }) {
         height: 24,
         borderRadius: 12,
         paddingHorizontal: 6,
-        backgroundColor: C.coral,
+        backgroundColor: C.coralFuerte,
         alignItems: "center",
         justifyContent: "center",
       }}

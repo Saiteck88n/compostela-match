@@ -15,7 +15,7 @@
       "yagora",
       "compostelamatch"
     ],
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#EDE9E1",
     "ios": {
       "bundleIdentifier": "app.yagora",
@@ -74,7 +74,11 @@
         {
           "backgroundColor": "#EDE9E1",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#141310",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       "expo-status-bar",

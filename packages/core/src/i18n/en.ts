@@ -1031,4 +1031,10 @@ export const en: Diccionario = {
   "Hoy llego a {pueblo}": "Today I'll reach {pueblo}",
   "{etapa}: {n} peregrinos hoy": "{etapa}: {n} pilgrims today",
   "esta persona": "this person",
+  "COLORES DE LA APP": "APP COLOURS",
+  "Como el móvil": "Same as phone",
+  "Claro": "Light",
+  "Oscuro": "Dark",
+  "No se ha podido cambiar ahora": "Couldn't change it right now",
+  "Cierra la app y vuelve a abrirla para ver los colores nuevos.": "Close the app and open it again to see the new colours.",
 };

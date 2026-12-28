@@ -243,7 +243,7 @@ export function AvatarStack({ colors, size = 30 }: { colors: readonly string[]; 
             justifyContent: "center",
           }}
         >
-          <Text style={{ fontFamily: F.display, color: C.card, fontSize: size * 0.4 }}>
+          <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: size * 0.4 }}>
             {String.fromCharCode(65 + i)}
           </Text>
         </View>

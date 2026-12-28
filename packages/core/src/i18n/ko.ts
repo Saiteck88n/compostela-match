@@ -1031,4 +1031,10 @@ export const ko: Diccionario = {
   "Hoy llego a {pueblo}": "오늘 {pueblo}에 도착",
   "{etapa}: {n} peregrinos hoy": "{etapa}: 오늘 순례자 {n}명",
   "esta persona": "이 사람",
+  "COLORES DE LA APP": "앱 색상",
+  "Como el móvil": "휴대폰 설정대로",
+  "Claro": "라이트",
+  "Oscuro": "다크",
+  "No se ha podido cambiar ahora": "지금은 바꿀 수 없습니다",
+  "Cierra la app y vuelve a abrirla para ver los colores nuevos.": "앱을 닫았다가 다시 열면 새 색상이 보입니다.",
 };

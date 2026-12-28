@@ -208,7 +208,7 @@ export function ConexionesServidor() {
                         width: 52,
                         height: 52,
                         borderRadius: 26,
-                        backgroundColor: c.es_bot ? C.goldDark : C.marca,
+                        backgroundColor: c.es_bot ? C.goldFuerte : C.marca,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
@@ -238,7 +238,7 @@ export function ConexionesServidor() {
                     </Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
                       {c.es_bot && (
-                        <Etiqueta fondo={C.goldDark} color={C.blanco}>
+                        <Etiqueta fondo={C.goldFuerte} color={C.blanco}>
                           {tr("🤖 Bot de prueba")}
                         </Etiqueta>
                       )}
@@ -261,7 +261,7 @@ export function ConexionesServidor() {
                         height: 24,
                         borderRadius: 12,
                         paddingHorizontal: 6,
-                        backgroundColor: C.coral,
+                        backgroundColor: C.coralFuerte,
                         alignItems: "center",
                         justifyContent: "center",
                       }}

@@ -363,7 +363,7 @@ export default function HoyTab() {
                 {fotosCerca[p.id] ? (
                   <Image source={{ uri: fotosCerca[p.id] }} style={{ width: 48, height: 48, borderRadius: 24 }} />
                 ) : (
-                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldDark : C.skySoft, alignItems: "center", justifyContent: "center" }}>
+                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: p.es_bot ? C.goldFuerte : C.skySoft, alignItems: "center", justifyContent: "center" }}>
                     <Text style={{ fontFamily: F.heavy, fontSize: 18, color: p.es_bot ? C.blanco : C.skyDark }}>{p.usuario[0]?.toUpperCase()}</Text>
                   </View>
                 )}
