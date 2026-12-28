@@ -47,7 +47,7 @@ const msg = (e: unknown) => (e instanceof ErrorDescubrir ? e.message : tr("Algo 
 function EtiquetaBot() {
   return (
     <View style={{ flexDirection: "row", marginVertical: 3 }}>
-      <Etiqueta fondo={C.goldDark} color={C.blanco}>
+      <Etiqueta fondo={C.goldFuerte} color={C.blanco}>
         {tr("🤖 Bot de prueba")}
       </Etiqueta>
     </View>

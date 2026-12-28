@@ -4,11 +4,12 @@ import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
 import { Anton_400Regular } from "@expo-google-fonts/anton/400Regular";
 import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/400Regular";
-import { C } from "@compostela/core";
+import { C, TEMA } from "@compostela/core";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CortinaBloqueo, PantallaBloqueo } from "@/components/BloqueoApp";
@@ -19,6 +20,8 @@ import { PerfilProvider, usePerfil } from "@/lib/perfil-store";
 import { useTiempoReal } from "@/lib/tiempo-real";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// Detrás de las pantallas, el mismo fondo (si no, destella al cambiar de una a otra).
+SystemUI.setBackgroundColorAsync(C.bg).catch(() => {});
 
 function Navegacion() {
   const { cargando, sesion } = usePerfil();
@@ -70,7 +73,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <IdiomaProvider>
         <PerfilProvider>
-          <StatusBar style="dark" />
+          <StatusBar style={TEMA === "oscuro" ? "light" : "dark"} />
           <Navegacion />
           <OfertaAvisos />
         </PerfilProvider>

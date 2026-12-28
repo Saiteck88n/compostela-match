@@ -36,6 +36,9 @@ const CLASICO = {
   goldSoft: "#FFF3C9",
   /** Amarillo oscurecido, para texto pequeño sobre fondo claro. */
   goldDark: "#8A6100",
+  /** Amarillo y rojo de relleno, con texto blanco encima. */
+  goldFuerte: "#8A6100",
+  coralFuerte: "#C6483A",
   /** Lo que va ENCIMA del amarillo. */
   onGold: "#14224D",
 
@@ -69,6 +72,8 @@ const FLECHA: Paleta = {
   gold: "#F2C230",
   goldSoft: "#FBEFC2",
   goldDark: "#7A5C00",
+  goldFuerte: "#7A5C00",
+  coralFuerte: "#B8442F",
   onGold: "#1C1B19",
 
   /** Negro piedra: cabeceras, etiquetas y estados activos. */
@@ -87,7 +92,7 @@ const FLECHA: Paleta = {
 };
 
 /**
- * Modo oscuro, EN PRUEBA: solo se ve compilando con EXPO_PUBLIC_TEMA=oscuro.
+ * Modo oscuro de la app: se elige en el perfil o sigue al móvil.
  * `sky` pasa a claro porque se usa en textos e iconos; los rellenos van en `marca`.
  */
 const OSCURO: Paleta = {
@@ -99,6 +104,8 @@ const OSCURO: Paleta = {
   gold: "#F2C230",
   goldSoft: "#3A3015",
   goldDark: "#F0CB5E",
+  goldFuerte: "#7A5C00",
+  coralFuerte: "#B8442F",
   onGold: "#1C1B19",
   sky: "#EDE4D3",
   marca: "#3B372F",
@@ -120,7 +127,10 @@ export function temaDesde(valor: string | undefined): Tema {
   return valor === "clasico" || valor === "oscuro" ? valor : "flecha";
 }
 
-export const TEMA: Tema = temaDesde(
+/** La app lo pone antes de cargar el núcleo (apps/mobile/src/lib/tema-inicio.ts). */
+const oscuroElegido = (globalThis as { __YAGORA_OSCURO__?: boolean }).__YAGORA_OSCURO__ === true;
+
+export const TEMA: Tema = oscuroElegido ? "oscuro" : temaDesde(
   typeof process === "undefined" ? undefined : process.env.EXPO_PUBLIC_TEMA || process.env.NEXT_PUBLIC_TEMA,
 );
 

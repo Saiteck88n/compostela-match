@@ -30,6 +30,7 @@ import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
 import { SobreTi } from "@/components/SobreTi";
 import { FechaSalida } from "@/components/FechaSalida";
+import { ElegirApariencia } from "@/components/ElegirApariencia";
 import { Pantalla } from "@/components/Pantalla";
 import { Boton, Chip, Etiqueta, Fila, ICONO_PARADA, OpcionCard, s } from "@/components/ui";
 import { F, t } from "@/lib/estilo";
@@ -259,6 +260,8 @@ function PerfilConDatos() {
         </View>
 
         <SobreTi />
+
+        <ElegirApariencia />
 
         <View>
           <Text style={t.etiqueta}>{tr("IDIOMA DE LA APP")}</Text>

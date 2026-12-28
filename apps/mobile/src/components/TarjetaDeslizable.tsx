@@ -102,7 +102,7 @@ export function TarjetaDeslizable({
           },
         ]}
       >
-        <Text style={[textoSello, { color: C.goldDark }]}>{tr("JUNTOS")}</Text>
+        <Text style={[textoSello, { color: C.goldFuerte }]}>{tr("JUNTOS")}</Text>
       </Animated.View>
       <Animated.View
         pointerEvents="none"
@@ -116,7 +116,7 @@ export function TarjetaDeslizable({
           },
         ]}
       >
-        <Text style={[textoSello, { color: C.coral }]}>{tr("PASAR")}</Text>
+        <Text style={[textoSello, { color: C.coralFuerte }]}>{tr("PASAR")}</Text>
       </Animated.View>
     </Animated.View>
   );

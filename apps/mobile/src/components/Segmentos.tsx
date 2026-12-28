@@ -43,7 +43,7 @@ export function Segmentos<K extends string>({
             <Icon size={15} color={activa ? C.text : C.textDim} />
             <Text style={{ fontFamily: F.heavy, fontSize: 13, color: activa ? C.text : C.textDim }}>{l}</Text>
             {insignia ? (
-              <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: C.coral, alignItems: "center", justifyContent: "center" }}>
+              <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: C.coralFuerte, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ fontFamily: F.heavy, fontSize: 10, color: C.blanco }}>{insignia > 9 ? "9+" : insignia}</Text>
               </View>
             ) : null}

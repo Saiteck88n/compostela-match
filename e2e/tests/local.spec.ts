@@ -271,3 +271,28 @@ test("al terminar el viaje se puede preparar otro Camino", async ({ page }) => {
   await expect(page.getByText(/FALTAN (39|40|41) DÍAS/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Preparar otro Camino" })).toHaveCount(0);
 });
+
+const FONDO_OSCURO = "rgb(20, 19, 16)";
+const FONDO_CLARO = "rgb(237, 233, 225)";
+
+test("colores: se elige claro u oscuro en el perfil y se recuerda", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "noctambula", legal: false });
+  await expect(page.locator("body")).toHaveCSS("background-color", FONDO_CLARO);
+  await page.getByRole("button", { name: "Oscuro", exact: true }).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", FONDO_OSCURO);
+  await expect(page.getByText(/noctambula, 30/)).toBeVisible();
+  await expect(page.getByText(/noctambula, 30/)).toHaveCSS("color", "rgb(244, 239, 230)");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Oscuro", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Claro", exact: true }).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", FONDO_CLARO);
+});
+
+test.describe("móvil en modo oscuro", () => {
+  test.use({ colorScheme: "dark" });
+  test("la app sale en oscuro sin tocar nada", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS("background-color", FONDO_OSCURO);
+  });
+});

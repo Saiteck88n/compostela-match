@@ -1031,4 +1031,10 @@ export const ja: Diccionario = {
   "Hoy llego a {pueblo}": "今日は{pueblo}に到着",
   "{etapa}: {n} peregrinos hoy": "{etapa}：今日の巡礼者{n}人",
   "esta persona": "この人",
+  "COLORES DE LA APP": "アプリの色",
+  "Como el móvil": "端末に合わせる",
+  "Claro": "ライト",
+  "Oscuro": "ダーク",
+  "No se ha podido cambiar ahora": "今は変更できませんでした",
+  "Cierra la app y vuelve a abrirla para ver los colores nuevos.": "アプリを閉じて開き直すと、新しい色が表示されます。",
 };
