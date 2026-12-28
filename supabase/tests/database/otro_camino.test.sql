@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000aa', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -72,7 +72,15 @@ select is((select visible from perfiles where id = '00000000-0000-0000-0000-0000
 reset role;
 select ok(son_conexion('00000000-0000-0000-0000-0000000000aa', '00000000-0000-0000-0000-0000000000ba'), 'una conexión vigente sigue');
 alter table perfiles disable trigger perfiles_soltar_conexiones_caducadas;
-update perfiles set fecha_inicio = current_date - 60, dias = 10, cambios_viaje = 0 where id = '00000000-0000-0000-0000-0000000000aa';
+update perfiles set fecha_inicio = current_date - 15, dias = 34, cambios_viaje = 0, fechas_cambiadas_dia = null where id = '00000000-0000-0000-0000-0000000000aa';
+alter table perfiles enable trigger perfiles_soltar_conexiones_caducadas;
+select pg_temp.como('00000000-0000-0000-0000-0000000000aa');
+update perfiles set dias = 5 where id = '00000000-0000-0000-0000-0000000000aa';
+update perfiles set dias = 34 where id = '00000000-0000-0000-0000-0000000000aa';
+reset role;
+select ok(son_conexion('00000000-0000-0000-0000-0000000000aa', '00000000-0000-0000-0000-0000000000ba'), 'un despiste corregido el mismo día no borra conexiones');
+alter table perfiles disable trigger perfiles_soltar_conexiones_caducadas;
+update perfiles set fecha_inicio = current_date - 60, dias = 10, cambios_viaje = 0, fechas_cambiadas_dia = null where id = '00000000-0000-0000-0000-0000000000aa';
 alter table perfiles enable trigger perfiles_soltar_conexiones_caducadas;
 select ok(not son_conexion('00000000-0000-0000-0000-0000000000aa', '00000000-0000-0000-0000-0000000000ba'), 'pasado el viaje, caduca');
 select pg_temp.como('00000000-0000-0000-0000-0000000000aa');

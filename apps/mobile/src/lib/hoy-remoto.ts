@@ -50,7 +50,10 @@ const etapaHoy = crearEtapaHoy({
 export const cambiarEtapaHoy = etapaHoy.cambiar;
 
 /** El servidor ya la ha quitado: que ninguna pantalla enseñe la de antes. */
-export const etapaHoyQuitada = etapaHoy.quitada;
+export function etapaHoyQuitada() {
+  guardarCopia("etapa-hoy", { dia: hoyISO(), etapa: null });
+  etapaHoy.quitada();
+}
 
 /** Con mala cobertura no se espera más: se enseña la etapa que te tocaría. */
 const ESPERA_ETAPA_MS = 4_000;

@@ -34,7 +34,30 @@ create policy "camino: borro los míos"
 -- Una conexión caduca 7 días después del viaje. Como se calcula con las fechas
 -- actuales, al poner fechas nuevas revivirían las de viajes pasados sin que
 -- nadie las acepte otra vez: antes de cambiarlas se borran las ya caducadas.
+-- Solo con el primer cambio de fechas del día: el perfil se guarda solo, y un
+-- despiste corregido enseguida (34 días → 5 → 34) no puede costar conexiones.
 -- ---------------------------------------------------------------------------
+-- La pone solo el servidor: la app no tiene permiso para escribirla.
+alter table public.perfiles add column fechas_cambiadas_dia date;
+
+-- Como en 20261204130000_perfil_verificado.sql, sin contar la columna nueva.
+create or replace function public.tocar_actualizado()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  ignorar constant text[] := array['etapa_hoy', 'etapa_hoy_dia', 'cambios_etapa_hoy', 'actualizado_en',
+                                   'aviso_mensajes', 'aviso_grupos', 'aviso_conexiones', 'aviso_actividad',
+                                   'verificado', 'verificado_foto', 'fechas_cambiadas_dia'];
+begin
+  if (to_jsonb(new) - ignorar) is distinct from (to_jsonb(old) - ignorar) then
+    new.actualizado_en := now();
+  end if;
+  return new;
+end;
+$$;
+
 create or replace function public.soltar_conexiones_caducadas()
 returns trigger
 language plpgsql
@@ -42,6 +65,10 @@ security definer
 set search_path = ''
 as $$
 begin
+  new.fechas_cambiadas_dia := public.hoy();
+  if old.fechas_cambiadas_dia = public.hoy() then
+    return new;
+  end if;
   -- «before update»: son_conexion() aún ve las fechas de antes.
   delete from public.interacciones i
   using public.interacciones mio, public.interacciones suyo
