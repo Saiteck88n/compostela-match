@@ -13,6 +13,7 @@ import {
 import { avisar } from "@/lib/dialogos";
 import { t } from "@/lib/estilo";
 import { useIdioma } from "@/lib/idioma";
+import { recordarAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -20,7 +21,7 @@ import { supabase } from "@/lib/supabase";
 export function AjustesAvisos() {
   const { perfil, actualizar } = usePerfilSeguro();
   const { idioma } = useIdioma();
-  const [estado, setEstado] = useState<EstadoAvisos | null>(null);
+  const [estado, setEstado] = useState<EstadoAvisos | "sin-conexion" | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function AjustesAvisos() {
     let vivo = true;
     estadoAvisos(supabase)
       .then((e) => vivo && setEstado(e))
-      .catch(() => vivo && setEstado("no-disponible"));
+      .catch(() => vivo && setEstado("sin-conexion"));
     return () => {
       vivo = false;
     };
@@ -45,7 +46,9 @@ export function AjustesAvisos() {
   async function cambiar(activar: boolean) {
     setOcupado(true);
     try {
-      setEstado(activar ? await activarAvisos(sb) : await desactivarAvisos(sb));
+      const nuevo = activar ? await activarAvisos(sb) : await desactivarAvisos(sb);
+      setEstado(nuevo);
+      if (!activar || nuevo === "activos") await recordarAvisos(activar);
     } catch {
       avisar(
         tr("No se han podido activar los avisos"),
@@ -59,6 +62,7 @@ export function AjustesAvisos() {
   return (
     <View style={[s.tarjeta, { gap: 6 }]}>
       <Text style={t.etiqueta}>{tr("AVISOS")}</Text>
+      {estado === "sin-conexion" && <Text style={t.ayuda}>{tr("Comprueba tu conexión e inténtalo de nuevo.")}</Text>}
       {estado === "no-disponible" && (
         <Text style={t.ayuda}>
           {tr(

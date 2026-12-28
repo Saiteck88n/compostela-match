@@ -28,8 +28,6 @@ async function leerCodigo(email: string, despuesDe: number): Promise<string> {
 }
 
 async function entrar(page: Page, email: string) {
-  // La ventana «¿Te avisamos?» ya se ofreció: no debe tapar los pasos de la prueba.
-  await page.addInitScript(() => window.localStorage.setItem("compostela:avisos-ofrecidos", "1"));
   await page.goto("/");
   await expect(page).toHaveURL(/\/entrar$/);
   await page.getByLabel("Email").fill(email);
@@ -631,6 +629,43 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
   // Y se puede volver a encender.
   await page.getByRole("radio", { name: /^Tu etapa/ }).click();
   await expect(page.getByRole("radio", { name: /^Tu etapa/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("los avisos se ofrecen al entrar y, con «Ahora no», quedan a mano en Chats", async ({ page }) => {
+  // Navegador simulado: permiso sin decidir hasta que se pulsa el botón.
+  await page.addInitScript(() => {
+    let permiso = localStorage.getItem("prueba:permiso") ?? "denied"; // durante el alta, sin ofertas
+    let sus: unknown = null;
+    const suscripcion = { endpoint: "https://fcm.googleapis.com/fcm/send/prueba-e2e", toJSON: () => ({ keys: { p256dh: "p", auth: "a" } }), unsubscribe: async () => true };
+    const registro = { pushManager: { getSubscription: async () => sus, subscribe: async () => (sus = suscripcion) } };
+    navigator.serviceWorker.getRegistration = (async () => registro) as never;
+    navigator.serviceWorker.register = (async () => registro) as never;
+    Object.defineProperty(navigator.serviceWorker, "ready", { get: async () => registro });
+    Object.defineProperty(Notification, "permission", { get: () => permiso });
+    Notification.requestPermission = (async () => (permiso = "granted")) as never;
+    if (!("PushManager" in window)) Object.defineProperty(window, "PushManager", { value: class {} });
+  });
+  await page.route("**/rest/v1/rpc/aviso_push_activo", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "true" }));
+  let registros = 0;
+  await page.route("**/rest/v1/rpc/registrar_aviso_push", (r) => {
+    registros++;
+    return r.fulfill({ status: 204 });
+  });
+
+  await entrar(page, emailUnico("campana"));
+  await completarBienvenida(page, { usuario: `campana_${Date.now() % 1_000_000}`, legal: true });
+  await irA(page, "hoy");
+  await page.evaluate(() => localStorage.setItem("prueba:permiso", "default"));
+  await page.reload();
+  await expect(page.getByText("¿Te avisamos?")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Ahora no" }).click();
+  expect(registros).toBe(0);
+
+  await irA(page, "chats");
+  await expect(page.getByText("Tienes los avisos apagados: no sabrás cuándo te escriben.")).toBeVisible();
+  await page.getByRole("button", { name: "Activar avisos" }).click();
+  await expect(page.getByText("Tienes los avisos apagados: no sabrás cuándo te escriben.")).toHaveCount(0);
+  expect(registros).toBe(1);
 });
 
 test("preparar otro Camino: guarda el viaje anterior y deja la credencial en blanco", async ({ page }) => {
