@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REPASO_ETAPA_MS, crearEtapaHoy } from "./etapa-hoy";
+import { REPASO_ETAPA_MS, crearEtapaHoy, conexionesCerca, peregrinosCerca } from "./etapa-hoy";
 
 function montar(inicial: number | null = 4) {
   const s = {
@@ -105,5 +105,20 @@ describe("etapa de hoy compartida", () => {
     expect(e.ver().etapa).toBeUndefined();
     await p;
     expect(e.ver().etapa).toBe(7);
+  });
+});
+
+describe("cerca de ti hoy", () => {
+  const c = (id: string, etapa_hoy: number | null, ruta_id = "frances") => ({ id, etapa_hoy, ruta_id });
+  it("solo conexiones de tu ruta a una etapa o menos", () => {
+    const todas = [c("a", 4), c("b", 6), c("c", 7), c("d", null), c("e", 5, "norte")];
+    expect(conexionesCerca(todas, "frances", 5).map((x) => x.id)).toEqual(["a", "b"]);
+    expect(conexionesCerca(todas, "frances", null)).toEqual([]);
+  });
+  it("suma la gente de tu etapa y las de al lado, sin nombres", () => {
+    const r = new Map([[3, 10], [4, 3], [5, 4], [9, 50]]);
+    expect(peregrinosCerca(r, 4)).toBe(17);
+    expect(peregrinosCerca(r, 7)).toBe(0);
+    expect(peregrinosCerca(r, null)).toBe(0);
   });
 });

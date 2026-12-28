@@ -26,8 +26,6 @@ export type TarjetaDescubrir = {
   semanas_coincidencia: number;
   idiomas_comunes: Idioma[];
   puntuacion: number;
-  /** Los dos habéis marcado hoy vuestra etapa y estáis a una o menos. */
-  cerca_hoy: boolean;
   /** Perfil de ejemplo creado por el equipo: se etiqueta siempre como bot. */
   es_bot: boolean;
 };

@@ -91,8 +91,8 @@ export const SECCIONES_EN: Seccion[] = [
           end. We neither store it nor send it: only the stage number is saved, just as when you mark it by hand.
         </li>
         <li>
-          If you mark the stage you are on today, your connections see which stage it is and everyone else only sees that
-          you are nearby. It is deleted at the end of the day.
+          If you mark the stage you are on today, only your connections see which stage it is. Everyone else
+          sees how many people are on each stage, without names and only if there are 3 or more. It is deleted at the end of the day.
         </li>
         <li>
           If you turn on “Offline mode”, a copy of the app and of your data (profile, today’s stage, credential and
