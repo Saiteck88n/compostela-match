@@ -192,8 +192,9 @@ function ChatServidor() {
           keyExtractor={(m) => String(m.id)}
           contentContainerStyle={{ padding: 16, gap: 8 }}
           ListEmptyComponent={
-            // La lista está invertida: se le da la vuelta para que se lea bien.
-            <View style={{ gap: 10, transform: [{ scaleY: -1 }] }}>
+            // Sin `transform` propio: la lista invertida ya le da la vuelta, y en
+            // Android de otra forma que en iPhone (el nuestro lo dejaba en espejo).
+            <View style={{ gap: 10 }}>
               <Text style={[t.ayuda, { textAlign: "center" }]}>
                 {tr("Saluda y proponed dónde empezar a caminar. La primera vez, quedad en un sitio público.")}
               </Text>

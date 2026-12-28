@@ -192,6 +192,13 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   const mensaje = "¡Hola! ¿Salimos juntos desde Ferrol?";
   await a.getByRole("button", { name: `Abrir chat con ${nombreB}` }).click();
   // Con el chat vacío se proponen ideas para empezar; una idea rellena el mensaje.
+  // La lista va invertida: el texto tiene que acabar del derecho, ni boca abajo ni en espejo.
+  const giro = await a.getByRole("button", { name: /¿Es tu primer Camino\?/ }).evaluate((e) => {
+    let m = new DOMMatrix();
+    for (let n: Element | null = e; n; n = n.parentElement) m = new DOMMatrix(getComputedStyle(n).transform).multiply(m);
+    return [m.a, m.d];
+  });
+  expect(giro).toEqual([1, 1]);
   await a.getByRole("button", { name: /¿Es tu primer Camino\?/ }).click();
   await expect(a.getByLabel("Mensaje")).toHaveValue(/primer Camino/);
   await a.getByLabel("Mensaje").fill(mensaje);

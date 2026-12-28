@@ -296,3 +296,18 @@ test.describe("móvil en modo oscuro", () => {
     await expect(page.locator("body")).toHaveCSS("background-color", FONDO_OSCURO);
   });
 });
+
+test("si al publicar se mezclan dos versiones, la app se recarga sola una vez", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  const fallar = () => page.evaluate(() => void setTimeout(() => { throw new Error('Requiring unknown module "789".'); }, 0));
+  const recarga = page.waitForEvent("load");
+  await fallar();
+  await recarga;
+  await expect(page.getByText("Quién eres", { exact: true })).toBeVisible();
+  // Si el fallo sigue, no entra en bucle: la segunda vez no se recarga.
+  await page.evaluate(() => void ((window as unknown as { marca: boolean }).marca = true));
+  await fallar();
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => (window as unknown as { marca?: boolean }).marca)).toBe(true);
+});

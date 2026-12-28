@@ -35,7 +35,7 @@
         }
         function esFalloDeCarga(e) {
           var t = String((e && (e.name || "")) + " " + (e && (e.message || e)));
-          return /AsyncRequireError|ChunkLoadError|Loading module|Failed to fetch dynamically imported module/.test(t);
+          return /AsyncRequireError|ChunkLoadError|Loading module|Failed to fetch dynamically imported module|Requiring unknown module/.test(t);
         }
         window.addEventListener("error", function (ev) {
           if (esFalloDeCarga(ev.error || ev.message)) recargar();

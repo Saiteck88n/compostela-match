@@ -185,7 +185,8 @@ function ChatGrupoServidor() {
           keyExtractor={(m) => String(m.id)}
           contentContainerStyle={{ padding: 16, gap: 8 }}
           ListEmptyComponent={
-            <Text style={[t.ayuda, { textAlign: "center", transform: [{ scaleY: -1 }] }]}>
+            // Sin `transform` propio: ya le da la vuelta la lista (ver chat/[id]).
+            <Text style={[t.ayuda, { textAlign: "center" }]}>
               {tr("Presentaos y quedad en un sitio público para la primera etapa.")}
             </Text>
           }
