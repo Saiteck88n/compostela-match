@@ -1,6 +1,7 @@
 import { etapasDeRuta } from "./data";
 import { CONSEJOS, QUE_LLEVAR, QUE_VISITAR } from "./guia-datos";
 import { tr } from "./i18n";
+import { misEtapas } from "./mi-camino";
 import type { Stage } from "./types";
 
 /**
@@ -48,7 +49,7 @@ export type LugarVisitar = {
   tramo?: { from: string; to: string };
 };
 
-export type Consejo = { id: string; titulo: string; texto: string; fuente: string };
+export type Consejo = { id: string; titulo: string; texto: string; fuente: string; soloBici?: true };
 
 export { CONSEJOS, QUE_LLEVAR, QUE_VISITAR };
 
@@ -123,6 +124,12 @@ export function queLlevar(modo: "pie" | "bici"): ElementoLlevar[] {
   return QUE_LLEVAR.filter((e) => modo === "bici" || e.categoria !== "bici");
 }
 
+/** Consejos prácticos: en bici, primero los de la bici. */
+export function consejos(modo: "pie" | "bici"): Consejo[] {
+  const generales = CONSEJOS.filter((c) => !c.soloBici);
+  return modo === "bici" ? [...CONSEJOS.filter((c) => c.soloBici), ...generales] : generales;
+}
+
 /** Lugares que quedan en una etapa: en su final, o en su tramo si no es un final. */
 export function lugaresDeEtapa(rutaId: string, etapa: Pick<Stage, "from" | "to">): LugarVisitar[] {
   return QUE_VISITAR.filter(
@@ -133,11 +140,12 @@ export function lugaresDeEtapa(rutaId: string, etapa: Pick<Stage, "from" | "to">
 }
 
 /**
- * Lugares de una ruta en el orden del recorrido, con su número de etapa
+ * Lugares de tu Camino en el orden del recorrido, con tu número de etapa
  * (null si no se puede situar en ninguna).
  */
-export function lugaresDeRuta(rutaId: string): { lugar: LugarVisitar; etapa: number | null }[] {
-  const etapas = etapasDeRuta(rutaId);
+export function lugaresDeRuta(rutaId: string, desde = 1): { lugar: LugarVisitar; etapa: number | null }[] {
+  const etapas = misEtapas(rutaId, desde);
+  const antes = etapas[0] ? etapas[0].orden - 1 : 0;
   const primera = etapas[0];
   return QUE_VISITAR.filter((l) => l.ruta === rutaId)
     .map((lugar) => {
@@ -146,8 +154,10 @@ export function lugaresDeRuta(rutaId: string): { lugar: LugarVisitar; etapa: num
         : etapas.find((x) => x.to === lugar.localidad);
       // El punto de salida de la ruta cuenta como etapa 0.
       const enSalida = !e && primera && primera.from === lugar.localidad;
-      return { lugar, etapa: e ? e.orden : enSalida ? 0 : null };
+      return { lugar, etapa: e ? e.orden - antes : enSalida ? 0 : null };
     })
+    // Los de antes de tu salida no se enseñan (no caen en ninguna etapa tuya).
+    .filter((x) => antes === 0 || x.etapa !== null)
     .sort((a, b) => (a.etapa ?? 999) - (b.etapa ?? 999));
 }
 

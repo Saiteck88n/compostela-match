@@ -83,6 +83,11 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>Tus conexiones ven además tu edad y tus fechas. La conexión caduca 7 días después del viaje.</li>
         <li>
+          Si pides plaza en un grupo, quien lo organiza ve además, mientras decide: tu ruta y desde dónde sales, qué paradas te
+          gustan, dónde prefieres dormir, tu forma de ser, si madrugas, si tu perfil está verificado y desde qué mes estás en
+          Yagora.
+        </li>
+        <li>
           En un grupo, sus miembros ven tu nombre y lo que escribes. La foto del grupo, si quien organiza pone una, solo la ven
           sus miembros (y nuestro equipo, si alguien denuncia el grupo).
         </li>

@@ -10,7 +10,7 @@
  * REGLA DE CONTRASTE (ambos temas): el amarillo es muy claro. Nunca pongas texto
  * ni iconos blancos encima — usa `onGold`. Sobre `sky` sí va el amarillo o el blanco.
  */
-export type Tema = "flecha" | "clasico";
+export type Tema = "flecha" | "clasico" | "oscuro";
 
 /**
  * Paleta de la app, tomada de la señalización del Camino: concha amarilla sobre
@@ -41,6 +41,10 @@ const CLASICO = {
 
   /** Azul señal: etiquetas de sección y estados activos. */
   sky: "#003399",
+  /** Relleno de marca (cabeceras, burbujas propias): encima va blanco o amarillo. */
+  marca: "#003399",
+  /** Texto secundario encima de `marca`. */
+  sobreMarca: "#DCE4F7",
   skySoft: "#DCE4F7",
   skyDark: "#002673",
 
@@ -69,6 +73,8 @@ const FLECHA: Paleta = {
 
   /** Negro piedra: cabeceras, etiquetas y estados activos. */
   sky: "#1C1B19",
+  marca: "#1C1B19",
+  sobreMarca: "#E3DED4",
   skySoft: "#E3DED4",
   skyDark: "#000000",
 
@@ -80,13 +86,38 @@ const FLECHA: Paleta = {
   blanco: "#FFFFFF",
 };
 
+/**
+ * Modo oscuro, EN PRUEBA: solo se ve compilando con EXPO_PUBLIC_TEMA=oscuro.
+ * `sky` pasa a claro porque se usa en textos e iconos; los rellenos van en `marca`.
+ */
+const OSCURO: Paleta = {
+  bg: "#141310",
+  card: "#211F1B",
+  cardSoft: "#2D2A25",
+  text: "#F4EFE6",
+  textDim: "#B9B1A4",
+  gold: "#F2C230",
+  goldSoft: "#3A3015",
+  goldDark: "#F0CB5E",
+  onGold: "#1C1B19",
+  sky: "#EDE4D3",
+  marca: "#3B372F",
+  sobreMarca: "#D8D0C2",
+  skySoft: "#332F28",
+  skyDark: "#F4EFE6",
+  coral: "#F0907C",
+  coralSoft: "#45261F",
+  line: "#3A362F",
+  blanco: "#FFFFFF",
+};
+
 export type Paleta = { readonly [K in keyof typeof CLASICO]: string };
 
-export const PALETAS: Record<Tema, Paleta> = { flecha: FLECHA, clasico: CLASICO };
+export const PALETAS: Record<Tema, Paleta> = { flecha: FLECHA, clasico: CLASICO, oscuro: OSCURO };
 
 /** Lee el tema de la variable de entorno pública de cada app (se sustituye al compilar). */
 export function temaDesde(valor: string | undefined): Tema {
-  return valor === "clasico" ? "clasico" : "flecha";
+  return valor === "clasico" || valor === "oscuro" ? valor : "flecha";
 }
 
 export const TEMA: Tema = temaDesde(

@@ -1,9 +1,11 @@
 import {
   C,
   formatFecha,
+  puebloSalida,
   rutaPorId,
   tr,
   type GrupoDescubrir,
+  type Modo,
 } from "@compostela/core";
 import { Redirect, router } from "expo-router";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react-native";
@@ -26,10 +28,10 @@ import { supabase } from "@/lib/supabase";
 export default function MapaVivo() {
   const { perfil } = usePerfil();
   if (!perfil) return <Redirect href="/" />;
-  return <MapaVivoConPerfil rutaId={perfil.rutaId} etapa={perfil.etapa} />;
+  return <MapaVivoConPerfil rutaId={perfil.rutaId} etapa={perfil.etapa} modo={perfil.modo} />;
 }
 
-function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number }) {
+function MapaVivoConPerfil({ rutaId, etapa, modo }: { rutaId: string; etapa: number; modo: Modo }) {
   const sb = supabase;
   const ruta = rutaPorId(rutaId);
   const [recuentos, setRecuentos] = useState<Map<number, number>>(new Map());
@@ -47,7 +49,9 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
     };
   }, [sb, rutaId]);
 
-  const total = [...recuentos.values()].reduce((a, n) => a + n, 0);
+  // Solo tu parte del Camino: desde tu salida.
+  const mios = [...recuentos].filter(([orden]) => orden >= etapa);
+  const total = mios.reduce((a, [, n]) => a + n, 0);
 
   return (
     <Pantalla>
@@ -64,16 +68,16 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
       <Text style={t.etiqueta}>{tr("MAPA VIVO")}</Text>
       <Text style={[t.titulo, { marginBottom: 12 }]}>{ruta.nombre}</Text>
 
-      <MapaRuta rutaId={rutaId} destacada={etapa - 1} alto={420} recuentos={recuentos} />
+      <MapaRuta rutaId={rutaId} desde={etapa} modo={modo} destacada={etapa - 1} alto={420} recuentos={recuentos} />
 
       <View style={[s.tarjeta, { marginTop: 16, gap: 12 }]}>
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
           <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, flex: 1 }}>
-            {recuentos.size > 0
+            {mios.length > 0
               ? tr("Unos {n} peregrinos caminan hoy tu ruta", { n: total >= 50 ? "50+" : total })
               : tr("Hoy aún no hay etapas con gente marcada")}
           </Text>
-          {recuentos.size > 0 && <Text style={[t.dim, { fontSize: 13 }]}>{tr("ubicación aproximada")}</Text>}
+          {mios.length > 0 && <Text style={[t.dim, { fontSize: 13 }]}>{tr("ubicación aproximada")}</Text>}
         </View>
         <Text style={t.ayuda}>
           {tr("Los números del mapa cuentan a quien ha marcado «Hoy estoy en…» en esa etapa. Solo salen etapas con 3 o más personas, para que nadie pueda ser localizado.")}
@@ -115,6 +119,7 @@ function MapaVivoConPerfil({ rutaId, etapa }: { rutaId: string; etapa: number })
                   {g.nombre}
                 </Text>
                 <Text style={t.dim} numberOfLines={1}>
+                  {puebloSalida(g.ruta_id, g.etapa_inicio) ? `${tr("Desde {pueblo}", { pueblo: puebloSalida(g.ruta_id, g.etapa_inicio)! })} · ` : ""}
                   {tr("{ocupadas} de {plazas} plazas", { ocupadas: g.ocupadas, plazas: g.plazas })}
                   {g.semana_inicio ? ` · ${tr("semana del {fecha}", { fecha: formatFecha(g.semana_inicio) })}` : ""}
                 </Text>

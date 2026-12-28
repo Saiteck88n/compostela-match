@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   C,
   CATEGORIAS_LLEVAR,
-  CONSEJOS,
+  consejos,
+  type Modo,
   enlaceLugar,
   idiomaApp,
   lugaresDeRuta,
@@ -17,6 +18,7 @@ import { Backpack, Check, ExternalLink, Landmark, Lightbulb, MapPin } from "luci
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { Pantalla } from "@/components/Pantalla";
+import { useSeccion } from "@/components/Segmentos";
 import { Etiqueta, OpcionCard, s } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -25,7 +27,8 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 /** Lo que ya está en la mochila se guarda solo en este dispositivo. */
 const CLAVE_MOCHILA = "compostela:mochila";
 
-type Seccion = "llevar" | "visitar" | "consejos";
+const SECCIONES = ["llevar", "visitar", "consejos"] as const;
+type Seccion = (typeof SECCIONES)[number];
 
 function abrir(url: string) {
   Linking.openURL(url).catch(() => avisar(tr("No se ha podido abrir el enlace"), url));
@@ -169,7 +172,7 @@ function ElementoMochila({ e, hecho, onAlternar }: { e: ElementoLlevar; hecho: b
             borderRadius: 7,
             borderWidth: 2,
             borderColor: hecho ? C.sky : C.line,
-            backgroundColor: hecho ? C.sky : C.card,
+            backgroundColor: hecho ? C.marca : C.card,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -202,9 +205,9 @@ function ElementoMochila({ e, hecho, onAlternar }: { e: ElementoLlevar; hecho: b
   );
 }
 
-function QueVisitar({ rutaId }: { rutaId: string }) {
+function QueVisitar({ rutaId, desde, modo }: { rutaId: string; desde: number; modo: Modo }) {
   const ruta = rutaPorId(rutaId);
-  const lugares = lugaresDeRuta(rutaId);
+  const lugares = lugaresDeRuta(rutaId, desde);
   return (
     <View style={{ gap: 12 }}>
       <Text style={[t.ayuda, { fontSize: 13 }]}>
@@ -219,7 +222,7 @@ function QueVisitar({ rutaId }: { rutaId: string }) {
               <Etiqueta fondo={C.skySoft} color={C.skyDark}>
                 {nombreTipoLugar(lugar.tipo)}
               </Etiqueta>
-              {etapa !== null ? (
+              {etapa !== null && (etapa === 0 || modo === "pie") ? (
                 <Text style={t.dim}>{etapa === 0 ? tr("Salida") : tr("Etapa {n}", { n: etapa })}</Text>
               ) : null}
             </View>
@@ -247,10 +250,10 @@ function QueVisitar({ rutaId }: { rutaId: string }) {
   );
 }
 
-function Consejos() {
+function Consejos({ modo }: { modo: Modo }) {
   return (
     <View style={{ gap: 12 }}>
-      {CONSEJOS.map((c) => (
+      {consejos(modo).map((c) => (
         <View key={c.id} style={[s.tarjeta, { gap: 6 }]}>
           <Text style={{ fontFamily: F.display, fontSize: 16.5, color: C.text }}>{c.titulo}</Text>
           <Text style={[t.cuerpo, { lineHeight: 20 }]}>{c.texto}</Text>
@@ -264,7 +267,7 @@ function Consejos() {
 /** Guía del peregrino: qué llevar, qué visitar en tu ruta y consejos prácticos. */
 export default function GuiaTab() {
   const { perfil } = usePerfilSeguro();
-  const [seccion, setSeccion] = useState<Seccion>("llevar");
+  const [seccion, setSeccion] = useSeccion(SECCIONES, "llevar");
   return (
     <Pantalla>
       <Text style={[t.titulo, { marginBottom: 14 }]}>{tr("Prepara tu Camino")}</Text>
@@ -273,8 +276,8 @@ export default function GuiaTab() {
         <Text style={[t.ayuda, { marginBottom: 14 }]}>{tr("Por ahora, el contenido de la guía está en español.")}</Text>
       ) : null}
       {seccion === "llevar" && <QueLlevar modo={perfil.modo} />}
-      {seccion === "visitar" && <QueVisitar rutaId={perfil.rutaId} />}
-      {seccion === "consejos" && <Consejos />}
+      {seccion === "visitar" && <QueVisitar rutaId={perfil.rutaId} desde={perfil.etapa} modo={perfil.modo} />}
+      {seccion === "consejos" && <Consejos modo={perfil.modo} />}
       <Text style={[t.ayuda, { fontSize: 13, marginTop: 20 }]}>
         {tr("Contenido revisado con las fuentes enlazadas. Si ves algo desactualizado, cuéntanoslo.")}
       </Text>

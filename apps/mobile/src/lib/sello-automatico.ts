@@ -1,4 +1,4 @@
-import { etapaAlcanzada, puntosDeRuta, type PuntoRuta } from "@compostela/core";
+import { etapaAlcanzada, puntosDeRuta, puntosDesde, type PuntoRuta } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
@@ -58,11 +58,13 @@ export function pedirPermisoUbicacion(): Promise<boolean> {
 
 /**
  * Mientras `activo`, vigila la posición y sella la etapa a la que llegas.
+ * `desde`: tu etapa de salida; las de antes no se sellan.
  * `sellos`: etapas ya selladas (no se repiten). `alSellar`: para avisar y recargar.
  */
 export function useSelloAutomatico(
   activo: boolean,
   rutaId: string,
+  desde: number,
   sellos: number[],
   alSellar: (p: PuntoRuta) => void,
 ) {
@@ -76,11 +78,11 @@ export function useSelloAutomatico(
 
   useEffect(() => {
     if (!activo || !selloAutomaticoDisponible || !supabase) return;
-    const puntos = puntosDeRuta(rutaId);
+    const puntos = puntosDesde(puntosDeRuta(rutaId), desde);
     if (puntos.length === 0) return;
     function posicion(lat: number, lon: number) {
       const p = etapaAlcanzada(puntos, lat, lon);
-      if (!p || sellosRef.current.includes(p.orden) || intentadas.current.has(p.orden)) return;
+      if (!p || p.orden < desde || sellosRef.current.includes(p.orden) || intentadas.current.has(p.orden)) return;
       intentadas.current.add(p.orden);
       cambiarEtapaHoy(p.orden)
         .then(() => alSellarRef.current(p))
@@ -119,5 +121,5 @@ export function useSelloAutomatico(
       { enableHighAccuracy: false, maximumAge: 120000, timeout: 60000 },
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, [activo, rutaId]);
+  }, [activo, rutaId, desde]);
 }

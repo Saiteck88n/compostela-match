@@ -1,4 +1,4 @@
-import { C, formatFecha, rutaPorId, tr } from "@compostela/core";
+import { C, formatFecha, rutaYSalida, tr } from "@compostela/core";
 import { Redirect, router } from "expo-router";
 import { Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -74,7 +74,7 @@ export default function Invitacion() {
             <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, flex: 1 }}>{grupo.nombre}</Text>
           </View>
           <Text style={t.cuerpo}>
-            {tr("{organiza} te invita a su grupo · {ruta}", { organiza: grupo.organiza, ruta: rutaPorId(grupo.ruta_id).nombre })}
+            {tr("{organiza} te invita a su grupo · {ruta}", { organiza: grupo.organiza, ruta: rutaYSalida(grupo.ruta_id, grupo.etapa_inicio) })}
           </Text>
           {grupo.fecha_inicio ? (
             <Text style={t.ayuda}>

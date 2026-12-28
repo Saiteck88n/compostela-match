@@ -1,11 +1,11 @@
 import {
   C,
   FILTRO_GRUPOS_TODOS,
-  NUEVO_GRUPO_VACIO,
+  grupoEnBlanco,
   RITMO_LABEL,
   formatFecha,
   grupoValido,
-  rutaPorId,
+  rutaYSalida,
   textoPlazas,
   tr,
   type FiltroGrupos,
@@ -31,6 +31,7 @@ import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
+import { Compatibilidad } from "./Compatibilidad";
 import { FormGrupo } from "./FormGrupo";
 import { Pantalla } from "./Pantalla";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
@@ -79,7 +80,7 @@ export function DescubreGrupos() {
   /** Grupos que ya han pasado por el mazo: no se repiten aunque el servidor los devuelva. */
   const vistos = useRef(new Set<number>());
   const [creando, setCreando] = useState(false);
-  const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_GRUPO_VACIO);
+  const [nuevo, setNuevo] = useState<NuevoGrupo>(() => grupoEnBlanco(perfil));
   /** Grupo en el que se está escribiendo la presentación para pedir plaza. */
   const [pidiendo, setPidiendo] = useState<GrupoDescubrir | null>(null);
   const [presentacion, setPresentacion] = useState("");
@@ -188,12 +189,18 @@ export function DescubreGrupos() {
     }
   }
 
+  /** El formulario parte de tu perfil de ahora (puede haber cambiado desde que se abrió la pestaña). */
+  function empezarACrear() {
+    setNuevo((n) => (n.nombre || n.descripcion ? n : grupoEnBlanco(perfil)));
+    setCreando(true);
+  }
+
   function crear() {
     if (!grupoValido(nuevo) || ocupado) return;
     setOcupado(true);
     crearGrupo(sb, nuevo)
       .then(() => {
-        setNuevo(NUEVO_GRUPO_VACIO);
+        setNuevo(grupoEnBlanco(perfil));
         setCreando(false);
         // El grupo nuevo es tuyo: se ve (y se habla) en Chats → Grupos.
         router.navigate("/chats?ver=grupos");
@@ -211,7 +218,7 @@ export function DescubreGrupos() {
           <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
           <Text style={t.titulo}>{tr("Grupos con plazas")}</Text>
         </View>
-        <Boton variante={creando ? "suave" : "oscuro"} icon={Plus} onPress={() => setCreando((c) => !c)} style={{ paddingVertical: 10 }}>
+        <Boton variante={creando ? "suave" : "oscuro"} icon={Plus} onPress={() => (creando ? setCreando(false) : empezarACrear())} style={{ paddingVertical: 10 }}>
           {creando ? tr("Cancelar") : tr("Crear grupo")}
         </Boton>
       </View>
@@ -249,7 +256,7 @@ export function DescubreGrupos() {
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {tr("Crea el tuyo: quien busque compañía en tu ruta lo verá aquí.")}
           </Text>
-          <Boton variante="oro" icon={Plus} onPress={() => setCreando(true)}>
+          <Boton variante="oro" icon={Plus} onPress={empezarACrear}>
             {tr("Crear grupo")}
           </Boton>
           <Boton variante="suave" icon={RefreshCw} onPress={recargar}>
@@ -280,7 +287,7 @@ export function DescubreGrupos() {
               </View>
               <Text style={{ fontFamily: F.display, fontSize: 21, color: C.text }}>{actual.nombre}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
+                <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaYSalida(actual.ruta_id, actual.etapa_inicio)}</Text>
                 {actual.ruta_id !== perfil.rutaId ? (
                   <Etiqueta fondo={C.cardSoft} color={C.textDim}>
                     {tr("Otra ruta")}
@@ -309,6 +316,7 @@ export function DescubreGrupos() {
                 </Fila>
               )}
               {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
+              <Compatibilidad score={actual.puntuacion} />
             </View>
           </TarjetaDeslizable>
 
@@ -352,6 +360,9 @@ export function DescubreGrupos() {
               style={{ minHeight: 72 }}
             />
             <Text style={[t.ayuda, { textAlign: "right" }]}>{`${presentacion.length}/280`}</Text>
+            <Text style={[t.ayuda, { fontSize: 12.5 }]}>
+              {tr("Para decidir, quien organiza verá tu foto, tu tramo de edad, tu descripción, tus idiomas, tu ruta, desde dónde y qué semana sales, cómo caminas, tu forma de ser, si madrugas, qué te gusta, dónde duermes, desde qué mes estás en Yagora y si tu perfil está verificado. No verá tu edad ni tu fecha exactas.")}
+            </Text>
             <Fila>
               <Boton variante="oscuro" icon={Send} onPress={enviarPeticion} disabled={ocupado}>
                 {tr("Enviar petición")}

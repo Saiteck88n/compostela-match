@@ -201,7 +201,7 @@ function ChatGrupoServidor() {
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
-                  backgroundColor: item.mio ? C.sky : C.card,
+                  backgroundColor: item.mio ? C.marca : C.card,
                   borderWidth: item.mio ? 0 : 1,
                   borderColor: C.line,
                   borderRadius: 16,
@@ -214,7 +214,7 @@ function ChatGrupoServidor() {
                 )}
                 <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
-                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.skySoft : C.textDim, alignSelf: "flex-end" }}>
+                <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
                 </Text>
               </Pressable>

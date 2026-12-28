@@ -1,4 +1,4 @@
-import { C, tr, type PuntoRuta } from "@compostela/core";
+import { C, rotuloPunto, tr, type Modo, type PuntoRuta } from "@compostela/core";
 import { CSS_PEREGRINOS, SVG_PEREGRINO, TAMANO_PEREGRINOS } from "./icono-peregrinos";
 import { LEAFLET_CSS, LEAFLET_JS } from "./leaflet-incrustado";
 
@@ -10,6 +10,9 @@ import { LEAFLET_CSS, LEAFLET_JS } from "./leaflet-incrustado";
  */
 export type DatosMapa = {
   puntos: PuntoRuta[];
+  /** Etapa de salida (los puntos ya vienen desde ahí). */
+  desde?: number;
+  modo?: Modo;
   destacada: number | null;
   recuentos: [number, number][];
   teselas: string;
@@ -36,32 +39,28 @@ export function origenTeselas(plantilla: string): string {
   return `https://${m[1].replace("{s}", "*")}`;
 }
 
-export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: DatosMapa): string {
+export function htmlMapa({ puntos, desde = 1, modo = "pie", destacada, recuentos, teselas, atribucion }: DatosMapa): string {
   const ultimo = puntos.length - 1;
-  const marcas = puntos.map((p) => {
+  const marcas = puntos.map((p, i) => {
     const es = destacada != null && p.orden === destacada;
     return {
       ll: [p.lat, p.lon],
-      radio: es ? 7 : p.orden === 0 || p.orden === ultimo ? 6 : 3.5,
+      radio: es ? 7 : i === 0 || i === ultimo ? 6 : 3.5,
       grosor: es ? 2 : 1.5,
       relleno: es ? C.gold : C.blanco,
-      texto: texto(
-        p.orden === 0
-          ? tr("Salida: {nombre}", { nombre: p.nombre })
-          : tr("Etapa {orden}: {nombre}", { orden: p.orden, nombre: p.nombre }),
-      ),
+      texto: texto(rotuloPunto(p, desde, modo)),
     };
   });
   const burbujas = recuentos.flatMap(([etapa, n]) => {
     const fin = puntos.find((p) => p.orden === etapa);
     const ini = puntos.find((p) => p.orden === etapa - 1) ?? fin;
-    if (!fin || !ini) return [];
+    if (!fin || !ini || etapa < desde) return [];
     const cuantos = n >= 50 ? "50+" : String(n);
     return [
       {
         ll: [(ini.lat + fin.lat) / 2, (ini.lon + fin.lon) / 2],
         n: cuantos,
-        texto: texto(tr("Etapa {orden}: {n} peregrinos hoy", { orden: etapa, n: cuantos })),
+        texto: texto(tr("{etapa}: {n} peregrinos hoy", { etapa: `${ini.nombre} → ${fin.nombre}`, n: cuantos })),
       },
     ];
   });
@@ -72,7 +71,7 @@ export function htmlMapa({ puntos, destacada, recuentos, teselas, atribucion }: 
     atribucion,
     icono: SVG_PEREGRINO,
     tamano: TAMANO_PEREGRINOS,
-    linea: C.sky,
+    linea: C.marca,
     oro: C.gold,
     sobreOro: C.onGold,
     aqui: texto(tr("Estás aquí")),

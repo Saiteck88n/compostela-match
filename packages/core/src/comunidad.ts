@@ -2,7 +2,7 @@ import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
 import { PLAZAS_MAX, PLAZAS_MIN, enumerar } from "./validacion";
-import type { Busca, Idioma, Modo, Parada, Ritmo } from "./types";
+import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, Ritmo, Sociabilidad } from "./types";
 
 /**
  * Tipos y textos de Descubrir con datos reales, de las conexiones y de las
@@ -161,6 +161,8 @@ export type GrupoDescubrir = {
   ocupadas: number;
   semanas_coincidencia: number;
   puntuacion: number;
+  /** Etapa desde la que sale (null: el grupo no lo dice). */
+  etapa_inicio: number | null;
 };
 
 /** Filtros de Descubre → Grupos. */
@@ -195,6 +197,8 @@ export type MiGrupo = {
   con_foto: boolean;
   /** Fichero de la foto; solo lo recibe quien organiza. */
   foto_path: string | null;
+  /** Etapa desde la que sale (null: el grupo no lo dice). */
+  etapa_inicio: number | null;
 };
 
 /** Lo que quien organiza puede cambiar del grupo. */
@@ -228,6 +232,8 @@ export type InvitacionRecibida = {
   plazas: number;
   ocupadas: number;
   organiza: string;
+  /** Etapa desde la que sale (null: el grupo no lo dice). */
+  etapa_inicio: number | null;
 };
 
 /** Enlace de invitación de WhatsApp válido (la misma regla que la base de datos). */
@@ -249,6 +255,18 @@ export type SolicitudGrupo = {
   creado_en: string;
   /** Unas líneas de quien pide plaza (puede ir vacía). */
   presentacion: string;
+  // Lo que sigue llega null si pidió plaza sin ver el aviso de qué se enseña.
+  ruta_id: string | null;
+  etapa: number | null;
+  /** Lunes de la semana en que sale. */
+  semana_inicio: string | null;
+  paradas: Parada[] | null;
+  alojamiento: Alojamiento | null;
+  sociabilidad: Sociabilidad | null;
+  madrugar: Madrugar | null;
+  verificado: boolean | null;
+  /** Primer día del mes en que se registró. */
+  en_yagora_desde: string | null;
 };
 
 export type MensajeGrupo = {

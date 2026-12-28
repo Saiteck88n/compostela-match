@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(58);
+select plan(63);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a4', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -51,7 +51,11 @@ select throws_ok($$ insert into grupo_miembros (grupo_id, usuario_id, estado)
 select is((select nombre from mis_grupos()), 'Meseta tranquila', 'el nombre se guarda limpio');
 select is((select ruta_id from mis_grupos()), 'frances', 'el grupo hereda la ruta de quien lo crea');
 select ok((select soy_creador and estado = 'miembro' and ocupadas = 1 from mis_grupos()), 'Ana organiza y ocupa una plaza');
-select lives_ok($$ select crear_grupo('Dos', '', 'pie', 'moderado', null, 2) $$, 'se puede organizar un segundo grupo');
+select is((select etapa_inicio from mis_grupos()), null, 'sin salida si no la dice (versiones anteriores de la app)');
+select throws_ok($$ select crear_grupo('X', '', 'pie', 'tranquilo', null, 3, 'Norte 1;', 1) $$, '23514', null, 'ni con una ruta rara');
+select throws_ok($$ select crear_grupo('X', '', 'pie', 'tranquilo', null, 3, 'norte', 0) $$, '23514', null, 'ni con una salida imposible');
+select lives_ok($$ select crear_grupo('Dos', '', 'pie', 'moderado', null, 2, 'norte', 4) $$, 'se puede organizar un segundo grupo, en otra ruta');
+select is((select ruta_id || '|' || etapa_inicio from mis_grupos() where nombre = 'Dos'), 'norte|4', 'con su ruta y su salida');
 select lives_ok($$ select crear_grupo('Tres', '', 'bici', 'rapido', null, 2) $$, 'y un tercero');
 select throws_ok($$ select crear_grupo('Cuatro', '', 'pie', 'moderado', null, 2) $$, 'P0001', null, 'pero no 4 a la vez');
 
@@ -63,6 +67,7 @@ select ok(exists (select 1 from descubrir_grupos() where id = current_setting('p
   'Bea ve el grupo de su ruta');
 select is((select semana_inicio from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
   date_trunc('week', current_date + 21)::date, 'con la semana de salida, no el día');
+select is((select etapa_inicio from descubrir_grupos() where nombre = 'Dos'), 4, 'y quien busca ve desde dónde sale un grupo');
 select pg_temp.como('00000000-0000-0000-0000-0000000000d4');
 select ok(exists (select 1 from descubrir_grupos() where id = current_setting('prueba.g')::bigint),
   'Dani (otra ruta) también ve los grupos del Francés');

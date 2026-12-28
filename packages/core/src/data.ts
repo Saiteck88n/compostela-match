@@ -3,6 +3,7 @@ import { localeApp, tr } from "./i18n";
 import { AVATARES } from "./tokens";
 import type {
   Grupo,
+  Modo,
   PerfilCompatible,
   Persona,
   Ritmo,
@@ -122,6 +123,19 @@ export const RITMO_KMDIA: Record<Ritmo, number> = {
   rapido: 32,
 };
 
+/**
+ * Km al día en bici, orientativos: unos 50 un día típico según American
+ * Pilgrims, unos 55 según spain.info y de 60 a 80 lo más frecuente según pilgrim.es.
+ * https://americanpilgrims.org/cycling/
+ * https://www.spain.info/es/descubrir-espana/bicicleta-camino-santiago/
+ * https://www.pilgrim.es/planificar/camino-santiago-bicicleta/
+ */
+export const RITMO_KMDIA_BICI: Record<Ritmo, number> = { tranquilo: 50, moderado: 65, rapido: 80 };
+
+export function kmAlDia(ritmo: Ritmo, modo: Modo): number {
+  return (modo === "bici" ? RITMO_KMDIA_BICI : RITMO_KMDIA)[ritmo];
+}
+
 export const RITMO_LABEL: Record<Ritmo, string> = {
   get tranquilo() { return tr("Tranquilo"); },
   get moderado() { return tr("Moderado"); },
@@ -193,8 +207,8 @@ export function formatFecha(iso: string): string {
 }
 
 /** Días que tardaría el usuario en completar una ruta a su ritmo. */
-export function diasEstimados(ritmo: Ritmo, km: number = TOTAL_KM): number {
-  return Math.ceil(km / RITMO_KMDIA[ritmo]);
+export function diasEstimados(ritmo: Ritmo, km: number = TOTAL_KM, modo: Modo = "pie"): number {
+  return Math.ceil(km / kmAlDia(ritmo, modo));
 }
 
 /** Número con el formato del idioma de la app (en español: 45,7 · 1.000 · 21,9). */
@@ -203,6 +217,6 @@ export function formatNum(n: number, decimales = 1): string {
 }
 
 /** Kilómetros que cubres en `dias` a tu ritmo. */
-export function kmEnDias(ritmo: Ritmo, dias: number): number {
-  return RITMO_KMDIA[ritmo] * dias;
+export function kmEnDias(ritmo: Ritmo, dias: number, modo: Modo = "pie"): number {
+  return kmAlDia(ritmo, modo) * dias;
 }

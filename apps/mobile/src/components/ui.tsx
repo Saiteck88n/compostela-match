@@ -114,7 +114,7 @@ export function OpcionCard({
       <View
         style={[
           s.check,
-          { borderColor: active ? C.sky : C.line, backgroundColor: active ? C.sky : "transparent" },
+          { borderColor: active ? C.sky : C.line, backgroundColor: active ? C.marca : "transparent" },
         ]}
       >
         {active && <Check size={13} color={C.gold} />}

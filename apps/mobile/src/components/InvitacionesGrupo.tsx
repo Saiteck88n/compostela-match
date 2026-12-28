@@ -1,4 +1,4 @@
-import { C, formatFecha, rutaPorId, textoPlazas, tr, type InvitacionRecibida } from "@compostela/core";
+import { C, formatFecha, rutaYSalida, textoPlazas, tr, type InvitacionRecibida } from "@compostela/core";
 import { Text, View } from "react-native";
 import { F, t } from "@/lib/estilo";
 import { Boton, Etiqueta, Fila, s } from "./ui";
@@ -24,7 +24,7 @@ export function InvitacionesGrupo({
             <Etiqueta>{textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
           </View>
           <Text style={t.dim}>
-            {rutaPorId(g.ruta_id).nombre}
+            {rutaYSalida(g.ruta_id, g.etapa_inicio)}
             {g.semana_inicio ? ` · ${tr("Semana del {formatFecha}", { formatFecha: formatFecha(g.semana_inicio) })}` : ""}
           </Text>
           {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13 }]}>{g.descripcion}</Text> : null}

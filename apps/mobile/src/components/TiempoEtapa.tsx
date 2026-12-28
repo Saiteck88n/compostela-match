@@ -46,7 +46,7 @@ export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lug
           <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.blanco }}>
             {tr("{tiempo} en {lugar}", { tiempo: textoTiempo(tiempo.clase), lugar })}
           </Text>
-          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.skySoft }}>
+          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.sobreMarca }}>
             {tiempo.lluvia !== null
               ? tr("{max}° / {min}° · lluvia {lluvia} %", { max: tiempo.max, min: tiempo.min, lluvia: tiempo.lluvia })
               : tr("{max}° / {min}°", { max: tiempo.max, min: tiempo.min })}
@@ -54,7 +54,7 @@ export function TiempoEtapa({ lat, lon, lugar }: { lat: number; lon: number; lug
         </View>
       </View>
       {consejo ? <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: C.blanco }}>{consejo}</Text> : null}
-      <Text style={{ fontFamily: F.body, fontSize: 12, color: C.skySoft }}>{tr("Previsión: MET Norway (met.no)")}</Text>
+      <Text style={{ fontFamily: F.body, fontSize: 12, color: C.sobreMarca }}>{tr("Previsión: MET Norway (met.no)")}</Text>
     </View>
   );
 }

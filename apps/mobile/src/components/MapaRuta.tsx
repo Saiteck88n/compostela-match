@@ -1,4 +1,4 @@
-import { C, enlaceGoogleMaps, puntoMasCercano, puntosDeRuta, tr, type PuntoRuta } from "@compostela/core";
+import { C, enlaceGoogleMaps, puntoMasCercano, puntosDeRuta, puntosDesde, tr, type Modo, type PuntoRuta } from "@compostela/core";
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import { LocateFixed, Map as IconoMapa } from "lucide-react-native";
@@ -45,8 +45,14 @@ export function MapaRuta({
   alto = 320,
   onSugerirEtapa,
   recuentos,
+  desde = 1,
+  modo = "pie",
 }: {
   rutaId: string;
+  /** Etapa de salida: el mapa empieza ahí y numera desde ahí. */
+  desde?: number;
+  /** En bici no se numeran las etapas (cada día junta varias). */
+  modo?: Modo;
   /** Etapa a resaltar (la de hoy o la de salida). */
   destacada?: number | null;
   /** Alto del mapa en píxeles (320 por defecto). */
@@ -62,11 +68,13 @@ export function MapaRuta({
   /** Cambia si el sistema cierra la página por falta de memoria, para volver a crearla. */
   const [vez, setVez] = useState(0);
 
-  const puntos = puntosDeRuta(rutaId);
+  const puntos = puntosDesde(puntosDeRuta(rutaId), desde);
   const source = useMemo(
     () => ({
       html: htmlMapa({
-        puntos: puntosDeRuta(rutaId),
+        puntos: puntosDesde(puntosDeRuta(rutaId), desde),
+        desde,
+        modo,
         destacada: destacada ?? null,
         recuentos: [...(recuentos ?? [])],
         teselas: TESELAS,
@@ -74,7 +82,7 @@ export function MapaRuta({
       }),
       baseUrl: `${ORIGEN}/`,
     }),
-    [rutaId, destacada, recuentos],
+    [rutaId, destacada, recuentos, desde, modo],
   );
   if (puntos.length < 2) return null;
 
@@ -136,9 +144,9 @@ export function MapaRuta({
         <Boton variante="suave" icon={LocateFixed} onPress={localizar}>
           {tr("Dónde estoy")}
         </Boton>
-        {cercana && onSugerirEtapa && cercana.orden > 0 ? (
+        {cercana && onSugerirEtapa && cercana.orden >= desde ? (
           <Boton variante="oro" onPress={() => onSugerirEtapa(cercana.orden)}>
-            {tr("Hoy estoy en la etapa {orden}", { orden: cercana.orden })}
+            {modo === "bici" ? tr("Hoy llego a {pueblo}", { pueblo: cercana.nombre }) : tr("Hoy estoy en la etapa {orden}", { orden: cercana.orden - desde + 1 })}
           </Boton>
         ) : null}
         <Boton

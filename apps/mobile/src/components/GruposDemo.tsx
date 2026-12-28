@@ -1,11 +1,11 @@
 import {
   AVATARES,
   C,
-  NUEVO_GRUPO_VACIO,
+  grupoEnBlanco,
   RITMO_LABEL,
   formatFecha,
   grupoValido,
-  rutaPorId,
+  rutaYSalida,
   type Grupo,
   type NuevoGrupo,
   tr,
@@ -25,7 +25,7 @@ export function GruposDemo() {
   const { perfil } = usePerfilSeguro();
   const [misGrupos, setMisGrupos] = useState<Grupo[]>([]);
   const [creando, setCreando] = useState(false);
-  const [nuevo, setNuevo] = useState<NuevoGrupo>(NUEVO_GRUPO_VACIO);
+  const [nuevo, setNuevo] = useState<NuevoGrupo>(() => grupoEnBlanco(perfil));
 
   function crear() {
     if (!grupoValido(nuevo)) return;
@@ -38,13 +38,12 @@ export function GruposDemo() {
       fecha: nuevo.fecha,
       plazasTotal: nuevo.plazas,
       plazasOcupadas: 1, // el organizador ya ocupa una plaza
-      // El grupo hereda la ruta del organizador: no se mezclan rutas.
-      rutaId: perfil.rutaId,
-      etapa: perfil.etapa,
+      rutaId: nuevo.rutaId,
+      etapa: nuevo.etapa,
       miembros: [AVATARES[0]],
     };
     setMisGrupos((g) => [grupo, ...g]);
-    setNuevo(NUEVO_GRUPO_VACIO);
+    setNuevo(grupoEnBlanco(perfil));
     setCreando(false);
   }
 
@@ -88,7 +87,7 @@ export function GruposDemo() {
               </View>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-              <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(g.rutaId).nombre}</Text>
+              <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaYSalida(g.rutaId, g.etapa)}</Text>
               <ModoIcon modo={g.modo} color={C.textDim} />
               <Text style={t.dim}>
                 {g.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · {RITMO_LABEL[g.ritmo]}

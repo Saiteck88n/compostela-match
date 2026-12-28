@@ -1,19 +1,18 @@
-import { C, RITMO_LABEL, formatFecha, localeApp, rutaPorId, tr, type Conexion, type MotivoDenuncia } from "@compostela/core";
+import { C, RITMO_LABEL, formatFecha, localeApp, nombreEtapa, rutaPorId, tr, type Conexion } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
 import { Bot, ChevronRight, Flag, Handshake, MessageCircle, RefreshCw, ShieldOff, Sparkles } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { sinLeer, ultimosMensajes, type UltimoMensaje } from "@/lib/chat-remoto";
-import { avisar, confirmar } from "@/lib/dialogos";
-import { ErrorDescubrir, bloquear, denunciar, deshacerConexion, fotosDe, misConexiones } from "@/lib/descubrir-remoto";
+import { avisar } from "@/lib/dialogos";
+import { ErrorDescubrir, fotosDe, misConexiones } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
 import { ErrorGrupo, responderSolicitudChat, solicitudesChat, type SolicitudChat } from "@/lib/grupos-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { SIN_RESPUESTAS, respuestasSinVer } from "@/lib/quedadas-remoto";
 import { supabase } from "@/lib/supabase";
 import { mantenerAlDia } from "@/lib/tiempo-real";
-import { Denunciar } from "./Denunciar";
-import { nombreEtapa } from "./HoyEstoy";
+import { useAccionesConexion } from "./acciones-conexion";
 import { InsigniaQuedada, textoRespuestas } from "./InsigniaQuedada";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, s } from "./ui";
@@ -44,7 +43,9 @@ export function ConexionesServidor() {
   const [error, setError] = useState("");
   /** Conexión con las opciones abiertas (deshacer, bloquear, denunciar). */
   const [abierta, setAbierta] = useState<string | null>(null);
-  const [denunciado, setDenunciado] = useState<{ id: string; usuario: string } | null>(null);
+  const { deshacer, bloquearA, denunciarA, dialogo } = useAccionesConexion(yo, (id) =>
+    setConexiones((cs) => cs.filter((x) => x.id !== id)),
+  );
   const [recarga, setRecarga] = useState(0);
   /** Quien te propone hablar a solas desde un grupo. */
   const [solicitudes, setSolicitudes] = useState<SolicitudChat[]>([]);
@@ -99,22 +100,6 @@ export function ConexionesServidor() {
       (ultimos[b.id]?.creado_en ?? b.conectados_desde ?? "").localeCompare(ultimos[a.id]?.creado_en ?? a.conectados_desde ?? ""),
   );
 
-  function deshacer(c: Conexion) {
-    confirmar({
-      titulo: tr("Dejar de caminar con {usuario}", { usuario: c.usuario }),
-      texto: tr("Dejaréis de ver vuestras fechas. No se lo notificaremos."),
-      boton: tr("Deshacer"),
-      alAceptar: async () => {
-        try {
-          await deshacerConexion(sb, yo, c.id);
-          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
-        } catch (e) {
-          avisar(tr("No se ha podido deshacer"), msg(e));
-        }
-      },
-    });
-  }
-
   async function responder(sol: SolicitudChat, aceptar: boolean) {
     try {
       const conectados = await responderSolicitudChat(sb, sol.id, aceptar);
@@ -124,38 +109,6 @@ export function ConexionesServidor() {
     } catch (e) {
       avisar(tr("No se ha podido responder"), e instanceof ErrorGrupo ? e.message : tr("Inténtalo de nuevo."));
       setRecarga((n) => n + 1);
-    }
-  }
-
-  function bloquearA(c: Conexion) {
-    confirmar({
-      titulo: tr("Bloquear a {usuario}", { usuario: c.usuario }),
-      texto: tr("Dejaréis de veros los dos y se deshará cualquier conexión. No se lo notificaremos."),
-      boton: tr("Bloquear"),
-      alAceptar: async () => {
-        try {
-          await bloquear(sb, yo, c.id);
-          setConexiones((cs) => cs.filter((x) => x.id !== c.id));
-        } catch (e) {
-          avisar(tr("No se ha podido bloquear"), msg(e));
-        }
-      },
-    });
-  }
-
-  async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
-    if (!denunciado) return null;
-    try {
-      await denunciar(sb, yo, denunciado.id, motivo, detalle);
-      if (tambienBloquear) {
-        await bloquear(sb, yo, denunciado.id);
-        setConexiones((cs) => cs.filter((c) => c.id !== denunciado.id));
-      }
-      setDenunciado(null);
-      avisar(tr("Denuncia enviada"), tr("Gracias. La revisaremos lo antes posible."));
-      return null;
-    } catch (e) {
-      return msg(e);
     }
   }
 
@@ -185,7 +138,7 @@ export function ConexionesServidor() {
                 <Boton variante="suave" onPress={() => responder(sol, false)}>
                   {tr("Ignorar")}
                 </Boton>
-                <Boton variante="texto" icon={Flag} onPress={() => setDenunciado({ id: sol.id, usuario: sol.usuario })}>
+                <Boton variante="texto" icon={Flag} onPress={() => denunciarA({ id: sol.id, usuario: sol.usuario })}>
                   {tr("Denunciar")}
                 </Boton>
               </View>
@@ -255,7 +208,7 @@ export function ConexionesServidor() {
                         width: 52,
                         height: 52,
                         borderRadius: 26,
-                        backgroundColor: c.es_bot ? C.goldDark : C.sky,
+                        backgroundColor: c.es_bot ? C.goldDark : C.marca,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
@@ -346,7 +299,7 @@ export function ConexionesServidor() {
                       <Boton variante="texto" icon={ShieldOff} onPress={() => bloquearA(c)}>
                         {tr("Bloquear")}
                       </Boton>
-                      <Boton variante="texto" icon={Flag} onPress={() => setDenunciado({ id: c.id, usuario: c.usuario })}>
+                      <Boton variante="texto" icon={Flag} onPress={() => denunciarA({ id: c.id, usuario: c.usuario })}>
                         {tr("Denunciar")}
                       </Boton>
                     </View>
@@ -361,12 +314,7 @@ export function ConexionesServidor() {
         </View>
       )}
 
-      <Denunciar
-        usuario={denunciado?.usuario ?? ""}
-        visible={denunciado !== null}
-        onCerrar={() => setDenunciado(null)}
-        onEnviar={enviarDenuncia}
-      />
+      {dialogo}
     </Pantalla>
   );
 }

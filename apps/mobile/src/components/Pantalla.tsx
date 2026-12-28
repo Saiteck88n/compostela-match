@@ -77,7 +77,7 @@ function AvatarPerfil() {
       {perfil.foto ? (
         <Image source={{ uri: perfil.foto }} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: C.gold }} />
       ) : (
-        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.sky, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.marca, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: F.heavy, color: C.blanco }}>{perfil.usuario[0]?.toUpperCase()}</Text>
         </View>
       )}

@@ -203,7 +203,7 @@ export function IntegrantesGrupo({
                         width: 44,
                         height: 44,
                         borderRadius: 22,
-                        backgroundColor: m.organiza ? C.gold : C.sky,
+                        backgroundColor: m.organiza ? C.gold : C.marca,
                         alignItems: "center",
                         justifyContent: "center",
                       }}

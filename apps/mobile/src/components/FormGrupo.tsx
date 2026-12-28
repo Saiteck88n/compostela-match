@@ -3,15 +3,17 @@ import {
   PLAZAS_MIN,
   RITMO_LABEL,
   RITMOS,
+  RUTAS,
   grupoValido,
   hoyISO,
+  opcionesSalida,
   type NuevoGrupo,
   tr,
 } from "@compostela/core";
 import { Bike, Footprints } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { CampoFecha, CampoNumero } from "./campos";
-import { Boton, Campo, Chip, Fila, s } from "./ui";
+import { Boton, Campo, Chip, Fila, Selector, s } from "./ui";
 import { t } from "@/lib/estilo";
 
 /** Formulario para crear un grupo (igual con datos de ejemplo o reales). */
@@ -43,6 +45,25 @@ export function FormGrupo({
         maxLength={240}
         accessibilityLabel={tr("Descripción del grupo")}
       />
+      <View style={{ gap: 6 }}>
+        <Text style={t.dim}>{tr("Qué Camino vais a hacer")}</Text>
+        <Selector
+          titulo={tr("Qué Camino vais a hacer")}
+          valor={nuevo.rutaId}
+          opciones={RUTAS.map((r) => ({ valor: r.id, etiqueta: r.nombre }))}
+          onCambio={(rutaId) => setNuevo((n) => ({ ...n, rutaId, etapa: 1 }))}
+        />
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={t.dim}>{tr("Desde dónde salís")}</Text>
+        <Selector
+          titulo={tr("Desde dónde salís")}
+          valor={nuevo.etapa}
+          opciones={opcionesSalida(nuevo.rutaId)}
+          onCambio={(etapa) => setNuevo((n) => ({ ...n, etapa }))}
+        />
+        <Text style={t.ayuda}>{tr("Quien busque grupo verá la ruta y el pueblo de salida.")}</Text>
+      </View>
       <Fila>
         <Chip icon={Footprints} active={nuevo.modo === "pie"} onPress={() => setNuevo((n) => ({ ...n, modo: "pie" }))}>
           {tr("A pie")}

@@ -1,11 +1,19 @@
 import {
   C,
-  RITMO_KMDIA,
+  RITMOS,
+  RITMO_LABEL,
   RUTAS,
   diasEstimados,
   enlacesLocalidad,
   formatNum,
+  kmAlDia,
+  kmDesde,
   kmEnDias,
+  misEtapas,
+  nombreEtapa,
+  opcionesSalida,
+  pueblosDePaso,
+  tramosDeCamino,
   puntosDeRuta,
   etapasDeRuta,
   rutaPorId,
@@ -28,10 +36,11 @@ import {
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
+import { AvisoCompostela } from "@/components/AvisoCompostela";
 import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
 import { MapaRuta } from "@/components/MapaRuta";
-import { Etiqueta, Fila, Selector, s } from "@/components/ui";
+import { Chip, Etiqueta, Fila, Selector, s } from "@/components/ui";
 import { ErrorHoy, cambiarEtapaHoy, peregrinosHoyPorEtapa, useEtapaHoy } from "@/lib/hoy-remoto";
 import { supabase } from "@/lib/supabase";
 import { avisar } from "@/lib/dialogos";
@@ -97,14 +106,18 @@ export default function RutaTab() {
   const ruta = rutaPorId(perfil.rutaId);
   const { guardadas } = useEtapaHoy(sesion?.user.id, ruta.id);
   const etapas = etapasDeRuta(ruta.id);
-  const dias = diasEstimados(perfil.ritmo, ruta.km);
-  // Solo mostramos las etapas desde el punto donde arranca el usuario.
-  const desdeOrden = etapas.find((e) => e.orden === perfil.etapa)?.orden ?? 0;
-  const visibles = etapas.filter((e) => e.orden >= desdeOrden);
+  const enBici = perfil.modo === "bici";
+  const kmDia = kmAlDia(perfil.ritmo, perfil.modo);
+  // Tu Camino empieza donde tú empiezas: esa es tu etapa 1 (en bici, tu día 1).
+  const mias = misEtapas(ruta.id, perfil.etapa);
+  const visibles = tramosDeCamino(mias, perfil.modo, perfil.ritmo);
+  const misKm = kmDesde(ruta.id, perfil.etapa);
+  const dias = enBici ? visibles.length : diasEstimados(perfil.ritmo, misKm);
   const puntos = puntosDeRuta(ruta.id);
   const sb = supabase;
   /** Peregrinos que han marcado hoy cada etapa de tu ruta (agregado, 3 o más). */
   const [enEtapa, setEnEtapa] = useState<Map<number, number>>(new Map());
+  const conGente = [...enEtapa.keys()].filter((orden) => orden >= perfil.etapa).length;
   useEffect(() => {
     if (!sb) return;
     let vivo = true;
@@ -121,7 +134,10 @@ export default function RutaTab() {
     if (!sb) return;
     try {
       await cambiarEtapaHoy(orden);
-      avisar(tr("Etapa marcada"), tr("Hoy estás en la etapa {orden}. Tus conexiones lo verán y quien esté cerca te encontrará.", { orden }));
+      avisar(
+        tr("Etapa marcada"),
+        tr("Hoy estás en: {etapa}", { etapa: nombreEtapa(ruta.id, orden, enBici ? undefined : perfil.etapa) }),
+      );
     } catch (e) {
       avisar(tr("No se ha marcado"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
     }
@@ -145,16 +161,16 @@ export default function RutaTab() {
         />
         <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("~{km0} km", { km0: formatNum(ruta.km, 0) })}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{n} etapas", { n: ruta.etapas })}</Etiqueta>
-          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{dias} días a tu ritmo", { dias })}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("~{km0} km", { km0: formatNum(misKm, 0) })}</Etiqueta>
+          <Etiqueta fondo={C.skySoft} color={C.skyDark}>{enBici ? tr("{n} días en bici", { n: visibles.length }) : tr("{n} etapas", { n: visibles.length || ruta.etapas })}</Etiqueta>
+          {enBici ? null : <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{dias} días a tu ritmo", { dias })}</Etiqueta>}
           {ruta.cuota !== undefined && (
             <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("{cuota} % de los peregrinos", { cuota: formatNum(ruta.cuota) })}</Etiqueta>
           )}
         </Fila>
         {perfil.dias < dias && (
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10, color: C.goldDark }]}>
-            {tr("Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.", { dias: perfil.dias, dias0: formatNum(kmEnDias(perfil.ritmo, perfil.dias), 0) })}
+            {tr("Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.", { dias: perfil.dias, dias0: formatNum(kmEnDias(perfil.ritmo, perfil.dias, perfil.modo), 0) })}
           </Text>
         )}
       </View>
@@ -172,7 +188,7 @@ export default function RutaTab() {
               <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Mapa vivo")}</Text>
             </Pressable>
           </View>
-          <MapaRuta key={ruta.id} rutaId={ruta.id} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+          <MapaRuta key={ruta.id} rutaId={ruta.id} desde={perfil.etapa} modo={perfil.modo} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
         </View>
       )}
 
@@ -191,35 +207,74 @@ export default function RutaTab() {
             <Selector
               titulo={tr("Desde dónde empiezas")}
               valor={perfil.etapa}
-              opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: `${e.orden}. ${e.from}` }))}
+              opciones={opcionesSalida(ruta.id)}
               onCambio={(v) => {
                 actualizar((p) => ({ ...p, etapa: v }));
                 setAbierta(null);
               }}
             />
+            <View style={{ marginTop: 10 }}>
+              <AvisoCompostela
+                rutaId={ruta.id}
+                etapa={perfil.etapa}
+                modo={perfil.modo}
+                onEmpezarEn={(etapa) => {
+                  actualizar((p) => ({ ...p, etapa }));
+                  setAbierta(null);
+                }}
+              />
+            </View>
           </View>
 
+          {enBici ? (
+            <View style={[s.tarjeta, { gap: 10, marginBottom: 20 }]}>
+              <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>{tr("Tu plan en bici")}</Text>
+              <Text style={t.ayuda}>{tr("Juntamos las etapas de a pie según los km que quieras hacer al día. Cámbialo cuando quieras.")}</Text>
+              <Fila>
+                {RITMOS.map((r) => (
+                  <Chip key={r} active={perfil.ritmo === r} onPress={() => actualizar((p) => ({ ...p, ritmo: r }))}>
+                    {tr("{ritmo} · ~{km} km", { ritmo: RITMO_LABEL[r], km: kmAlDia(r, "bici") })}
+                  </Chip>
+                ))}
+              </Fila>
+              <Pressable
+                onPress={() => router.navigate("/guia?ver=consejos")}
+                accessibilityRole="link"
+                style={{ flexDirection: "row", alignItems: "center", minHeight: 36 }}
+              >
+                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Consejos para hacerlo en bici, en la Guía")}</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
           <Text style={{ fontFamily: F.display, fontSize: 19, color: C.text, marginBottom: 4 }}>
-            {visibles.length === etapas.length
+            {enBici
+              ? tr("Tus {n} días en bici desde {from}", { n: visibles.length, from: visibles[0]?.from })
+              : visibles.length === etapas.length
               ? tr("Las {length} etapas", { length: etapas.length })
               : tr("Tus {length} etapas desde {from}", { length: visibles.length, from: visibles[0]?.from })}
           </Text>
-          {enEtapa.size > 0 && (
+          {conGente > 0 && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
               <Users size={14} color={C.sky} />
               <Text style={[t.ayuda, { flex: 1 }]}>
-                {tr("Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).", { n: enEtapa.size })}
+                {tr("Hoy hay peregrinos caminando en {n} etapas de tu ruta (solo contamos etapas con 3 o más).", { n: conGente })}
               </Text>
             </View>
           )}
           <Text style={[t.ayuda, { marginBottom: 14 }]}>
-            {tr("{km0} km · en dorado, las que encajan con tu ritmo (~{ritmo} km/día)", { km0: Math.round(visibles.reduce((a, e) => a + e.km, 0)), ritmo: RITMO_KMDIA[perfil.ritmo] })}
+            {enBici
+              ? tr("{km} km. Cada día acaba en un final de etapa. El recorrido y los km son los de a pie: en bici algún tramo va por carretera.", { km: misKm })
+              : tr("{km0} km · en dorado, las que encajan con tu ritmo (~{ritmo} km/día)", { km0: misKm, ritmo: kmDia })}
           </Text>
 
           <View>
             {visibles.map((e, idx) => {
               // Dorado: etapas que encajan con el ritmo del usuario.
-              const encaja = e.km <= RITMO_KMDIA[perfil.ritmo] + 6;
+              const encaja = e.km <= kmDia + (enBici ? 15 : 6);
+              const paso = pueblosDePaso(e);
+              const gente = e.etapas.reduce((a, x) => a + (enEtapa.get(x.orden) ?? 0), 0);
+              const lugares = e.etapas.flatMap((x) => lugaresDeEtapa(ruta.id, x));
               const open = abierta === e.orden;
               const ultima = idx === visibles.length - 1;
               return (
@@ -227,7 +282,13 @@ export default function RutaTab() {
                   {/* Línea del Camino con el número de etapa, como en una guía */}
                   <View style={{ alignItems: "center", width: 34 }}>
                     <View
-                      accessibilityLabel={encaja ? tr("Etapa {n}, encaja con tu ritmo", { n: e.orden }) : tr("Etapa {n}", { n: e.orden })}
+                      accessibilityLabel={
+                        enBici
+                          ? tr("Día {n}", { n: e.numero })
+                          : encaja
+                            ? tr("Etapa {n}, encaja con tu ritmo", { n: e.numero })
+                            : tr("Etapa {n}", { n: e.numero })
+                      }
                       style={{
                         width: 30,
                         height: 30,
@@ -239,7 +300,7 @@ export default function RutaTab() {
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: encaja ? C.onGold : C.sky }}>{e.orden}</Text>
+                      <Text style={{ fontFamily: F.heavy, fontSize: 12, color: encaja ? C.onGold : C.sky }}>{e.numero}</Text>
                     </View>
                     {!ultima && <View style={{ flex: 1, width: 3, backgroundColor: C.skySoft, marginVertical: 2 }} />}
                   </View>
@@ -252,16 +313,19 @@ export default function RutaTab() {
                         {formatNum(e.km)} km
                       </Text>
                     </View>
-                    {enEtapa.has(e.orden) && (
+                    {paso.length > 0 ? (
+                      <Text style={[t.ayuda, { fontSize: 12.5, marginTop: 4 }]}>{tr("Pasas por {pueblos}", { pueblos: paso.join(", ") })}</Text>
+                    ) : null}
+                    {gente > 0 && (
                       <View style={{ flexDirection: "row", marginTop: 6 }}>
                         <Etiqueta fondo={C.skySoft} color={C.skyDark}>
-                          {textoEnEtapa(enEtapa.get(e.orden) ?? 0)}
+                          {textoEnEtapa(gente)}
                         </Etiqueta>
                       </View>
                     )}
-                    {lugaresDeEtapa(ruta.id, e).length > 0 ? (
+                    {lugares.length > 0 ? (
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-                        {lugaresDeEtapa(ruta.id, e).map((l) => (
+                        {lugares.map((l) => (
                           <Etiqueta key={l.id} fondo={C.goldSoft} color={C.goldDark}>
                             {tr("Qué ver: {lugar}", { lugar: l.nombre })}
                           </Etiqueta>
