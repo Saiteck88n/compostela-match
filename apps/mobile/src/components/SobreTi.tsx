@@ -56,9 +56,10 @@ export function SobreTi() {
     if (k === perfil.genero) return;
     confirmar({
       titulo: tr("¿Cambiar tu género?"),
-      texto: tr("Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará."),
+      texto: tr("Solo se puede cambiar una vez al mes. Si tenías activado «Solo mujeres», se desactivará. En el filtro de hombre o mujer podrás salir a partir de 30 días."),
       boton: tr("Cambiar"),
-      alAceptar: () => set("genero", k),
+      // Como en el servidor: lo elegido para el género anterior ya no vale.
+      alAceptar: () => actualizar((p) => ({ ...p, genero: k, soloMujeres: false, enFiltroGenero: null })),
     });
   }
 

@@ -25,6 +25,13 @@ const perfil: PerfilUsuario = {
 };
 
 describe("perfilAFila / filaAPerfil", () => {
+  it("el guardado general no toca la elección del filtro por género", () => {
+    const fila = perfilAFila({ ...perfil, enFiltroGenero: true }, null);
+    expect(fila).not.toHaveProperty("en_filtro_genero");
+    expect(filaAPerfil({ id: "u1", ...fila }).enFiltroGenero).toBeNull();
+    expect(filaAPerfil({ id: "u1", ...fila, en_filtro_genero: false }).enFiltroGenero).toBe(false);
+  });
+
   it("ida y vuelta conserva todos los datos menos la foto", () => {
     const fila: PerfilFila = { id: "u1", ...perfilAFila(perfil, "u1/perfil.jpg") };
     expect(fila.fecha_inicio).toBe("2026-09-16");

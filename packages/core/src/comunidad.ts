@@ -2,7 +2,7 @@ import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
 import { PLAZAS_MAX, PLAZAS_MIN, enumerar } from "./validacion";
-import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, Ritmo, Sociabilidad } from "./types";
+import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, PerfilUsuario, Ritmo, Sociabilidad } from "./types";
 
 /**
  * Tipos y textos de Descubrir con datos reales, de las conexiones y de las
@@ -72,6 +72,43 @@ export function razonesCompatibilidad(
   if (t.ritmo === yo.ritmo) razones.push(tr("Mismo ritmo ({ritmo})", { ritmo: RITMO_LABEL[t.ritmo].toLowerCase() }));
   if (t.modo === yo.modo) razones.push(t.modo === "pie" ? tr("Los dos a pie") : tr("Los dos en bici"));
   return razones;
+}
+
+// ---------- Filtros de Descubre ----------
+
+/** Los mismos tramos que da `tramo_edad()` en el servidor. */
+export const TRAMOS_EDAD = ["18-25", "26-35", "36-45", "46-55", "56-65", "66+"] as const;
+export type TramoEdad = (typeof TRAMOS_EDAD)[number];
+
+/** A quién quiero ver en Descubre → Personas. Lo vacío no filtra. */
+export type FiltroPersonas = {
+  genero: "mujer" | "hombre" | null;
+  edades: TramoEdad[];
+  modo: Modo | null;
+  ritmo: Ritmo | null;
+  idiomas: Idioma[];
+};
+export const FILTRO_PERSONAS_TODAS: FiltroPersonas = { genero: null, edades: [], modo: null, ritmo: null, idiomas: [] };
+
+/** Cuántos apartados filtran de verdad (para el número del botón). */
+export function cuantosFiltros(f: FiltroPersonas): number {
+  return [f.genero, f.modo, f.ritmo].filter(Boolean).length + [f.edades, f.idiomas].filter((l) => l.length > 0).length;
+}
+
+/** Los filtros como los espera `descubrir_perfiles()`: solo los que se usan. */
+export function filtroAParametros(f: FiltroPersonas): Record<string, string | string[]> {
+  return {
+    ...(f.genero && { p_genero: f.genero }),
+    ...(f.edades.length > 0 && { p_edades: f.edades }),
+    ...(f.modo && { p_modo: f.modo }),
+    ...(f.ritmo && { p_ritmo: f.ritmo }),
+    ...(f.idiomas.length > 0 && { p_idiomas: f.idiomas }),
+  };
+}
+
+/** Hay que preguntarle si quiere salir en el filtro de hombre o mujer. */
+export function preguntarFiltroGenero(p: Pick<PerfilUsuario, "genero" | "enFiltroGenero" | "visible">): boolean {
+  return p.visible && (p.genero === "mujer" || p.genero === "hombre") && p.enFiltroGenero === null;
 }
 
 // ---------- Rompehielos ----------
@@ -199,10 +236,12 @@ export type MiGrupo = {
   foto_path: string | null;
   /** Etapa desde la que sale (null: el grupo no lo dice). */
   etapa_inicio: number | null;
+  /** No sale en Descubre: solo se entra con invitación o enlace. */
+  privado: boolean;
 };
 
 /** Lo que quien organiza puede cambiar del grupo. */
-export type FichaGrupo = { nombre: string; descripcion: string; plazas: number };
+export type FichaGrupo = { nombre: string; descripcion: string; plazas: number; privado: boolean };
 
 /** Mismas reglas que `editar_grupo()`: no caben menos plazas que integrantes. */
 export function fichaGrupoValida(f: FichaGrupo, integrantes: number): boolean {

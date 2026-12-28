@@ -1,6 +1,8 @@
 import {
   MAX_DETALLE_DENUNCIA,
+  filtroAParametros,
   type Conexion,
+  type FiltroPersonas,
   type MotivoDenuncia,
   type TarjetaDescubrir,
   tr,
@@ -29,8 +31,8 @@ function fallo(codigo: string | undefined, porDefecto: string): never {
   throw new ErrorDescubrir((codigo && errores()[codigo]) || porDefecto);
 }
 
-export async function cargarDescubrir(sb: SupabaseClient): Promise<TarjetaDescubrir[]> {
-  const { data, error } = await sb.rpc("descubrir_perfiles", { p_limite: 30 });
+export async function cargarDescubrir(sb: SupabaseClient, filtro: FiltroPersonas): Promise<TarjetaDescubrir[]> {
+  const { data, error } = await sb.rpc("descubrir_perfiles", { p_limite: 30, ...filtroAParametros(filtro) });
   if (error) fallo(error.code, tr("No se ha podido cargar Descubre. Comprueba tu conexión."));
   return (data ?? []) as TarjetaDescubrir[];
 }

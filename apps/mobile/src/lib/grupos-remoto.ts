@@ -88,6 +88,7 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
     p_plazas: g.plazas,
     p_ruta: g.rutaId,
     p_etapa: g.etapa,
+    p_privado: g.privado,
   });
   if (error) fallo(error, tr("No se ha podido crear el grupo."));
   return Number(data);
@@ -128,12 +129,14 @@ export async function quitarMiembro(sb: SupabaseClient, grupo: number, usuario: 
 
 // ---------- Gestionar el grupo (quien organiza) ----------
 
-export async function editarGrupo(sb: SupabaseClient, grupo: number, f: FichaGrupo) {
+export async function editarGrupo(sb: SupabaseClient, grupo: number, f: FichaGrupo, eraPrivado: boolean) {
   const { error } = await sb.rpc("editar_grupo", {
     p_grupo: grupo,
     p_nombre: f.nombre.trim(),
     p_descripcion: f.descripcion.trim(),
     p_plazas: f.plazas,
+    // Solo si se ha cambiado: una ficha sin actualizar no puede volver público un grupo.
+    p_privado: f.privado === eraPrivado ? null : f.privado,
   });
   if (error) fallo(error, tr("No se han podido guardar los cambios."));
 }

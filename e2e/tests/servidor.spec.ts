@@ -300,6 +300,58 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await b.close();
 });
 
+test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grupo privado no se encuentra", async ({ browser }, info) => {
+  test.setTimeout(90_000);
+  const sufijo = Date.now() % 1_000_000;
+  const vera = `vera_${sufijo}`;
+  const grupo = `Privado ${sufijo}`;
+  // Ruta solo de esta prueba (otra en el reintento).
+  const ruta = info.retry ? /Camino Portugués Central/ : /Vía de la Plata/;
+
+  // Vera responde que sí quiere salir al buscar mujeres y crea un grupo privado.
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("vera"));
+  await completarBienvenida(a, { usuario: vera, legal: true, ruta, genero: "Mujer" });
+  await irA(a, "descubre");
+  await expect(a.getByText("¿Quieres salir cuando alguien busque solo mujeres?")).toBeVisible({ timeout: 20_000 });
+  const guardado = a.waitForResponse((r) => r.url().includes("/rest/v1/perfiles") && r.request().method() === "PATCH" && r.ok());
+  await a.getByRole("button", { name: "Sí, quiero salir" }).click();
+  await guardado;
+  await expect(a.getByRole("button", { name: "Sí, quiero salir" })).toHaveCount(0);
+  await irASeccion(a, "descubre", "Grupos");
+  await a.getByRole("button", { name: "Crear grupo" }).first().click();
+  await a.getByLabel("Nombre del grupo").fill(grupo);
+  await a.getByRole("button", { name: "Privado", exact: true }).click();
+  await a.getByRole("button", { name: "Crear grupo privado" }).click();
+  await expect(a.getByText("Grupo privado", { exact: true })).toBeVisible({ timeout: 20_000 });
+
+  // Otra persona filtra.
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("hugo"));
+  await completarBienvenida(b, { usuario: `hugo_${sufijo}`, legal: true, ruta });
+  await irA(b, "descubre");
+  await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
+  const filtrar = async (opcion: string, abrir: RegExp) => {
+    await b.getByRole("button", { name: abrir }).click();
+    await b.getByRole("button", { name: opcion, exact: true }).click();
+    await b.getByRole("button", { name: "Ver resultados" }).click();
+  };
+  await filtrar("Mujeres", /^Filtros$/);
+  await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await filtrar("18-25", /^Filtros \(1\)$/); // Vera tiene 30 años
+  await expect(b.getByText("No hay más peregrinos con estos filtros.")).toBeVisible({ timeout: 20_000 });
+  await b.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
+
+  // El grupo privado no sale en Descubre.
+  await irASeccion(b, "descubre", "Grupos");
+  await b.getByRole("button", { name: "Mi ruta" }).click();
+  await expect(b.getByText("Buscar de nuevo")).toBeVisible({ timeout: 20_000 });
+  await expect(b.getByText(grupo, { exact: true })).toHaveCount(0);
+  await a.close();
+  await b.close();
+});
+
 test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo", async ({ browser }, info) => {
   const sufijo = Date.now() % 1_000_000;
   const organiza = `carmen_${sufijo}`;

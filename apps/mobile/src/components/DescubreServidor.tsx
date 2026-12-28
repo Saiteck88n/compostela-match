@@ -1,17 +1,21 @@
 import {
   C,
+  FILTRO_PERSONAS_TODAS,
   RITMO_LABEL,
+  cuantosFiltros,
   formatFecha,
+  preguntarFiltroGenero,
   razonesCompatibilidad,
   rutaPorId,
   type Conexion,
+  type FiltroPersonas,
   type MotivoDenuncia,
   type TarjetaDescubrir,
   tr,
   type RecuentoRuta,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, Sparkles, X, BadgeCheck } from "lucide-react-native";
+import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, SlidersHorizontal, Sparkles, X, BadgeCheck } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { useBloqueo } from "@/lib/bloqueo";
@@ -34,6 +38,7 @@ import { supabase } from "@/lib/supabase";
 import { verificadosDe } from "@/lib/verificacion-remoto";
 import { Denunciar } from "./Denunciar";
 import { Compatibilidad } from "./Compatibilidad";
+import { FiltrosPersonas, PreguntaFiltroGenero } from "./FiltrosPersonas";
 import { FotoGrande } from "./FotoGrande";
 import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
@@ -54,10 +59,18 @@ function EtiquetaBot() {
   );
 }
 
+/** Se recuerda mientras la app está abierta y solo para la misma cuenta. */
+let filtroRecordado: { de: string; filtro: FiltroPersonas } | null = null;
+
 export function DescubreServidor() {
-  const { perfil, sesion } = usePerfilSeguro();
+  const { perfil, sesion, elegirFiltroGenero } = usePerfilSeguro();
   const sb = supabase!;
   const yo = sesion?.user.id ?? "";
+  const [filtro, setFiltro] = useState<FiltroPersonas>(() =>
+    filtroRecordado?.de === yo ? filtroRecordado.filtro : FILTRO_PERSONAS_TODAS,
+  );
+  const [filtrando, setFiltrando] = useState(false);
+  const nFiltros = cuantosFiltros(filtro);
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
   /** Quién tiene el perfil verificado (selfie revisado por moderación). */
@@ -113,7 +126,7 @@ export function DescubreServidor() {
   }, [sb, recarga]);
   useEffect(() => {
     let vivo = true;
-    Promise.all([cargarDescubrir(sb), misConexiones(sb)])
+    Promise.all([cargarDescubrir(sb, filtro), misConexiones(sb)])
       .then(async ([tarjetas, conex]) => {
         const primeras = tarjetas.slice(0, 10).map((x) => x.id);
         primeras.forEach((id) => fotosPedidas.current.add(id));
@@ -130,11 +143,20 @@ export function DescubreServidor() {
     return () => {
       vivo = false;
     };
-  }, [sb, recarga]);
+  }, [sb, recarga, filtro]);
 
   function cargar() {
     setCargando(true);
     setRecarga((n) => n + 1);
+  }
+
+  function aplicarFiltro(f: FiltroPersonas) {
+    filtroRecordado = { de: yo, filtro: f };
+    setFiltrando(false);
+    setUltimoPasado(null);
+    setMenuAbierto(false);
+    setFiltro(f);
+    cargar();
   }
 
   // Al volver a esta pestaña (p. ej. desde Chats) se actualiza el contador.
@@ -252,7 +274,30 @@ export function DescubreServidor() {
         </Pressable>
       </View>
 
-      {cargando ? (
+      {preguntarFiltroGenero(perfil) && !filtrando && !cargando && !error && (
+        <PreguntaFiltroGenero perfil={perfil} onElegir={async (salir) => {
+            const r = await elegirFiltroGenero(salir);
+            if (!r.ok) avisar(tr("No se ha podido guardar"), r.error);
+          }} />
+      )}
+
+      <View style={{ flexDirection: "row", marginBottom: 12 }}>
+        <Pressable
+          onPress={() => setFiltrando((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: filtrando }}
+          style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: nFiltros > 0 ? C.goldSoft : C.cardSoft }}
+        >
+          <SlidersHorizontal size={16} color={nFiltros > 0 ? C.goldDark : C.textDim} />
+          <Text style={{ fontFamily: F.heavy, fontSize: 13, color: nFiltros > 0 ? C.goldDark : C.textDim }}>
+            {nFiltros > 0 ? tr("Filtros ({n})", { n: nFiltros }) : tr("Filtros")}
+          </Text>
+        </Pressable>
+      </View>
+
+      {filtrando ? (
+        <FiltrosPersonas inicial={filtro} onAplicar={aplicarFiltro} />
+      ) : cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
       ) : error ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 12 }]}>
@@ -265,8 +310,13 @@ export function DescubreServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>
-            {tr("No hay más peregrinos por ahora.")}
+            {nFiltros > 0 ? tr("No hay más peregrinos con estos filtros.") : tr("No hay más peregrinos por ahora.")}
           </Text>
+          {nFiltros > 0 && (
+            <Boton variante="oro" onPress={() => aplicarFiltro(FILTRO_PERSONAS_TODAS)}>
+              {tr("Quitar filtros")}
+            </Boton>
+          )}
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {tr("Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.")}
           </Text>
@@ -404,7 +454,7 @@ export function DescubreServidor() {
       )}
 
       {/* Fuera del mazo: también sirve si era la última tarjeta. */}
-      {ultimoPasado && !cargando && (
+      {ultimoPasado && !cargando && !filtrando && (
         <View style={{ alignItems: "center", marginTop: 4 }}>
           <Boton variante="texto" icon={RotateCcw} onPress={recuperarPasado} disabled={ocupado}>
             {tr("Volver a ver a {usuario}", { usuario: ultimoPasado.usuario })}

@@ -165,3 +165,9 @@ export async function exportarDatos(sb: SupabaseClient): Promise<string> {
   if (error) throw new ErrorPerfil(tr("No se han podido exportar los datos."));
   return JSON.stringify(data, null, 2);
 }
+
+/** Si sale o no al filtrar por hombre o mujer. Se guarda solo cuando la persona lo elige. */
+export async function guardarFiltroGenero(sb: SupabaseClient, uid: string, salir: boolean) {
+  const { error } = await sb.from("perfiles").update({ en_filtro_genero: salir }).eq("id", uid);
+  if (error) throw new ErrorPerfil(mensajeErrorPerfil(error.code));
+}

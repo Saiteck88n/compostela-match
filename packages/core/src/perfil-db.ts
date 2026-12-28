@@ -36,10 +36,15 @@ export type PerfilFila = {
   aviso_conexiones?: boolean;
   aviso_actividad?: boolean;
   solo_mujeres?: boolean;
+  en_filtro_genero?: boolean | null;
 };
 
-/** Lo que la app puede escribir (sin id ni fechas de control). */
-export type PerfilEscritura = Omit<PerfilFila, "id">;
+/**
+ * Lo que guarda la app con el perfil (sin id ni fechas de control). La elección
+ * del filtro por género va aparte: el guardado automático de otro móvil con el
+ * perfil sin actualizar no puede deshacer un «no quiero salir».
+ */
+export type PerfilEscritura = Omit<PerfilFila, "id" | "en_filtro_genero">;
 
 /**
  * Ruta de una foto nueva dentro del bucket privado `fotos`. El nombre es
@@ -123,6 +128,7 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
     avisoConexiones: f.aviso_conexiones ?? true,
     avisoActividad: f.aviso_actividad ?? true,
     soloMujeres: f.solo_mujeres ?? false,
+    enFiltroGenero: f.en_filtro_genero ?? null,
   };
 }
 

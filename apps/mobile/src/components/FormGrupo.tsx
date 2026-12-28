@@ -13,6 +13,7 @@ import {
 import { Bike, Footprints } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { CampoFecha, CampoNumero } from "./campos";
+import { PrivacidadGrupo } from "./PrivacidadGrupo";
 import { Boton, Campo, Chip, Fila, Selector, s } from "./ui";
 import { t } from "@/lib/estilo";
 
@@ -62,7 +63,7 @@ export function FormGrupo({
           opciones={opcionesSalida(nuevo.rutaId)}
           onCambio={(etapa) => setNuevo((n) => ({ ...n, etapa }))}
         />
-        <Text style={t.ayuda}>{tr("Quien busque grupo verá la ruta y el pueblo de salida.")}</Text>
+        {!nuevo.privado && <Text style={t.ayuda}>{tr("Quien busque grupo verá la ruta y el pueblo de salida.")}</Text>}
       </View>
       <Fila>
         <Chip icon={Footprints} active={nuevo.modo === "pie"} onPress={() => setNuevo((n) => ({ ...n, modo: "pie" }))}>
@@ -93,8 +94,9 @@ export function FormGrupo({
           etiqueta={tr("plazas")}
         />
       </View>
+      <PrivacidadGrupo privado={nuevo.privado} onCambio={(privado) => setNuevo((n) => ({ ...n, privado }))} />
       <Boton variante="oro" onPress={onPublicar} disabled={!grupoValido(nuevo) || publicando}>
-        {publicando ? tr("Publicando…") : tr("Publicar grupo")}
+        {publicando ? tr("Publicando…") : nuevo.privado ? tr("Crear grupo privado") : tr("Publicar grupo")}
       </Boton>
     </View>
   );

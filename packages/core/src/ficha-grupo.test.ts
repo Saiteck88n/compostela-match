@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fichaGrupoValida } from "./comunidad";
 
-const ficha = { nombre: "Los del alba", descripcion: "", plazas: 4 };
+const ficha = { nombre: "Los del alba", descripcion: "", plazas: 4, privado: false };
 
 describe("ficha del grupo", () => {
   it("acepta de 2 a 10 plazas", () => {

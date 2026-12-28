@@ -63,7 +63,7 @@ select ok((select num_nulls(ruta_id, etapa, semana_inicio, paradas, alojamiento,
            where usuario_id = '00000000-0000-0000-0000-0000000000c6'), 'de Carla, que no vio el aviso, no sale ningún dato nuevo');
 select ok(not has_function_privilege('anon', 'public.solicitudes_grupo(bigint)', 'execute')
       and not has_function_privilege('anon', 'public.solicitar_unirse(bigint, text, boolean)', 'execute')
-      and not has_function_privilege('anon', 'public.crear_grupo(text, text, text, text, date, int, text, int)', 'execute')
+      and not has_function_privilege('anon', 'public.crear_grupo(text, text, text, text, date, int, text, int, boolean)', 'execute')
       and not has_function_privilege('anon', 'public.descubrir_grupos(int, boolean, text)', 'execute')
       and not has_function_privilege('anon', 'public.mis_grupos()', 'execute')
       and not has_function_privilege('anon', 'public.mis_invitaciones_grupo()', 'execute')
