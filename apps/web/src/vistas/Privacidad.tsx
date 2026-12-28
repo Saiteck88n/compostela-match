@@ -38,6 +38,10 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
+        <li>
+          Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú, hasta
+          que los borres o borres tu cuenta.
+        </li>
         <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
         <li>
           Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de

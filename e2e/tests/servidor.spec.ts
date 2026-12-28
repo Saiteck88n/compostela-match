@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completarBienvenida, hoyEnEspana, irA, irASeccion } from "./ayudas";
+import { completarBienvenida, fechaDentroDe, hoyEnEspana, irA, irASeccion } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -548,4 +548,35 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
   // Y se puede volver a encender.
   await page.getByRole("radio", { name: /^Tu etapa/ }).click();
   await expect(page.getByRole("radio", { name: /^Tu etapa/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("preparar otro Camino: guarda el viaje anterior y deja la credencial en blanco", async ({ page }) => {
+  await entrar(page, emailUnico("repite"));
+  await completarBienvenida(page, {
+    usuario: `repite_${Date.now() % 1_000_000}`,
+    legal: true,
+    ruta: /Camino Inglés/,
+    salida: hoyEnEspana(),
+  });
+  // Marcar la última etapa la sella: ha llegado a Santiago.
+  await irA(page, "ruta");
+  await page.getByRole("button", { name: /^Etapa de hoy/ }).click();
+  await page.getByRole("radio", { name: /Santiago/ }).last().click();
+  await page.getByRole("button", { name: "Estoy aquí hoy" }).click();
+  await expect(page.getByText(/^Hoy estás en:/)).toBeVisible();
+  await irA(page, "hoy");
+  await expect(page.getByText(/¡Has llegado a/)).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: "Preparar otro Camino" }).click();
+  await page.getByLabel("Fecha de salida").fill(fechaDentroDe(60));
+  await page.getByRole("button", { name: "Empezar a prepararlo" }).click();
+
+  // Misma ruta: sin guardar el viaje aparte, el sello viejo contaría en el nuevo.
+  await expect(page.getByText("Tu primera etapa", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/¡Has llegado a/)).toHaveCount(0);
+  await expect(page.getByText("Tus Caminos", { exact: true })).toBeVisible();
+  await expect(page.getByText(/1 etapas · \d+ km/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Tus Caminos", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/¡Has llegado a/)).toHaveCount(0);
 });

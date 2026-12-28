@@ -151,7 +151,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
         </View>
       )}
       <Boton
-        variante="texto"
+        variante="textoClaro"
         icon={Share2}
         style={{ alignSelf: "center" }}
         onPress={() =>
@@ -163,7 +163,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
         {tr("Recomienda Yagora a otros peregrinos")}
       </Boton>
       {perfil.visible && (
-        <Boton variante="texto" icon={EyeOff} onPress={ocultarme} style={{ alignSelf: "center" }}>
+        <Boton variante="textoClaro" icon={EyeOff} onPress={ocultarme} style={{ alignSelf: "center" }}>
           {tr("Dejar de aparecer en Descubre")}
         </Boton>
       )}

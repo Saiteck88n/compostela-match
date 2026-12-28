@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mostrarResumenCamino, resumenCamino, textoCompartirCamino } from "./llegada";
+import { cifrasCamino, mostrarResumenCamino, resumenCamino, textoCompartirCamino } from "./llegada";
 import type { Stage } from "./types";
 
 const etapa = (orden: number, km: number, to: string): Stage =>
@@ -32,5 +32,12 @@ describe("resumen del Camino", () => {
 
   it("sin fecha de salida no hay días", () => {
     expect(resumenCamino({ etapas, desde: 1, sellos: [], fechaInicio: "", diasViaje: 5, hoy: "2026-06-01" }).dias).toBe(0);
+  });
+});
+
+describe("Caminos guardados", () => {
+  it("suma las etapas selladas de aquel viaje", () => {
+    const c = { id: 1, ruta_id: "x", desde: 1, fecha_inicio: "2026-06-01", dias: 5, etapas: [1, 2] };
+    expect(cifrasCamino(c, etapas)).toEqual({ selladas: 2, km: 45 });
   });
 });
