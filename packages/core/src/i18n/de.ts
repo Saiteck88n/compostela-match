@@ -985,7 +985,7 @@ export const de: Diccionario = {
   "Preparar otro Camino": "Weiteren Camino planen",
   "Otro Camino": "Ein weiterer Camino",
   "Volver a aparecer en Descubre": "Wieder unter Entdecken erscheinen",
-  "Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "Dein Profil ist verborgen. Ohne diese Option kann dich niemand Neues finden.",
+  "Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "Dein Profil ist verborgen. Ohne diese Option kann dich niemand Neues finden.",
   "Empezar a prepararlo": "Planung starten",
   "¿Borrar este Camino?": "Diesen Camino löschen?",
   "Se borra de «Tus Caminos» y no se puede recuperar.": "Er wird aus „Deine Caminos“ gelöscht und kann nicht wiederhergestellt werden.",

@@ -76,6 +76,12 @@ export function crearEtapaHoy({ leer, guardar, hoy, ahora = Date.now }: Dependen
       }
       if (dia !== hoy() || ahora() - ultima >= REPASO_ETAPA_MS) return cargar();
     },
+    /** El servidor ya la ha quitado (p. ej. al empezar otro Camino). */
+    quitada() {
+      version++;
+      ultima = ahora();
+      poner(null, true);
+    },
     async cambiar(etapa: number | null) {
       const anterior = estado.etapa;
       const mia = ++version;

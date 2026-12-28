@@ -985,7 +985,7 @@ export const ko: Diccionario = {
   "Preparar otro Camino": "다른 카미노 준비하기",
   "Otro Camino": "다른 카미노",
   "Volver a aparecer en Descubre": "탐색에 다시 표시하기",
-  "Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "현재 프로필이 숨겨져 있습니다. 켜지 않으면 새로운 사람이 나를 찾을 수 없습니다.",
+  "Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "현재 프로필이 숨겨져 있습니다. 켜지 않으면 새로운 사람이 나를 찾을 수 없습니다.",
   "Empezar a prepararlo": "준비 시작하기",
   "¿Borrar este Camino?": "이 카미노를 삭제할까요?",
   "Se borra de «Tus Caminos» y no se puede recuperar.": "'나의 카미노'에서 삭제되며 복구할 수 없습니다.",

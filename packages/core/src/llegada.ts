@@ -73,7 +73,7 @@ export type CaminoHecho = {
   ruta_id: string;
   desde: number;
   fecha_inicio: string | null;
-  dias: number;
+  dias: number | null;
   etapas: number[];
 };
 

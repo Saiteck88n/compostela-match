@@ -26,13 +26,17 @@ export async function borrarCamino(sb: SupabaseClient, id: number): Promise<bool
   return !error;
 }
 
-/** Guarda el viaje anterior, vacía la credencial y pone el nuevo. Devuelve el error, o "" si ha ido bien. */
-export async function empezarOtroCamino(sb: SupabaseClient, v: NuevoViaje): Promise<string> {
+/**
+ * Guarda el viaje anterior, vacía la credencial y pone el nuevo, todo a la vez.
+ * Devuelve el error, o "" si ha ido bien. Se llama desde el almacén del perfil.
+ */
+export async function empezarOtroCamino(sb: SupabaseClient, v: NuevoViaje, visible: boolean): Promise<string> {
   const { error } = await sb.rpc("empezar_otro_camino", {
     p_ruta: v.rutaId,
     p_etapa: v.etapa,
     p_fecha: v.fechaInicio || null,
     p_dias: v.dias,
+    p_visible: visible,
   });
   if (!error) return "";
   if (error.code === "P0001" && error.message) return trServidor(error.message);

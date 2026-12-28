@@ -17,8 +17,9 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
+import { etapaHoyQuitada } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
-import { borrarCamino, empezarOtroCamino, misCaminos } from "@/lib/sellos-remoto";
+import { borrarCamino, misCaminos } from "@/lib/sellos-remoto";
 import { supabase } from "@/lib/supabase";
 import { CampoDias } from "./campos";
 import { FechaSalida } from "./FechaSalida";
@@ -28,7 +29,7 @@ const primeraEtapa = (rutaId: string) => etapasDeRuta(rutaId)[0]?.orden ?? 1;
 
 /** Al terminar un viaje: elegir ruta, salida y días del siguiente. */
 export function PrepararOtroCamino({ alEmpezar }: { alEmpezar: () => void }) {
-  const { perfil, guardar } = usePerfilSeguro();
+  const { perfil, empezarViaje } = usePerfilSeguro();
   const [abierto, setAbierto] = useState(false);
   const [viaje, setViaje] = useState<NuevoViaje>(() => viajeEnBlanco(perfil.rutaId, perfil.dias, primeraEtapa(perfil.rutaId)));
   const [aparecer, setAparecer] = useState(perfil.visible);
@@ -44,11 +45,9 @@ export function PrepararOtroCamino({ alEmpezar }: { alEmpezar: () => void }) {
   async function empezar() {
     setOcupado(true);
     try {
-      const error = supabase ? await empezarOtroCamino(supabase, viaje) : "";
-      if (error) return avisar(tr("No se ha guardado"), error);
-      // El servidor ya tiene el viaje; esto lo trae a la app y guarda si apareces en Descubre.
-      const r = await guardar({ ...perfil, ...viaje, visible: aparecer });
+      const r = await empezarViaje(viaje, aparecer);
       if (!r.ok) return avisar(tr("No se ha guardado"), r.error);
+      etapaHoyQuitada();
       setAbierto(false);
       alEmpezar();
     } finally {
@@ -107,7 +106,7 @@ export function PrepararOtroCamino({ alEmpezar }: { alEmpezar: () => void }) {
             {!perfil.visible && (
               <OpcionCard
                 titulo={tr("Volver a aparecer en Descubre")}
-                descripcion={tr("Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.")}
+                descripcion={tr("Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.")}
                 active={aparecer}
                 onPress={() => setAparecer((x) => !x)}
               />

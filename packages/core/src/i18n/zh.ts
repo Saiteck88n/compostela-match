@@ -985,7 +985,7 @@ export const zh: Diccionario = {
   "Preparar otro Camino": "准备下一次朝圣之路",
   "Otro Camino": "下一次朝圣之路",
   "Volver a aparecer en Descubre": "重新出现在“发现”中",
-  "Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "你的资料目前已隐藏。如不开启，新的人将无法找到你。",
+  "Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "你的资料目前已隐藏。如不开启，新的人将无法找到你。",
   "Empezar a prepararlo": "开始准备",
   "¿Borrar este Camino?": "删除这次朝圣之路？",
   "Se borra de «Tus Caminos» y no se puede recuperar.": "将从“我的朝圣之路”中删除，且无法恢复。",

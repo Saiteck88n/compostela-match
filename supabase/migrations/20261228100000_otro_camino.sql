@@ -13,7 +13,7 @@ create table public.caminos_hechos (
   ruta_id      text not null check (char_length(ruta_id) <= 40),
   desde        smallint not null check (desde between 1 and 200),
   fecha_inicio date,
-  dias         smallint not null,
+  dias         smallint,
   etapas       smallint[] not null check (cardinality(etapas) between 1 and 200),
   creado_en    timestamptz not null default now()
 );
@@ -30,9 +30,39 @@ create policy "camino: borro los míos"
   on public.caminos_hechos for delete to authenticated
   using ((select auth.uid()) = usuario_id);
 
+-- ---------------------------------------------------------------------------
+-- Una conexión caduca 7 días después del viaje. Como se calcula con las fechas
+-- actuales, al poner fechas nuevas revivirían las de viajes pasados sin que
+-- nadie las acepte otra vez: antes de cambiarlas se borran las ya caducadas.
+-- ---------------------------------------------------------------------------
+create or replace function public.soltar_conexiones_caducadas()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- «before update»: son_conexion() aún ve las fechas de antes.
+  delete from public.interacciones i
+  using public.interacciones mio, public.interacciones suyo
+  where mio.de_id = old.id and mio.tipo = 'juntos'
+    and suyo.de_id = mio.a_id and suyo.a_id = mio.de_id and suyo.tipo = 'juntos'
+    and not public.son_conexion(mio.de_id, mio.a_id)
+    and ((i.de_id = mio.de_id and i.a_id = mio.a_id) or (i.de_id = suyo.de_id and i.a_id = suyo.a_id));
+  return new;
+end;
+$$;
+revoke all on function public.soltar_conexiones_caducadas() from public, anon, authenticated;
+
+create trigger perfiles_soltar_conexiones_caducadas
+  before update of fecha_inicio, dias on public.perfiles
+  for each row
+  when (new.fecha_inicio is distinct from old.fecha_inicio or new.dias is distinct from old.dias)
+  execute function public.soltar_conexiones_caducadas();
+
 -- Todo o nada: guarda el viaje, vacía la credencial y pone el viaje nuevo. Los
 -- límites de fechas (5 cambios al día) y de columnas siguen valiendo.
-create or replace function public.empezar_otro_camino(p_ruta text, p_etapa int, p_fecha date, p_dias int)
+create or replace function public.empezar_otro_camino(p_ruta text, p_etapa int, p_fecha date, p_dias int, p_visible boolean)
 returns void
 language plpgsql
 security definer
@@ -50,7 +80,7 @@ begin
   if mio.id is null then
     raise exception 'Completa tu perfil' using errcode = 'insufficient_privilege';
   end if;
-  if p_ruta is null or p_etapa is null or p_dias is null
+  if p_ruta is null or p_etapa is null or p_dias is null or p_visible is null
      or (p_fecha is not null and p_fecha < public.hoy()) then
     raise exception 'Revisa los datos del viaje' using errcode = 'check_violation';
   end if;
@@ -62,14 +92,23 @@ begin
     values (yo, mio.ruta_id, mio.etapa, mio.fecha_inicio, mio.dias, selladas);
     delete from public.sellos s where s.usuario_id = yo and s.ruta_id = mio.ruta_id;
   end if;
+  -- Sellos sueltos de la ruta nueva (de otra vez): tampoco cuentan. No se sabe de qué viaje son.
+  if p_ruta <> mio.ruta_id then
+    select array_agg(s.etapa order by s.etapa) into selladas
+    from public.sellos s where s.usuario_id = yo and s.ruta_id = p_ruta;
+    if selladas is not null then
+      insert into public.caminos_hechos (usuario_id, ruta_id, desde, etapas) values (yo, p_ruta, 1, selladas);
+      delete from public.sellos s where s.usuario_id = yo and s.ruta_id = p_ruta;
+    end if;
+  end if;
 
   update public.perfiles
-  set ruta_id = p_ruta, etapa = p_etapa, fecha_inicio = p_fecha, dias = p_dias, etapa_hoy = null
+  set ruta_id = p_ruta, etapa = p_etapa, fecha_inicio = p_fecha, dias = p_dias, visible = p_visible, etapa_hoy = null
   where id = yo;
 end;
 $$;
-revoke all on function public.empezar_otro_camino(text, int, date, int) from public, anon;
-grant execute on function public.empezar_otro_camino(text, int, date, int) to authenticated;
+revoke all on function public.empezar_otro_camino(text, int, date, int, boolean) from public, anon;
+grant execute on function public.empezar_otro_camino(text, int, date, int, boolean) to authenticated;
 
 -- Descargar mis datos: añade los Caminos guardados. Igual que en 20261226100000.
 create or replace function public.exportar_mis_datos()

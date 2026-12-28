@@ -39,8 +39,8 @@ export const SECCIONES: Seccion[] = [
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>
-          Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú, hasta
-          que los borres o borres tu cuenta.
+          Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú. Los
+          Caminos anteriores puedes borrarlos uno a uno; todo se borra con tu cuenta.
         </li>
         <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
         <li>
@@ -288,7 +288,7 @@ export function Privacidad({ idioma }: { idioma: Idioma }) {
         )
       }
       secciones={[...secciones.slice(0, corte), en ? seccionCookiesEn(boton) : seccionCookies(boton), ...secciones.slice(corte)]}
-      actualizacion={new Date(Date.UTC(2026, 11, 25))}
+      actualizacion={new Date(Date.UTC(2026, 11, 28))}
     />
   );
 }

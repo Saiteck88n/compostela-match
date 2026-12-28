@@ -985,7 +985,7 @@ export const it: Diccionario = {
   "Preparar otro Camino": "Prepara un altro Cammino",
   "Otro Camino": "Un altro Cammino",
   "Volver a aparecer en Descubre": "Torna a comparire in Scopri",
-  "Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "Il tuo profilo è nascosto. Se non lo attivi, nessun altro potrà trovarti.",
+  "Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "Il tuo profilo è nascosto. Se non lo attivi, nessun altro potrà trovarti.",
   "Empezar a prepararlo": "Inizia a prepararlo",
   "¿Borrar este Camino?": "Eliminare questo Cammino?",
   "Se borra de «Tus Caminos» y no se puede recuperar.": "Verrà eliminato da «I tuoi Cammini» e non si potrà recuperare.",

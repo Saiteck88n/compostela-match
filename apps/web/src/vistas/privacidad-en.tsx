@@ -35,7 +35,7 @@ export const SECCIONES_EN: Seccion[] = [
         <li>The stage you say you are on today, if you mark it (that day only).</li>
         <li>
           Your credential (stamped stages and the day) and your previous Caminos (route, dates and stages). Only you see
-          them, until you delete them or your account.
+          them. You can delete previous Caminos one by one; everything is deleted with your account.
         </li>
         <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
         <li>

@@ -49,6 +49,9 @@ const etapaHoy = crearEtapaHoy({
 /** Cambia (o quita, con null) la etapa de hoy en todas las pantallas a la vez. */
 export const cambiarEtapaHoy = etapaHoy.cambiar;
 
+/** El servidor ya la ha quitado: que ninguna pantalla enseñe la de antes. */
+export const etapaHoyQuitada = etapaHoy.quitada;
+
 /** Con mala cobertura no se espera más: se enseña la etapa que te tocaría. */
 const ESPERA_ETAPA_MS = 4_000;
 

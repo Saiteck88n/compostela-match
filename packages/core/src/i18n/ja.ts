@@ -985,7 +985,7 @@ export const ja: Diccionario = {
   "Preparar otro Camino": "次のカミーノを準備する",
   "Otro Camino": "次のカミーノ",
   "Volver a aparecer en Descubre": "「見つける」に再び表示する",
-  "Ahora estás oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "現在プロフィールは非表示です。オンにしないと新しい人に見つけてもらえません。",
+  "Tu perfil está oculto. Si no lo activas, nadie nuevo podrá encontrarte.": "現在プロフィールは非表示です。オンにしないと新しい人に見つけてもらえません。",
   "Empezar a prepararlo": "準備を始める",
   "¿Borrar este Camino?": "このカミーノを削除しますか？",
   "Se borra de «Tus Caminos» y no se puede recuperar.": "「あなたのカミーノ」から削除され、元に戻せません。",
