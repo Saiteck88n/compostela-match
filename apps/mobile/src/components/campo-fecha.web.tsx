@@ -3,6 +3,7 @@ import {
   hoyISO,
   tr,
 } from "@compostela/core";
+import { useState } from "react";
 import { F } from "@/lib/estilo";
 
 /**
@@ -24,14 +25,23 @@ export function CampoFecha({
   minimo?: string;
   maximo?: string;
 }) {
+  const min = minimo ?? hoyISO();
+  // Al teclear el año salen fechas a medias (0002-05-12): se ven, pero no se guardan.
+  const [aMedias, setAMedias] = useState<string | null>(null);
   return (
     <input
       type="date"
-      value={valor}
-      min={minimo ?? hoyISO()}
+      value={aMedias ?? valor}
+      onBlur={() => setAMedias(null)}
+      min={min}
       max={maximo}
       aria-label={etiqueta}
-      onChange={(e) => onCambio(e.target.value)}
+      onChange={(e) => {
+        const v = e.target.value;
+        if (v && v < min) return setAMedias(v);
+        setAMedias(null);
+        onCambio(v);
+      }}
       style={{
         backgroundColor: C.cardSoft,
         fontFamily: F.body,

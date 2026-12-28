@@ -66,3 +66,28 @@ export function textoCompartirCamino(r: ResumenCamino, ruta: string): string {
       })
     : tr("Mi {ruta}: {n} etapas y {km} km. ¡Buen Camino!", { ruta, n: r.selladas, km: r.km });
 }
+
+/** Un viaje anterior guardado en «Tus Caminos» (solo lo ves tú). */
+export type CaminoHecho = {
+  id: number;
+  ruta_id: string;
+  desde: number;
+  fecha_inicio: string | null;
+  dias: number | null;
+  etapas: number[];
+};
+
+/** Etapas y km de un viaje guardado (todas las selladas, también las de antes de la salida). */
+export function cifrasCamino(c: CaminoHecho, etapas: Stage[]): { selladas: number; km: number } {
+  return {
+    selladas: c.etapas.length,
+    km: Math.round(etapas.filter((e) => c.etapas.includes(e.orden)).reduce((a, e) => a + e.km, 0)),
+  };
+}
+
+export type NuevoViaje = { rutaId: string; etapa: number; fechaInicio: string; dias: number };
+
+/** Punto de partida para preparar otro Camino: la misma ruta desde el principio y sin fecha. */
+export function viajeEnBlanco(rutaId: string, dias: number, primeraEtapa = 1): NuevoViaje {
+  return { rutaId, etapa: primeraEtapa, fechaInicio: "", dias };
+}

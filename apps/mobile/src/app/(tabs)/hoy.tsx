@@ -22,6 +22,7 @@ import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
+import { PrepararOtroCamino, TusCaminos } from "@/components/OtroCamino";
 import { Pantalla } from "@/components/Pantalla";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
@@ -69,6 +70,8 @@ export default function HoyTab() {
   const [quedadas, setQuedadas] = useState<MiQuedada[]>([]);
   const [recuento, setRecuento] = useState<RecuentoRuta | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  /** Sube al empezar otro Camino: hay que volver a pedir sellos y viajes guardados. */
+  const [viajes, setViajes] = useState(0);
   const sinRed = useSinRed();
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export default function HoyTab() {
       vivo = false;
     };
     // Al cambiar la etapa o volver la cobertura se recarga todo.
-  }, [sb, ruta.id, guardadas, sinRed]);
+  }, [sb, ruta.id, guardadas, sinRed, viajes]);
 
   // Etapa de hoy: la que marcaste; si no, la que te tocaría según tus días de viaje.
   const sugerida = deViaje ? perfil.etapa + diaDeViaje - 1 : perfil.etapa;
@@ -149,7 +152,7 @@ export default function HoyTab() {
   }
 
   let antetitulo = tr("TU CAMINO");
-  let titulo = tr("Prepara tu Camino");
+  let titulo = resumen.terminado ? tr("Camino terminado") : tr("Prepara tu Camino");
   if (deViaje) {
     antetitulo = tr("DÍA {n} DE {total}", { n: diaDeViaje, total: perfil.dias });
     titulo = tr("Hoy caminas");
@@ -178,7 +181,13 @@ export default function HoyTab() {
         <LlegadaSantiago resumen={resumen} ruta={ruta.nombre} />
       </View>
 
-      {deViaje && buscando ? (
+      {(resumen.terminado || resumen.completo) && !sinRed && (
+        <View style={{ marginBottom: 22 }}>
+          <PrepararOtroCamino alEmpezar={() => setViajes((n) => n + 1)} />
+        </View>
+      )}
+
+      {resumen.terminado ? null : deViaje && buscando ? (
         // Sin esto se vería un momento la etapa que te tocaría, no la que marcaste.
         <View style={{ backgroundColor: C.sky, borderRadius: 22, padding: 18, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
           <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.skySoft, textAlign: "center" }}>{tr("Cargando…")}</Text>
@@ -277,7 +286,7 @@ export default function HoyTab() {
       )}
 
       {/* Antes del viaje, lo social está en Descubre y Grupos: un primer paso claro. */}
-      {!deViaje && sb && (
+      {!deViaje && !resumen.terminado && sb && (
         <View style={[s.tarjeta, { gap: 10, marginBottom: 22, borderColor: C.gold, borderWidth: 2 }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Sparkles size={18} color={C.goldDark} />
@@ -438,6 +447,7 @@ export default function HoyTab() {
           )}
         </View>
       </View>
+      <TusCaminos version={viajes} />
       <View style={{ marginTop: 22 }}>
         <InvitarAmigos />
       </View>

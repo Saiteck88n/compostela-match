@@ -2,7 +2,7 @@ import { olvidarEsteDispositivo } from "./avisos-push";
 import { tr } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
-import { PERFIL_VACIO, type PerfilUsuario } from "@compostela/core";
+import { PERFIL_VACIO, type NuevoViaje, type PerfilUsuario } from "@compostela/core";
 import type { Session } from "@supabase/supabase-js";
 import {
   createContext,
@@ -36,6 +36,7 @@ import {
   sinConexionActivo,
   uidUltimaSesion,
 } from "./sin-conexion";
+import { empezarOtroCamino } from "./sellos-remoto";
 import { olvidarInvitacion } from "./invitacion-pendiente";
 import { supabase } from "./supabase";
 
@@ -76,6 +77,8 @@ type PerfilContexto = Estado & {
     opciones?: { aceptaLegal?: boolean; aceptaSensible?: boolean },
   ) => Promise<Resultado>;
   actualizar: (cambio: (p: PerfilUsuario) => PerfilUsuario) => void;
+  /** Guarda el viaje terminado y pone el nuevo (en el servidor, todo a la vez). */
+  empezarViaje: (viaje: NuevoViaje, visible: boolean) => Promise<Resultado>;
   /** Local: borra el perfil del móvil. Servidor: borra la cuenta entera. */
   borrar: () => Promise<Resultado>;
   cerrarSesion: () => Promise<void>;
@@ -280,6 +283,39 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const empezarViaje = useCallback<PerfilContexto["empezarViaje"]>(
+    async (viaje, visible) => {
+      const nuevo = (p: PerfilUsuario): PerfilUsuario => ({ ...p, ...viaje, visible });
+      if (!supabase) return estado.perfil ? guardar(nuevo(estado.perfil)) : { ok: false, error: tr("Inténtalo de nuevo.") };
+      if (estado.sinConexion) return { ok: false, error: SIN_RED_NO_GUARDA() };
+      const uid = estado.sesion?.user.id;
+      if (!uid) return { ok: false, error: tr("Tu sesión ha caducado. Vuelve a entrar.") };
+      // Lo que quede por guardar lleva el viaje de antes: tiene que llegar primero.
+      if (temporizador.current) clearTimeout(temporizador.current);
+      const aplazado = pendiente.current;
+      pendiente.current = null;
+      await enVuelo.current?.catch(() => {});
+      try {
+        if (aplazado) await guardarPerfilRemoto(supabase, uid, aplazado);
+        const error = await empezarOtroCamino(supabase, viaje, visible);
+        if (error) throw new ErrorPerfil(error);
+        setEstado((e) => (e.perfil ? { ...e, perfil: nuevo(e.perfil), errorGuardado: "" } : e));
+        return { ok: true };
+      } catch (e) {
+        // Puede que sí se guardara y se perdiera la respuesta: se vuelve a pedir
+        // el perfil para que un ajuste posterior no reponga el viaje de antes.
+        try {
+          const perfil = await cargarPerfil(supabase, uid);
+          if (perfil) setEstado((st) => ({ ...st, perfil }));
+        } catch {
+          setIntento((n) => n + 1);
+        }
+        return { ok: false, error: mensaje(e) };
+      }
+    },
+    [estado.perfil, estado.sesion, estado.sinConexion, guardar],
+  );
+
   const borrar = useCallback<PerfilContexto["borrar"]>(async () => {
     if (temporizador.current) clearTimeout(temporizador.current);
     pendiente.current = null;
@@ -352,11 +388,12 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       guardar,
       actualizar,
       borrar,
+      empezarViaje,
       cerrarSesion,
       reintentar,
       retirarSensible,
     }),
-    [estado, guardar, actualizar, borrar, cerrarSesion, reintentar, retirarSensible],
+    [estado, guardar, actualizar, empezarViaje, borrar, cerrarSesion, reintentar, retirarSensible],
   );
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;

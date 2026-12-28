@@ -33,6 +33,10 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>Who you chose to walk with or passed on, and your connections, messages and groups.</li>
         <li>The stage you say you are on today, if you mark it (that day only).</li>
+        <li>
+          Your credential (stamped stages and the day) and your previous Caminos (route, dates and stages). Only you see
+          them. You can delete previous Caminos one by one; everything is deleted with your account.
+        </li>
         <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
         <li>
           If you ask to verify your profile: a selfie making the gesture we ask for. Only you and our moderators see it;

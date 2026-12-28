@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completarBienvenida, irA, irASeccion, nacidoHace } from "./ayudas";
+import { completarBienvenida, fechaDentroDe, irA, irASeccion, nacidoHace } from "./ayudas";
 
 // Modo local: sin servidor, el perfil vive en el dispositivo.
 
@@ -217,4 +217,31 @@ test("días disponibles: marcas pulsables y «más de 20» con ajuste", async ({
   await page.getByRole("button", { name: "1 día", exact: true }).click();
   await expect(page.getByText("1 día", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Sumar días" })).toHaveCount(0);
+});
+
+test("al terminar el viaje se puede preparar otro Camino", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "repite_camino", legal: false });
+  // Como si el viaje hubiera sido hace meses.
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) {
+      const v = localStorage.getItem(k) ?? "";
+      if (!v.includes('"fechaInicio"')) continue;
+      localStorage.setItem(k, JSON.stringify({ ...JSON.parse(v), fechaInicio: "2026-05-01", dias: 10, visible: false }));
+    }
+  });
+  await page.reload();
+  await irA(page, "hoy");
+  await expect(page.getByText("Camino terminado", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tu primer paso", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Preparar otro Camino" }).click();
+  await page.getByRole("radio", { name: /^Camino Portugués/ }).first().click();
+  await page.getByLabel("Fecha de salida").fill(fechaDentroDe(40));
+  await page.getByRole("radio", { name: /Volver a aparecer en Descubre/ }).click();
+  await page.screenshot({ path: "test-results/otro-camino.png", fullPage: true });
+  await page.getByRole("button", { name: "Empezar a prepararlo" }).click();
+
+  await expect(page.getByText("Tu primera etapa", { exact: true })).toBeVisible();
+  await expect(page.getByText(/FALTAN (39|40|41) DÍAS/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Preparar otro Camino" })).toHaveCount(0);
 });

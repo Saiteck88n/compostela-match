@@ -187,7 +187,8 @@ export function Boton({
 }: {
   children: string;
   onPress: () => void;
-  variante?: "oscuro" | "oro" | "suave" | "texto";
+  /** «textoClaro» es «texto» sobre fondo oscuro. */
+  variante?: "oscuro" | "oro" | "suave" | "texto" | "textoClaro";
   disabled?: boolean;
   icon?: LucideIcon;
   iconDerecha?: LucideIcon;
@@ -195,8 +196,8 @@ export function Boton({
   /** Solo si el texto del botón no basta (p. ej. varios «Invitar» seguidos). */
   accessibilityLabel?: string;
 }) {
-  const fondo = { oscuro: C.text, oro: C.gold, suave: C.cardSoft, texto: "transparent" }[variante];
-  const color = { oscuro: C.card, oro: C.onGold, suave: C.text, texto: C.textDim }[variante];
+  const fondo = { oscuro: C.text, oro: C.gold, suave: C.cardSoft, texto: "transparent", textoClaro: "transparent" }[variante];
+  const color = { oscuro: C.card, oro: C.onGold, suave: C.text, texto: C.textDim, textoClaro: C.skySoft }[variante];
   return (
     <Pressable
       onPress={onPress}
@@ -211,7 +212,7 @@ export function Boton({
       ]}
     >
       {Icon && <Icon size={16} color={color} />}
-      <Text style={{ fontFamily: F.heavy, fontSize: variante === "texto" ? 12.5 : 15, color }}>
+      <Text style={{ fontFamily: F.heavy, fontSize: variante.startsWith("texto") ? 12.5 : 15, color }}>
         {children}
       </Text>
       {IconDer && <IconDer size={16} color={color} />}
