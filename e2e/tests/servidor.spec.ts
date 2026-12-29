@@ -306,16 +306,16 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   // Ruta solo de esta prueba (otra en el reintento).
   const ruta = info.retry ? /Camino Portugués Central/ : /Vía de la Plata/;
 
-  // Vera responde que sí quiere salir al buscar mujeres y crea un grupo privado.
+  // Vera elige salir al buscar mujeres y crea un grupo privado.
   const a = await browser.newPage();
   await entrar(a, emailUnico("vera"));
   await completarBienvenida(a, { usuario: vera, legal: true, ruta, genero: "Mujer" });
-  await irA(a, "descubre");
-  await expect(a.getByText("¿Quieres salir cuando alguien busque solo mujeres?")).toBeVisible({ timeout: 20_000 });
+  // Descubre no pregunta nada: se elige en el perfil (ahí acaba la bienvenida).
+  const opcion = a.getByRole("radio", { name: /Salir al buscar por hombre o mujer/ });
   const guardado = a.waitForResponse((r) => r.url().includes("/rest/v1/perfiles") && r.request().method() === "PATCH" && r.ok());
-  await a.getByRole("button", { name: "Sí, quiero salir" }).click();
+  await opcion.click();
   await guardado;
-  await expect(a.getByRole("button", { name: "Sí, quiero salir" })).toHaveCount(0);
+  await expect(opcion).toBeChecked();
   await irASeccion(a, "descubre", "Grupos");
   await a.getByRole("button", { name: "Crear grupo" }).first().click();
   await a.getByLabel("Nombre del grupo").fill(grupo);

@@ -2,7 +2,7 @@ import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
 import { PLAZAS_MAX, PLAZAS_MIN, enumerar } from "./validacion";
-import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, PerfilUsuario, Ritmo, Sociabilidad } from "./types";
+import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, Ritmo, Sociabilidad } from "./types";
 
 /**
  * Tipos y textos de Descubrir con datos reales, de las conexiones y de las
@@ -104,11 +104,6 @@ export function filtroAParametros(f: FiltroPersonas): Record<string, string | st
     ...(f.ritmo && { p_ritmo: f.ritmo }),
     ...(f.idiomas.length > 0 && { p_idiomas: f.idiomas }),
   };
-}
-
-/** Hay que preguntarle si quiere salir en el filtro de hombre o mujer. */
-export function preguntarFiltroGenero(p: Pick<PerfilUsuario, "genero" | "enFiltroGenero" | "visible">): boolean {
-  return p.visible && (p.genero === "mujer" || p.genero === "hombre") && p.enFiltroGenero === null;
 }
 
 // ---------- Rompehielos ----------
