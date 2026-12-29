@@ -13,7 +13,7 @@ import L from "leaflet";
 import { LocateFixed } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { t } from "@/lib/estilo";
+import { F, t } from "@/lib/estilo";
 import { capaFondo } from "@/lib/fondo-mapa";
 import { CSS_PEREGRINOS, SVG_PEREGRINO, TAMANO_PEREGRINOS } from "@/lib/icono-peregrinos";
 import { Boton } from "./ui";
@@ -133,11 +133,18 @@ export function MapaRuta({
           setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));
         } else {
           setCercana(null);
-          setAviso(tr("Ahora mismo no estás cerca de esta ruta."));
+          setAviso(c ? tr("Estás a unos {km} km de la ruta. El mapa se centrará en ti cuando estés a menos de 30 km.", { km: Math.round(c.km) }) : "");
         }
       },
-      () => setAviso(tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación.")),
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+      (e) => {
+        setCercana(null);
+        setAviso(
+          e.code === e.PERMISSION_DENIED
+            ? tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación.")
+            : tr("No se ha podido saber dónde estás. Comprueba que la ubicación del dispositivo está encendida y vuelve a intentarlo."),
+        );
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
     );
   }
 
@@ -158,7 +165,7 @@ export function MapaRuta({
           </Boton>
         ) : null}
       </View>
-      {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
+      {aviso ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.bold, fontSize: 15, lineHeight: 21, color: C.text }}>{aviso}</Text> : null}
       <Text style={[t.ayuda, { fontSize: 13 }]}>
         {tr("Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.")}
       </Text>
