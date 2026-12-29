@@ -201,7 +201,7 @@ export const ko: Diccionario = {
   "~{km0} km": "약 {km0}km",
   "{dias} días a tu ritmo": "내 페이스로 {dias}일",
   "{cuota} % de los peregrinos": "순례자의 {cuota}%",
-  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.": "{dias}일이면 내 페이스로 약 {dias0}km를 걸어요: 아래에서 출발 지점을 고르세요.",
+  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige desde dónde empezar.": "{dias}일이면 내 페이스로 약 {dias0}km를 걸어요: 출발 지점을 고르세요.",
   "EL RECORRIDO": "전체 경로",
   "Etapas en preparación": "구간 준비 중",
   "Todavía no hemos cargado las etapas del {ruta}. Preferimos no mostrarte kilómetros y pueblos sin verificar. Empieza en {desde}.": "아직 {ruta}의 구간을 불러오지 않았어요. 검증되지 않은 거리와 마을은 보여 드리지 않을게요. 출발지는 {desde}예요.",

@@ -77,6 +77,12 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   const mapa = page.getByRole("region", { name: "Mapa del recorrido" }).last();
   await expect(mapa).toBeVisible();
   await expect(mapa.locator(".leaflet-interactive").first()).toBeVisible();
+  // Ruta y salida se eligen juntas, las dos antes del mapa.
+  const alturaDe = async (l: import("@playwright/test").Locator) => (await l.filter({ visible: true }).first().boundingBox())!.y;
+  const yRuta = await alturaDe(page.getByRole("button", { name: /^Tu ruta/ }));
+  const ySalida = await alturaDe(page.getByRole("button", { name: /^Desde dónde empiezas/ }));
+  expect(yRuta).toBeLessThan(ySalida);
+  expect(ySalida).toBeLessThan(await alturaDe(mapa));
   await expect(page.getByText(/no se guarda ni se comparte/).last()).toBeVisible();
   await page.getByRole("button", { name: /Dónde dormir y comer en Pamplona/ }).click();
   // Solo enlaces a búsquedas reales: ninguna valoración ni precio inventado.

@@ -201,7 +201,7 @@ export const it: Diccionario = {
   "~{km0} km": "~{km0} km",
   "{dias} días a tu ritmo": "{dias} giorni al tuo ritmo",
   "{cuota} % de los peregrinos": "{cuota} % dei pellegrini",
-  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.": "Con {dias} giorni copri circa {dias0} km al tuo ritmo: scegli qui sotto da dove partire.",
+  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige desde dónde empezar.": "Con {dias} giorni copri circa {dias0} km al tuo ritmo: scegli da dove partire.",
   "EL RECORRIDO": "IL PERCORSO",
   "Etapas en preparación": "Tappe in preparazione",
   "Todavía no hemos cargado las etapas del {ruta}. Preferimos no mostrarte kilómetros y pueblos sin verificar. Empieza en {desde}.": "Non abbiamo ancora caricato le tappe del {ruta}. Preferiamo non mostrarti distanze e paesi non verificati. Inizia a {desde}.",

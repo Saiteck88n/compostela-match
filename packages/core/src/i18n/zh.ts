@@ -201,7 +201,7 @@ export const zh: Diccionario = {
   "~{km0} km": "约 {km0} 公里",
   "{dias} días a tu ritmo": "按你的节奏需要 {dias} 天",
   "{cuota} % de los peregrinos": "{cuota}% 的朝圣者",
-  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.": "用 {dias} 天，按你的节奏大约能走 {dias0} 公里：请在下面选择起点。",
+  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige desde dónde empezar.": "用 {dias} 天，按你的节奏大约能走 {dias0} 公里：请选择起点。",
   "EL RECORRIDO": "路线全程",
   "Etapas en preparación": "阶段准备中",
   "Todavía no hemos cargado las etapas del {ruta}. Preferimos no mostrarte kilómetros y pueblos sin verificar. Empieza en {desde}.": "我们还没有加载{ruta}的各段路程。我们不想给你看未经核实的距离和村镇。起点在 {desde}。",
