@@ -1,5 +1,4 @@
 import {
-  C,
   FILTRO_PERSONAS_TODAS,
   IDIOMAS,
   RITMO_LABEL,
@@ -7,7 +6,6 @@ import {
   cuantosFiltros,
   tr,
   type FiltroPersonas,
-  type PerfilUsuario,
   type Ritmo,
 } from "@compostela/core";
 import { useState } from "react";
@@ -85,27 +83,6 @@ export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersona
           <Boton variante="texto" onPress={() => onAplicar(FILTRO_PERSONAS_TODAS)}>{tr("Quitar filtros")}</Boton>
         )}
       </View>
-    </View>
-  );
-}
-
-/** Filtrar por género lo revela: antes de salir ahí, cada persona elige. */
-export function PreguntaFiltroGenero({ perfil, onElegir }: { perfil: PerfilUsuario; onElegir: (salir: boolean) => void }) {
-  return (
-    <View style={[s.tarjeta, { gap: 10, marginBottom: 16, borderColor: C.gold }]}>
-      <Text style={t.etiqueta}>{tr("NUEVO: BUSCAR POR HOMBRE O MUJER")}</Text>
-      <Text style={t.cuerpo}>
-        {perfil.genero === "mujer"
-          ? tr("¿Quieres salir cuando alguien busque solo mujeres?")
-          : tr("¿Quieres salir cuando alguien busque solo hombres?")}
-      </Text>
-      <Text style={t.ayuda}>
-        {tr("Si dices que sí, quien te encuentre así sabrá tu género. Si dices que no, sigues saliendo en Descubre como siempre. Puedes cambiarlo en tu perfil.")}
-      </Text>
-      <Fila>
-        <Boton variante="suave" onPress={() => onElegir(true)}>{tr("Sí, quiero salir")}</Boton>
-        <Boton variante="suave" onPress={() => onElegir(false)}>{tr("No quiero salir")}</Boton>
-      </Fila>
     </View>
   );
 }

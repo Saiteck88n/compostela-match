@@ -4,7 +4,6 @@ import {
   RITMO_LABEL,
   cuantosFiltros,
   formatFecha,
-  preguntarFiltroGenero,
   razonesCompatibilidad,
   rutaPorId,
   type Conexion,
@@ -38,7 +37,7 @@ import { supabase } from "@/lib/supabase";
 import { verificadosDe } from "@/lib/verificacion-remoto";
 import { Denunciar } from "./Denunciar";
 import { Compatibilidad } from "./Compatibilidad";
-import { FiltrosPersonas, PreguntaFiltroGenero } from "./FiltrosPersonas";
+import { FiltrosPersonas } from "./FiltrosPersonas";
 import { FotoGrande } from "./FotoGrande";
 import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
@@ -63,7 +62,7 @@ function EtiquetaBot() {
 let filtroRecordado: { de: string; filtro: FiltroPersonas } | null = null;
 
 export function DescubreServidor() {
-  const { perfil, sesion, elegirFiltroGenero } = usePerfilSeguro();
+  const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase!;
   const yo = sesion?.user.id ?? "";
   const [filtro, setFiltro] = useState<FiltroPersonas>(() =>
@@ -273,13 +272,6 @@ export function DescubreServidor() {
           <Text style={{ fontFamily: F.heavy, color: C.skyDark }}>{conexiones.length}</Text>
         </Pressable>
       </View>
-
-      {preguntarFiltroGenero(perfil) && !filtrando && !cargando && !error && (
-        <PreguntaFiltroGenero perfil={perfil} onElegir={async (salir) => {
-            const r = await elegirFiltroGenero(salir);
-            if (!r.ok) avisar(tr("No se ha podido guardar"), r.error);
-          }} />
-      )}
 
       <View style={{ flexDirection: "row", marginBottom: 12 }}>
         <Pressable
