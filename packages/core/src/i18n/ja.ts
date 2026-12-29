@@ -201,7 +201,7 @@ export const ja: Diccionario = {
   "~{km0} km": "約{km0} km",
   "{dias} días a tu ritmo": "あなたのペースで{dias}日",
   "{cuota} % de los peregrinos": "巡礼者の{cuota}%",
-  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.": "{dias}日あれば、あなたのペースで約{dias0} km歩けます：下で出発地点を選んでください。",
+  "Con {dias} días cubres unos {dias0} km a tu ritmo: elige desde dónde empezar.": "{dias}日あれば、あなたのペースで約{dias0} km歩けます：出発地点を選んでください。",
   "EL RECORRIDO": "ルート全体",
   "Etapas en preparación": "ステージ準備中",
   "Todavía no hemos cargado las etapas del {ruta}. Preferimos no mostrarte kilómetros y pueblos sin verificar. Empieza en {desde}.": "{ruta}のステージはまだ読み込んでいません。確認されていない距離や村は表示しないことにしています。出発地は{desde}です。",

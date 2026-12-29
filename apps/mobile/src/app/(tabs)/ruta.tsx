@@ -159,7 +159,33 @@ export default function RutaTab() {
             setAbierta(null);
           }}
         />
-        <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>{ruta.descripcion}</Text>
+        {/* La salida va pegada a la ruta: se eligen juntas, antes del mapa. */}
+        {etapas.length > 0 && (
+          <View style={{ marginTop: 14 }}>
+            <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("DESDE DÓNDE EMPIEZAS")}</Text>
+            <Selector
+              titulo={tr("Desde dónde empiezas")}
+              valor={perfil.etapa}
+              opciones={opcionesSalida(ruta.id)}
+              onCambio={(v) => {
+                actualizar((p) => ({ ...p, etapa: v }));
+                setAbierta(null);
+              }}
+            />
+            <View style={{ marginTop: 10 }}>
+              <AvisoCompostela
+                rutaId={ruta.id}
+                etapa={perfil.etapa}
+                modo={perfil.modo}
+                onEmpezarEn={(etapa) => {
+                  actualizar((p) => ({ ...p, etapa }));
+                  setAbierta(null);
+                }}
+              />
+            </View>
+          </View>
+        )}
+        <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>{ruta.descripcion}</Text>
         <Fila style={{ marginTop: 12 }}>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{tr("~{km0} km", { km0: formatNum(misKm, 0) })}</Etiqueta>
           <Etiqueta fondo={C.skySoft} color={C.skyDark}>{enBici ? tr("{n} días en bici", { n: visibles.length }) : tr("{n} etapas", { n: visibles.length || ruta.etapas })}</Etiqueta>
@@ -170,7 +196,7 @@ export default function RutaTab() {
         </Fila>
         {perfil.dias < dias && (
           <Text style={[t.ayuda, { fontSize: 13, marginTop: 10, color: C.goldDark }]}>
-            {tr("Con {dias} días cubres unos {dias0} km a tu ritmo: elige abajo desde dónde empezar.", { dias: perfil.dias, dias0: formatNum(kmEnDias(perfil.ritmo, perfil.dias, perfil.modo), 0) })}
+            {tr("Con {dias} días cubres unos {dias0} km a tu ritmo: elige desde dónde empezar.", { dias: perfil.dias, dias0: formatNum(kmEnDias(perfil.ritmo, perfil.dias, perfil.modo), 0) })}
           </Text>
         )}
       </View>
@@ -202,30 +228,6 @@ export default function RutaTab() {
         </View>
       ) : (
         <>
-          <View style={{ marginBottom: 20 }}>
-            <Text style={[t.etiqueta, { marginBottom: 8 }]}>{tr("DESDE DÓNDE EMPIEZAS")}</Text>
-            <Selector
-              titulo={tr("Desde dónde empiezas")}
-              valor={perfil.etapa}
-              opciones={opcionesSalida(ruta.id)}
-              onCambio={(v) => {
-                actualizar((p) => ({ ...p, etapa: v }));
-                setAbierta(null);
-              }}
-            />
-            <View style={{ marginTop: 10 }}>
-              <AvisoCompostela
-                rutaId={ruta.id}
-                etapa={perfil.etapa}
-                modo={perfil.modo}
-                onEmpezarEn={(etapa) => {
-                  actualizar((p) => ({ ...p, etapa }));
-                  setAbierta(null);
-                }}
-              />
-            </View>
-          </View>
-
           {enBici ? (
             <View style={[s.tarjeta, { gap: 10, marginBottom: 20 }]}>
               <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text }}>{tr("Tu plan en bici")}</Text>
