@@ -65,15 +65,15 @@ export function MapaRuta({
     capaFondo(puntos).then((capa: L.Layer) => {
       if (vivo) capa.addTo(m); // las capas de teselas van siempre debajo de la ruta
     });
-    const linea = L.polyline(
-      puntos.map((p) => [p.lat, p.lon] as [number, number]),
-      { color: C.marca, weight: 4, opacity: 0.85 },
-    ).addTo(m);
+    // La ruta va pintada de amarillo, con un borde azul para que se vea sobre el mapa.
+    const recorrido = puntos.map((p) => [p.lat, p.lon] as [number, number]);
+    const linea = L.polyline(recorrido, { color: C.trazoMapa, weight: 7 }).addTo(m);
+    L.polyline(recorrido, { color: C.gold, weight: 4 }).addTo(m);
     for (const [i, p] of puntos.entries()) {
       const es = destacada != null && p.orden === destacada;
       L.circleMarker([p.lat, p.lon], {
         radius: es ? 7 : i === 0 || i === puntos.length - 1 ? 6 : 3.5,
-        color: C.marca,
+        color: C.trazoMapa,
         weight: es ? 2 : 1.5,
         fillColor: es ? C.gold : C.blanco,
         fillOpacity: 1,

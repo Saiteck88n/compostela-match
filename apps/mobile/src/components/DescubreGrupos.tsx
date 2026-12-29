@@ -54,10 +54,12 @@ function Chip({ activo, onPress, children }: { activo: boolean; onPress: () => v
         paddingHorizontal: 12,
         borderRadius: 999,
         justifyContent: "center",
-        backgroundColor: activo ? C.text : C.cardSoft,
+        backgroundColor: activo ? C.goldSoft : C.cardSoft,
+        borderWidth: 1.5,
+        borderColor: activo ? C.gold : C.cardSoft,
       }}
     >
-      <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: activo ? C.bg : C.textDim }}>{children}</Text>
+      <Text style={{ fontFamily: F.heavy, fontSize: 12.5, color: activo ? C.goldDark : C.textDim }}>{children}</Text>
     </Pressable>
   );
 }
@@ -218,7 +220,7 @@ export function DescubreGrupos() {
           <Text style={t.etiqueta}>{tr("GRUPOS")}</Text>
           <Text style={t.titulo}>{tr("Grupos con plazas")}</Text>
         </View>
-        <Boton variante={creando ? "suave" : "oscuro"} icon={Plus} onPress={() => (creando ? setCreando(false) : empezarACrear())} style={{ paddingVertical: 10 }}>
+        <Boton variante={creando ? "suave" : "oro"} icon={Plus} onPress={() => (creando ? setCreando(false) : empezarACrear())} style={{ paddingVertical: 10 }}>
           {creando ? tr("Cancelar") : tr("Crear grupo")}
         </Boton>
       </View>
@@ -364,7 +366,7 @@ export function DescubreGrupos() {
               {tr("Para decidir, quien organiza verá tu foto, tu tramo de edad, tu descripción, tus idiomas, tu ruta, desde dónde y qué semana sales, cómo caminas, tu forma de ser, si madrugas, qué te gusta, dónde duermes, desde qué mes estás en Yagora y si tu perfil está verificado. No verá tu edad ni tu fecha exactas.")}
             </Text>
             <Fila>
-              <Boton variante="oscuro" icon={Send} onPress={enviarPeticion} disabled={ocupado}>
+              <Boton variante="oro" icon={Send} onPress={enviarPeticion} disabled={ocupado}>
                 {tr("Enviar petición")}
               </Boton>
               <Boton variante="texto" onPress={() => setPidiendo(null)}>

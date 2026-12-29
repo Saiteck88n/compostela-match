@@ -232,7 +232,7 @@ function ChatServidor() {
                   paddingVertical: 8,
                 }}
               >
-                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.blanco : C.text }}>{item.texto}</Text>
+                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.enMarca : C.text }}>{item.texto}</Text>
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}

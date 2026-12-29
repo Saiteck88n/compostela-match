@@ -171,13 +171,13 @@ function ElementoMochila({ e, hecho, onAlternar }: { e: ElementoLlevar; hecho: b
             height: 24,
             borderRadius: 7,
             borderWidth: 2,
-            borderColor: hecho ? C.sky : C.line,
-            backgroundColor: hecho ? C.marca : C.card,
+            borderColor: hecho ? C.gold : C.line,
+            backgroundColor: hecho ? C.gold : C.card,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          {hecho ? <Check size={15} color={C.blanco} /> : null}
+          {hecho ? <Check size={15} color={C.onGold} /> : null}
         </View>
       </Pressable>
       <View style={{ flex: 1, gap: 2, paddingTop: 8 }}>

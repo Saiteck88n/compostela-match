@@ -55,7 +55,7 @@ export function GruposDemo() {
           <Text style={t.titulo}>{tr("Tus grupos")}</Text>
         </View>
         <Boton
-          variante={creando ? "suave" : "oscuro"}
+          variante={creando ? "suave" : "oro"}
           icon={Plus}
           onPress={() => setCreando((c) => !c)}
           style={{ paddingVertical: 10 }}

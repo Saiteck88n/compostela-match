@@ -16,7 +16,7 @@
       "compostelamatch"
     ],
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#EDE9E1",
+    "backgroundColor": "#F3F0E8",
     "ios": {
       "bundleIdentifier": "app.yagora",
       "supportsTablet": false,
@@ -29,7 +29,7 @@
     "android": {
       "package": "app.yagora",
       "adaptiveIcon": {
-        "backgroundColor": "#1C1B19",
+        "backgroundColor": "#1F4A73",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -72,11 +72,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#EDE9E1",
+          "backgroundColor": "#F3F0E8",
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#141310",
+            "backgroundColor": "#12171C",
             "image": "./assets/splash-icon.png"
           }
         }

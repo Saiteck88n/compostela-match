@@ -12,7 +12,7 @@ const ALTO = 300;
 export function FotoGrande({
   uri,
   etiqueta,
-  color = C.marca,
+  color,
   relleno,
   titulo,
   marca,
@@ -22,6 +22,7 @@ export function FotoGrande({
 }: {
   uri?: string;
   etiqueta: string;
+  /** Fondo con la inicial en blanco (tiene que ser oscuro). Sin él, el de marca. */
   color?: string;
   /** Inicial (texto) o icono para cuando no hay foto. */
   relleno: string | ReactNode;
@@ -35,13 +36,13 @@ export function FotoGrande({
   alto?: number;
 }) {
   return (
-    <View style={{ height: alto, backgroundColor: color, justifyContent: "flex-end" }}>
+    <View style={{ height: alto, backgroundColor: color ?? C.marca, justifyContent: "flex-end" }}>
       {uri ? (
         <Image source={{ uri }} accessibilityLabel={etiqueta} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : (
         <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", paddingBottom: 56 }]}>
           {typeof relleno === "string" ? (
-            <Text style={{ fontFamily: F.display, fontSize: 96, color: C.blanco }}>{relleno}</Text>
+            <Text style={{ fontFamily: F.display, fontSize: 96, color: color ? C.blanco : C.enMarca }}>{relleno}</Text>
           ) : (
             relleno
           )}

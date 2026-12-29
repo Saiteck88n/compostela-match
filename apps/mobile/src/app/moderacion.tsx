@@ -149,7 +149,7 @@ function ModeracionServidor() {
                   </View>
                 ) : null}
                 <Fila style={{ marginTop: 4 }}>
-                  <Boton variante="oscuro" disabled={ocupado || !d.denunciado_id} onPress={() => decidir(d, "confirmada", true)}>
+                  <Boton variante="oro" disabled={ocupado || !d.denunciado_id} onPress={() => decidir(d, "confirmada", true)}>
                     {tr("Ocultar perfil")}
                   </Boton>
                   <Boton variante="suave" disabled={ocupado} onPress={() => decidir(d, "confirmada", false)}>

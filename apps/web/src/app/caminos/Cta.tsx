@@ -9,11 +9,11 @@ export function Cta({ idioma, titulo, texto }: { idioma: Idioma; titulo: string;
   const t = traductor(idioma);
   return (
     <>
-      <section className="rounded-3xl p-7 mt-10" style={{ background: C.sky }}>
-        <h2 style={{ ...fontDisplay, color: C.card, fontSize: 24 }}>{titulo}</h2>
-        <p style={{ color: C.skySoft, marginTop: 8, lineHeight: 1.55 }}>{texto}</p>
+      <section className="rounded-3xl p-7 mt-10" style={{ background: C.goldSoft }}>
+        <h2 style={{ ...fontDisplay, color: C.text, fontSize: 24 }}>{titulo}</h2>
+        <p style={{ color: C.textDim, marginTop: 8, lineHeight: 1.55 }}>{texto}</p>
         <BotonApp idioma={idioma} />
-        <p style={{ color: C.skySoft, fontSize: 13, marginTop: 10 }}>{t("Gratis, sin anuncios. Solo mayores de 18 años.")}</p>
+        <p style={{ color: C.textDim, fontSize: 13, marginTop: 10 }}>{t("Gratis, sin anuncios. Solo mayores de 18 años.")}</p>
       </section>
       <nav className="flex gap-5 mt-6" style={{ fontSize: 14 }} aria-label={t("Información legal")}>
         <Link href={enlace(idioma, "/privacidad")} style={{ color: C.sky }}>{t("Privacidad")}</Link>
@@ -41,9 +41,9 @@ export function CtaCorta({ idioma, texto }: { idioma: Idioma; texto: string }) {
   return (
     <section
       className="flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4 mt-6"
-      style={{ background: C.sky }}
+      style={{ background: C.goldSoft }}
     >
-      <p style={{ color: C.card, fontWeight: 700, lineHeight: 1.4, maxWidth: "40ch" }}>{texto}</p>
+      <p style={{ color: C.text, fontWeight: 700, lineHeight: 1.4, maxWidth: "40ch" }}>{texto}</p>
       <BotonApp idioma={idioma} className="" />
     </section>
   );

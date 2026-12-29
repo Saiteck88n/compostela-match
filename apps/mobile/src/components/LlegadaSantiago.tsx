@@ -85,10 +85,10 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
   ];
 
   return (
-    <View style={[s.tarjeta, { gap: 12, backgroundColor: C.marca, borderColor: C.sky }]}>
+    <View style={[s.tarjeta, { gap: 12, backgroundColor: C.marca, borderColor: C.gold }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <Award size={28} color={C.gold} />
-        <Text style={{ fontFamily: F.display, fontSize: 21, color: C.blanco, flex: 1 }}>
+        <Award size={28} color={C.goldDark} />
+        <Text style={{ fontFamily: F.display, fontSize: 21, color: C.enMarca, flex: 1 }}>
           {resumen.completo ? tr("¡Has llegado a {lugar}!", { lugar: resumen.llegada }) : tr("Tu Camino")}
         </Text>
       </View>
@@ -100,7 +100,7 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
       <View style={{ flexDirection: "row", justifyContent: "space-around" }}>
         {cifras.map(([n, etiqueta]) => (
           <View key={etiqueta} style={{ alignItems: "center" }}>
-            <Text style={{ fontFamily: F.display, fontSize: 24, color: C.gold }}>{n}</Text>
+            <Text style={{ fontFamily: F.display, fontSize: 24, color: C.goldDark }}>{n}</Text>
             <Text style={{ fontFamily: F.body, fontSize: 12, color: C.sobreMarca }}>{etiqueta}</Text>
           </View>
         ))}
@@ -116,8 +116,8 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
       {familia && familia.length > 0 && (
         <View style={{ gap: 8, marginTop: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Heart size={18} color={C.gold} />
-            <Text style={{ fontFamily: F.display, fontSize: 18, color: C.blanco }}>{tr("Tu familia del Camino")}</Text>
+            <Heart size={18} color={C.goldDark} />
+            <Text style={{ fontFamily: F.display, fontSize: 18, color: C.enMarca }}>{tr("Tu familia del Camino")}</Text>
           </View>
           <Text style={{ fontFamily: F.body, fontSize: 13, color: C.sobreMarca }}>
             {tr("Las personas con las que conectaste o compartiste grupo. Solo lo ves tú.")}
@@ -134,14 +134,14 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 6,
-                  backgroundColor: f.conexion ? C.gold : "rgba(255,255,255,0.12)",
+                  backgroundColor: f.conexion ? C.gold : C.card,
                   borderRadius: 999,
                   paddingHorizontal: 12,
                   paddingVertical: 7,
                 }}
               >
                 {f.conexion && <MessageCircle size={14} color={C.onGold} />}
-                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: f.conexion ? C.onGold : C.blanco }}>{f.usuario}</Text>
+                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: f.conexion ? C.onGold : C.enMarca }}>{f.usuario}</Text>
               </Pressable>
             ))}
           </View>

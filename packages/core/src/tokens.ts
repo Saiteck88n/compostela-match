@@ -1,16 +1,17 @@
 /**
- * Dos temas, con las mismas claves:
- *   - «flecha» (por defecto, desde el 4/12/2026): piedra, negro y la flecha
- *     amarilla pintada. `sky` es el color de marca oscuro y `gold` el de acción.
- *   - «clasico»: el azul y amarillo de las señales (el de antes).
- * Para volver al clásico sin tocar código: EXPO_PUBLIC_TEMA=clasico (app) o
- * NEXT_PUBLIC_TEMA=clasico (web) en Vercel, y volver a publicar. El código
- * anterior está además en la etiqueta de git `estilo-clasico`.
+ * Temas, con las mismas claves:
+ *   - «pincelada» (por defecto, desde el 29/12/2026): piedra clara, tinta azul y
+ *     la flecha amarilla. El azul de fondo solo va en el logo; el amarillo se
+ *     reserva para lo que hay que tocar o mirar.
+ *   - «oscuro»: la misma idea, de noche.
+ *   - «clasico»: el azul y amarillo de las señales, el del principio.
+ * El negro y piedra de antes está en la etiqueta de git `estilo-flecha-negro`.
  *
- * REGLA DE CONTRASTE (ambos temas): el amarillo es muy claro. Nunca pongas texto
- * ni iconos blancos encima — usa `onGold`. Sobre `sky` sí va el amarillo o el blanco.
+ * REGLA DE CONTRASTE: el amarillo es claro. Nunca pongas texto ni iconos blancos
+ * encima: usa `onGold`. Sobre `marca` va `enMarca` (y `sobreMarca` para lo
+ * secundario), que cambian con el tema.
  */
-export type Tema = "flecha" | "clasico" | "oscuro";
+export type Tema = "pincelada" | "clasico" | "oscuro";
 
 /**
  * Paleta de la app, tomada de la señalización del Camino: concha amarilla sobre
@@ -44,10 +45,14 @@ const CLASICO = {
 
   /** Azul señal: etiquetas de sección y estados activos. */
   sky: "#003399",
-  /** Relleno de marca (cabeceras, burbujas propias): encima va blanco o amarillo. */
+  /** Relleno de marca suave (burbujas propias, avatares): encima va `enMarca`. */
   marca: "#003399",
+  /** Texto principal encima de `marca`. */
+  enMarca: "#FFFFFF",
   /** Texto secundario encima de `marca`. */
   sobreMarca: "#DCE4F7",
+  /** Borde de la ruta en el mapa (el fondo del mapa es claro en todos los temas). */
+  trazoMapa: "#003399",
   skySoft: "#DCE4F7",
   skyDark: "#002673",
 
@@ -61,70 +66,74 @@ const CLASICO = {
   blanco: "#FFFFFF",
 };
 
-const FLECHA: Paleta = {
-  bg: "#EDE9E1",
+const PINCELADA: Paleta = {
+  bg: "#F3F0E8",
   card: "#FFFFFF",
-  cardSoft: "#E5E0D6",
-  text: "#1C1B19",
-  textDim: "#55514A",
+  cardSoft: "#E8E3D7",
+  text: "#1C2F42",
+  textDim: "#4C5A67",
 
-  /** Amarillo flecha pintada. */
-  gold: "#F2C230",
-  goldSoft: "#FBEFC2",
-  goldDark: "#7A5C00",
-  goldFuerte: "#7A5C00",
-  coralFuerte: "#B8442F",
-  onGold: "#1C1B19",
+  /** Amarillo de pintura, más cálido que el de las señales. */
+  gold: "#F0B92B",
+  goldSoft: "#FBEBC0",
+  goldDark: "#735000",
+  goldFuerte: "#735000",
+  coralFuerte: "#A8452F",
+  onGold: "#17395A",
 
-  /** Negro piedra: cabeceras, etiquetas y estados activos. */
-  sky: "#1C1B19",
-  marca: "#1C1B19",
-  sobreMarca: "#E3DED4",
-  skySoft: "#E3DED4",
-  skyDark: "#000000",
+  /** Tinta azul: etiquetas, enlaces e iconos. */
+  sky: "#1F4A73",
+  marca: "#FBEBC0",
+  enMarca: "#1C2F42",
+  sobreMarca: "#4C5A67",
+  trazoMapa: "#1F4A73",
+  skySoft: "#E8E3D7",
+  skyDark: "#17395A",
 
-  coral: "#B8442F",
-  coralSoft: "#F6DFD8",
+  coral: "#A8452F",
+  coralSoft: "#F3DFD8",
 
-  line: "#D3CDC1",
+  line: "#DAD3C4",
 
   blanco: "#FFFFFF",
 };
 
-/**
- * Modo oscuro de la app: se elige en el perfil o sigue al móvil.
- * `sky` pasa a claro porque se usa en textos e iconos; los rellenos van en `marca`.
- */
+/** Modo oscuro de la app: se elige en el perfil o sigue al móvil. */
 const OSCURO: Paleta = {
-  bg: "#141310",
-  card: "#211F1B",
-  cardSoft: "#2D2A25",
-  text: "#F4EFE6",
-  textDim: "#B9B1A4",
-  gold: "#F2C230",
-  goldSoft: "#3A3015",
-  goldDark: "#F0CB5E",
-  goldFuerte: "#7A5C00",
-  coralFuerte: "#B8442F",
-  onGold: "#1C1B19",
-  sky: "#EDE4D3",
-  marca: "#3B372F",
-  sobreMarca: "#D8D0C2",
-  skySoft: "#332F28",
-  skyDark: "#F4EFE6",
-  coral: "#F0907C",
-  coralSoft: "#45261F",
-  line: "#3A362F",
+  bg: "#12171C",
+  card: "#1D242B",
+  cardSoft: "#28313A",
+  text: "#F1ECE1",
+  textDim: "#AFB6BB",
+  gold: "#F0B92B",
+  goldSoft: "#3B3118",
+  goldDark: "#F0C95A",
+  goldFuerte: "#735000",
+  coralFuerte: "#A8452F",
+  onGold: "#17324D",
+  sky: "#C3D5E5",
+  marca: "#3B3118",
+  enMarca: "#F1ECE1",
+  sobreMarca: "#C2C4BF",
+  trazoMapa: "#1F4A73",
+  skySoft: "#28313A",
+  skyDark: "#DCE6EF",
+  coral: "#F0957F",
+  coralSoft: "#43292A",
+  line: "#35404A",
   blanco: "#FFFFFF",
 };
+
+/** Colores fijos del logo, iguales en todos los temas. */
+export const LOGO = { fondo: "#1F4A73", flecha: "#F0B92B" } as const;
 
 export type Paleta = { readonly [K in keyof typeof CLASICO]: string };
 
-export const PALETAS: Record<Tema, Paleta> = { flecha: FLECHA, clasico: CLASICO, oscuro: OSCURO };
+export const PALETAS: Record<Tema, Paleta> = { pincelada: PINCELADA, clasico: CLASICO, oscuro: OSCURO };
 
 /** Lee el tema de la variable de entorno pública de cada app (se sustituye al compilar). */
 export function temaDesde(valor: string | undefined): Tema {
-  return valor === "clasico" || valor === "oscuro" ? valor : "flecha";
+  return valor === "clasico" || valor === "oscuro" ? valor : "pincelada";
 }
 
 /** La app lo pone antes de cargar el núcleo (apps/mobile/src/lib/tema-inicio.ts). */

@@ -330,7 +330,7 @@ export function GruposServidor() {
                 </Boton>
               )}
               {g.soy_creador && g.solicitudes > 0 && (
-                <Boton variante="oscuro" onPress={() => abrirSolicitudes(g)}>
+                <Boton variante="oro" onPress={() => abrirSolicitudes(g)}>
                   {tr("Solicitudes ({solicitudes})", { solicitudes: g.solicitudes })}
                 </Boton>
               )}

@@ -71,7 +71,7 @@ export function htmlMapa({ puntos, desde = 1, modo = "pie", destacada, recuentos
     atribucion,
     icono: SVG_PEREGRINO,
     tamano: TAMANO_PEREGRINOS,
-    linea: C.marca,
+    linea: C.trazoMapa,
     oro: C.gold,
     sobreOro: C.onGold,
     aqui: texto(tr("Estás aquí")),
@@ -86,7 +86,9 @@ html,body,#m{margin:0;height:100%;background:${C.cardSoft}}
 (function(){
 var d=${json(datos)};
 var m=L.map("m",{zoomSnap:.25});
-var linea=L.polyline(d.marcas.map(function(p){return p.ll}),{color:d.linea,weight:4,opacity:.85}).addTo(m);
+var recorrido=d.marcas.map(function(p){return p.ll});
+var linea=L.polyline(recorrido,{color:d.linea,weight:7}).addTo(m);
+L.polyline(recorrido,{color:d.oro,weight:4}).addTo(m);
 d.marcas.forEach(function(p){
 L.circleMarker(p.ll,{radius:p.radio,color:d.linea,weight:p.grosor,fillColor:p.relleno,fillOpacity:1}).bindTooltip(p.texto).addTo(m)});
 d.burbujas.forEach(function(b){

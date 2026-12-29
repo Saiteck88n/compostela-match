@@ -348,7 +348,7 @@ export function DescubreServidor() {
             <FotoGrande
               uri={fotos[actual.id]}
               etiqueta={tr("Foto de {usuario}", { usuario: actual.usuario })}
-              relleno={actual.es_bot ? <Bot size={96} color={C.blanco} accessibilityLabel={tr("Bot")} /> : (actual.usuario[0]?.toUpperCase() ?? "")}
+              relleno={actual.es_bot ? <Bot size={96} color={C.enMarca} accessibilityLabel={tr("Bot")} /> : (actual.usuario[0]?.toUpperCase() ?? "")}
               titulo={actual.usuario}
               marca={verificados.has(actual.id) ? <BadgeCheck size={20} color={C.gold} accessibilityLabel={tr("Perfil verificado")} /> : null}
               esquina={
