@@ -3,11 +3,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(35);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a4', 'ana@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000000b4', 'bea@test.local', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-0000000000b4', 'bea@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000c4', 'carla@test.local', 'authenticated', 'authenticated');
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
@@ -29,6 +30,7 @@ create or replace function pg_temp.termina(n int) returns void language sql as $
 $$;
 select pg_temp.alta('00000000-0000-0000-0000-0000000000a4', 'ana');
 select pg_temp.alta('00000000-0000-0000-0000-0000000000b4', 'bea');
+select pg_temp.alta('00000000-0000-0000-0000-0000000000c4', 'carla');
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
 select throws_ok($$ select crear_grupo('X', '', 'pie', 'moderado', current_date + 20, 4, 'frances', 1, false, current_date + 19) $$,
@@ -65,7 +67,24 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
 select responder_solicitud(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000b4', true);
 select enviar_mensaje_grupo(current_setting('prueba.g')::bigint, 'hola');
 
+select pg_temp.como('00000000-0000-0000-0000-0000000000c4');
+select solicitar_unirse(current_setting('prueba.g')::bigint);
+
 -- Terminado hace 10 días: se sigue hablando
+select pg_temp.termina(-10);
+select pg_temp.como('00000000-0000-0000-0000-0000000000c4');
+select ok((select not activo and not vigente from mis_grupos()), 'quien espera respuesta no sabe si hay mensajes ni cuándo caduca');
+select salir_grupo(current_setting('prueba.g')::bigint);
+select throws_ok($$ select solicitar_unirse(current_setting('prueba.g')::bigint) $$, '42501', null, 'no se pide plaza en un viaje terminado');
+reset role;
+insert into grupo_miembros (grupo_id, usuario_id, estado) values (current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000c4', 'pendiente');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
+select is((select count(*) from solicitudes_grupo(current_setting('prueba.g')::bigint))::int, 1, 'quien organiza aún puede decidir');
+select crear_grupo('Otro ' || n, '', 'pie', 'moderado', current_date + 20, 4) from generate_series(1, 3) n;
+select throws_ok($$ select editar_grupo(current_setting('prueba.g')::bigint, 'Meseta', '', 4, null, current_date, current_date + 9) $$,
+  'P0001', 'Ya organizas 3 grupos. Cierra alguno antes de crear otro.', 'reabrir un viaje cuenta para el límite de 3');
+select salir_grupo(id) from mis_grupos() where nombre like 'Otro%';
+select lives_ok($$ select editar_grupo(current_setting('prueba.g')::bigint, 'Meseta', '', 4, null, current_date, current_date + 9) $$, 'con sitio, se puede alargar');
 select pg_temp.termina(-10);
 select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
 select ok((select vigente and activo from mis_grupos()), 'terminado con mensajes recientes: activo');
@@ -86,8 +105,11 @@ select lives_ok($$ select denunciar_mensaje_grupo((select max(id) from conversac
 select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
 select throws_ok($$ select editar_grupo(current_setting('prueba.g')::bigint, 'Meseta', '', 4, null, current_date, current_date + 9) $$,
   '42501', null, 'un grupo caducado no se reabre');
+select is((select count(*) from solicitudes_grupo(current_setting('prueba.g')::bigint))::int, 0, 'ni se ven ya las fichas de quien pidió plaza');
+select is((select solicitudes from mis_grupos()), 0, 'ni se cuentan');
 reset role;
 select is(purgar_grupos_antiguos(), 0, 'aún no se borra');
+select is((select count(*) from grupo_miembros where grupo_id = current_setting('prueba.g')::bigint and estado = 'pendiente')::int, 0, 'pero sí las solicitudes sin responder');
 select pg_temp.termina(-130);
 select is(purgar_grupos_antiguos(), 1, 'a los tres meses de caducar, sí');
 select ok(not has_function_privilege('anon', 'public.mis_grupos()', 'execute'), 'sin sesión no se ven grupos');

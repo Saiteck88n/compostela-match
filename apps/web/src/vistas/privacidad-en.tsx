@@ -201,7 +201,7 @@ export const SECCIONES_EN: Seccion[] = [
         <li>Messages: deleted 30 days after the connection ends and, in any case, after 180 days.</li>
         <li>
           Groups and their chat: members can write until one month after the trip ends and read for three more months; then they
-          are deleted. Messages are deleted after 180 days in any case.
+          are deleted. Groups without a date are deleted one year after they were created. Messages are deleted after 180 days in any case.
         </li>
         <li>
           Group photo: until the person who added it changes or removes it. If the group closes or the organiser changes, it

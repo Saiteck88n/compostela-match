@@ -200,7 +200,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Grupos y su chat: se puede escribir hasta un mes después del fin del viaje y leer tres meses más; luego se borran. Los
-          mensajes, en cualquier caso, a los 180 días.
+          grupos sin fecha se borran un año después de crearse. Los mensajes, en cualquier caso, a los 180 días.
         </li>
         <li>
           Foto de un grupo: hasta que quien la puso la cambie o la quite. Si el grupo se cierra o cambia quien organiza, deja

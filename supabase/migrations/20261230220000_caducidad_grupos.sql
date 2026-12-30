@@ -42,14 +42,16 @@ as $$
 $$;
 revoke all on function public.grupo_vigente(public.grupos) from public, anon, authenticated;
 
--- ¿Su viaje aún no ha terminado? (Descubre y límite de grupos)
+-- ¿Su viaje aún no ha terminado? (Descubre, pedir plaza y límite de grupos)
+-- Por semanas: que un grupo deje de salir no revela el día exacto del fin.
 create or replace function public.grupo_abierto(g public.grupos)
 returns boolean
 language sql
 stable
 set search_path = ''
 as $$
-  select g.id is not null and (g.fecha_inicio is null or public.fin_grupo(g) >= current_date);
+  select g.id is not null and (g.fecha_inicio is null
+    or date_trunc('week', public.fin_grupo(g))::date + 7 > current_date);
 $$;
 revoke all on function public.grupo_abierto(public.grupos) from public, anon, authenticated;
 
@@ -201,6 +203,135 @@ as $$
     );
 $$;
 
+-- Pedir plaza y descartar: solo viajes sin terminar. Solicitudes: hasta que caduca.
+create or replace function public.solicitar_unirse(p_grupo bigint, p_presentacion text default '', p_ficha boolean default false)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  yo uuid := (select auth.uid());
+  g public.grupos;
+  actual text;
+begin
+  if not public.puede_participar(yo) then
+    raise exception 'Completa tu perfil y hazlo visible para unirte a grupos' using errcode = 'insufficient_privilege';
+  end if;
+  if char_length(coalesce(p_presentacion, '')) > 280 then
+    raise exception 'La presentación puede tener como mucho 280 caracteres.' using errcode = 'P0001';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('solicitudes:' || yo::text));
+  perform public.bloquear_grupo(p_grupo);
+  select * into g from public.grupos where id = p_grupo;
+  select estado into actual from public.grupo_miembros where grupo_id = p_grupo and usuario_id = yo;
+  if actual in ('pendiente', 'miembro') then
+    return;  -- ya está hecho
+  end if;
+  -- Mismo error para "no existe", "privado", "bloqueo" o "rechazado": no se puede
+  -- deducir nada de quién está dentro. La ruta no limita (quien organiza decide).
+  if g.id is null or g.privado or actual = 'rechazado' or not public.grupo_abierto(g)
+     or not public.puede_participar(g.creador_id)
+     or public.bloqueo_en_grupo(p_grupo, yo) then
+    raise exception 'Ese grupo ya no está disponible' using errcode = 'insufficient_privilege';
+  end if;
+  if (select count(*) from public.grupo_miembros where grupo_id = p_grupo and estado = 'miembro') >= g.plazas then
+    raise exception 'El grupo está completo.' using errcode = 'P0001';
+  end if;
+  if (select count(*) from public.grupo_miembros where usuario_id = yo and estado = 'pendiente') >= 10 then
+    raise exception 'Tienes muchas solicitudes pendientes. Espera a que te respondan.' using errcode = 'P0001';
+  end if;
+  delete from public.solicitudes_grupo_hechas where usuario_id = yo and creado_en < now() - interval '2 days';
+  if (select count(*) from public.solicitudes_grupo_hechas
+      where usuario_id = yo and creado_en > now() - interval '1 day') >= 10 then
+    raise exception 'Has pedido plaza en muchos grupos hoy. Vuelve a intentarlo mañana.' using errcode = 'P0001';
+  end if;
+  insert into public.solicitudes_grupo_hechas (usuario_id) values (yo);
+  insert into public.grupo_miembros (grupo_id, usuario_id, estado, presentacion, ficha)
+  values (p_grupo, yo, 'pendiente', btrim(coalesce(p_presentacion, '')), coalesce(p_ficha, false));
+end;
+$$;
+
+create or replace function public.descartar_grupo(p_grupo bigint)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  yo uuid := (select auth.uid());
+begin
+  if yo is null or not exists (select 1 from public.perfiles where id = yo) then
+    raise exception 'Completa tu perfil primero' using errcode = 'insufficient_privilege';
+  end if;
+  -- Solo grupos que podrías ver en Descubre: así no sirve para sondear ids.
+  insert into public.grupos_descartados (usuario_id, grupo_id)
+  select yo, g.id from public.grupos g
+  where g.id = p_grupo
+    and public.grupo_abierto(g)
+    and not g.privado
+    and public.puede_participar(g.creador_id)
+    and not public.bloqueo_en_grupo(g.id, yo)
+  on conflict do nothing;
+exception
+  -- El grupo se ha borrado justo ahora: no hay nada que descartar.
+  when foreign_key_violation then null;
+end;
+$$;
+
+create or replace function public.solicitudes_grupo(p_grupo bigint)
+returns table (
+  usuario_id           uuid,
+  usuario              text,
+  edad_tramo           text,
+  descripcion          text,
+  idiomas              text[],
+  modo                 text,
+  ritmo                text,
+  semanas_coincidencia int,
+  creado_en            timestamptz,
+  presentacion         text,
+  ruta_id              text,
+  etapa                int,
+  semana_inicio        date,    -- el lunes: el día exacto solo entre conexiones
+  paradas              text[],
+  alojamiento          text,
+  sociabilidad         text,
+  madrugar             text,
+  verificado           boolean,
+  en_yagora_desde      date     -- solo el mes
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id, p.usuario, public.tramo_edad(p.edad), p.descripcion, p.idiomas, p.modo, p.ritmo,
+         public.semanas_coincidencia(g.fecha_inicio, g.dias, p.fecha_inicio, p.dias), m.creado_en,
+         m.presentacion,
+         case when m.ficha then p.ruta_id end,
+         case when m.ficha then p.etapa::int end,
+         case when m.ficha then date_trunc('week', p.fecha_inicio)::date end,
+         case when m.ficha then p.paradas end,
+         case when m.ficha then p.alojamiento end,
+         case when m.ficha then p.sociabilidad end,
+         case when m.ficha then p.madrugar end,
+         case when m.ficha then p.verificado and public.sigue_verificado(p.id) end,
+         case when m.ficha then date_trunc('month', p.creado_en)::date end
+  from public.grupos g
+  join public.grupo_miembros m on m.grupo_id = g.id and m.estado = 'pendiente'
+  join public.perfiles p on p.id = m.usuario_id
+  where g.id = p_grupo
+    and g.creador_id = (select auth.uid())
+    and public.grupo_vigente(g)
+    and public.puede_participar(g.creador_id)
+    and public.puede_ver(g.creador_id, p.id)
+    -- Con un bloqueo con alguien de dentro, la solicitud no se ve (como si
+    -- se hubiera retirado): no revela bloqueos entre terceros.
+    and not public.bloqueo_en_grupo(g.id, p.id)
+  order by m.creado_en;
+$$;
+
 drop function public.crear_grupo(text, text, text, text, date, int, text, int, boolean);
 create function public.crear_grupo(
   p_nombre text, p_descripcion text, p_modo text, p_ritmo text, p_fecha date, p_plazas int,
@@ -275,6 +406,10 @@ begin
   if yo is null then
     raise exception 'Sin sesión' using errcode = 'insufficient_privilege';
   end if;
+  -- El mismo candado que crear_grupo, y siempre antes que el del grupo.
+  if p_inicio is not null or p_fin is not null then
+    perform pg_advisory_xact_lock(hashtext('crear_grupo:' || yo::text));
+  end if;
   perform public.bloquear_grupo(p_grupo);
   if not public.puede_participar(yo)
      or not exists (select 1 from public.grupos g where g.id = p_grupo and g.creador_id = yo and public.grupo_vigente(g)) then
@@ -296,6 +431,11 @@ begin
      and (v_inicio is null or v_fin < v_inicio or v_fin > v_inicio + 89 or v_fin < current_date
           or v_inicio > current_date + 365) then
     raise exception 'Revisa las fechas: el viaje puede durar 90 días como mucho y no puede haber terminado ya.' using errcode = 'P0001';
+  end if;
+  -- Alargar un viaje terminado lo reabre: cuenta para el límite de 3.
+  if not public.grupo_abierto(actual) and v_fin >= current_date
+     and (select count(*) from public.grupos o where o.creador_id = yo and o.id <> p_grupo and public.grupo_abierto(o)) >= 3 then
+    raise exception 'Ya organizas 3 grupos. Cierra alguno antes de crear otro.' using errcode = 'P0001';
   end if;
   update public.grupos set fecha_inicio = v_inicio, dias = coalesce(v_fin - v_inicio + 1, dias), nombre = v_nombre, descripcion = v_descripcion, plazas = p_plazas,
     privado = coalesce(p_privado, privado) where id = p_grupo;
@@ -413,8 +553,9 @@ as $$
                                      and not public.hay_bloqueo(yo.usuario_id, p.id))))::int,
     yo.estado,
     g.creador_id = yo.usuario_id,
-    public.grupo_vigente(g),
-    case when g.creador_id = yo.usuario_id then
+    -- Quien espera respuesta no recibe el día en que caduca.
+    case when yo.estado = 'miembro' then public.grupo_vigente(g) else public.grupo_abierto(g) end,
+    case when g.creador_id = yo.usuario_id and public.grupo_vigente(g) then
       (select count(*) from public.grupo_miembros m
        where m.grupo_id = g.id and m.estado = 'pendiente' and public.puede_ver(yo.usuario_id, m.usuario_id)
          and not public.bloqueo_en_grupo(g.id, m.usuario_id))::int
@@ -442,11 +583,12 @@ as $$
     g.privado,
     case when yo.estado = 'miembro' then public.fin_grupo(g) end,
     case when yo.estado = 'miembro' then public.caduca_grupo(g) end,
-    public.grupo_activo(g)
+    -- Ni si hay mensajes: eso solo es de quien está dentro.
+    case when yo.estado = 'miembro' then public.grupo_activo(g) else public.grupo_abierto(g) end
   from public.grupo_miembros yo
   join public.grupos g on g.id = yo.grupo_id
   where yo.usuario_id = (select auth.uid()) and yo.estado in ('pendiente', 'miembro')
-  order by public.grupo_activo(g) desc, (yo.estado = 'miembro') desc, g.fecha_inicio nulls last, g.id;
+  order by (case when yo.estado = 'miembro' then public.grupo_activo(g) else public.grupo_abierto(g) end) desc, (yo.estado = 'miembro') desc, g.fecha_inicio nulls last, g.id;
 $$;
 revoke all on function public.mis_grupos() from public, anon;
 grant execute on function public.mis_grupos() to authenticated;
@@ -465,6 +607,9 @@ begin
   where (public.caduca_grupo(g) + interval '3 months')::date < current_date
      or (g.fecha_inicio is null and g.creado_en < now() - interval '365 days');
   get diagnostics n = row_count;
+  -- Al caducar ya no se decide nada: las solicitudes sin responder se borran.
+  delete from public.grupo_miembros m using public.grupos g
+  where g.id = m.grupo_id and m.estado = 'pendiente' and not public.grupo_vigente(g);
   delete from public.grupo_mensajes where creado_en < now() - interval '180 days';
   return n;
 end;
