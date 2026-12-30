@@ -8,6 +8,8 @@ import { tr } from ".";
 export function catalogoServidor(): string[] {
   return [
     tr("El grupo está completo."),
+    tr("Este grupo ya tiene el máximo de gastos."),
+    tr("Has apuntado muchos gastos hoy. Inténtalo mañana."),
     tr("El grupo ya está completo."),
     tr("No puede haber menos plazas que integrantes."),
     tr("Revisa las fechas: el viaje puede durar 90 días como mucho y no puede haber terminado ya."),
