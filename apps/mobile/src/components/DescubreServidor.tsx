@@ -30,6 +30,7 @@ import {
   decidir,
   denunciar,
   fotosDe,
+  masFotosDe,
   misConexiones,
   recuentoRuta,
   repasarPasados,
@@ -98,6 +99,19 @@ export function DescubreServidor() {
   const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
   /** Bloquear y denunciar, a mano pero sin estar siempre a la vista. */
   const [menuAbierto, setMenuAbierto] = useState(false);
+
+  /** Las fotos de más de la tarjeta que se ve y de la siguiente. */
+  const [galerias, setGalerias] = useState<Record<string, string[]>>({});
+  const galeriasPedidas = useRef(new Set<string>());
+  useEffect(() => {
+    for (const { id, es_bot } of mazo.slice(0, 2)) {
+      if (es_bot || galeriasPedidas.current.has(id)) continue;
+      galeriasPedidas.current.add(id);
+      masFotosDe(sb, id)
+        .then((g) => setGalerias((prev) => ({ ...prev, [id]: g })))
+        .catch(() => {});
+    }
+  }, [mazo, sb]);
 
   // Al pasar tarjetas, trae las fotos de las siguientes (de 10 en 10).
   useEffect(() => {
@@ -400,6 +414,8 @@ export function DescubreServidor() {
           <TarjetaDeslizable idTarjeta={actual.id} desactivada={ocupado} onDeslizar={elegir}>
           <View style={[s.tarjeta, { padding: 0, overflow: "hidden" }]}>
             <FotoGrande
+              key={actual.id}
+              mas={galerias[actual.id]}
               uri={fotos[actual.id]}
               etiqueta={tr("Foto de {usuario}", { usuario: actual.usuario })}
               relleno={actual.es_bot ? <Bot size={96} color={C.enMarca} accessibilityLabel={tr("Bot")} /> : (actual.usuario[0]?.toUpperCase() ?? "")}

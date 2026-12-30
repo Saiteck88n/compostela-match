@@ -21,7 +21,7 @@ export function nacidoHace(anos: number): string {
 }
 
 /** Genera una foto JPEG de prueba dentro del propio navegador. */
-async function fotoDePrueba(page: Page): Promise<Buffer> {
+export async function fotoDePrueba(page: Page): Promise<Buffer> {
   const dataUrl = await page.evaluate(() => {
     const c = document.createElement("canvas");
     c.width = 400;

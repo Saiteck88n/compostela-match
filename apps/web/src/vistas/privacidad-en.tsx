@@ -24,7 +24,7 @@ export const SECCIONES_EN: Seccion[] = [
       <ul className="list-disc pl-5 space-y-1">
         <li>Your email, only to send you the sign-in code. It is never shown to anyone.</li>
         <li>
-          Your profile: username, date of birth (to check that you are an adult), photo, description, languages, how you
+          Your profile: username, date of birth (to check that you are an adult), your photos, description, languages, how you
           walk, route, dates and stops.
         </li>
         <li>
@@ -81,7 +81,7 @@ export const SECCIONES_EN: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>
-          People who are not yet your connection see your username, photo, description, languages, how you walk, your age
+          People who are not yet your connection see your username, photos, description, languages, how you walk, your age
           range (not your exact age) and the week you start (not the day).
         </li>
         <li>

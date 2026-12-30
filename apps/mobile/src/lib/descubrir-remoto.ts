@@ -51,14 +51,26 @@ export const fotosDe = (sb: SupabaseClient, ids: string[]) => pedirFotos(sb, "fo
 export const fotosDeGrupos = (sb: SupabaseClient, ids: number[]): Promise<Record<number, string>> =>
   pedirFotos(sb, "grupos", ids);
 
+/** Las fotos de más de una persona, en orden y sin la principal. */
+export async function masFotosDe(sb: SupabaseClient, id: string): Promise<string[]> {
+  const g = await pedirFotos(sb, "galeria", [id]);
+  return Object.keys(g).map(Number).filter((n) => n > 0).sort((a, b) => a - b).map((n) => g[n]);
+}
+
+/** Todas, con la principal delante (moderación). */
+export async function galeriaDe(sb: SupabaseClient, id: string): Promise<string[]> {
+  const g = await pedirFotos(sb, "galeria", [id]);
+  return Object.keys(g).map(Number).sort((a, b) => a - b).map((n) => g[n]);
+}
+
 async function pedirFotos(
   sb: SupabaseClient,
-  de: "fotos" | "grupos",
+  de: "fotos" | "grupos" | "galeria",
   ids: (string | number)[],
 ): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
-  const { data, error } = await sb.functions.invoke<Partial<Record<"fotos" | "grupos", Record<string, string>>>>("fotos", {
-    body: de === "fotos" ? { ids } : { grupos: ids },
+  const { data, error } = await sb.functions.invoke<Partial<Record<"fotos" | "grupos" | "galeria", Record<string, string>>>>("fotos", {
+    body: de === "fotos" ? { ids } : de === "grupos" ? { grupos: ids } : { galeria: ids[0] },
   });
   // Sin fotos la app sigue funcionando (se muestra la inicial). Avisamos en
   // consola (sin datos personales) para poder diagnosticarlo.

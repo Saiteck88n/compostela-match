@@ -134,6 +134,9 @@ export function filaAPerfil(f: PerfilFila, foto = ""): PerfilUsuario {
 
 // ---------- Consentimientos ----------
 
+/** Fotos de más en el perfil, además de la principal (lo mismo que admite la base de datos). */
+export const MAX_FOTOS_EXTRA = 3;
+
 /** Versión vigente de los textos legales. Subirla obliga a aceptar de nuevo. */
 export const VERSION_LEGAL = "2026-11";
 
