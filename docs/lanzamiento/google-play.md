@@ -50,7 +50,7 @@ personas con Android, por si alguna se borra.
 > • Consulta tu ruta, el mapa y la previsión del tiempo.
 >
 > TU PRIVACIDAD
-> • Tu GPS solo se usa en el móvil: no se envía ni se guarda.
+> • Tu GPS solo se usa en el móvil: tu posición no se envía ni se guarda.
 > • Nadie ve tu correo.
 > • Puedes ocultarte, bloquear, denunciar y borrar tu cuenta cuando quieras.
 >
@@ -76,7 +76,7 @@ personas con Android, por si alguna se borra.
 > • Check your route, the map and the weather forecast.
 >
 > YOUR PRIVACY
-> • Your GPS is only used on your phone: it is never sent or stored.
+> • Your GPS is only used on your phone: your position is never sent or stored.
 > • Nobody sees your email.
 > • Hide, block, report or delete your account whenever you like.
 >
@@ -116,10 +116,10 @@ español e inglés; en caso de duda vale el español.
 | Mensajes | Mensajes → Otros mensajes en la app | No | Funcionamiento, seguridad |
 | Descripción, grupos, quedadas y opiniones | Actividad → Otro contenido generado por el usuario | Sí (la descripción) | Funcionamiento |
 | Conexiones, bloqueos, sellos y día de la última visita | Actividad → Interacciones con la app | Sí | Funcionamiento, seguridad |
-| Etapa marcada a mano («¿Dónde estás hoy?») | Ubicación → **Aproximada** | No | Funcionamiento |
+| Etapa marcada a mano («¿Dónde estás hoy?») y zona de la ruta calculada con el GPS («Gente cerca ahora», 6 horas) | Ubicación → **Aproximada** | No | Funcionamiento |
 | Identificador aleatorio de la instalación (Expo, para las actualizaciones) | ID de dispositivo o de otro tipo | Sí | Funcionamiento, estadísticas |
 | Error técnico si falla una actualización (Expo) | Información y rendimiento de la app → Registros de fallos | Sí | Estadísticas |
-| Ubicación del GPS | **No se declara**: no sale del móvil | — | — |
+| Posición exacta del GPS | **No se declara**: no sale del móvil | — | — |
 
 **La etapa como ubicación aproximada:** Google la define como la ubicación de la
 persona en una zona de 3 km² o más, y no aclara si cuenta la que alguien marca a
@@ -127,7 +127,7 @@ mano. Como guardamos en qué tramo está hoy, la declaramos: es lo más prudente
 Ubicación **precisa: no**.
 
 **Aviso de uso de la ubicación:** la app pide el permiso solo al pulsar «Dónde estoy»
-en el mapa o al activar «Sellar sola al llegar», con la app abierta. No hay permiso
+en el mapa, al activar «Sellar sola al llegar» o al buscar «Gente cerca ahora», con la app abierta. No hay permiso
 de ubicación en segundo plano. Al centrar el mapa en ti se descarga el fondo de esa
 zona, así que el servidor del mapa ve la zona, no tu posición: queda cubierto por la
 ubicación aproximada.

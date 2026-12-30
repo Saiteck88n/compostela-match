@@ -93,7 +93,7 @@ export const ja: Record<string, string> = {
   "Cálculo orientativo: cada peregrino adapta las etapas a su ritmo y a los albergues.": "目安の計算です。巡礼者はそれぞれ自分のペースやアルベルゲに合わせて区間を調整します。",
   "Ver las etapas": "区間を見る",
   "¿Sales en {mes}? Encuentra con quién caminar": "{mes}に出発？一緒に歩く人を見つけよう",
-  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu ubicación.": "ルートと日付を入力すると、同じ週に出発する人が見られます。徒歩でも自転車でも。メールアドレスや位置は誰にも見られません。",
+  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu posición exacta.": "ルートと日付を入力すると、同じ週に出発する人が見られます。徒歩でも自転車でも。メールアドレスや正確な位置は誰にも見られません。",
   "Otros meses": "ほかの月",
   "Desde {desde}": "{desde}から",
   "{n} etapas": "{n}ステージ",

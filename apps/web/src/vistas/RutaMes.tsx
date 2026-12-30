@@ -103,7 +103,7 @@ export function PaginaRutaMes({ idioma, rutaId, mes }: { idioma: Idioma; rutaId:
           idioma={idioma}
           titulo={t("¿Sales en {mes}? Encuentra con quién caminar", { mes: cuando })}
           texto={t(
-            "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu ubicación.",
+            "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu posición exacta.",
           )}
         />
 

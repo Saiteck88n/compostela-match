@@ -40,6 +40,7 @@ import {
 } from "./sin-conexion";
 import { empezarOtroCamino } from "./sellos-remoto";
 import { olvidarInvitacion } from "./invitacion-pendiente";
+import { quitarCerca } from "./cerca-remoto";
 import { supabase } from "./supabase";
 
 /**
@@ -378,7 +379,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     // El modo sin conexión es de esta persona: se quita (y su copia) al salir.
     const quitar = desactivarSinConexion();
     olvidarInvitacion();
-    if (supabase) await olvidarEsteDispositivo(supabase);
+    if (supabase) await Promise.all([olvidarEsteDispositivo(supabase), quitarCerca(supabase)]);
     await supabase?.auth.signOut({ scope: "local" });
     await quitar;
     await olvidarBloqueo();

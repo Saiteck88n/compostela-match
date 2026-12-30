@@ -1,37 +1,18 @@
-import { C, enlaceGoogleMaps, puntoMasCercano, puntosDeRuta, puntosDesde, tr, type Modo, type PuntoRuta } from "@compostela/core";
+import { C, EN_RUTA_KM, enlaceGoogleMaps, puntoMasCercano, puntosDeRuta, puntosDesde, tr, type Modo, type PuntoRuta } from "@compostela/core";
 import Constants from "expo-constants";
-import * as Location from "expo-location";
 import { LocateFixed, Map as IconoMapa } from "lucide-react-native";
 import { useMemo, useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { F, t } from "@/lib/estilo";
 import { htmlMapa } from "@/lib/mapa-html";
+import { posicionActual } from "@/lib/posicion";
 import { pedirPermisoUbicacion } from "@/lib/sello-automatico";
 import { ATRIBUCION_TESELAS, TESELAS } from "@/lib/teselas";
 import { Boton } from "./ui";
 
 /** OpenStreetMap pide saber qué web o app descarga su mapa: nos presentamos con nuestro dominio. */
 const ORIGEN = "https://yagora.app";
-/** Hasta esta distancia de la ruta se centra el mapa en ti y se sugiere la etapa. */
-const CERCA_KM = 30;
-
-/** La última posición conocida si es reciente; si no, una nueva (15 s como mucho). */
-async function posicionActual() {
-  const ultima = await Location.getLastKnownPositionAsync({ maxAge: 30000 });
-  if (ultima) return ultima;
-  let reloj: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-      new Promise<never>((_, falla) => {
-        reloj = setTimeout(() => falla(new Error("sin posición")), 15000);
-      }),
-    ]);
-  } finally {
-    clearTimeout(reloj);
-  }
-}
 
 /**
  * Mapa del recorrido en la app nativa (en la web se usa MapaRuta.web.tsx).
@@ -94,9 +75,9 @@ export function MapaRuta({
         setAviso(tr("Permite la ubicación para esta app en los Ajustes del móvil y vuelve a intentarlo."));
         return;
       }
-      const { latitude: lat, longitude: lon } = (await posicionActual()).coords;
+      const { lat, lon } = await posicionActual();
       const c = puntoMasCercano(puntos, lat, lon);
-      if (!c || c.km >= CERCA_KM) {
+      if (!c || c.km >= EN_RUTA_KM) {
         setAviso(c ? tr("Estás a unos {km} km de la ruta. El mapa se centrará en ti cuando estés a menos de 30 km.", { km: Math.round(c.km) }) : "");
         return;
       }

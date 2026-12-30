@@ -365,6 +365,27 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   await b.close();
 });
 
+test("gente cerca: solo sale del móvil la zona, y una cuenta recién creada aún no puede", async ({ browser }) => {
+  // Que dos personas se encuentren (cuentas de más de un día) se prueba en cerca_y_estado.test.sql.
+  const page = await browser.newPage({ geolocation: { latitude: 42.7806, longitude: -7.4144 }, permissions: ["geolocation"] });
+  await entrar(page, emailUnico("lara"));
+  await completarBienvenida(page, { usuario: `lara_${Date.now() % 1_000_000}`, legal: true, salida: hoyEnEspana() });
+  await irA(page, "descubre");
+  await page.getByRole("button", { name: /^Filtros$/ }).click();
+  await page.getByRole("button", { name: "Gente cerca ahora", exact: true }).click();
+  const peticion = page.waitForRequest((r) => r.url().includes("/rpc/marcar_cerca") && r.method() === "POST");
+  const aviso = page.waitForEvent("dialog");
+  await page.getByRole("button", { name: "Ver resultados" }).click();
+  const { p_ruta, p_zona, ...resto } = JSON.parse((await peticion).postData() ?? "{}");
+  expect(p_ruta).toBe("frances");
+  expect(Number.isInteger(p_zona)).toBe(true);
+  expect(resto).toEqual({});
+  const d = await aviso;
+  expect(d.message()).toContain("Podrás buscar gente cerca un día después de crear tu cuenta.");
+  await d.accept();
+  await page.close();
+});
+
 test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo", async ({ browser }, info) => {
   const sufijo = Date.now() % 1_000_000;
   const organiza = `carmen_${sufijo}`;

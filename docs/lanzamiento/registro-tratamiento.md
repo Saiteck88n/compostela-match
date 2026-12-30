@@ -1,7 +1,7 @@
 # Registro de actividades de tratamiento (art. 30 RGPD)
 
 > Documento interno. No se publica. Revisar cuando cambie lo que hace la app.
-> Última revisión: 25/12/2026.
+> Última revisión: 30/12/2026.
 
 **Responsable:** Miguel R. · Contacto: privacidad@yagora.app
 **Delegado de protección de datos:** no designado (no obligatorio).
@@ -57,8 +57,9 @@
 |---|---|
 | Finalidad | Mostrar a las conexiones en qué etapa estás hoy |
 | Base legal | Contrato (art. 6.1.b), a petición de la persona |
-| Datos | Número de etapa del día. El GPS se usa solo en el dispositivo y nunca se envía |
-| Plazo | Se borra al acabar el día |
+| Datos | Número de etapa del día. «Gente cerca ahora» (se activa cada vez, base: consentimiento, art. 6.1.a): ruta y número de zona (bloques de 3 etapas), calculados en el móvil, y cambios de zona en 24 horas. El GPS se usa solo en el dispositivo y nunca se envía |
+| Destinatarios | Etapa: conexiones. Cerca: quien también lo activa en la misma zona puede encontrar a la persona y deducir la zona aproximada |
+| Plazo | Etapa: se borra al acabar el día. Cerca: deja de usarse a las 6 horas y se borra en la hora siguiente; el contador, a las 24 horas |
 
 ## 6. Avisos (notificaciones)
 

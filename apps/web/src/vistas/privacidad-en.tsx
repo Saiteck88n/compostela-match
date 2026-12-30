@@ -34,6 +34,10 @@ export const SECCIONES_EN: Seccion[] = [
         <li>Who you chose to walk with or passed on, and your connections, messages and groups.</li>
         <li>The stage you say you are on today, if you mark it (that day only).</li>
         <li>
+          If you turn on “People nearby now”, your route and the approximate area you are in (6 hours), and how many times you
+          have changed area in the last 24 hours, to prevent abuse.
+        </li>
+        <li>
           Your credential (stamped stages and the day) and your previous Caminos (route, dates and stages). Only you see
           them. You can delete previous Caminos one by one; everything is deleted with your account.
         </li>
@@ -64,6 +68,10 @@ export const SECCIONES_EN: Seccion[] = [
         <li>
           Verifying your profile (optional): your consent (Art. 6(1)(a)), which you can withdraw at any time by deleting
           your account or asking us; the badge is also removed when you change your photo.
+        </li>
+        <li>
+          Finding people nearby (optional): your consent (Art. 6(1)(a)), which you give each time you turn it on and withdraw
+          with “Remove” in Discover.
         </li>
       </ul>
     ),
@@ -96,9 +104,15 @@ export const SECCIONES_EN: Seccion[] = [
           invitation expires after 30 days and its record is deleted with the group.
         </li>
         <li>
-          Nobody sees your email. Nor your location: if you tap “Where am I” on the map or turn on “Stamp automatically on
+          Nobody sees your email. Nor your position: if you tap “Where am I” on the map or turn on “Stamp automatically on
           arrival”, it is used only on your phone to centre the map, suggest your stage or stamp it when you reach its
           end. We neither store it nor send it: only the stage number is saved, just as when you mark it by hand.
+        </li>
+        <li>
+          If you use the “People nearby now” filter, your phone uses its GPS to work out which area of your route you are
+          in (blocks of about 3 stages) and sends us only the route and the area number, never your position. Anyone who also
+          has it on in the same area can find you. We do not tell them which area it is, but they can work out roughly where you are. You turn it on each time, it is
+          removed when you remove the filter and stops being used after 6 hours; it is then deleted.
         </li>
         <li>
           If you mark the stage you are on today, only your connections see which stage it is. Everyone else

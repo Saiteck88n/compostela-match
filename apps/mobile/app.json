@@ -93,7 +93,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Para mostrarte en el mapa y sellar tu credencial al llegar al final de la etapa. Tu posición no sale del móvil: solo se guarda el número de etapa.",
+          "locationWhenInUsePermission": "Para mostrarte en el mapa, sellar tu credencial al llegar al final de la etapa y, si lo activas, buscar gente cerca. Tu posición no sale del móvil: solo se envía el número de etapa o la zona aproximada de tu ruta.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

@@ -93,7 +93,7 @@ export const fr: Record<string, string> = {
   "Cálculo orientativo: cada peregrino adapta las etapas a su ritmo y a los albergues.": "Estimation indicative : chaque pèlerin adapte les étapes à son rythme et aux gîtes.",
   "Ver las etapas": "Voir les étapes",
   "¿Sales en {mes}? Encuentra con quién caminar": "Tu pars en {mes} ? Trouve avec qui marcher",
-  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu ubicación.": "Indique ton itinéraire et ta date, et tu verras qui part les mêmes semaines, à pied ou à vélo. Personne ne voit ton e-mail ni ta position.",
+  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu posición exacta.": "Indique ton itinéraire et ta date, et tu verras qui part les mêmes semaines, à pied ou à vélo. Personne ne voit ton e-mail ni ta position exacte.",
   "Otros meses": "Autres mois",
   "Desde {desde}": "Depuis {desde}",
   "{n} etapas": "{n} étapes",

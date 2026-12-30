@@ -93,7 +93,7 @@ export const ko: Record<string, string> = {
   "Cálculo orientativo: cada peregrino adapta las etapas a su ritmo y a los albergues.": "대략적인 계산이에요. 순례자마다 자신의 속도와 알베르게에 맞춰 구간을 조정해요.",
   "Ver las etapas": "구간 보기",
   "¿Sales en {mes}? Encuentra con quién caminar": "{mes}에 출발하나요? 함께 걸을 사람을 찾아보세요",
-  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu ubicación.": "경로와 날짜를 입력하면 같은 주에 출발하는 사람을 볼 수 있어요. 도보든 자전거든요. 아무도 내 이메일이나 위치를 볼 수 없어요.",
+  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu posición exacta.": "경로와 날짜를 입력하면 같은 주에 출발하는 사람을 볼 수 있어요. 도보든 자전거든요. 아무도 내 이메일이나 정확한 위치를 볼 수 없어요.",
   "Otros meses": "다른 달",
   "Desde {desde}": "{desde}에서 출발",
   "{n} etapas": "{n}개 구간",
