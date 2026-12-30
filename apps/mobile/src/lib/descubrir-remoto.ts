@@ -5,6 +5,7 @@ import {
   type FiltroPersonas,
   type MotivoDenuncia,
   type TarjetaDescubrir,
+  type TarjetaGlobo,
   tr,
   type RecuentoRuta,
 } from "@compostela/core";
@@ -19,6 +20,8 @@ import { avisar } from "./avisos-push";
  */
 
 export class ErrorDescubrir extends Error {}
+/** Has llegado al máximo del día: la tarjeta sigue ahí para mañana. */
+export class ErrorLimite extends ErrorDescubrir {}
 
 /** Se construye al usarlo, para que salga en el idioma actual. */
 const errores = (): Record<string, string> => ({
@@ -99,15 +102,43 @@ function conDireccion(rutas: Rutas = {}): Rutas {
 
 /** Devuelve true si con esta decisión hay conexión mutua. */
 export async function decidir(sb: SupabaseClient, otro: string, tipo: "juntos" | "pasar"): Promise<boolean> {
-  const { data, error } = await sb.rpc("decidir", { p_otro: otro, p_tipo: tipo });
+  // Descubre avisa de que la otra persona puede ver que la has elegido.
+  return guardarDecision(sb, "decidir", otro, tipo, { p_avisado: true });
+}
+
+/** Igual, desde un globo: si es que no, ese globo no vuelve a salir. */
+export async function responderGlobo(sb: SupabaseClient, otro: string, tipo: "juntos" | "pasar"): Promise<boolean> {
+  return guardarDecision(sb, "responder_globo", otro, tipo);
+}
+
+async function guardarDecision(sb: SupabaseClient, funcion: string, otro: string, tipo: "juntos" | "pasar", mas = {}): Promise<boolean> {
+  const { data, error } = await sb.rpc(funcion, { p_otro: otro, p_tipo: tipo, ...mas });
+  if (error?.code === "P0001") throw new ErrorLimite(tr(error.message));
   if (error) fallo(error.code, tr("No se ha podido guardar. Inténtalo de nuevo."));
   if (data === true) avisar(sb, { tipo: "conexion", otro });
   return data === true;
 }
 
-/** Vuelve a poner en Descubre a quien pasaste (borra tus «pasar»; la RLS solo deja borrar los tuyos). */
+/** Cuántas personas te han elegido y esperan respuesta (sin decir quién). Si falla, ninguna. */
+export async function globosPendientes(sb: SupabaseClient): Promise<number> {
+  const { data, error } = await sb.rpc("globos_pendientes");
+  return error || typeof data !== "number" ? 0 : data;
+}
+
+/** Quién hay en el globo. `null` si ya no queda ninguno. */
+export async function abrirGlobo(sb: SupabaseClient): Promise<TarjetaGlobo | null> {
+  const { data, error } = await sb.rpc("abrir_globo");
+  if (error?.code === "P0001") throw new ErrorDescubrir(tr(error.message));
+  if (error) fallo(error.code, tr("No se ha podido abrir. Inténtalo de nuevo."));
+  return (data as TarjetaGlobo[] | null)?.[0] ?? null;
+}
+
+/**
+ * Vuelve a poner en Descubre a quien pasaste (borra tus «pasar»; la RLS solo deja
+ * borrar los tuyos). Los «no» definitivos, a un globo o a una conexión, se quedan.
+ */
 export async function repasarPasados(sb: SupabaseClient, yo: string) {
-  const { error } = await sb.from("interacciones").delete().eq("de_id", yo).eq("tipo", "pasar");
+  const { error } = await sb.from("interacciones").delete().eq("de_id", yo).eq("tipo", "pasar").eq("sin_globo", false);
   if (error) fallo(error.code, tr("No se ha podido. Inténtalo de nuevo."));
 }
 

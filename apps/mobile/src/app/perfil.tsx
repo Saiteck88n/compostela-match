@@ -28,7 +28,7 @@ import { VerificarPerfil } from "@/components/VerificarPerfil";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
 import { Desplegable } from "@/components/Desplegable";
-import { EditarIdentidad } from "@/components/EditarIdentidad";
+import { EditarFotos } from "@/components/EditarFotos";
 import { SobreTi } from "@/components/SobreTi";
 import { FechaSalida } from "@/components/FechaSalida";
 import { ElegirApariencia } from "@/components/ElegirApariencia";
@@ -175,8 +175,11 @@ function PerfilConDatos() {
             <Text style={[t.cuerpo, { fontSize: 13.5, marginTop: 12, lineHeight: 20 }]}>{perfil.descripcion}</Text>
           ) : null}
           <Boton variante="suave" icon={Pencil} onPress={() => setEditando(true)} style={{ marginTop: 12 }}>
-            {tr("Cambiar nombre o foto")}
+            {tr("Añadir o quitar fotos")}
           </Boton>
+          <Text style={[t.ayuda, { fontSize: 13, marginTop: 8 }]}>
+            {tr("El nombre no se puede cambiar, para que siempre se sepa quién es quién. Si tiene un error, dínoslo en «Envíanos tu opinión».")}
+          </Text>
           <Fila style={{ marginTop: 12 }}>
             <Etiqueta>{MOTIVO_LABEL[perfil.motivo]}</Etiqueta>
             {perfil.idiomas.map((i) => (
@@ -410,7 +413,7 @@ function PerfilConDatos() {
           </View>
         )}
       </View>
-      {editando && <EditarIdentidad visible onCerrar={() => setEditando(false)} />}
+      {editando && <EditarFotos visible onCerrar={() => setEditando(false)} />}
     </Pantalla>
   );
 }

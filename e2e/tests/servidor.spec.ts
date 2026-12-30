@@ -63,7 +63,7 @@ test("solo la cuenta de revisión de las tiendas entra con contraseña", async (
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
-test("alta completa, sesión persistente, cambiar nombre, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
+test("alta completa, sesión persistente, nombre fijo, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
   const email = emailUnico("peregrino");
   const usuario = `peregrino_${Date.now() % 1_000_000}`;
 
@@ -89,14 +89,11 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await abrirAjuste(page, "Mi viaje");
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
-  // 3b. Cambiar el nombre por uno compuesto, con espacio y tilde.
-  const nuevo = `José ${usuario.slice(-6)}`;
-  await page.getByRole("button", { name: "Cambiar nombre o foto" }).click();
-  await page.getByLabel("Nombre de usuario").fill(nuevo);
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
-  await page.reload();
-  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
+  // 3b. Las fotos se cambian; el nombre, no.
+  await page.getByRole("button", { name: "Añadir o quitar fotos" }).click();
+  await expect(page.getByText("FOTO PRINCIPAL", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Nombre de usuario")).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancelar" }).click();
 
   // 3c. Cerrar sesión y volver a entrar: el perfil sigue ahí.
   await abrirAjuste(page, "Tu cuenta");
@@ -106,7 +103,7 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await entrar(page, email);
   await expect(page).toHaveURL(/\/hoy$/, { timeout: 20_000 });
   await irA(page, "perfil");
-  await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`${usuario}, 30`)).toBeVisible({ timeout: 20_000 });
 
   // 4. Derecho de acceso: descargar mis datos.
   await abrirAjuste(page, "Tu cuenta");
@@ -114,7 +111,7 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await page.getByRole("button", { name: "Descargar mis datos" }).click();
   const fichero = await descarga;
   const datos = JSON.parse(await (await fichero.createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
-  expect(datos.perfil.usuario).toBe(nuevo);
+  expect(datos.perfil.usuario).toBe(usuario);
   expect(datos.cuenta.email).toBe(email);
   expect(datos.consentimientos.map((c: { tipo: string }) => c.tipo).sort()).toEqual(["privacidad", "terminos"]);
 
@@ -176,9 +173,12 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   );
   await b.getByRole("button", { name: "Caminar juntos" }).click();
 
-  // Alba elige a Bruno: conexión mutua.
+  // Alba tiene un globo sin nombre; al abrirlo sale Bruno, y elegirle conecta.
   await irA(a, "descubre");
-  await expect(a.getByText(nombreB, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await a.getByRole("button", { name: "Quieren caminar contigo (1)" }).click({ timeout: 20_000 });
+  await expect(a.getByText(nombreB)).toHaveCount(0);
+  await a.getByRole("button", { name: "Abrir el globo 1" }).click({ force: true });
+  await expect(a.getByText(`${nombreB} quiere caminar contigo.`)).toBeVisible({ timeout: 20_000 });
   await a.getByRole("button", { name: "Caminar juntos" }).click();
   // La conexión se celebra con su propia pantalla.
   await expect(a.getByText("¡Vais a caminar juntos!")).toBeVisible();
@@ -395,10 +395,17 @@ test("varias fotos: se añade una más, otra persona la ve en Descubre y se quit
   const a = await browser.newPage();
   await entrar(a, emailUnico("olga"));
   await completarBienvenida(a, { usuario: nombre, legal: true, ruta });
-  await a.getByRole("button", { name: "Cambiar nombre o foto" }).click();
+  await a.getByRole("button", { name: "Añadir o quitar fotos" }).click();
   const elegir = a.waitForEvent("filechooser");
   await a.getByRole("button", { name: "Añadir foto" }).click();
   await (await elegir).setFiles({ name: "otra.jpg", mimeType: "image/jpeg", buffer: await fotoDePrueba(a) });
+  // Antes de subirla se puede descartar.
+  await a.getByRole("button", { name: "Descartar" }).click({ timeout: 20_000 });
+  await expect(a.getByRole("img", { name: "Foto elegida" })).toHaveCount(0);
+  const otraVez = a.waitForEvent("filechooser");
+  await a.getByRole("button", { name: "Añadir foto" }).click();
+  await (await otraVez).setFiles({ name: "otra.jpg", mimeType: "image/jpeg", buffer: await fotoDePrueba(a) });
+  await a.getByRole("button", { name: "Añadir", exact: true }).click({ timeout: 20_000 });
   await expect(a.getByRole("img", { name: "Tu foto 2" })).toBeVisible({ timeout: 20_000 });
 
   const b = await browser.newPage();

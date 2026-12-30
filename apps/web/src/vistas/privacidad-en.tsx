@@ -85,6 +85,10 @@ export const SECCIONES_EN: Seccion[] = [
           range (not your exact age) and the week you start (not the day).
         </li>
         <li>
+          If you choose “Walk together” with someone, that person can see your profile and that you want to walk with them, even if
+          they have not chosen you or passed on you. If they say no, we don’t tell you.
+        </li>
+        <li>
           If someone reports you, our moderation team can see your profile photos while they review the report.
         </li>
         <li>

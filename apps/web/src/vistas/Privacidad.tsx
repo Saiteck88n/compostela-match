@@ -90,6 +90,10 @@ export const SECCIONES: Seccion[] = [
           de edad (no la edad exacta) y la semana en que empiezas (no el día).
         </li>
         <li>
+          Si eliges «Caminar juntos» con alguien, esa persona puede ver tu perfil y que quieres caminar con ella, aunque no te haya
+          elegido o te haya pasado. Si dice que no, no te lo contamos.
+        </li>
+        <li>
           Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil mientras revisa la denuncia.
         </li>
         <li>

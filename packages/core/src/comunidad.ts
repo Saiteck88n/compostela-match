@@ -30,6 +30,15 @@ export type TarjetaDescubrir = {
   es_bot: boolean;
 };
 
+/** Quien te ha elegido, al abrir su globo (`abrir_globo()`). No trae compatibilidad. */
+export type TarjetaGlobo = Omit<TarjetaDescubrir, "puntuacion"> & {
+  /** La pasaste antes en Descubre, sin saber que te había elegido. */
+  pasada: boolean;
+};
+
+/** Cada cuántas tarjetas aparecen los globos, si hay alguno. */
+export const TARJETAS_ENTRE_GLOBOS = 8;
+
 /** Una conexión mutua, con el detalle que solo ven las conexiones. */
 export type Conexion = {
   id: string;
