@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DICCIONARIOS_WEB, alternativas, enlace, traductor } from ".";
+import { DICCIONARIOS_WEB, alternativas, enlace, soloEn, traductor } from ".";
 
 /** Todos los textos t("…") de la web. */
 function textosDeLaWeb(): Set<string> {
@@ -64,5 +64,7 @@ describe("idiomas de la web", () => {
     expect(enlace("en", "/caminos")).toBe("/en/caminos");
     expect(enlace("fr", "/")).toBe("/fr");
     expect(alternativas("de", "/normas")?.canonical).toBe("/de/normas");
+    expect(soloEn(["es", "en"], "de", "/privacidad")).toEqual({ alternates: { canonical: "/de/privacidad" }, robots: { index: false, follow: true } });
+    expect(Object.keys(soloEn(["es", "en"], "en", "/privacidad").alternates?.languages ?? {})).toEqual(["x-default", "es", "en"]);
   });
 });

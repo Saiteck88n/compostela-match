@@ -1,5 +1,5 @@
 import { RITMO_KMDIA } from "@compostela/core";
-import { localeDe, type Idioma } from "@/i18n";
+import { IDIOMAS, localeDe, type Idioma } from "@/i18n";
 
 /**
  * Páginas «compañía para el {ruta} en {mes}»: lo que la gente busca en Google
@@ -45,12 +45,28 @@ export function llegadaAproximada(salida: string, km: number): string {
   return iso(d);
 }
 
-export type Temporada = "baja" | "media" | "alta";
+export type Temporada = "baja" | "media" | "alta" | "tranquila";
 
-/** Temporada orientativa por mes (marzo baja; abril, mayo y octubre media; junio a septiembre alta). */
-export function temporada(mes: Mes): Temporada {
+/** Rutas con muchos menos peregrinos que el Francés durante todo el año. */
+const TRANQUILAS = ["plata", "invierno"];
+
+/** Temporada orientativa (marzo baja; abril, mayo y octubre media; junio a septiembre alta). */
+export function temporada(rutaId: string, mes: Mes): Temporada {
+  if (TRANQUILAS.includes(rutaId)) return "tranquila";
   const m = Number(mes.slice(5));
   if (m >= 6 && m <= 9) return "alta";
   if (m === 3) return "baja";
   return "media";
+}
+
+/** Rutas cuyos meses se ofrecen a Google, y en qué idiomas. */
+const RUTAS_EN_BUSCADORES = ["frances", "portugues", "plata"];
+
+/**
+ * Idiomas en los que una página de mes sale en los buscadores. Eran 648 muy
+ * parecidas: solo se ofrecen las de más interés; las demás se pueden visitar,
+ * pero llevan noindex y no van en el sitemap.
+ */
+export function idiomasIndexables(rutaId: string): Idioma[] {
+  return RUTAS_EN_BUSCADORES.includes(rutaId) ? IDIOMAS.map((i) => i.k).filter((k) => k === "es" || k === "en") : [];
 }

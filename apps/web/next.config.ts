@@ -43,8 +43,9 @@ const estatica = ["CF_PAGES", "WORKERS_CI", "EXPORTAR_ESTATICA"].some((v) => pro
 
 if (estatica) {
   mkdirSync("public", { recursive: true });
+  // Los ficheros de _next/static llevan una huella en el nombre: nunca cambian.
   const lineas = securityHeaders.map((h) => `  ${h.key}: ${h.value}`).join("\n");
-  writeFileSync("public/_headers", `/*\n${lineas}\n`);
+  writeFileSync("public/_headers", `/*\n${lineas}\n\n/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
 }
 
 const nextConfig: NextConfig = {

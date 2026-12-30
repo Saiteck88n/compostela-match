@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { alternativas, traductor, type Idioma } from "@/i18n";
+import { type Idioma, IDIOMAS_LEGALES, soloEn, traductor } from "@/i18n";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
 import { C } from "@/lib/tokens";
 import { ENTRADILLA_EN, SECCIONES_EN } from "./terminos-en";
@@ -11,7 +11,7 @@ export function metadatosTerminos(idioma: Idioma): Metadata {
   return {
     title: t("Términos de uso · Yagora"),
     description: t("Las condiciones para usar Yagora."),
-    alternates: alternativas(idioma, "/terminos"),
+    ...soloEn(IDIOMAS_LEGALES, idioma, "/terminos"),
   };
 }
 

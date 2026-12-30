@@ -1,7 +1,8 @@
-import { URL_APP } from "@compostela/core";
+import { URL_APP, WEB_PUBLICA } from "@compostela/core";
 import { Cookies, RUTA_COOKIES } from "@/components/Cookies";
 import { Simbolo } from "@/components/Simbolo";
 import Link from "next/link";
+import { EnlacesRutas, RUTA_COMPANEROS } from "@/vistas/Companeros";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { enlace, traductor, type Idioma } from "@/i18n";
 import { pasos, seguridad } from "@/lib/portada";
@@ -73,12 +74,22 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
   return (
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1 overflow-hidden">
       <Cookies idioma={idioma} />
+      {/* Para que Google muestre el nombre del sitio. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Yagora", url: WEB_PUBLICA }),
+        }}
+      />
       <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
         <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
           <Simbolo tam={34} />
           YAGORA
         </span>
         <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label={t("Principal")}>
+          <Link href={a(RUTA_COMPANEROS)} style={{ color: C.text }}>
+            {t("Buscar compañeros")}
+          </Link>
           <Link href={a("/caminos")} style={{ color: C.text }}>
             {t("Caminos y etapas")}
           </Link>
@@ -162,6 +173,8 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             </li>
           ))}
         </ol>
+        <h2 style={{ ...fontEditorial, fontSize: 32, marginTop: 72 }}>{t("Elige tu ruta")}</h2>
+        <EnlacesRutas idioma={idioma} />
       </section>
 
       <section style={{ background: C.card, color: C.text }}>

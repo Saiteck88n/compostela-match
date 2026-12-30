@@ -1,23 +1,30 @@
 import { WEB_PUBLICA } from "@compostela/core";
 import type { MetadataRoute } from "next";
-import { IDIOMAS, enlace } from "@/i18n";
+import { IDIOMAS, IDIOMAS_LEGALES, enlace, type Idioma } from "@/i18n";
 import { rutasConEtapas, slugEtapa } from "@/lib/caminos";
-import { MESES } from "@/lib/meses";
+import { MESES, idiomasIndexables } from "@/lib/meses";
+import { RUTA_COMPANEROS } from "@/vistas/Companeros";
+import { rutaMes } from "@/vistas/RutaMes";
 
 // Se genera al compilar (también con la exportación estática de Cloudflare Pages).
 export const dynamic = "force-static";
 
-/** Cada página una vez por idioma, con sus versiones en los demás (hreflang). */
+/** Cada página que se ofrece a los buscadores, una vez por idioma y con sus otras versiones (hreflang). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const rutas = ["/", "/caminos", "/planificar", "/normas", "/proteccion-menores", "/borrar-cuenta", "/privacidad", "/terminos"];
+  const todos = IDIOMAS.map((i) => i.k);
+  const paginas: { r: string; idiomas: readonly Idioma[] }[] = [
+    ...["/", RUTA_COMPANEROS, "/caminos", "/planificar", "/normas", "/proteccion-menores", "/borrar-cuenta"].map((r) => ({ r, idiomas: todos })),
+    ...["/privacidad", "/terminos"].map((r) => ({ r, idiomas: IDIOMAS_LEGALES })),
+  ];
   for (const { ruta, etapas } of rutasConEtapas()) {
-    rutas.push(`/caminos/${ruta.id}`);
-    for (const e of etapas) rutas.push(`/caminos/${ruta.id}/${slugEtapa(e)}`);
-    for (const mes of MESES) rutas.push(`/caminos/${ruta.id}/mes/${mes}`);
+    paginas.push({ r: `/caminos/${ruta.id}`, idiomas: todos });
+    for (const e of etapas) paginas.push({ r: `/caminos/${ruta.id}/${slugEtapa(e)}`, idiomas: todos });
+    const idiomas = idiomasIndexables(ruta.id);
+    if (idiomas.length) for (const mes of MESES) paginas.push({ r: rutaMes(ruta.id, mes), idiomas });
   }
   const url = (r: string) => `${WEB_PUBLICA}${r === "/" ? "" : r}`;
-  return rutas.flatMap((r) => {
-    const languages = Object.fromEntries(IDIOMAS.map((i) => [i.k, url(enlace(i.k, r))]));
-    return IDIOMAS.map((i) => ({ url: url(enlace(i.k, r)), alternates: { languages } }));
+  return paginas.flatMap(({ r, idiomas }) => {
+    const languages = Object.fromEntries(idiomas.map((k) => [k, url(enlace(k, r))]));
+    return idiomas.map((k) => ({ url: url(enlace(k, r)), alternates: { languages } }));
   });
 }
