@@ -1,6 +1,8 @@
 import {
   C,
   MAX_MENSAJE,
+  avisoCaducidad,
+  hoyISO,
   rotuloDia,
   type MensajeGrupo,
   type MiGrupo,
@@ -111,6 +113,9 @@ function ChatGrupoServidor() {
     };
   }, [sb, id, recarga]);
 
+  const aviso = grupo ? avisoCaducidad(grupo, hoyISO()) : null;
+  const soloLeer = grupo !== null && !grupo.vigente;
+
   async function enviar() {
     const limpio = texto.trim();
     if (!limpio || enviando) return;
@@ -171,7 +176,13 @@ function ChatGrupoServidor() {
         )}
       </View>
 
-      {grupo?.estado === "miembro" && (
+      {aviso && (
+        <Text accessibilityRole="alert" style={[t.cuerpo, { fontSize: 13.5, backgroundColor: C.goldSoft, color: C.goldDark, paddingHorizontal: 16, paddingVertical: 10 }]}>
+          {aviso}
+        </Text>
+      )}
+
+      {grupo?.estado === "miembro" && !soloLeer && (
         <Quedadas
           donde={{ grupo: id }}
           alProponer={(txt) =>
@@ -227,7 +238,7 @@ function ChatGrupoServidor() {
             </View>
           )}
         />
-        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+        {!soloLeer && <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: C.line }}>
           <Campo
             value={texto}
             onChangeText={setTexto}
@@ -254,7 +265,7 @@ function ChatGrupoServidor() {
           >
             <Send size={18} color={C.onGold} />
           </Pressable>
-        </View>
+        </View>}
       </KeyboardAvoidingView>
 
       {menuDe && (

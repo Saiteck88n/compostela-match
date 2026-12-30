@@ -10,6 +10,7 @@ export function catalogoServidor(): string[] {
     tr("El grupo está completo."),
     tr("El grupo ya está completo."),
     tr("No puede haber menos plazas que integrantes."),
+    tr("Revisa las fechas: el viaje puede durar 90 días como mucho y no puede haber terminado ya."),
     tr("Has invitado a mucha gente hoy. Vuelve mañana."),
     tr("Has creado muchos grupos hoy. Vuelve a intentarlo mañana."),
     tr("Tienes muchas solicitudes pendientes. Espera a que te respondan."),

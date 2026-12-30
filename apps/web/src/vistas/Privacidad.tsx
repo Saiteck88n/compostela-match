@@ -198,7 +198,10 @@ export const SECCIONES: Seccion[] = [
         <li>
           Mensajes: se borran 30 días después de que termine la conexión y, en cualquier caso, a los 180 días.
         </li>
-        <li>Grupos y su chat: 30 días después de que termine el viaje del grupo.</li>
+        <li>
+          Grupos y su chat: se puede escribir hasta un mes después del fin del viaje y leer tres meses más; luego se borran. Los
+          mensajes, en cualquier caso, a los 180 días.
+        </li>
         <li>
           Foto de un grupo: hasta que quien la puso la cambie o la quite. Si el grupo se cierra o cambia quien organiza, deja
           de verse al momento, y el fichero se borra cuando esa persona vuelve a abrir sus grupos o borra su cuenta.

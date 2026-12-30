@@ -137,6 +137,8 @@ export type NuevoGrupo = {
   ritmo: Ritmo;
   plazas: number;
   fecha: string;
+  /** Fin previsto (vacío: el servidor usa los días de tu perfil). */
+  fechaFin: string;
   rutaId: string;
   /** Etapa de la ruta desde la que sale el grupo. */
   etapa: number;
@@ -151,6 +153,7 @@ export const NUEVO_GRUPO_VACIO: NuevoGrupo = {
   ritmo: "moderado",
   plazas: 4,
   fecha: "",
+  fechaFin: "",
   rutaId: "frances",
   etapa: 1,
   privado: false,
@@ -166,11 +169,38 @@ export function grupoValido(g: NuevoGrupo): boolean {
     g.nombre.trim().length > 0 &&
     Number.isInteger(g.plazas) &&
     g.plazas >= PLAZAS_MIN &&
-    g.plazas <= PLAZAS_MAX
+    g.plazas <= PLAZAS_MAX &&
+    (!g.fechaFin || fechasGrupoValidas(g.fecha, g.fechaFin))
   );
 }
 
 // ---------- Fechas ----------
+
+/** Lo máximo que puede durar el viaje de un grupo (igual que en la base de datos). */
+export const DIAS_GRUPO_MAX = 90;
+
+/** Suma días a una fecha ISO ("2026-09-12"). */
+export function sumarDias(iso: string, dias: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Días de una fecha ISO a otra (negativo si `hasta` va antes). */
+export const diasEntre = (desde: string, hasta: string) =>
+  Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 864e5);
+
+export function fechasGrupoValidas(inicio: string, fin: string): boolean {
+  if (!inicio || !fin) return !inicio && !fin;
+  const n = diasEntre(inicio, fin);
+  return n >= 0 && n < DIAS_GRUPO_MAX;
+}
+
+/** Al cambiar el inicio, el fin se mueve igual: el viaje dura lo mismo (o `dias` si aún no hay fin). */
+export function finAlMoverInicio(inicio: string, antes: { inicio: string; fin: string }, dias: number): string {
+  if (!inicio) return "";
+  return sumarDias(inicio, antes.inicio && antes.fin ? Math.max(0, diasEntre(antes.inicio, antes.fin)) : dias - 1);
+}
 
 /** ¿Está el viaje en curso el día `hoy` (ISO)? Sin fecha de salida, no. */
 export function viajeEnCurso(fechaInicio: string, dias: number, hoy: string): boolean {

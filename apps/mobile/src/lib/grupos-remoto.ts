@@ -60,6 +60,8 @@ export async function descubrirGrupos(sb: SupabaseClient, filtro: FiltroGrupos =
     p_limite: 50,
     p_solo_mi_ruta: filtro.soloMiRuta,
     p_modo: filtro.modo,
+    p_desde: filtro.desde || null,
+    p_hasta: filtro.hasta || null,
   });
   if (error) fallo(error, tr("No se han podido cargar los grupos."));
   return (data ?? []) as GrupoDescubrir[];
@@ -89,6 +91,7 @@ export async function crearGrupo(sb: SupabaseClient, g: NuevoGrupo): Promise<num
     p_ruta: g.rutaId,
     p_etapa: g.etapa,
     p_privado: g.privado,
+    p_fin: (g.fecha && g.fechaFin) || null,
   });
   if (error) fallo(error, tr("No se ha podido crear el grupo."));
   return Number(data);
@@ -129,14 +132,16 @@ export async function quitarMiembro(sb: SupabaseClient, grupo: number, usuario: 
 
 // ---------- Gestionar el grupo (quien organiza) ----------
 
-export async function editarGrupo(sb: SupabaseClient, grupo: number, f: FichaGrupo, eraPrivado: boolean) {
+export async function editarGrupo(sb: SupabaseClient, grupo: MiGrupo, f: FichaGrupo) {
   const { error } = await sb.rpc("editar_grupo", {
-    p_grupo: grupo,
+    p_grupo: grupo.id,
     p_nombre: f.nombre.trim(),
     p_descripcion: f.descripcion.trim(),
     p_plazas: f.plazas,
     // Solo si se ha cambiado: una ficha sin actualizar no puede volver público un grupo.
-    p_privado: f.privado === eraPrivado ? null : f.privado,
+    p_privado: f.privado === grupo.privado ? null : f.privado,
+    // Las fechas van juntas, también solo si han cambiado.
+    ...(f.inicio && (f.inicio !== grupo.fecha_inicio || f.fin !== grupo.fecha_fin) ? { p_inicio: f.inicio, p_fin: f.fin } : {}),
   });
   if (error) fallo(error, tr("No se han podido guardar los cambios."));
 }

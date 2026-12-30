@@ -8,6 +8,7 @@ import { elegirFoto } from "@/lib/foto";
 import { ErrorGrupo, cambiarFotoGrupo, conexionesParaGrupo, editarGrupo, invitarAGrupo } from "@/lib/grupos-remoto";
 import { supabase } from "@/lib/supabase";
 import { CampoNumero } from "./campos";
+import { FechasGrupo } from "./FechasGrupo";
 import { FotoGrupo } from "./FotoGrupo";
 import { InvitarGrupo } from "./InvitarGrupo";
 import { PrivacidadGrupo } from "./PrivacidadGrupo";
@@ -33,6 +34,8 @@ export function FichaDelGrupo({
     descripcion: grupo.descripcion,
     plazas: grupo.plazas,
     privado: grupo.privado,
+    inicio: grupo.fecha_inicio ?? "",
+    fin: grupo.fecha_fin ?? "",
   });
   const [ocupado, setOcupado] = useState(false);
   const integrantes = grupo.miembros.length;
@@ -40,7 +43,9 @@ export function FichaDelGrupo({
     ficha.nombre.trim() !== grupo.nombre ||
     ficha.descripcion.trim() !== grupo.descripcion ||
     ficha.plazas !== grupo.plazas ||
-    ficha.privado !== grupo.privado;
+    ficha.privado !== grupo.privado ||
+    ficha.inicio !== (grupo.fecha_inicio ?? "") ||
+    ficha.fin !== (grupo.fecha_fin ?? "");
 
   async function hacer(accion: () => Promise<void>) {
     setOcupado(true);
@@ -117,10 +122,11 @@ export function FichaDelGrupo({
           etiqueta={tr("plazas")}
         />
       </View>
+      <FechasGrupo inicio={ficha.inicio} fin={ficha.fin} onCambio={(inicio, fin) => setFicha((f) => ({ ...f, inicio, fin }))} />
       <PrivacidadGrupo privado={ficha.privado} onCambio={(privado) => setFicha((f) => ({ ...f, privado }))} />
       <Boton
         variante="oro"
-        onPress={() => hacer(() => editarGrupo(sb, grupo.id, ficha, grupo.privado))}
+        onPress={() => hacer(() => editarGrupo(sb, grupo, ficha))}
         disabled={!cambiada || !fichaGrupoValida(ficha, integrantes) || ocupado}
       >
         {ocupado ? tr("Guardando…") : tr("Guardar cambios")}

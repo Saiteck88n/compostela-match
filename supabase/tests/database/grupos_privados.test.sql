@@ -68,9 +68,9 @@ select is(exportar_mis_datos() #> '{grupos_descartados,0,grupo}', 'null'::jsonb,
   'y quien lo descartó cuando era público no ve su nombre nuevo');
 
 reset role;
-select ok(not has_function_privilege('anon', 'public.crear_grupo(text, text, text, text, date, int, text, int, boolean)', 'execute'),
+select ok(not has_function_privilege('anon', 'public.crear_grupo(text, text, text, text, date, int, text, int, boolean, date)', 'execute'),
   'sin sesión no se crean grupos');
-select ok(not has_function_privilege('anon', 'public.editar_grupo(bigint, text, text, int, boolean)', 'execute'), 'ni se editan');
+select ok(not has_function_privilege('anon', 'public.editar_grupo(bigint, text, text, int, boolean, date, date)', 'execute'), 'ni se editan');
 
 select * from finish();
 rollback;

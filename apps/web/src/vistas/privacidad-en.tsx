@@ -199,7 +199,10 @@ export const SECCIONES_EN: Seccion[] = [
           appearing in Discover until you come back. We only keep the day of your last activity, not the time.
         </li>
         <li>Messages: deleted 30 days after the connection ends and, in any case, after 180 days.</li>
-        <li>Groups and their chat: 30 days after the group’s trip ends.</li>
+        <li>
+          Groups and their chat: members can write until one month after the trip ends and read for three more months; then they
+          are deleted. Messages are deleted after 180 days in any case.
+        </li>
         <li>
           Group photo: until the person who added it changes or removes it. If the group closes or the organiser changes, it
           stops being visible at once, and the file is deleted when that person next opens their groups or deletes their account.

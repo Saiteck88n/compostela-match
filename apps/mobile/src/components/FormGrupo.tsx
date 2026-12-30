@@ -5,14 +5,14 @@ import {
   RITMOS,
   RUTAS,
   grupoValido,
-  hoyISO,
   opcionesSalida,
   type NuevoGrupo,
   tr,
 } from "@compostela/core";
 import { Bike, Footprints } from "lucide-react-native";
 import { Text, View } from "react-native";
-import { CampoFecha, CampoNumero } from "./campos";
+import { CampoNumero } from "./campos";
+import { FechasGrupo } from "./FechasGrupo";
 import { PrivacidadGrupo } from "./PrivacidadGrupo";
 import { Boton, Campo, Chip, Fila, Selector, s } from "./ui";
 import { t } from "@/lib/estilo";
@@ -80,10 +80,11 @@ export function FormGrupo({
           </Chip>
         ))}
       </Fila>
-      <View style={{ gap: 6 }}>
-        <Text style={t.dim}>{tr("Fecha de inicio")}</Text>
-        <CampoFecha valor={nuevo.fecha} minimo={hoyISO()} etiqueta={tr("Fecha de inicio del grupo")} onCambio={(v) => setNuevo((n) => ({ ...n, fecha: v }))} />
-      </View>
+      <FechasGrupo
+        inicio={nuevo.fecha}
+        fin={nuevo.fechaFin}
+        onCambio={(fecha, fechaFin) => setNuevo((n) => ({ ...n, fecha, fechaFin }))}
+      />
       <View style={{ gap: 6, alignSelf: "flex-start" }}>
         <Text style={t.dim}>{tr("Plazas")}</Text>
         <CampoNumero
