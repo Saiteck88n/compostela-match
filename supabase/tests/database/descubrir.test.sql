@@ -163,13 +163,13 @@ select throws_ok($$ select decidir('00000000-0000-0000-0000-0000000000a2', 'junt
 select pg_temp.como('00000000-0000-0000-0000-0000000000c2');
 do $$
 begin
-  for i in 1..5 loop
+  for i in 1..30 loop
     update public.perfiles set fecha_inicio = current_date + 30 + i
     where id = '00000000-0000-0000-0000-0000000000c2';
   end loop;
 end $$;
 select throws_ok($$ update perfiles set fecha_inicio = current_date + 90 where id = '00000000-0000-0000-0000-0000000000c2' $$,
-  'P0001', null, 'como mucho 5 cambios de viaje al día');
+  'P0001', null, 'como mucho 30 cambios de viaje al día');
 select lives_ok($$ update perfiles set descripcion = 'Otra descripción' where id = '00000000-0000-0000-0000-0000000000c2' $$,
   'el resto del perfil se puede seguir editando');
 

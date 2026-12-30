@@ -22,12 +22,12 @@ select lives_ok($$
   end $b$ $$, 'en la beta se puede cambiar de ruta las veces que haga falta');
 select lives_ok($$
   do $b$ begin
-    for i in 1..5 loop
-      update public.perfiles set dias = 20 + i where id = '00000000-0000-0000-0000-0000000000f9';
+    for i in 1..30 loop
+      update public.perfiles set dias = 10 + i where id = '00000000-0000-0000-0000-0000000000f9';
     end loop;
-  end $b$ $$, 'las fechas y los días, hasta 5 veces al día');
+  end $b$ $$, 'las fechas y los días, hasta 30 veces al día');
 select throws_ok($$ update public.perfiles set dias = 10 where id = '00000000-0000-0000-0000-0000000000f9' $$,
-  'P0001', null, 'a la sexta, no');
+  'P0001', null, 'a la siguiente, no');
 select throws_ok($$ update public.perfiles set dias = 10, ruta_id = 'ingles' where id = '00000000-0000-0000-0000-0000000000f9' $$,
   'P0001', null, 'ni cambiando también la ruta');
 

@@ -85,14 +85,14 @@ export type FiltroPersonas = {
   genero: "mujer" | "hombre" | null;
   edades: TramoEdad[];
   modo: Modo | null;
-  ritmo: Ritmo | null;
+  ritmos: Ritmo[];
   idiomas: Idioma[];
 };
-export const FILTRO_PERSONAS_TODAS: FiltroPersonas = { genero: null, edades: [], modo: null, ritmo: null, idiomas: [] };
+export const FILTRO_PERSONAS_TODAS: FiltroPersonas = { genero: null, edades: [], modo: null, ritmos: [], idiomas: [] };
 
 /** Cuántos apartados filtran de verdad (para el número del botón). */
 export function cuantosFiltros(f: FiltroPersonas): number {
-  return [f.genero, f.modo, f.ritmo].filter(Boolean).length + [f.edades, f.idiomas].filter((l) => l.length > 0).length;
+  return [f.genero, f.modo].filter(Boolean).length + [f.edades, f.ritmos, f.idiomas].filter((l) => l.length > 0).length;
 }
 
 /** Los filtros como los espera `descubrir_perfiles()`: solo los que se usan. */
@@ -101,8 +101,41 @@ export function filtroAParametros(f: FiltroPersonas): Record<string, string | st
     ...(f.genero && { p_genero: f.genero }),
     ...(f.edades.length > 0 && { p_edades: f.edades }),
     ...(f.modo && { p_modo: f.modo }),
-    ...(f.ritmo && { p_ritmo: f.ritmo }),
+    ...(f.ritmos.length > 0 && { p_ritmos: f.ritmos }),
     ...(f.idiomas.length > 0 && { p_idiomas: f.idiomas }),
+  };
+}
+
+/**
+ * La barra de edad tiene dos bolas que se paran en los límites de los tramos:
+ * `desde` es el primer tramo elegido y `hasta`, el siguiente al último (así
+ * nunca se juntan). No se afina por años: probando edades una a una se sabría
+ * la edad exacta de alguien, que solo ven sus conexiones.
+ */
+export type RangoEdad = { desde: number; hasta: number };
+
+export function rangoDeTramos(edades: TramoEdad[]): RangoEdad {
+  const i = edades.map((e) => TRAMOS_EDAD.indexOf(e));
+  return i.length === 0 ? { desde: 0, hasta: TRAMOS_EDAD.length } : { desde: Math.min(...i), hasta: Math.max(...i) + 1 };
+}
+
+/** Los tramos entre las dos bolas; con la barra entera, ninguno (no filtra). */
+export function tramosDeRango({ desde, hasta }: RangoEdad): TramoEdad[] {
+  return desde === 0 && hasta === TRAMOS_EDAD.length ? [] : TRAMOS_EDAD.slice(desde, hasta);
+}
+
+/** Mueve una bola sin pasar de los extremos ni de la otra. */
+export function moverRango(r: RangoEdad, bola: keyof RangoEdad, a: number): RangoEdad {
+  return bola === "desde"
+    ? { ...r, desde: Math.max(0, Math.min(a, r.hasta - 1)) }
+    : { ...r, hasta: Math.min(TRAMOS_EDAD.length, Math.max(a, r.desde + 1)) };
+}
+
+/** Las edades que se ven en cada bola: «26» y «45», o «+66» al final. */
+export function edadesDeRango({ desde, hasta }: RangoEdad): { min: string; max: string } {
+  return {
+    min: TRAMOS_EDAD[desde].match(/^\d+/)![0],
+    max: hasta === TRAMOS_EDAD.length ? "+66" : TRAMOS_EDAD[hasta - 1].split("-")[1],
   };
 }
 

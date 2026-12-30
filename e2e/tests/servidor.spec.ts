@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completarBienvenida, fechaDentroDe, hoyEnEspana, irA, irASeccion } from "./ayudas";
+import { abrirAjuste, completarBienvenida, fechaDentroDe, hoyEnEspana, irA, irASeccion } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -82,9 +82,11 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   );
 
   // 3. Un cambio en una pestaña se guarda solo en el servidor.
+  await abrirAjuste(page, "Mi viaje");
   await page.getByRole("button", { name: "Bicicleta" }).first().click();
   await page.waitForTimeout(1500);
   await page.reload();
+  await abrirAjuste(page, "Mi viaje");
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
   // 3b. Cambiar el nombre por uno compuesto, con espacio y tilde.
@@ -97,6 +99,7 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
 
   // 3c. Cerrar sesión y volver a entrar: el perfil sigue ahí.
+  await abrirAjuste(page, "Tu cuenta");
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/entrar$/, { timeout: 20_000 });
@@ -106,6 +109,7 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
   await expect(page.getByText(`${nuevo}, 30`)).toBeVisible({ timeout: 20_000 });
 
   // 4. Derecho de acceso: descargar mis datos.
+  await abrirAjuste(page, "Tu cuenta");
   const descarga = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar mis datos" }).click();
   const fichero = await descarga;
@@ -311,6 +315,7 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   await entrar(a, emailUnico("vera"));
   await completarBienvenida(a, { usuario: vera, legal: true, ruta, genero: "Mujer" });
   // Descubre no pregunta nada: se elige en el perfil (ahí acaba la bienvenida).
+  await abrirAjuste(a, "Privacidad y seguridad");
   const opcion = a.getByRole("radio", { name: /Salir al buscar por hombre o mujer/ });
   const guardado = a.waitForResponse((r) => r.url().includes("/rest/v1/perfiles") && r.request().method() === "PATCH" && r.ok());
   await opcion.click();
@@ -336,7 +341,17 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   };
   await filtrar("Mujeres", /^Filtros$/);
   await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await filtrar("18-25", /^Filtros \(1\)$/); // Vera tiene 30 años
+  // Edad de 18 a 25 (Vera tiene 30): la bola de la derecha baja cinco tramos.
+  await b.getByRole("button", { name: /^Filtros \(1\)$/ }).click();
+  const maxima = b.getByRole("slider", { name: "Edad máxima" });
+  await maxima.focus();
+  for (let i = 0; i < 5; i++) await maxima.press("ArrowLeft");
+  await expect(b.getByText("De 18 a 25 años")).toBeVisible();
+  // El ritmo admite varias opciones a la vez.
+  await b.getByRole("button", { name: "Tranquilo", exact: true }).click();
+  await b.getByRole("button", { name: "Moderado", exact: true }).click();
+  await b.getByRole("button", { name: "Ver resultados" }).click();
+  await expect(b.getByRole("button", { name: /^Filtros \(3\)$/ })).toBeVisible();
   await expect(b.getByText("No hay más peregrinos con estos filtros.")).toBeVisible({ timeout: 20_000 });
   await b.getByRole("button", { name: "Quitar filtros" }).click();
   await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
@@ -445,8 +460,7 @@ test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", a
   await completarBienvenida(page, { usuario, legal: true });
 
   // En la beta, todo el mundo tiene el Pase: se activa en el perfil (ya estamos en él).
-  await expect(page.getByText("Pase del Camino")).toBeVisible();
-  await expect(page.getByText("PREMIUM")).toBeVisible();
+  await abrirAjuste(page, "Pase del Camino");
   const listo = page.waitForEvent("dialog");
   await page.getByRole("button", { name: "Activar en este dispositivo" }).click();
   const aviso = await listo;
@@ -469,6 +483,7 @@ test("modo sin conexión (Pase del Camino): la app abre sin red con tu copia", a
   // Con red otra vez, se puede quitar y se borra la copia.
   await context.setOffline(false);
   await irA(page, "perfil");
+  await abrirAjuste(page, "Pase del Camino");
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Quitar el modo sin conexión" }).click();
   await expect(page.getByRole("button", { name: "Activar en este dispositivo" })).toBeVisible();
@@ -607,7 +622,8 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
   await entrar(page, emailUnico("avisos"));
   await completarBienvenida(page, { usuario, legal: true });
 
-  // Ya estamos en el perfil: la tarjeta de avisos con sus preferencias.
+  // Ya estamos en el perfil: los avisos con sus preferencias.
+  await abrirAjuste(page, "Avisos");
   await expect(page.getByText("Avisos activados en este móvil. Elige cuáles quieres:")).toBeVisible({ timeout: 20_000 });
   const tuEtapa = page.getByRole("radio", { name: /^Tu etapa/ });
   await expect(tuEtapa).toHaveAttribute("aria-checked", "true"); // activado por defecto
@@ -624,6 +640,7 @@ test("Ajustes → Avisos: el interruptor «Tu etapa» se guarda en el servidor",
 
   // Tras recargar, viene del servidor: sigue apagado.
   await page.reload();
+  await abrirAjuste(page, "Avisos");
   await expect(page.getByRole("radio", { name: /^Tu etapa/ })).toHaveAttribute("aria-checked", "false", { timeout: 20_000 });
 
   // Y se puede volver a encender.

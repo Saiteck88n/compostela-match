@@ -17,7 +17,7 @@ import { Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
-import { Boton, Campo, Chip, Fila, s } from "./ui";
+import { Boton, Campo, Chip, Fila } from "./ui";
 
 function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -81,9 +81,7 @@ export function SobreTi() {
   }
 
   return (
-    <View style={[s.tarjeta, { gap: 16 }]}>
-      <Text style={t.titulo}>{tr("Sobre ti")}</Text>
-
+    <View style={{ gap: 16 }}>
       <Bloque titulo={tr("TU DESCRIPCIÓN")}>
         <Campo
           value={descripcion}

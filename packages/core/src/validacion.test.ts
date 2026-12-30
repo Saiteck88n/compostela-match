@@ -91,8 +91,9 @@ describe("faltasPaso", () => {
     expect(faltasPaso(0, { ...completo, fechaNacimiento: "2015-01-01" })[0]).toMatch(/mayores de 18/);
     expect(faltasPaso(0, { ...completo, idiomas: [] })).toEqual(["al menos un idioma"]);
     expect(faltasPaso(1, { ...completo, fechaInicio: "" })).toEqual([]);
-    expect(faltasPaso(2, { ...completo, descripcion: "corta" })).toHaveLength(1);
-    expect(faltasPaso(3, { ...completo, paradas: [] })).toHaveLength(1);
+    // La descripción y las paradas son opcionales.
+    expect(faltasPaso(2, { ...completo, descripcion: "" })).toHaveLength(0);
+    expect(faltasPaso(3, { ...completo, paradas: [] })).toHaveLength(0);
   });
 
   it("el nombre solo admite lo que acepta la base de datos", () => {

@@ -19,7 +19,9 @@ import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
 import { fotosDeGrupos } from "@/lib/descubrir-remoto";
 import { Quedadas } from "@/components/Quedadas";
 import { SeparadorDia } from "@/components/SeparadorDia";
+import { MenuMensaje } from "@/components/MenuMensaje";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
+import { useTraducirSolo } from "@/lib/traducir-solo";
 import { Campo } from "@/components/ui";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -61,6 +63,9 @@ function ChatGrupoServidor() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [aDenunciar, setADenunciar] = useState<MensajeGrupo | null>(null);
+  /** Mensaje que se ha dejado pulsado. */
+  const [menuDe, setMenuDe] = useState<MensajeGrupo | null>(null);
+  const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
 
   // El nombre y los integrantes los da el servidor (nunca la URL).
@@ -194,11 +199,11 @@ function ChatGrupoServidor() {
             <View>
               <SeparadorDia texto={rotuloDia(mensajes, index)} />
               <Pressable
-                onLongPress={() => !item.mio && setADenunciar(item)}
+                onLongPress={() => setMenuDe(item)}
                 accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
-                accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
-                accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
-                onAccessibilityAction={() => !item.mio && setADenunciar(item)}
+                accessibilityHint={tr("Mantén pulsado para traducir, copiar o denunciar")}
+                accessibilityActions={[{ name: "longpress", label: tr("Opciones del mensaje") }]}
+                onAccessibilityAction={() => setMenuDe(item)}
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
@@ -214,7 +219,7 @@ function ChatGrupoServidor() {
                   <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
                 )}
                 <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.enMarca : C.text }}>{item.texto}</Text>
-                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
+                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} sola={sola} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
                 </Text>
@@ -252,6 +257,19 @@ function ChatGrupoServidor() {
         </View>
       </KeyboardAvoidingView>
 
+      {menuDe && (
+        <MenuMensaje
+          mensaje={menuDe}
+          premium={premium}
+          sola={sola}
+          onSola={setSola}
+          onCerrar={() => setMenuDe(null)}
+          onDenunciar={() => {
+            setADenunciar(menuDe);
+            setMenuDe(null);
+          }}
+        />
+      )}
       <Denunciar
         usuario={aDenunciar?.autor ?? ""}
         visible={aDenunciar !== null}

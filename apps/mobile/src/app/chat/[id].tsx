@@ -15,7 +15,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
 import { SeparadorDia } from "@/components/SeparadorDia";
+import { MenuMensaje } from "@/components/MenuMensaje";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
+import { useTraducirSolo } from "@/lib/traducir-solo";
 import { useAccionesConexion } from "@/components/acciones-conexion";
 import { Boton, Campo, s } from "@/components/ui";
 import {
@@ -56,6 +58,9 @@ function ChatServidor() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [aDenunciar, setADenunciar] = useState<Mensaje | null>(null);
+  /** Mensaje que se ha dejado pulsado. */
+  const [menuDe, setMenuDe] = useState<Mensaje | null>(null);
+  const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
   const { perfil, sesion } = usePerfilSeguro();
   const [menu, setMenu] = useState(false);
@@ -216,11 +221,11 @@ function ChatServidor() {
             <View>
               <SeparadorDia texto={rotuloDia(mensajes, index)} />
               <Pressable
-                onLongPress={() => !item.mio && setADenunciar(item)}
+                onLongPress={() => setMenuDe(item)}
                 accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
-                accessibilityHint={item.mio ? undefined : tr("Mantén pulsado para denunciar")}
-                accessibilityActions={item.mio ? undefined : [{ name: "longpress", label: tr("Denunciar") }]}
-                onAccessibilityAction={() => !item.mio && setADenunciar(item)}
+                accessibilityHint={tr("Mantén pulsado para traducir, copiar o denunciar")}
+                accessibilityActions={[{ name: "longpress", label: tr("Opciones del mensaje") }]}
+                onAccessibilityAction={() => setMenuDe(item)}
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
@@ -233,7 +238,7 @@ function ChatServidor() {
                 }}
               >
                 <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.enMarca : C.text }}>{item.texto}</Text>
-                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} />}
+                {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} sola={sola} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
                   {item.mio ? (item.leido ? tr(" · leído") : tr(" · enviado")) : ""}
@@ -272,6 +277,19 @@ function ChatServidor() {
         </View>
       </KeyboardAvoidingView>
 
+      {menuDe && (
+        <MenuMensaje
+          mensaje={menuDe}
+          premium={premium}
+          sola={sola}
+          onSola={setSola}
+          onCerrar={() => setMenuDe(null)}
+          onDenunciar={() => {
+            setADenunciar(menuDe);
+            setMenuDe(null);
+          }}
+        />
+      )}
       <Denunciar
         usuario={nombre}
         visible={aDenunciar !== null}

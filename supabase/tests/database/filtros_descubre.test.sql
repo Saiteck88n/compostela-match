@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(18);
+select plan(22);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -54,6 +54,9 @@ select is((select pg_temp.nombres(variadic array_agg(usuario)) from descubrir_pe
 select is((select count(*) from descubrir_perfiles(p_edades => '{30}'))::int, 0, 'no se puede preguntar por una edad exacta');
 select is((select count(*) from descubrir_perfiles(p_edades => '{}', p_idiomas => '{}'))::int, 3, 'las listas vacías no filtran');
 select is((select pg_temp.nombres(variadic array_agg(usuario)) from descubrir_perfiles(p_ritmo => 'tranquilo')), 'bea', 'ritmo');
+select is((select pg_temp.nombres(variadic array_agg(usuario)) from descubrir_perfiles(p_ritmos => '{tranquilo}')), 'bea', 'varios ritmos: con uno');
+select is((select count(*) from descubrir_perfiles(p_ritmos => '{tranquilo,moderado,rapido}'))::int, 3, 'varios ritmos: con todos no quita a nadie');
+select is((select count(*) from descubrir_perfiles(p_ritmos => '{}'))::int, 3, 'varios ritmos: la lista vacía no filtra');
 select is((select count(*) from descubrir_perfiles(p_modo => 'bici'))::int, 0, 'en bici no hay nadie más');
 select is((select pg_temp.nombres(variadic array_agg(usuario)) from descubrir_perfiles(p_idiomas => '{en,fr}')), 'bea', 'idioma');
 select is((select count(*) from descubrir_perfiles(p_genero => 'mujer', p_edades => '{36-45}'))::int, 0, 'los filtros se suman');
@@ -76,9 +79,10 @@ select is((select count(*) from descubrir_perfiles(p_genero => 'mujer') where us
 
 -- Permisos.
 reset role;
-select ok(not has_function_privilege('anon', 'public.descubrir_perfiles(int, text, text[], text, text, text[])', 'execute'),
+select ok(not has_function_privilege('anon', 'public.descubrir_perfiles(int, text, text[], text, text, text[], text[])', 'execute'),
   'sin sesión no hay Descubre');
 select ok(to_regprocedure('public.descubrir_perfiles(int)') is null, 'no queda la versión anterior');
+select ok(to_regprocedure('public.descubrir_perfiles(int, text, text[], text, text, text[])') is null, 'ni la de un solo ritmo');
 
 select * from finish();
 rollback;

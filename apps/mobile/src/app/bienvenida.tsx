@@ -158,7 +158,7 @@ export default function Bienvenida() {
   );
 
   return (
-    <Pantalla pie={pie}>
+    <Pantalla pie={pie} arribaAlCambiar={paso}>
       <SelectorIdioma />
       {/* Progreso: cuántos pasos quedan y en cuál estás. */}
       <View style={{ marginBottom: 24 }}>
@@ -303,6 +303,21 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
+            <Pregunta titulo={tr("Dónde empiezas")}>
+              {etapas.length > 0 ? (
+                <Selector
+                  titulo={tr("Dónde empiezas")}
+                  valor={p.etapa}
+                  opciones={opcionesSalida(p.rutaId)}
+                  onCambio={(v) => set("etapa", v)}
+                />
+              ) : (
+                <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
+                  {tr("Todavía no tenemos las etapas de esta ruta cargadas. Empezarás en {desde}, su punto de partida habitual.", { desde: ruta.desde })}
+                </Text>
+              )}
+            </Pregunta>
+
             <Pregunta titulo={tr("¿A pie o en bici?")}>
               <Fila>
                 <Chip icon={Footprints} active={p.modo === "pie"} onPress={() => set("modo", "pie")}>
@@ -338,21 +353,6 @@ export default function Bienvenida() {
 
             <Pregunta titulo={tr("Días disponibles")}>
               <CampoDias valor={p.dias} sugerido={diasEstimados(p.ritmo, kmDesde(ruta.id, p.etapa), p.modo)} onCambio={(n) => set("dias", n)} />
-            </Pregunta>
-
-            <Pregunta titulo={tr("Dónde empiezas")}>
-              {etapas.length > 0 ? (
-                <Selector
-                  titulo={tr("Dónde empiezas")}
-                  valor={p.etapa}
-                  opciones={opcionesSalida(p.rutaId)}
-                  onCambio={(v) => set("etapa", v)}
-                />
-              ) : (
-                <Text style={[t.ayuda, { backgroundColor: C.cardSoft, borderRadius: 16, padding: 14 }]}>
-                  {tr("Todavía no tenemos las etapas de esta ruta cargadas. Empezarás en {desde}, su punto de partida habitual.", { desde: ruta.desde })}
-                </Text>
-              )}
             </Pregunta>
 
             <Pregunta titulo={tr("Dónde prefieres dormir")}>
@@ -413,7 +413,7 @@ export default function Bienvenida() {
               </View>
             </Pregunta>
 
-            <Pregunta titulo={tr("Cuéntate en dos líneas")} ayuda={tr("Lo que leerá la gente antes de decidir si camina contigo.")}>
+            <Pregunta titulo={tr("Cuéntate en dos líneas")} ayuda={tr("Opcional. Lo que leerá la gente antes de decidir si camina contigo.")}>
               <Campo
                 value={p.descripcion}
                 onChangeText={(v) => set("descripcion", v.slice(0, MAX_DESCRIPCION))}
@@ -441,7 +441,7 @@ export default function Bienvenida() {
 
             <Pregunta
               titulo={tr("Tus paradas favoritas")}
-              ayuda={tr("Elige al menos una. Se usa para emparejarte con gente que para donde tú.")}
+              ayuda={tr("Opcional. Se usa para emparejarte con gente que para donde tú.")}
             >
               <Fila>
                 {PARADAS.map((k) => (

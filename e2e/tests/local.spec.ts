@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completarBienvenida, fechaDentroDe, irA, irASeccion, nacidoHace } from "./ayudas";
+import { abrirAjuste, completarBienvenida, fechaDentroDe, irA, irASeccion, nacidoHace } from "./ayudas";
 
 // Modo local: sin servidor, el perfil vive en el dispositivo.
 
@@ -46,10 +46,12 @@ test("recorrido completo: bienvenida, pestañas, conectar y crear grupo", async 
   await expect(page.getByText(/probador_local, 30/)).toBeVisible();
 
   // Los cambios en el perfil se guardan solos y sobreviven a una recarga.
+  await abrirAjuste(page, "Mi viaje");
   const bici = page.getByRole("button", { name: "Bicicleta" }).first();
   await bici.click();
   await expect(bici).toHaveAttribute("aria-selected", "true");
   await page.reload();
+  await abrirAjuste(page, "Mi viaje");
   await expect(page.getByRole("button", { name: "Bicicleta" }).first()).toHaveAttribute("aria-selected", "true");
 
   // Las pestañas de abajo muestran su texto entero (en móvil se llegaba a cortar).
@@ -147,27 +149,31 @@ async function completarBienvenidaHastaPaso3(page: import("@playwright/test").Pa
 
 test("cambiar el idioma de la app desde el perfil", async ({ page }) => {
   await completarBienvenida(page, { usuario: "probador_idioma", legal: false });
+  await abrirAjuste(page, "Idioma de la app");
   await page.getByRole("button", { name: "English" }).click();
-  await expect(page.getByText("APP LANGUAGE")).toBeVisible();
+  // El grupo sigue abierto al cambiar de idioma.
+  await expect(page.getByRole("button", { name: "App language", exact: true })).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "Back" }).first().click();
   await expect(page.getByRole("tab", { name: /Discover/ })).toBeVisible();
   await page.getByRole("button", { name: "Your profile" }).first().click();
   await expect(page).toHaveURL(/\/perfil$/);
   // Se recuerda al recargar.
   await page.reload();
-  await expect(page.getByText("APP LANGUAGE")).toBeVisible();
+  await abrirAjuste(page, "App language");
   await page.getByRole("button", { name: "Español" }).click();
-  await expect(page.getByText("IDIOMA DE LA APP")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Idioma de la app", exact: true })).toBeVisible();
 });
 
 test("el perfil se puede corregir: descripción e idiomas", async ({ page }) => {
   await completarBienvenida(page, { usuario: "probador_sobre_ti", legal: false });
   await expect(page).toHaveURL(/\/perfil$/);
+  await abrirAjuste(page, "Sobre ti");
   await page.getByLabel("Tu descripción").fill("Camino despacio y paro en cada fuente.");
   await page.getByRole("button", { name: "Guardar descripción" }).click();
   await page.getByRole("button", { name: "Inglés" }).click();
   await page.reload();
   await expect(page.getByText("Camino despacio y paro en cada fuente.").first()).toBeVisible();
+  await abrirAjuste(page, "Sobre ti");
   await expect(page.getByRole("button", { name: "Inglés" })).toHaveAttribute("aria-selected", "true");
 });
 
@@ -238,6 +244,7 @@ test("los campos de texto miden 16 px o más (si no, el iPhone amplía la págin
 test("días disponibles: marcas pulsables y «más de 20» con ajuste", async ({ page }) => {
   await completarBienvenida(page, { usuario: "probador_dias", legal: false });
   await expect(page).toHaveURL(/\/perfil$/);
+  await abrirAjuste(page, "Mi viaje");
   await page.getByRole("button", { name: "5 días", exact: true }).click();
   await expect(page.getByText("5 días", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Más de 20 días" }).click();
@@ -284,11 +291,13 @@ const FONDO_CLARO = "rgb(243, 240, 232)";
 test("colores: se elige claro u oscuro en el perfil y se recuerda", async ({ page }) => {
   await completarBienvenida(page, { usuario: "noctambula", legal: false });
   await expect(page.locator("body")).toHaveCSS("background-color", FONDO_CLARO);
+  await abrirAjuste(page, "Colores de la app");
   await page.getByRole("button", { name: "Oscuro", exact: true }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", FONDO_OSCURO);
   await expect(page.getByText(/noctambula, 30/)).toBeVisible();
   await expect(page.getByText(/noctambula, 30/)).toHaveCSS("color", "rgb(241, 236, 225)");
   await page.reload();
+  await abrirAjuste(page, "Colores de la app");
   await expect(page.getByRole("button", { name: "Oscuro", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Claro", exact: true }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", FONDO_CLARO);

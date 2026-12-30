@@ -60,8 +60,7 @@ export function AjustesAvisos() {
   }
 
   return (
-    <View style={[s.tarjeta, { gap: 6 }]}>
-      <Text style={t.etiqueta}>{tr("AVISOS")}</Text>
+    <View style={{ gap: 6 }}>
       {estado === "sin-conexion" && <Text style={t.ayuda}>{tr("Comprueba tu conexión e inténtalo de nuevo.")}</Text>}
       {estado === "no-disponible" && (
         <Text style={t.ayuda}>

@@ -2,9 +2,10 @@ import {
   FILTRO_PERSONAS_TODAS,
   IDIOMAS,
   RITMO_LABEL,
-  TRAMOS_EDAD,
   cuantosFiltros,
+  rangoDeTramos,
   tr,
+  tramosDeRango,
   type FiltroPersonas,
   type Ritmo,
 } from "@compostela/core";
@@ -12,6 +13,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { BarraEdad } from "./BarraEdad";
 import { Boton, Chip, Fila, Pregunta, s } from "./ui";
 
 const alternar = <T,>(lista: T[], x: T): T[] => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x]);
@@ -21,7 +23,7 @@ export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersona
   const { perfil } = usePerfilSeguro();
   const [f, setF] = useState(inicial);
   /** En las opciones de una sola elección, volver a pulsar la quita. */
-  function una<K extends "genero" | "modo" | "ritmo">(k: K, v: FiltroPersonas[K]) {
+  function una<K extends "genero" | "modo">(k: K, v: FiltroPersonas[K]) {
     setF((a) => ({ ...a, [k]: a[k] === v ? null : v }));
   }
   return (
@@ -41,26 +43,20 @@ export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersona
       </Pregunta>
 
       <Pregunta titulo={tr("Edad")}>
-        <Fila>
-          {TRAMOS_EDAD.map((x) => (
-            <Chip key={x} active={f.edades.includes(x)} onPress={() => setF((a) => ({ ...a, edades: alternar(a.edades, x) }))}>
-              {x}
-            </Chip>
-          ))}
-        </Fila>
+        <BarraEdad valor={rangoDeTramos(f.edades)} onCambio={(r) => setF((a) => ({ ...a, edades: tramosDeRango(r) }))} />
       </Pregunta>
 
-      <Pregunta titulo={tr("Cómo camina")}>
+      <Pregunta titulo={tr("Cómo viaja")}>
         <Fila>
           <Chip active={f.modo === "pie"} onPress={() => una("modo", "pie")}>{tr("A pie")}</Chip>
           <Chip active={f.modo === "bici"} onPress={() => una("modo", "bici")}>{tr("Bicicleta")}</Chip>
         </Fila>
       </Pregunta>
 
-      <Pregunta titulo={tr("Ritmo")}>
+      <Pregunta titulo={tr("Ritmo")} ayuda={tr("Puedes marcar varios.")}>
         <Fila>
           {(Object.keys(RITMO_LABEL) as Ritmo[]).map((r) => (
-            <Chip key={r} active={f.ritmo === r} onPress={() => una("ritmo", r)}>
+            <Chip key={r} active={f.ritmos.includes(r)} onPress={() => setF((a) => ({ ...a, ritmos: alternar(a.ritmos, r) }))}>
               {RITMO_LABEL[r]}
             </Chip>
           ))}

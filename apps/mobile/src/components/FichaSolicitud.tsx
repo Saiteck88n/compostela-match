@@ -95,7 +95,7 @@ export function FichaSolicitud({
         {x.semana_inicio ? (
           <Dato nombre={tr("Sale")} valor={tr("Semana del {formatFecha}", { formatFecha: formatFecha(x.semana_inicio) })} />
         ) : null}
-        <Dato nombre={tr("Cómo camina")} valor={`${x.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · ${RITMO_LABEL[x.ritmo]}`} />
+        <Dato nombre={tr("Cómo viaja")} valor={`${x.modo === "pie" ? tr("A pie") : tr("Bicicleta")} · ${RITMO_LABEL[x.ritmo]}`} />
         <Dato nombre={tr("Idiomas")} valor={x.idiomas.map((i) => IDIOMA_LABEL[i]).join(", ")} />
         {x.sociabilidad ? (
           <Dato

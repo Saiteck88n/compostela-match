@@ -1,8 +1,6 @@
 import { tr } from "@compostela/core";
 import { useState } from "react";
-import { Text, View } from "react-native";
 import { avisar } from "@/lib/dialogos";
-import { t } from "@/lib/estilo";
 import { aparienciaElegida, elegirApariencia, type Apariencia } from "@/lib/tema";
 import { Chip, Fila } from "./ui";
 
@@ -20,15 +18,12 @@ export function ElegirApariencia() {
     );
   }
   return (
-    <View>
-      <Text style={t.etiqueta}>{tr("COLORES DE LA APP")}</Text>
-      <Fila style={{ marginTop: 12 }}>
-        {opciones.map((o) => (
-          <Chip key={o.k} active={valor === o.k} onPress={() => elegir(o.k)}>
-            {o.l}
-          </Chip>
-        ))}
-      </Fila>
-    </View>
+    <Fila>
+      {opciones.map((o) => (
+        <Chip key={o.k} active={valor === o.k} onPress={() => elegir(o.k)}>
+          {o.l}
+        </Chip>
+      ))}
+    </Fila>
   );
 }

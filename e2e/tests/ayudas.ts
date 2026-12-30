@@ -67,7 +67,10 @@ export async function completarBienvenida(
   await expect(page.getByText(/^Falta/)).toHaveCount(0);
   await boton(page, "Siguiente").click();
 
-  // Paso 3: descripción (mínimo 20 caracteres).
+  // Al cambiar de paso se vuelve arriba.
+  await expect(page.getByText("Paso 3 de 4")).toBeInViewport();
+
+  // Paso 3: descripción.
   await expect(page.getByText("Cómo eres", { exact: true })).toBeVisible();
   await page.getByLabel("Descripción").fill("Salgo temprano y me gusta parar a comer donde huela bien.");
   await boton(page, "Siguiente").click();
@@ -85,6 +88,13 @@ export async function completarBienvenida(
   await expect(page).toHaveURL(/\/hoy$/, { timeout: 20_000 });
   await irA(page, "perfil");
   await expect(page.getByText(new RegExp(`${opciones.usuario}, 30`))).toBeVisible({ timeout: 20_000 });
+}
+
+/** En el perfil: abre un grupo de ajustes («Mi viaje», «Sobre ti»…) si está cerrado. */
+export async function abrirAjuste(page: Page, titulo: string) {
+  const cabecera = page.getByRole("button", { name: titulo, exact: true });
+  if ((await cabecera.getAttribute("aria-expanded")) !== "true") await cabecera.click();
+  await expect(cabecera).toHaveAttribute("aria-expanded", "true");
 }
 
 /** Pulsa una pestaña de la barra de navegación inferior. */
