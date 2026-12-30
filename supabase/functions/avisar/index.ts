@@ -1,8 +1,8 @@
 // Edge Function "avisar": notificaciones push (Web Push) de lo que pasa en la app.
 //
 // La app la llama, con la sesión de quien actúa, justo después de enviar un
-// mensaje, pedir plaza en un grupo, aceptar a alguien, conectar o marcar «Hoy
-// estoy en…» (aviso de actividad, sin nombres). La función:
+// mensaje, pedir plaza en un grupo, aceptar a alguien, conectar, elegir a
+// alguien o marcar «Hoy estoy en…» (estos dos, sin nombres). La función:
 //   1. Saca el usuario de la sesión (nunca se fía de un id que venga en el cuerpo).
 //   2. Pide a la base de datos (preparar_aviso) que compruebe que el hecho es
 //      real, reciente y de ese usuario, y que aplique bloqueos, preferencias,
@@ -16,7 +16,7 @@ import { textoAviso, type TipoAviso } from "./textos.ts";
 
 const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa"];
+const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa", "globo"];
 
 /** Solo servicios de push de los navegadores (igual que el check de la tabla). */
 const SERVICIO_PUSH =
@@ -64,7 +64,7 @@ type Destino = {
   p256dh: string;
   auth: string;
   idioma: string;
-  de_id: string;
+  de_id: string | null;
   de_nombre: string | null;
   grupo_nombre: string | null;
   grupo_id: number | null;
@@ -83,12 +83,15 @@ Deno.serve(async (req) => {
   let tipo: TipoAviso;
   let ref: number | null = null;
   let otro: string | null = null;
+  // No dicen quién es, y quien llama no debe poder saber si se ha enviado algo.
+  let anonimo = false;
   try {
     const texto = await req.text();
     if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
     const cuerpo = JSON.parse(texto);
     if (!TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
     tipo = cuerpo.tipo;
+    anonimo = tipo === "etapa" || tipo === "globo";
     if (cuerpo.ref !== undefined) {
       if (!Number.isSafeInteger(cuerpo.ref) || cuerpo.ref <= 0) return responder({ error: "Petición no válida" }, 400);
       ref = cuerpo.ref;
@@ -112,10 +115,10 @@ Deno.serve(async (req) => {
     return responder({ error: "Servicio no disponible" }, 503);
   }
   // Sin claves VAPID los avisos están apagados: no es un error de quien llama.
-  // Los de actividad responden igual que siempre (ver abajo): la app y quien
+  // Los anónimos responden igual que siempre (ver abajo): la app y quien
   // mire la red no deben poder distinguir un caso del otro.
   if (!vapidPublica || !vapidPrivada || !vapidSujeto) {
-    return responder(tipo === "etapa" ? { ok: true } : { enviados: 0 });
+    return responder(anonimo ? { ok: true } : { enviados: 0 });
   }
 
   // Quién llama, según su sesión.
@@ -149,9 +152,10 @@ Deno.serve(async (req) => {
       const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
       const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
         : tipo === "etapa" ? "/mapa"
+        : tipo === "globo" ? "/descubre"
         : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
-      // En los avisos de actividad la etiqueta no lleva a nadie (y sustituye al anterior).
-      const etiqueta = tipo === "etapa" ? "etapa" : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;
+      // En los avisos anónimos la etiqueta no lleva a nadie (y sustituye al anterior).
+      const etiqueta = anonimo ? tipo : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;
       const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta });
       try {
         await webpush.sendNotification(
@@ -173,11 +177,12 @@ Deno.serve(async (req) => {
     return enviados;
   }
 
-  // Avisos de actividad: la respuesta es siempre la misma y se envían en
-  // segundo plano, para que ni el número ni el tiempo digan cuánta gente hay.
-  if (tipo === "etapa") {
+  // Avisos anónimos: la respuesta es siempre la misma y se envían en segundo
+  // plano, para que ni el número ni el tiempo digan cuánta gente hay o si
+  // la persona elegida te descartó.
+  if (anonimo) {
     const tarea = procesar().catch((e) => {
-      registrar("etapa", e);
+      registrar(tipo, e);
       return 0;
     });
     const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
