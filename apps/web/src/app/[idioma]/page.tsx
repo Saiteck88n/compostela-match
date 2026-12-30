@@ -7,9 +7,9 @@ export async function generateMetadata({ params }: PageProps<"/[idioma]">): Prom
   const idioma = idiomaDe((await params).idioma);
   const t = traductor(idioma);
   return {
-    title: t("Yagora: encuentra con quién hacer el Camino de Santiago"),
+    title: t("Camino de Santiago: rutas, etapas y con quién caminar · Yagora"),
     description: t(
-      "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.",
+      "Planifica tu Camino de Santiago: rutas, etapas y kilómetros. Encuentra peregrinos y grupos que salen en tus fechas y van a tu ritmo.",
     ),
     alternates: alternativas(idioma, "/"),
   };

@@ -33,21 +33,37 @@ personas con Android, por si alguna se borra.
 - **Correo público:** privacidad@yagora.app
 - **Web:** https://www.yagora.app
 
+Google Play busca en el nombre y las descripciones: por eso aparecen «peregrinos»,
+«rutas», «etapas» y «planifica», en frases normales. Repetir palabras o poner listas
+de búsquedas puede hacer que rechacen la ficha.
+
+**Ojo:** el perfil de alturas, la medición de la etapa y los gastos del grupo están
+desde la versión 0.3.0. No pegar estos textos hasta subir esa versión.
+
 ### Español
 
-**Descripción breve (máx. 80):** Encuentra con quién hacer el Camino: gente y grupos de tu ruta y tus fechas.
+**Descripción breve (máx. 80):** Peregrinos, rutas y etapas: planifica tu Camino y encuentra con quién ir.
 
 **Descripción completa:**
 
 > ¿Vas a hacer el Camino de Santiago y te gustaría caminar acompañado? Yagora te
-> ayuda a encontrar personas y grupos que hacen tu misma ruta, en las mismas
-> fechas y a tu ritmo.
+> ayuda a planificar tu ruta y a encontrar peregrinos y grupos que salen en tus
+> mismas fechas y van a tu ritmo.
 >
-> • Descubre peregrinos y grupos compatibles contigo.
+> PLANIFICA TU CAMINO
+> • Las rutas principales, etapa a etapa: Camino Francés, Portugués, del Norte,
+>   Primitivo, Inglés, Vía de la Plata y más.
+> • Kilómetros, perfil de alturas, mapa y previsión del tiempo.
+>
+> ENCUENTRA CON QUIÉN CAMINAR
+> • Descubre peregrinos y grupos de tu ruta, a pie o en bici.
 > • Habla solo con quien también te haya elegido.
 > • Propón quedadas y ved juntos quién se apunta.
-> • Marca tu etapa y guarda tus sellos en tu credencial personal.
-> • Consulta tu ruta, el mapa y la previsión del tiempo.
+> • Lleva las cuentas del grupo: quién ha pagado y cuánto le toca a cada uno.
+>
+> EN MARCHA
+> • Mide tu etapa: tiempo, ritmo por kilómetro y lo que te falta.
+> • Guarda tus sellos en tu credencial personal.
 >
 > TU PRIVACIDAD
 > • Tu GPS solo se usa en el móvil: tu posición no se envía ni se guarda.
@@ -62,18 +78,28 @@ personas con Android, por si alguna se borra.
 
 ### Inglés
 
-**Short description (max 80):** Find company for the Camino: people and groups on your route and dates.
+**Short description (max 80):** Pilgrims, routes and stages: plan your Camino and find someone to walk with.
 
 **Full description:**
 
 > Walking the Camino de Santiago and would like some company? Yagora helps you
-> find people and groups on your route, on the same dates and at your pace.
+> plan your route and find pilgrims and groups leaving on your dates and walking
+> at your pace.
 >
-> • Discover pilgrims and groups that match you.
+> PLAN YOUR CAMINO
+> • The main routes, stage by stage: French Way, Portuguese Way, Northern Way,
+>   Primitive Way, English Way, Vía de la Plata and more.
+> • Distances, elevation profile, map and weather forecast.
+>
+> FIND SOMEONE TO WALK WITH
+> • Discover pilgrims and groups on your route, on foot or by bike.
 > • Chat only with people who chose you too.
 > • Suggest meetups and see who is joining.
-> • Mark your stage and collect stamps in your personal credential.
-> • Check your route, the map and the weather forecast.
+> • Keep the group's accounts: who paid and each person's share.
+>
+> ON THE WAY
+> • Track your stage: time, pace per kilometre and distance to go.
+> • Collect stamps in your personal credential.
 >
 > YOUR PRIVACY
 > • Your GPS is only used on your phone: your position is never sent or stored.
