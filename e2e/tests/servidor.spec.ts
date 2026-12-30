@@ -91,7 +91,7 @@ test("alta completa, sesión persistente, nombre fijo, salir y volver, exportar 
 
   // 3b. Las fotos se cambian; el nombre, no.
   await page.getByRole("button", { name: "Añadir o quitar fotos" }).click();
-  await expect(page.getByText("Foto principal", { exact: true })).toBeVisible();
+  await expect(page.getByText("FOTO PRINCIPAL", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Nombre de usuario")).toHaveCount(0);
   await page.getByRole("button", { name: "Cancelar" }).click();
 
