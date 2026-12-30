@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
+import { Migas } from "@/components/Migas";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
 import { comparativa, ultimosCien } from "@/lib/planificar";
@@ -33,6 +34,7 @@ export function Planificar({ idioma }: { idioma: Idioma }) {
   ];
   return (
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1">
+      <Migas idioma={idioma} pasos={[{ nombre: t("Planificar"), ruta: RUTA_PLANIFICAR }]} />
       <div className="max-w-4xl mx-auto px-6 py-12">
         <Cabecera idioma={idioma} ruta={RUTA_PLANIFICAR} />
         <h1 style={{ ...fontDisplay, fontSize: "clamp(30px, 5vw, 44px)", marginTop: 28, lineHeight: 1.1 }}>

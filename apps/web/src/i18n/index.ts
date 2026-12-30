@@ -52,11 +52,28 @@ export function localeDe(idioma: Idioma): string {
 }
 
 /** canonical + hreflang de una página, para que Google enlace sus idiomas. */
-export function alternativas(idioma: Idioma, ruta: string): Metadata["alternates"] {
+export function alternativas(
+  idioma: Idioma,
+  ruta: string,
+  idiomas: readonly Idioma[] = IDIOMAS.map((i) => i.k),
+): Metadata["alternates"] {
+  const canonical = enlace(idioma, ruta);
+  if (!idiomas.includes(idioma)) return { canonical };
   const languages: Record<string, string> = { "x-default": ruta };
-  for (const i of IDIOMAS) languages[i.k] = enlace(i.k, ruta);
-  return { canonical: enlace(idioma, ruta), languages };
+  for (const k of idiomas) languages[k] = enlace(k, ruta);
+  return { canonical, languages };
 }
+
+/** Lo mismo para páginas que solo salen en los buscadores en algunos idiomas; en el resto, noindex. */
+export function soloEn(idiomas: readonly Idioma[], idioma: Idioma, ruta: string): Metadata {
+  return {
+    alternates: alternativas(idioma, ruta, idiomas),
+    ...(idiomas.includes(idioma) ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+/** El texto legal solo está escrito en estos idiomas. */
+export const IDIOMAS_LEGALES: readonly Idioma[] = ["es", "en"];
 
 /**
  * Lee datos del núcleo que se traducen con tr() (nombres y descripciones de

@@ -19,7 +19,7 @@ export function metadatosEtapa(idioma: Idioma, rutaId: string, s: string): Metad
   const { ruta, etapa } = r;
   const { nombre } = textosRuta(idioma, ruta);
   return {
-    title: t("Etapa {n}: {desde} – {hasta} ({ruta}) · Yagora", { n: etapa.orden, desde: etapa.from, hasta: etapa.to, ruta: nombre }),
+    title: t("Etapa {desde} – {hasta} ({ruta})", { desde: etapa.from, hasta: etapa.to, ruta: nombre }),
     description: t("{desde} – {hasta}: {km} km del {ruta}. Perfil de alturas, qué ver y con quién caminar esta etapa.", {
       desde: etapa.from,
       hasta: etapa.to,
@@ -63,7 +63,7 @@ export function PaginaEtapa({ idioma, rutaId, s }: { idioma: Idioma; rutaId: str
           volver={{ href: enlace(idioma, `/caminos/${ruta.id}`), texto: nombre }}
         />
         <h1 style={{ ...fontDisplay, fontSize: "clamp(28px, 5vw, 40px)", marginTop: 10, lineHeight: 1.1 }}>
-          {etapa.from} → {etapa.to}
+          {t("Etapa {n}: {desde} → {hasta}", { n: etapa.orden, desde: etapa.from, hasta: etapa.to })}
         </h1>
         <Datos
           datos={[

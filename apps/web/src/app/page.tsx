@@ -3,7 +3,7 @@ import { PortadaFlecha } from "@/components/PortadaFlecha";
 import { alternativas } from "@/i18n";
 
 export const metadata: Metadata = {
-  title: "Camino de Santiago: rutas, etapas y con quién caminar · Yagora",
+  title: "Encuentra con quién hacer el Camino de Santiago · Yagora",
   description:
     "Planifica tu Camino de Santiago: rutas, etapas y kilómetros. Encuentra peregrinos y grupos que salen en tus fechas y van a tu ritmo.",
   alternates: alternativas("es", "/"),

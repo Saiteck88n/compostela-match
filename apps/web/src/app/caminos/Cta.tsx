@@ -15,7 +15,9 @@ export function Cta({ idioma, titulo, texto }: { idioma: Idioma; titulo: string;
         <BotonApp idioma={idioma} />
         <p style={{ color: C.textDim, fontSize: 13, marginTop: 10 }}>{t("Gratis, sin anuncios. Solo mayores de 18 años.")}</p>
       </section>
-      <nav className="flex gap-5 mt-6" style={{ fontSize: 14 }} aria-label={t("Información legal")}>
+      <nav className="flex flex-wrap gap-x-5 gap-y-2 mt-6" style={{ fontSize: 14 }} aria-label={t("Más páginas")}>
+        <Link href={enlace(idioma, "/companeros")} style={{ color: C.sky }}>{t("Buscar compañeros")}</Link>
+        <Link href={enlace(idioma, "/planificar")} style={{ color: C.sky }}>{t("Planificar")}</Link>
         <Link href={enlace(idioma, "/privacidad")} style={{ color: C.sky }}>{t("Privacidad")}</Link>
         <Link href={enlace(idioma, RUTA_COOKIES)} style={{ color: C.sky }}>{t("Cookies")}</Link>
       </nav>

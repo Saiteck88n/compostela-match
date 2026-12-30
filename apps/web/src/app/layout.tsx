@@ -31,6 +31,13 @@ export const metadata: Metadata = {
   title: "Yagora",
   description:
     "Encuentra compañía compatible para hacer el Camino de Santiago: personas y grupos que caminan a tu ritmo.",
+  // Imagen al compartir un enlace. El título y la descripción los pone cada página.
+  openGraph: {
+    siteName: "Yagora",
+    type: "website",
+    images: [{ url: "/compartir.png", width: 1200, height: 630, alt: "Yagora · Camino de Santiago" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/compartir.png"] },
 };
 
 export const viewport: Viewport = {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { alternativas, traductor, type Idioma } from "@/i18n";
+import { type Idioma, IDIOMAS_LEGALES, soloEn, traductor } from "@/i18n";
 import { CambiarCookies } from "@/components/BannerCookies";
 import { PaginaLegal, textoResponsable, type Seccion } from "@/components/PaginaLegal";
 import { ENTRADILLA_EN, SECCIONES_EN, seccionCookiesEn } from "./privacidad-en";
@@ -11,7 +11,7 @@ export function metadatosPrivacidad(idioma: Idioma): Metadata {
   return {
     title: t("Privacidad · Yagora"),
     description: t("Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos."),
-    alternates: alternativas(idioma, "/privacidad"),
+    ...soloEn(IDIOMAS_LEGALES, idioma, "/privacidad"),
   };
 }
 
