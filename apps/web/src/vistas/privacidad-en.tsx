@@ -112,6 +112,11 @@ export const SECCIONES_EN: Seccion[] = [
           end. We neither store it nor send it: only the stage number is saved, just as when you mark it by hand.
         </li>
         <li>
+          If you use “Start walking”, your phone uses its GPS to measure distance, time and pace, only while the app is open.
+          Your position is neither stored nor sent: your phone keeps the kilometres and times of your last 60 walks until you
+          delete them, sign out or delete your account.
+        </li>
+        <li>
           If you use the “People nearby now” filter, your phone uses its GPS to work out which area of your route you are
           in (blocks of about 3 stages) and sends us only the route and the area number, never your position. Anyone who also
           has it on in the same area can find you. We do not tell them which area it is, but they can work out roughly where you are. You turn it on each time, it is

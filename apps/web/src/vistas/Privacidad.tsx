@@ -117,6 +117,11 @@ export const SECCIONES: Seccion[] = [
           la guardamos ni la enviamos: solo se guarda el número de etapa, como cuando la marcas a mano.
         </li>
         <li>
+          Si usas «Empezar a caminar», tu móvil mide con su GPS la distancia, el tiempo y el ritmo, solo con la app abierta.
+          Tu posición no se guarda ni se envía: en el móvil quedan los kilómetros y los tiempos de tus últimas 60 caminatas,
+          hasta que las borres, cierres sesión o borres la cuenta.
+        </li>
+        <li>
           Si usas el filtro «Gente cerca ahora», tu móvil calcula con su GPS en qué zona de tu ruta estás (bloques de unas 3
           etapas) y nos envía solo la ruta y el número de zona, nunca tu posición. Quien también lo tenga activado en la misma
           zona puede encontrarte. No le decimos cuál es, pero puede deducir la zona aproximada en la que estás. Lo activas tú cada vez, se quita al quitar el filtro y deja

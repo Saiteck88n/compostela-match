@@ -25,11 +25,13 @@ import { useEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
+import { EtapaEnMarcha } from "@/components/EtapaEnMarcha";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { PrepararOtroCamino, TusCaminos } from "@/components/OtroCamino";
 import { Pantalla } from "@/components/Pantalla";
 import { FlechaPintada } from "@/components/Pincelada";
+import { PerfilAlturas } from "@/components/PerfilAlturas";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { compartirTexto } from "@/lib/compartir";
@@ -46,7 +48,7 @@ import {
 } from "@/lib/sello-automatico";
 import { misQuedadas, type MiQuedada } from "@/lib/quedadas-remoto";
 import { misSellos } from "@/lib/sellos-remoto";
-import { sinConexionActivo, useSinRed } from "@/lib/sin-conexion";
+import { sinConexionActivo, uidUltimaSesion, useSinRed } from "@/lib/sin-conexion";
 import { supabase } from "@/lib/supabase";
 
 const DIA_MS = 864e5;
@@ -66,6 +68,7 @@ const TARJETA_DIA = { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.
 export default function HoyTab() {
   const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase;
+  const dueno = sesion?.user.id ?? uidUltimaSesion() ?? "local";
   const ruta = rutaPorId(perfil.rutaId);
   const etapas = etapasDeRuta(ruta.id);
   const hoy = hoyISO();
@@ -253,6 +256,7 @@ export default function HoyTab() {
               </View>
             ) : null}
           </View>
+          <PerfilAlturas key={etapaHoy.orden} etapas={etapaHoy.etapas} />
           {etapaHoy.lat !== null && etapaHoy.lon !== null ? (
             <TiempoEtapa lat={etapaHoy.lat} lon={etapaHoy.lon} lugar={etapaHoy.to} />
           ) : null}
@@ -260,6 +264,19 @@ export default function HoyTab() {
             <Boton variante="oro" onPress={marcar} disabled={ocupado || marcadaHoy}>
               {marcadaHoy ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
             </Boton>
+          ) : null}
+          {deViaje ? (
+            <EtapaEnMarcha
+              dueno={dueno}
+              etapa={{
+                rutaId: ruta.id,
+                orden: etapaHoy.orden,
+                desde: etapaHoy.from,
+                hasta: etapaHoy.to,
+                modo: perfil.modo,
+                kmEtapa: etapaHoy.km,
+              }}
+            />
           ) : null}
           {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
           {deViaje && sb ? null : (
@@ -279,6 +296,9 @@ export default function HoyTab() {
           </Pressable>
         </View>
       ) : null}
+
+      {/* Fuera del viaje: terminar lo que quedó en marcha, y ver o borrar las caminatas. */}
+      {deViaje && !resumen.terminado && (buscando || etapaHoy) ? null : <EtapaEnMarcha dueno={dueno} etapa={null} />}
 
       {/* Quedadas a las que vas en los próximos días */}
       {quedadas.length > 0 && (

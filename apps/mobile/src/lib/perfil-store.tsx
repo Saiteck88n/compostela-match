@@ -39,6 +39,7 @@ import {
   uidUltimaSesion,
 } from "./sin-conexion";
 import { empezarOtroCamino } from "./sellos-remoto";
+import { olvidarCaminatas } from "./marcha";
 import { olvidarInvitacion } from "./invitacion-pendiente";
 import { quitarCerca } from "./cerca-remoto";
 import { supabase } from "./supabase";
@@ -181,6 +182,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     const { data: sub } = sb.auth.onAuthStateChange((evento, sesion) => {
       // El refresco del token no cambia el perfil: evitamos recargarlo.
       if (evento === "SIGNED_IN" || evento === "SIGNED_OUT") {
+        // Sesión caducada o retirada: las caminatas son de quien estaba.
+        if (evento === "SIGNED_OUT") void olvidarCaminatas();
         alCambiarSesion(sesion);
       }
     });
@@ -353,6 +356,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     try {
       if (!supabase) {
         await AsyncStorage.removeItem(CLAVE_PERFIL).catch(() => {});
+        await olvidarCaminatas();
         setEstado((e) => ({ ...e, perfil: null }));
         return { ok: true };
       }
@@ -363,6 +367,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       }
       await desactivarSinConexion();
       await olvidarBloqueo();
+      await olvidarCaminatas();
       olvidarInvitacion();
       limpiarBorradores();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
@@ -383,6 +388,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut({ scope: "local" });
     await quitar;
     await olvidarBloqueo();
+    await olvidarCaminatas();
     borrarCopias();
   }, []);
 
