@@ -63,7 +63,7 @@ test("solo la cuenta de revisión de las tiendas entra con contraseña", async (
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
-test("alta completa, sesión persistente, cambiar nombre, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
+test("alta completa, sesión persistente, nombre fijo, salir y volver, exportar datos y borrar la cuenta", async ({ page }) => {
   const email = emailUnico("peregrino");
   const usuario = `peregrino_${Date.now() % 1_000_000}`;
 
@@ -91,7 +91,7 @@ test("alta completa, sesión persistente, cambiar nombre, salir y volver, export
 
   // 3b. Las fotos se cambian; el nombre, no.
   await page.getByRole("button", { name: "Añadir o quitar fotos" }).click();
-  await expect(page.getByText("Foto principal")).toBeVisible();
+  await expect(page.getByText("Foto principal", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Nombre de usuario")).toHaveCount(0);
   await page.getByRole("button", { name: "Cancelar" }).click();
 
