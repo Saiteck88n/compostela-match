@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(49);
+select plan(55);
 
 insert into auth.users (id, email, aud, role, created_at)
 select ('00000000-0000-0000-0000-0000000000' || x)::uuid, x || '@test.local', 'authenticated', 'authenticated',
@@ -100,23 +100,36 @@ select pg_temp.resolver('a6', 'descartada');
 select pg_temp.denuncia('b6', 'e6', 'contenido_sexual');
 select is(pg_temp.ve('c6', 'e6'), 1, 'ni a otra, con dos denuncias falsas');
 
--- Confirmada: se quitan.
+-- Las que moderación dio por buenas no las oculta otra cuenta: solo van a la cola.
+select pg_temp.denuncia('f6', 'a6', 'contenido_sexual');
+select is(pg_temp.ve('c6', 'a6'), 2, 'fotos ya revisadas no se vuelven a ocultar con otra cuenta');
+select pg_temp.como('16');
+select is((select count(*) from denuncias_pendientes() where denunciado_id = pg_temp.id('a6') and fotos_denunciadas and not fotos_ocultas)::int, 1, 'pero la denuncia llega a moderación');
+reset role;
+delete from public.denuncias where denunciante_id = pg_temp.id('f6');
+
+-- Confirmada: se quitan las denunciadas.
+insert into storage.objects (bucket_id, name) values ('fotos', '00000000-0000-0000-0000-0000000000a6/mala.jpg'), ('fotos', '00000000-0000-0000-0000-0000000000a6/despues.jpg');
+select pg_temp.como('a6');
+update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/mala.jpg' where id = '00000000-0000-0000-0000-0000000000a6';
 select pg_temp.denuncia('c6', 'a6', 'contenido_sexual');
-select is(pg_temp.ve('f6', 'a6'), 0, 'otra persona fiable sí las oculta');
+select is(pg_temp.ve('f6', 'a6'), 0, 'otra persona fiable sí oculta una nueva');
+select pg_temp.como('a6');
+insert into perfil_fotos (usuario_id, orden, foto_path) values ('00000000-0000-0000-0000-0000000000a6', 2, '00000000-0000-0000-0000-0000000000a6/despues.jpg');
 select pg_temp.resolver('a6', 'confirmada');
 reset role;
 select is((select foto_path from perfiles where id = pg_temp.id('a6')), null, 'al confirmar se quita la principal');
-select is((select count(*) from perfil_fotos where usuario_id = pg_temp.id('a6'))::int, 0, 'y las demás');
+select is((select string_agg(foto_path, ',') from perfil_fotos where usuario_id = pg_temp.id('a6')), '00000000-0000-0000-0000-0000000000a6/despues.jpg', 'y las demás denunciadas, no la que subió después');
 select pg_temp.como('a6');
-select throws_ok($$ update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/otra.jpg' where id = '00000000-0000-0000-0000-0000000000a6' $$, '42501', null, 'no puede volver a poner la que se retiró');
+select throws_ok($$ update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/mala.jpg' where id = '00000000-0000-0000-0000-0000000000a6' $$, '42501', null, 'no puede volver a poner la que se retiró');
 select throws_ok($$ insert into perfil_fotos (usuario_id, orden, foto_path) values ('00000000-0000-0000-0000-0000000000a6', 1, '00000000-0000-0000-0000-0000000000a6/uno.jpg') $$, '42501', null, 'ni como foto adicional');
 select is((select count(*) from fotos_por_borrar())::int, 0, 'ni ve la lista de ficheros por borrar');
 select ok(not foto_retirada('00000000-0000-0000-0000-0000000000a6/uno.jpg'), 'ni la puede consultar');
 select lives_ok($$ update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/buena.jpg' where id = '00000000-0000-0000-0000-0000000000a6' $$, 'pero sí poner una nueva');
-select is(pg_temp.ve('f6', 'a6'), 1, 'que se ve');
+select is(pg_temp.ve('f6', 'a6'), 2, 'que se ve');
 select pg_temp.como('16');
-select is((select string_agg(x, ',' order by x) from fotos_por_borrar() x), '00000000-0000-0000-0000-0000000000a6/otra.jpg,00000000-0000-0000-0000-0000000000a6/uno.jpg', 'moderación borra solo los ficheros retirados');
-select ok(not foto_retirada('00000000-0000-0000-0000-0000000000a6/buena.jpg'), 'y no puede tocar los demás');
+select is((select string_agg(x, ',' order by x) from fotos_por_borrar() x), '00000000-0000-0000-0000-0000000000a6/mala.jpg,00000000-0000-0000-0000-0000000000a6/uno.jpg', 'moderación borra solo los ficheros retirados');
+select ok(not foto_retirada('00000000-0000-0000-0000-0000000000a6/buena.jpg') and not foto_retirada('00000000-0000-0000-0000-0000000000a6/despues.jpg'), 'y no puede tocar los demás');
 -- Resolver dos veces no quita las nuevas.
 reset role;
 select set_config('prueba.d6', (select max(id)::text from denuncias where estado = 'confirmada'), true);
@@ -160,6 +173,17 @@ select is((select fotos_faltan from denuncias_pendientes()), 1, 'la cola avisa d
 select pg_temp.resolver('e6', 'descartada');
 reset role;
 select ok(puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('e6')), 'y quien denunció puede volver a hacerlo');
+insert into fotos_denunciadas (denuncia_id, denunciante_id, denunciado_id, ambito, rutas, oculta, estado, creado_en, revisado_en)
+select denuncia_id, denunciante_id, denunciado_id, ambito, rutas, oculta, estado, now() - interval '2 days', now() from fotos_denunciadas
+where denunciado_id = pg_temp.id('e6') and estado = 'sin_prueba';
+select ok(not puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('e6')), 'una vez más, no siempre');
+select ok(puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('b6')), 'a otra persona, sí');
+-- Tres sin revisar a la vez como mucho.
+delete from public.denuncias;
+insert into public.denuncias (denunciante_id, denunciado_id, motivo) values (pg_temp.id('b6'), pg_temp.id('c6'), 'spam');
+insert into fotos_denunciadas (denuncia_id, denunciante_id, denunciado_id, ambito, rutas, oculta, creado_en)
+select d.id, pg_temp.id('f6'), pg_temp.id('c6'), 'perfil', '{x}', true, now() - interval '3 days' from public.denuncias d, generate_series(1, 3);
+select ok(not puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('b6')), 'con tres sin revisar, ya no oculta más');
 
 -- Si quien denunció borra su cuenta, sigue oculta y a la espera, sin su nombre.
 delete from public.denuncias;
@@ -189,6 +213,8 @@ delete from public.denuncias;
 insert into public.grupos (creador_id, nombre, modo, ritmo, ruta_id, fecha_inicio, plazas, foto_path)
 values (pg_temp.id('e6'), 'Alba', 'pie', 'moderado', 'frances', current_date + 5, 6, pg_temp.id('e6')::text || '/grupo-1.jpg');
 select set_config('prueba.g6', (select max(id)::text from public.grupos), true);
+-- La misma foto, también como adicional del perfil.
+insert into public.perfil_fotos (usuario_id, orden, foto_path) values (pg_temp.id('e6'), 1, pg_temp.id('e6')::text || '/grupo-1.jpg');
 insert into public.grupo_miembros (grupo_id, usuario_id, estado)
 select current_setting('prueba.g6')::bigint, pg_temp.id(x), 'miembro' from unnest(array['e6', 'f6', 'c6']) x
 on conflict do nothing;
@@ -199,7 +225,7 @@ select pg_temp.denuncia('f6', 'e6', 'spam');
 select denunciar_grupo(current_setting('prueba.g6')::bigint, 'contenido_sexual');
 select pg_temp.como('c6');
 select is((select count(*) from fotos_grupos_visibles(array[current_setting('prueba.g6')::bigint]))::int, 0, 'denunciar el grupo oculta su foto');
-select is(pg_temp.ve('b6', 'e6'), 1, 'y no las del perfil de quien organiza');
+select is(pg_temp.ve('b6', 'e6'), 2, 'y no las del perfil de quien organiza');
 select pg_temp.como('e6');
 select is((select count(*) from fotos_grupos_visibles(array[current_setting('prueba.g6')::bigint]))::int, 1, 'quien organiza ve la suya');
 select pg_temp.como('16');
@@ -219,6 +245,7 @@ select pg_temp.resolver('e6', 'confirmada');
 reset role;
 select is((select foto_path from grupos where id = current_setting('prueba.g6')::bigint), null, 'al confirmar se quita la foto del grupo');
 select is((select foto_path is not null from perfiles where id = pg_temp.id('e6')), true, 'y la del perfil se queda');
+select is((select count(*) from perfil_fotos where usuario_id = pg_temp.id('e6'))::int, 0, 'pero la retirada se quita también de ahí');
 select ok(not has_function_privilege('authenticated', 'public.puede_retener_fotos(uuid, uuid)', 'execute')
   and not has_function_privilege('authenticated', 'public.fotos_retenidas(uuid)', 'execute')
   and not has_function_privilege('authenticated', 'public.anotar_fotos_denunciadas(bigint, uuid, uuid, bigint)', 'execute')

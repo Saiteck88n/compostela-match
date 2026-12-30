@@ -228,7 +228,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Copias de mensajes y textos de grupos denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
-          borrado su cuenta. Si quien denuncia borra su cuenta y quedan fotos por revisar, la denuncia sigue sin su nombre ni su texto.
+          borrado su cuenta. Si quien denuncia borra su cuenta y quedan fotos por revisar, la denuncia sigue sin su nombre ni su texto. Qué fotos se denunciaron: un año si no se retiraron; si se retiraron, mientras exista la cuenta, para que no se vuelvan a poner.
         </li>
         <li>
           Si una cuenta es suspendida por moderación, guardamos una huella irreversible de su email (no el email) para

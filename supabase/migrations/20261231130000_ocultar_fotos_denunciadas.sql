@@ -3,9 +3,11 @@
 --   * Al denunciar un perfil (o la ficha de un grupo) por «contenido_sexual» se
 --     apunta qué fotos había. Si quien denuncia es fiable, dejan de verse hasta
 --     que moderación lo revise, y también las que se suban mientras tanto.
---   * Fiable: cuenta con más de un día, dos ocultaciones al día como mucho, y no
---     vale quien ya denunció así en falso a esa persona o dos veces en 90 días.
---   * Al confirmar, las fotos se quitan, no se pueden volver a poner y moderación
+--   * Fiable: cuenta con más de un día, dos ocultaciones al día y tres sin revisar
+--     como mucho, y no vale quien ya denunció así en falso a esa persona o dos
+--     veces en 90 días.
+--   * Las fotos que moderación ya dio por buenas no se vuelven a ocultar.
+--   * Al confirmar, las fotos denunciadas se quitan, no se pueden volver a poner y moderación
 --     borra los ficheros. Al descartar, vuelven a verse.
 -- =============================================================================
 
@@ -46,9 +48,18 @@ as $$
     and (select count(*) from public.fotos_denunciadas r
          where r.denunciante_id = denunciante and r.oculta
            and r.creado_en > now() - interval '24 hours') < 2
+    -- Sin revisar a la vez: si moderación tarda, no puede ir ocultando a más gente.
+    and (select count(*) from public.fotos_denunciadas r
+         where r.denunciante_id = denunciante and r.oculta and r.estado = 'pendiente') < 3
     and not exists (
       select 1 from public.fotos_denunciadas r
       where r.denunciante_id = denunciante and r.denunciado_id = denunciado and r.estado = 'descartada')
+    -- Si la foto había cambiado no se sabe si mintió: vale otra vez, no siempre.
+    and (select count(*) from public.fotos_denunciadas r
+         where r.denunciante_id = denunciante and r.denunciado_id = denunciado and r.estado = 'sin_prueba') < 2
+    and (select count(*) from public.fotos_denunciadas r
+         where r.denunciante_id = denunciante and r.estado = 'sin_prueba'
+           and r.revisado_en > now() - interval '90 days') < 4
     and (select count(*) from public.fotos_denunciadas r
          where r.denunciante_id = denunciante and r.estado = 'descartada'
            and r.revisado_en > now() - interval '90 days') < 2;
@@ -100,6 +111,12 @@ begin
   insert into public.fotos_denunciadas (denuncia_id, denunciante_id, denunciado_id, ambito, grupo_id, rutas, oculta)
   values (p_denuncia, denunciante, denunciado, v_ambito, p_grupo, v_rutas,
     public.puede_retener_fotos(denunciante, denunciado)
+    -- Si todas se revisaron ya y estaban bien, solo va a la cola.
+    and exists (
+      select 1 from unnest(v_rutas) u(ruta)
+      where not exists (
+        select 1 from public.fotos_denunciadas r
+        where r.denunciado_id = denunciado and r.estado = 'descartada' and u.ruta = any (r.rutas)))
     -- Solo oculta quien podía verlas. (En un grupo ya se ha comprobado antes.)
     and (p_grupo is not null
       or (public.puede_ver(denunciante, denunciado)
@@ -196,7 +213,6 @@ set search_path = ''
 as $$
 declare
   r public.fotos_denunciadas;
-  v_rutas text[];
 begin
   for r in select * from public.fotos_denunciadas
            where denuncia_id = p_denuncia and estado = 'pendiente' for update loop
@@ -210,31 +226,15 @@ begin
       continue;
     end if;
 
-    -- Las denunciadas y las que haya puestas ahora.
-    if r.ambito = 'perfil' then
-      select array_agg(f.ruta) into v_rutas from (
-        select unnest(r.rutas) as ruta
-        union select foto_path from public.perfiles where id = r.denunciado_id and foto_path is not null
-        union select foto_path from public.perfil_fotos where usuario_id = r.denunciado_id
-      ) f;
-    else
-      select array_agg(f.ruta) into v_rutas from (
-        select unnest(r.rutas) as ruta
-        union select foto_path from public.grupos
-        where id = r.grupo_id and creador_id = r.denunciado_id and foto_path is not null
-      ) f;
-    end if;
-    update public.fotos_denunciadas set rutas = v_rutas, estado = 'confirmada', revisado_en = now() where id = r.id;
+    -- Solo las denunciadas, que son las que se han mirado. Se quitan de todos los
+    -- sitios donde las tenga puestas; las que haya subido después no se tocan.
+    update public.fotos_denunciadas set estado = 'confirmada', revisado_en = now() where id = r.id;
+    update public.perfiles set foto_path = null where id = r.denunciado_id and foto_path = any (r.rutas);
+    delete from public.perfil_fotos where usuario_id = r.denunciado_id and foto_path = any (r.rutas);
+    update public.grupos set foto_path = null where creador_id = r.denunciado_id and foto_path = any (r.rutas);
     -- Otras denuncias de esas mismas fotos: ya están quitadas.
     update public.fotos_denunciadas o set estado = 'confirmada', revisado_en = now()
-    where o.denunciado_id = r.denunciado_id and o.estado = 'pendiente' and o.ambito = r.ambito
-      and o.grupo_id is not distinct from r.grupo_id;
-    if r.ambito = 'perfil' then
-      update public.perfiles set foto_path = null where id = r.denunciado_id;
-      delete from public.perfil_fotos where usuario_id = r.denunciado_id;
-    else
-      update public.grupos set foto_path = null where id = r.grupo_id and creador_id = r.denunciado_id;
-    end if;
+    where o.denunciado_id = r.denunciado_id and o.estado = 'pendiente' and o.rutas <@ r.rutas;
   end loop;
 end;
 $$;
@@ -441,6 +441,9 @@ begin
   end if;
 
   perform public.resolver_fotos_denunciadas(d.id, p_estado);
+  -- Las que no se retiraron no se guardan para siempre.
+  delete from public.fotos_denunciadas
+  where estado in ('descartada', 'sin_prueba') and revisado_en < now() - interval '1 year';
 
   if p_estado = 'confirmada' and p_suspender then
     update public.perfiles set oculto_por_moderacion = true where id = d.denunciado_id;

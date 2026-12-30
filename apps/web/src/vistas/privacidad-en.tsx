@@ -230,7 +230,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>
           Copies of reported messages and group texts: one year after the report is resolved, even if the person who wrote them has deleted
-          their account. If the person who made the report deletes their account while photos are still to be reviewed, the report stays without their name or text.
+          their account. If the person who made the report deletes their account while photos are still to be reviewed, the report stays without their name or text. Which photos were reported: one year if they were not removed; if they were, for as long as the account exists, so they cannot be added again.
         </li>
         <li>
           If an account is suspended by moderation, we keep an irreversible fingerprint of its email (not the email itself)

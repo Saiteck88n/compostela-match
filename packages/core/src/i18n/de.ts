@@ -1246,6 +1246,7 @@ export const de: Diccionario = {
   "Quitar las fotos": "Fotos entfernen",
   "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Die gemeldeten Fotos werden gelöscht und lassen sich nicht wiederherstellen. Falls sie strafbar sein könnten, informiere vorher die Polizei.",
   "Quitó o cambió alguna foto después de la denuncia.": "Einige Fotos wurden nach der Meldung entfernt oder ausgetauscht.",
+  "Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».": "Ein entferntes Foto konnte nicht gelöscht werden. Tippe auf „Neu laden“.",
   "Mira las fotos antes de quitarlas.": "Sieh dir die Fotos an, bevor du sie entfernst.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "Wenn keine weiteren Meldungen offen sind, werden Profil und Fotos wieder angezeigt.",
   "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Das Profil wird in Entdecken, Verbindungen und Gruppen nicht mehr angezeigt. Die gemeldeten Fotos werden gelöscht und lassen sich nicht wiederherstellen. Falls sie strafbar sein könnten, informiere vorher die Polizei.",
