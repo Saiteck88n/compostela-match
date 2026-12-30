@@ -70,6 +70,11 @@ function suscribir(o: () => void) {
 }
 const leer = () => estado;
 
+/** true si este móvil tiene el bloqueo puesto, o si aún no se sabe. */
+export const conBloqueo = () => estado.activo || estado.fase === "cargando";
+
+export const alCambiarBloqueo = suscribir;
+
 export function useBloqueo(): Estado {
   return useSyncExternalStore(suscribir, leer, leer);
 }

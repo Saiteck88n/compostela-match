@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.yagora.burbuja'
+version = '1.0.0'
+
+android {
+  namespace "app.yagora.burbuja"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Para saber si la app está a la vista. Ya la trae appcompat; aquí solo se declara.
+  implementation 'androidx.lifecycle:lifecycle-process:2.8.7'
+}

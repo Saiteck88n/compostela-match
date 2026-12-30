@@ -16,6 +16,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
+import { pintarBurbuja } from "./burbuja";
 import { alLeerGps, arrancarGps, pararGps, pedirAvisoFijo } from "./marcha-gps";
 
 /**
@@ -54,6 +55,7 @@ const oyentes = new Set<() => void>();
 function cambiar(c: Partial<EstadoMarcha>) {
   estado = { ...estado, ...c };
   oyentes.forEach((f) => f());
+  if ("marcha" in c) pintarBurbuja(estado.marcha, dueno);
 }
 
 const guardar = (clave: string, valor: unknown): Promise<void> =>
@@ -88,7 +90,10 @@ function gps(encendido: boolean): Promise<void> {
 }
 
 /** Sin sesión que se pueda leer: se deja de medir, pero no se borra nada. */
-export const apagarGps = () => gps(false);
+export const apagarGps = () => {
+  pintarBurbuja(null, null);
+  return gps(false);
+};
 
 /** Al cerrar sesión o borrar la cuenta: son de esta persona. */
 export async function olvidarCaminatas(): Promise<void> {
@@ -187,15 +192,15 @@ export function useMarcha(quien: string) {
       malas = 0;
       cambiar({ sinSenal: false, imprecisa: false });
       void poner(empezarMarcha(etapa, Date.now()));
-      void encenderConAviso();
+      return encenderConAviso();
     },
     pausar: () => void pausar(),
-    seguir: () => {
+    seguir: async () => {
       if (!estado.marcha) return;
       ultima = null;
       cambiar({ sinSenal: false });
       void poner(seguirMarcha(estado.marcha, Date.now()));
-      void encenderConAviso();
+      return encenderConAviso();
     },
     terminar: () => {
       if (!estado.marcha) return;

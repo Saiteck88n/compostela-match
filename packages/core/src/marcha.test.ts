@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chatsBurbuja,
   empezarMarcha,
   kmQueFaltan,
   leerCaminatas,
@@ -90,5 +91,18 @@ describe("etapa en marcha", () => {
     for (const mal of [{ corre: undefined }, { corre: "ayer" }, { modo: "coche" }, { parciales: [null] }])
       expect(leerMarcha(JSON.stringify({ ...marcha, ...mal }))).toBeNull();
     expect(leerCaminatas("{}")).toEqual([]);
+  });
+});
+
+describe("ventana flotante", () => {
+  const chat = (nombre: string, cuantos: number) => ({ nombre, cuantos, ruta: `chat/${nombre}` });
+  const chats = [chat("a", 1), chat("b", 0), chat("c", 5), chat("d", 2), chat("e", 3)];
+  it("suma los mensajes nuevos y enseña los tres chats con más", () => {
+    const r = chatsBurbuja(chats, false);
+    expect(r.total).toBe(11);
+    expect(r.chats.map((c) => c.nombre)).toEqual(["c", "e", "d"]);
+  });
+  it("con el bloqueo puesto no enseña nombres", () => {
+    expect(chatsBurbuja(chats, true)).toEqual({ total: 11, chats: [] });
   });
 });
