@@ -26,28 +26,48 @@ create policy "más fotos: cada persona añade las suyas" on public.perfil_fotos
 create policy "más fotos: cada persona borra las suyas" on public.perfil_fotos
   for delete to authenticated using (usuario_id = (select auth.uid()));
 
--- Todas las fotos de una persona, en orden (0 = la principal). La usa la
+-- Todas las fotos de cada persona, en orden (0 = la principal). La usa la
 -- función «fotos», que firma con la clave de servicio solo lo que salga aquí.
-create function public.galeria_visible(p_id uuid)
-returns table (orden int, foto_path text)
+create function public.galerias_visibles(p_ids uuid[])
+returns table (id uuid, orden int, foto_path text)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  with permitida as (
-    select 1
-    where exists (select 1 from public.fotos_visibles(array[p_id]))
-       or (public.soy_moderador() and exists (
-         select 1 from public.denuncias d where d.denunciado_id = p_id and d.estado = 'pendiente'))
+  with permitidas as (
+    select v.id from public.fotos_visibles(p_ids) v
+    union
+    select d.denunciado_id from public.denuncias d
+    where d.denunciado_id = any (p_ids[1:50]) and d.estado = 'pendiente' and public.soy_moderador()
   )
-  select 0, p.foto_path from public.perfiles p, permitida where p.id = p_id and p.foto_path is not null
+  select p.id, 0, p.foto_path from public.perfiles p join permitidas x on x.id = p.id where p.foto_path is not null
   union all
-  select f.orden::int, f.foto_path from public.perfil_fotos f, permitida where f.usuario_id = p_id
-  order by 1;
+  select f.usuario_id, f.orden::int, f.foto_path from public.perfil_fotos f join permitidas x on x.id = f.usuario_id
+  order by 1, 2;
 $$;
-revoke all on function public.galeria_visible(uuid) from public, anon;
-grant execute on function public.galeria_visible(uuid) to authenticated;
+revoke all on function public.galerias_visibles(uuid[]) from public, anon;
+grant execute on function public.galerias_visibles(uuid[]) to authenticated;
+
+-- Moderación leía cualquier fichero del bucket. Ahora, en directo, solo la foto
+-- principal de quien espera su verificación; lo demás pasa por la función.
+create function public.foto_por_verificar(p_nombre text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.soy_moderador() and exists (
+    select 1 from public.verificaciones v join public.perfiles p on p.id = v.usuario_id
+    where v.estado = 'pendiente' and p.foto_path = p_nombre);
+$$;
+revoke all on function public.foto_por_verificar(text) from public, anon;
+grant execute on function public.foto_por_verificar(text) to authenticated;
+drop policy "fotos: moderación las ve" on storage.objects;
+create policy "fotos: moderación ve las que hay que verificar"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'fotos' and public.foto_por_verificar(name));
 
 -- Descargar mis datos: añade las fotos. Lo demás, igual que en 20261229210000.
 create or replace function public.exportar_mis_datos()

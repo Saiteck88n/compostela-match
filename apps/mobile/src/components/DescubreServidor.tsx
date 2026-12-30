@@ -29,8 +29,7 @@ import {
   cargarDescubrir,
   decidir,
   denunciar,
-  fotosDe,
-  masFotosDe,
+  fotosYMas,
   misConexiones,
   recuentoRuta,
   repasarPasados,
@@ -82,6 +81,8 @@ export function DescubreServidor() {
   const nFiltros = cuantosFiltros(filtro);
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  /** Las fotos de más de cada persona. */
+  const [galerias, setGalerias] = useState<Record<string, string[]>>({});
   /** Quién tiene el perfil verificado (selfie revisado por moderación). */
   const [verificados, setVerificados] = useState<Set<string>>(new Set());
   /** Fotos ya pedidas: al avanzar en el mazo se piden las de las siguientes tarjetas. */
@@ -100,19 +101,6 @@ export function DescubreServidor() {
   /** Bloquear y denunciar, a mano pero sin estar siempre a la vista. */
   const [menuAbierto, setMenuAbierto] = useState(false);
 
-  /** Las fotos de más de la tarjeta que se ve y de la siguiente. */
-  const [galerias, setGalerias] = useState<Record<string, string[]>>({});
-  const galeriasPedidas = useRef(new Set<string>());
-  useEffect(() => {
-    for (const { id, es_bot } of mazo.slice(0, 2)) {
-      if (es_bot || galeriasPedidas.current.has(id)) continue;
-      galeriasPedidas.current.add(id);
-      masFotosDe(sb, id)
-        .then((g) => setGalerias((prev) => ({ ...prev, [id]: g })))
-        .catch(() => {});
-    }
-  }, [mazo, sb]);
-
   // Al pasar tarjetas, trae las fotos de las siguientes (de 10 en 10).
   useEffect(() => {
     const faltan = mazo
@@ -122,8 +110,12 @@ export function DescubreServidor() {
     if (faltan.length === 0) return;
     faltan.forEach((id) => fotosPedidas.current.add(id));
     let vivo = true;
-    fotosDe(sb, faltan)
-      .then((f) => vivo && setFotos((prev) => ({ ...prev, ...f })))
+    fotosYMas(sb, faltan)
+      .then((f) => {
+        if (!vivo) return;
+        setFotos((prev) => ({ ...prev, ...f.fotos }));
+        setGalerias((prev) => ({ ...prev, ...f.mas }));
+      })
       .catch(() => {});
     verificadosDe(sb, faltan)
       .then((v) => vivo && setVerificados((prev) => new Set([...prev, ...v])))
@@ -152,11 +144,12 @@ export function DescubreServidor() {
       .then(async ([tarjetas, conex]) => {
         const primeras = tarjetas.slice(0, 10).map((x) => x.id);
         primeras.forEach((id) => fotosPedidas.current.add(id));
-        const [f, v] = await Promise.all([fotosDe(sb, primeras), verificadosDe(sb, primeras)]);
+        const [f, v] = await Promise.all([fotosYMas(sb, primeras), verificadosDe(sb, primeras)]);
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
-        setFotos(f);
+        setFotos(f.fotos);
+        setGalerias(f.mas);
         setVerificados(v);
         setError("");
       })

@@ -1,11 +1,11 @@
 // Edge Function "fotos": URLs firmadas y de vida corta para las fotos de otros
-// peregrinos ({ ids }), de los grupos ({ grupos }) y todas las de una persona
-// ({ galeria: id }).
+// peregrinos ({ ids }), de los grupos ({ grupos }) y todas las de varias personas
+// ({ galerias: ids }).
 //
 // Por qué existe: nadie puede leer ni firmar fotos ajenas directamente en
 // Storage (ver migración 20261128150000). Esta función:
 //   1. Pregunta a la base de datos, CON LOS PERMISOS DE QUIEN LLAMA, qué fotos
-//      puede ver (fotos_visibles, fotos_grupos_visibles y galeria_visible: perfiles visibles,
+//      puede ver (fotos_visibles, fotos_grupos_visibles y galerias_visibles: perfiles visibles,
 //      sin bloqueos, grupos de los que es miembro, etc.).
 //   2. Solo para esas, firma URLs que caducan en 10 minutos.
 // La clave de servicio la inyecta Supabase en el servidor; nunca sale de aquí.
@@ -70,30 +70,32 @@ Deno.serve(async (req) => {
 
   let ids: string[];
   let grupos: number[];
-  let galeria: string | null = null;
+  let galerias: string[];
   try {
     const texto = await req.text();
     if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
     const cuerpo = JSON.parse(texto);
     const pedidos = cuerpo?.ids ?? [];
     const pedidosGrupos = cuerpo?.grupos ?? [];
+    const pedidasGalerias = cuerpo?.galerias ?? [];
     if (
-      (cuerpo?.ids === undefined && cuerpo?.grupos === undefined && cuerpo?.galeria === undefined) ||
-      (cuerpo?.galeria !== undefined && (typeof cuerpo.galeria !== "string" || !UUID.test(cuerpo.galeria))) ||
+      (cuerpo?.ids === undefined && cuerpo?.grupos === undefined && cuerpo?.galerias === undefined) ||
+      !Array.isArray(pedidasGalerias) || pedidasGalerias.length > MAX_IDS ||
       !Array.isArray(pedidos) || pedidos.length > MAX_IDS ||
       !Array.isArray(pedidosGrupos) || pedidosGrupos.length > MAX_IDS
     ) {
       return responder({ error: "Petición no válida" }, 400);
     }
     ids = pedidos.filter((x: unknown) => typeof x === "string" && UUID.test(x));
-    galeria = cuerpo?.galeria ?? null;
+    galerias = pedidasGalerias.filter((x: unknown) => typeof x === "string" && UUID.test(x));
     grupos = pedidosGrupos.filter((x: unknown) => Number.isSafeInteger(x) && (x as number) > 0);
   } catch {
     return responder({ error: "Petición no válida" }, 400);
   }
-  if (ids.length === 0 && grupos.length === 0 && !galeria) return responder({ fotos: {}, grupos: {}, galeria: {} });
+  if (ids.length === 0 && grupos.length === 0 && galerias.length === 0) return responder({ fotos: {}, grupos: {}, galerias: {} });
   ids = [...new Set(ids)];
   grupos = [...new Set(grupos)];
+  galerias = [...new Set(galerias)];
 
   const url = Deno.env.get("SUPABASE_URL");
   const publica = clave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
@@ -109,26 +111,25 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
   type Fila = { id: string | number; foto_path: string };
-  type FilaGaleria = { orden: number; foto_path: string };
+  type FilaGaleria = { id: string; orden: number; foto_path: string };
   const nada = { data: [] as Fila[], error: null };
   const [personas, deGrupo, deGaleria] = await Promise.all([
     ids.length ? comoUsuario.rpc("fotos_visibles", { p_ids: ids }) : nada,
     grupos.length ? comoUsuario.rpc("fotos_grupos_visibles", { p_ids: grupos }) : nada,
-    galeria ? comoUsuario.rpc("galeria_visible", { p_id: galeria }) : { data: [] as FilaGaleria[], error: null },
+    galerias.length ? comoUsuario.rpc("galerias_visibles", { p_ids: galerias }) : { data: [] as FilaGaleria[], error: null },
   ]);
-  if (personas.error || deGrupo.error || deGaleria.error) {
-    registrar(
-      personas.error ? "fotos_visibles" : deGrupo.error ? "fotos_grupos_visibles" : "galeria_visible",
-      personas.error ?? deGrupo.error ?? deGaleria.error,
-    );
+  // Si fallan solo las de más, se siguen dando las principales.
+  if (deGaleria.error) registrar("galerias_visibles", deGaleria.error);
+  if (personas.error || deGrupo.error) {
+    registrar(personas.error ? "fotos_visibles" : "fotos_grupos_visibles", personas.error ?? deGrupo.error);
     return responder({ error: "No autorizado" }, 403);
   }
   const filas = [
-    ...((personas.data ?? []) as Fila[]).map((f) => ({ ...f, de: "fotos" as const })),
-    ...((deGrupo.data ?? []) as Fila[]).map((f) => ({ ...f, de: "grupos" as const })),
-    ...((deGaleria.data ?? []) as FilaGaleria[]).map((f) => ({ id: f.orden, foto_path: f.foto_path, de: "galeria" as const })),
+    ...((personas.data ?? []) as Fila[]).map((f) => ({ ...f, orden: 0, de: "fotos" as const })),
+    ...((deGrupo.data ?? []) as Fila[]).map((f) => ({ ...f, orden: 0, de: "grupos" as const })),
+    ...((deGaleria.data ?? []) as FilaGaleria[]).map((f) => ({ ...f, de: "galerias" as const })),
   ];
-  if (!filas.length) return responder({ fotos: {}, grupos: {}, galeria: {} });
+  if (!filas.length) return responder({ fotos: {}, grupos: {}, galerias: {} });
 
   // Solo ahora, y solo para lo permitido, se firma con la clave de servicio.
   const admin = createClient(url, secreta, {
@@ -145,12 +146,18 @@ Deno.serve(async (req) => {
   // Solo devolvemos la ruta firmada (/storage/v1/object/sign/...?token=...):
   // dentro del servidor la URL base es interna y el navegador no la alcanza.
   // La app le antepone la dirección pública de Supabase que ya conoce.
-  const salida: Record<"fotos" | "grupos" | "galeria", Record<string, string>> = { fotos: {}, grupos: {}, galeria: {} };
+  const salida = {
+    fotos: {} as Record<string, string>,
+    grupos: {} as Record<string, string>,
+    galerias: {} as Record<string, Record<number, string>>,
+  };
   filas.forEach((f, i) => {
     const firmada = firmadas[i];
     if (!firmada?.signedUrl || firmada.error) return;
     const u = new URL(firmada.signedUrl);
-    salida[f.de][f.id] = u.pathname + u.search;
+    const ruta = u.pathname + u.search;
+    if (f.de === "galerias") (salida.galerias[f.id] ??= {})[f.orden] = ruta;
+    else salida[f.de][f.id] = ruta;
   });
   return responder({ ...salida, caducan_en: VIDA_URL });
 });

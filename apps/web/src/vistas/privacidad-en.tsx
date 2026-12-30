@@ -85,6 +85,9 @@ export const SECCIONES_EN: Seccion[] = [
           range (not your exact age) and the week you start (not the day).
         </li>
         <li>
+          If someone reports you, our moderation team can see your profile photos while they review the report.
+        </li>
+        <li>
           Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in
           Discover: you only appear if you say yes, and whoever finds you that way will know it. You can change this at any time in
           your profile. We also use it for “Women only”: whoever turns that on sees only women, so they can infer that you are one.
@@ -138,7 +141,7 @@ export const SECCIONES_EN: Seccion[] = [
         We don’t sell or give away your data, there is no advertising, and we don’t use tracking cookies or trackers. To
         know how many visits this public website gets (not the app) we use Cloudflare Web Analytics, which counts page
         views in aggregate, without cookies and without identifying you. Photos are stored without location data and can
-        only be seen through links that expire after 10 minutes.
+        only be seen by other people through links that expire after 10 minutes.
       </p>
     ),
   },

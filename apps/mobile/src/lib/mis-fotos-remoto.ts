@@ -18,7 +18,11 @@ export async function anadirFotoExtra(sb: SupabaseClient, uid: string, dataUrl: 
   const ruta = rutaFotoPerfil(uid, randomUUID());
   const fallo = new ErrorPerfil(tr("No se ha podido subir la foto. Inténtalo de nuevo."));
   const subida = await sb.storage.from("fotos").upload(ruta, bytesDesdeDataUrl(dataUrl), { contentType: "image/jpeg", upsert: false });
-  if (subida.error) throw fallo;
+  if (subida.error) {
+    // Puede haber llegado aunque se perdiera la respuesta: que no quede suelta.
+    await sb.storage.from("fotos").remove([ruta]);
+    throw fallo;
+  }
   const { error } = await sb.from("perfil_fotos").insert({ usuario_id: uid, orden, foto_path: ruta });
   if (error) {
     await sb.storage.from("fotos").remove([ruta]);

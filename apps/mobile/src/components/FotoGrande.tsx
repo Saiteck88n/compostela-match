@@ -73,7 +73,8 @@ export function FotoGrande({
           <Text numberOfLines={1} style={{ fontFamily: F.display, fontSize: 26, color: C.blanco, flexShrink: 1 }}>
             {titulo}
           </Text>
-          {marca}
+          {/* Solo se verifica la foto principal: en las demás no sale el sello. */}
+          {n === 0 ? marca : null}
         </View>
         {children}
       </View>

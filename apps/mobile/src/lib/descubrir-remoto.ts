@@ -45,47 +45,56 @@ export async function recuentoRuta(sb: SupabaseClient): Promise<RecuentoRuta | n
   return data[0] as RecuentoRuta;
 }
 
-export const fotosDe = (sb: SupabaseClient, ids: string[]) => pedirFotos(sb, "fotos", ids);
+export const fotosDe = async (sb: SupabaseClient, ids: string[]) => (await pedirFotos(sb, { ids }, ids.length)).fotos;
 
 /** Lo mismo para las fotos de los grupos de los que soy miembro, por id de grupo. */
-export const fotosDeGrupos = (sb: SupabaseClient, ids: number[]): Promise<Record<number, string>> =>
-  pedirFotos(sb, "grupos", ids);
+export const fotosDeGrupos = async (sb: SupabaseClient, ids: number[]): Promise<Record<number, string>> =>
+  (await pedirFotos(sb, { grupos: ids }, ids.length)).grupos;
 
-/** Las fotos de más de una persona, en orden y sin la principal. */
-export async function masFotosDe(sb: SupabaseClient, id: string): Promise<string[]> {
-  const g = await pedirFotos(sb, "galeria", [id]);
-  return Object.keys(g).map(Number).filter((n) => n > 0).sort((a, b) => a - b).map((n) => g[n]);
+/** La foto principal y las de más, en una sola llamada (una función antigua solo da la principal). */
+export async function fotosYMas(sb: SupabaseClient, ids: string[]): Promise<{ fotos: Record<string, string>; mas: Record<string, string[]> }> {
+  const r = await pedirFotos(sb, { ids, galerias: ids }, ids.length);
+  return { fotos: r.fotos, mas: Object.fromEntries(Object.entries(r.galerias).map(([id, g]) => [id, enOrden(g, 1)])) };
 }
 
-/** Todas, con la principal delante (moderación). */
+/** Todas las de una persona, con la principal delante (moderación). */
 export async function galeriaDe(sb: SupabaseClient, id: string): Promise<string[]> {
-  const g = await pedirFotos(sb, "galeria", [id]);
-  return Object.keys(g).map(Number).sort((a, b) => a - b).map((n) => g[n]);
+  return enOrden((await pedirFotos(sb, { galerias: [id] }, 1)).galerias[id] ?? {}, 0);
 }
+
+const enOrden = (g: Record<string, string>, desde: number) =>
+  Object.keys(g).map(Number).filter((n) => n >= desde).sort((a, b) => a - b).map((n) => g[n]);
+
+type Rutas = Record<string, string>;
 
 async function pedirFotos(
   sb: SupabaseClient,
-  de: "fotos" | "grupos" | "galeria",
-  ids: (string | number)[],
-): Promise<Record<string, string>> {
-  if (ids.length === 0) return {};
-  const { data, error } = await sb.functions.invoke<Partial<Record<"fotos" | "grupos" | "galeria", Record<string, string>>>>("fotos", {
-    body: de === "fotos" ? { ids } : de === "grupos" ? { grupos: ids } : { galeria: ids[0] },
-  });
+  body: { ids?: string[]; grupos?: number[]; galerias?: string[] },
+  cuantas: number,
+): Promise<{ fotos: Rutas; grupos: Rutas; galerias: Record<string, Rutas> }> {
+  const nada = { fotos: {}, grupos: {}, galerias: {} };
+  if (cuantas === 0) return nada;
+  const { data, error } = await sb.functions.invoke<{ fotos?: Rutas; grupos?: Rutas; galerias?: Record<string, Rutas> }>("fotos", { body });
   // Sin fotos la app sigue funcionando (se muestra la inicial). Avisamos en
   // consola (sin datos personales) para poder diagnosticarlo.
   if (error || !data) {
     console.warn("fotos: no disponibles", error?.name ?? "sin datos");
-    return {};
+    return nada;
   }
-  // La función devuelve rutas firmadas; les ponemos delante la URL pública.
-  const fotos: Record<string, string> = {};
-  for (const [id, ruta] of Object.entries(data[de] ?? {})) {
-    if (typeof ruta === "string" && ruta.startsWith("/storage/v1/object/sign/fotos/")) {
-      fotos[id] = `${urlServidor}${ruta}`;
-    }
-  }
-  return fotos;
+  return {
+    fotos: conDireccion(data.fotos),
+    grupos: conDireccion(data.grupos),
+    galerias: Object.fromEntries(Object.entries(data.galerias ?? {}).map(([id, g]) => [id, conDireccion(g)])),
+  };
+}
+
+/** La función devuelve rutas firmadas; les ponemos delante la URL pública. */
+function conDireccion(rutas: Rutas = {}): Rutas {
+  return Object.fromEntries(
+    Object.entries(rutas)
+      .filter(([, r]) => typeof r === "string" && r.startsWith("/storage/v1/object/sign/fotos/"))
+      .map(([id, r]) => [id, `${urlServidor}${r}`]),
+  );
 }
 
 /** Devuelve true si con esta decisión hay conexión mutua. */

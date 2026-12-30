@@ -90,6 +90,9 @@ export const SECCIONES: Seccion[] = [
           de edad (no la edad exacta) y la semana en que empiezas (no el día).
         </li>
         <li>
+          Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil mientras revisa la denuncia.
+        </li>
+        <li>
           Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en
           Descubre: solo sales si dices que sí, y quien te encuentre así sabrá cuál es. Lo cambias cuando quieras en tu perfil.
           También lo usamos para «Solo mujeres»: quien activa esa opción solo ve a mujeres, así que puede deducir que lo eres.
@@ -142,7 +145,7 @@ export const SECCIONES: Seccion[] = [
       <p>
         No vendemos ni cedemos tus datos, no hay publicidad y no usamos cookies de seguimiento ni rastreadores.
         Para saber cuántas visitas tiene esta web pública (no la app) usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
-        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
+        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y las demás personas solo las ven mediante enlaces que caducan a los 10 minutos.
       </p>
     ),
   },
