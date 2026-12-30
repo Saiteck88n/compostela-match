@@ -12,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { t } from "@/lib/estilo";
 import { elegirFoto } from "@/lib/foto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
+import { MasFotos } from "./MasFotos";
 import { Boton, Campo, Pregunta, s } from "./ui";
 
 /**
@@ -102,6 +103,8 @@ export function EditarIdentidad({ visible, onCerrar }: { visible: boolean; onCer
               {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}
             </Text>
           </Pregunta>
+
+          <MasFotos />
 
           <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Tu nombre o apodo, como quieras que te llamen en el Camino. Puede llevar espacios y tildes.")}>
             <Campo

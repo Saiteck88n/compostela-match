@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { abrirAjuste, completarBienvenida, fechaDentroDe, hoyEnEspana, irA, irASeccion } from "./ayudas";
+import { abrirAjuste, completarBienvenida, fechaDentroDe, fotoDePrueba, hoyEnEspana, irA, irASeccion } from "./ayudas";
 
 // Modo servidor: la app contra un Supabase local. Los emails no salen a
 // internet: los recoge Mailpit, el buzón de pruebas de Supabase.
@@ -384,6 +384,36 @@ test("gente cerca: solo sale del móvil la zona, y una cuenta recién creada aú
   expect(d.message()).toContain("Podrás buscar gente cerca un día después de crear tu cuenta.");
   await d.accept();
   await page.close();
+});
+
+test("varias fotos: se añade una más, otra persona la ve en Descubre y se quita", async ({ browser }, info) => {
+  test.setTimeout(90_000);
+  const sufijo = Date.now() % 1_000_000;
+  // Ruta solo de esta prueba (otra en el reintento).
+  const ruta = info.retry ? /Camino de Finisterre/ : /Camino del Norte/;
+  const nombre = `olga_${sufijo}`;
+  const a = await browser.newPage();
+  await entrar(a, emailUnico("olga"));
+  await completarBienvenida(a, { usuario: nombre, legal: true, ruta });
+  await a.getByRole("button", { name: "Cambiar nombre o foto" }).click();
+  const elegir = a.waitForEvent("filechooser");
+  await a.getByRole("button", { name: "Añadir foto" }).click();
+  await (await elegir).setFiles({ name: "otra.jpg", mimeType: "image/jpeg", buffer: await fotoDePrueba(a) });
+  await expect(a.getByRole("img", { name: "Tu foto 2" })).toBeVisible({ timeout: 20_000 });
+
+  const b = await browser.newPage();
+  await entrar(b, emailUnico("ines"));
+  await completarBienvenida(b, { usuario: `ines_${sufijo}`, legal: true, ruta });
+  await irA(b, "descubre");
+  await expect(b.getByRole("img", { name: `Foto de ${nombre}, 1 de 2` })).toBeVisible({ timeout: 20_000 });
+  await b.getByRole("button", { name: "Foto siguiente" }).click();
+  await expect(b.getByRole("img", { name: `Foto de ${nombre}, 2 de 2` })).toHaveAttribute("src", /\/object\/sign\/fotos\//);
+
+  a.once("dialog", (d) => void d.accept());
+  await a.getByRole("button", { name: "Quitar la foto 2" }).click();
+  await expect(a.getByRole("img", { name: "Tu foto 2" })).toHaveCount(0, { timeout: 20_000 });
+  await a.close();
+  await b.close();
 });
 
 test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo", async ({ browser }, info) => {

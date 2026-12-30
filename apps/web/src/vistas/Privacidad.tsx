@@ -29,7 +29,7 @@ export const SECCIONES: Seccion[] = [
       <ul className="list-disc pl-5 space-y-1">
         <li>Tu email, solo para enviarte el código de acceso. Nunca se muestra a nadie.</li>
         <li>
-          Tu perfil: nombre de usuario, fecha de nacimiento (para comprobar que eres mayor de edad), foto,
+          Tu perfil: nombre de usuario, fecha de nacimiento (para comprobar que eres mayor de edad), tus fotos,
           descripción, idiomas, cómo caminas, ruta, fechas y paradas.
         </li>
         <li>
@@ -86,8 +86,11 @@ export const SECCIONES: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>
-          Quien aún no es tu conexión ve tu nombre de usuario, foto, descripción, idiomas, cómo caminas, tu tramo
+          Quien aún no es tu conexión ve tu nombre de usuario, fotos, descripción, idiomas, cómo caminas, tu tramo
           de edad (no la edad exacta) y la semana en que empiezas (no el día).
+        </li>
+        <li>
+          Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil mientras revisa la denuncia.
         </li>
         <li>
           Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en
@@ -142,7 +145,7 @@ export const SECCIONES: Seccion[] = [
       <p>
         No vendemos ni cedemos tus datos, no hay publicidad y no usamos cookies de seguimiento ni rastreadores.
         Para saber cuántas visitas tiene esta web pública (no la app) usamos Cloudflare Web Analytics, que cuenta páginas vistas de forma
-        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y solo se ven mediante enlaces que caducan a los 10 minutos.
+        agregada, sin cookies y sin identificarte. Las fotos se guardan sin datos de ubicación y las demás personas solo las ven mediante enlaces que caducan a los 10 minutos.
       </p>
     ),
   },

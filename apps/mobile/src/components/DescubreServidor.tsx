@@ -29,7 +29,7 @@ import {
   cargarDescubrir,
   decidir,
   denunciar,
-  fotosDe,
+  fotosYMas,
   misConexiones,
   recuentoRuta,
   repasarPasados,
@@ -81,6 +81,8 @@ export function DescubreServidor() {
   const nFiltros = cuantosFiltros(filtro);
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  /** Las fotos de más de cada persona. */
+  const [galerias, setGalerias] = useState<Record<string, string[]>>({});
   /** Quién tiene el perfil verificado (selfie revisado por moderación). */
   const [verificados, setVerificados] = useState<Set<string>>(new Set());
   /** Fotos ya pedidas: al avanzar en el mazo se piden las de las siguientes tarjetas. */
@@ -108,8 +110,12 @@ export function DescubreServidor() {
     if (faltan.length === 0) return;
     faltan.forEach((id) => fotosPedidas.current.add(id));
     let vivo = true;
-    fotosDe(sb, faltan)
-      .then((f) => vivo && setFotos((prev) => ({ ...prev, ...f })))
+    fotosYMas(sb, faltan)
+      .then((f) => {
+        if (!vivo) return;
+        setFotos((prev) => ({ ...prev, ...f.fotos }));
+        setGalerias((prev) => ({ ...prev, ...f.mas }));
+      })
       .catch(() => {});
     verificadosDe(sb, faltan)
       .then((v) => vivo && setVerificados((prev) => new Set([...prev, ...v])))
@@ -138,11 +144,12 @@ export function DescubreServidor() {
       .then(async ([tarjetas, conex]) => {
         const primeras = tarjetas.slice(0, 10).map((x) => x.id);
         primeras.forEach((id) => fotosPedidas.current.add(id));
-        const [f, v] = await Promise.all([fotosDe(sb, primeras), verificadosDe(sb, primeras)]);
+        const [f, v] = await Promise.all([fotosYMas(sb, primeras), verificadosDe(sb, primeras)]);
         if (!vivo) return;
         setMazo(tarjetas);
         setConexiones(conex);
-        setFotos(f);
+        setFotos(f.fotos);
+        setGalerias(f.mas);
         setVerificados(v);
         setError("");
       })
@@ -400,6 +407,8 @@ export function DescubreServidor() {
           <TarjetaDeslizable idTarjeta={actual.id} desactivada={ocupado} onDeslizar={elegir}>
           <View style={[s.tarjeta, { padding: 0, overflow: "hidden" }]}>
             <FotoGrande
+              key={actual.id}
+              mas={galerias[actual.id]}
               uri={fotos[actual.id]}
               etiqueta={tr("Foto de {usuario}", { usuario: actual.usuario })}
               relleno={actual.es_bot ? <Bot size={96} color={C.enMarca} accessibilityLabel={tr("Bot")} /> : (actual.usuario[0]?.toUpperCase() ?? "")}

@@ -7,11 +7,11 @@ import {
 import { Redirect, router } from "expo-router";
 import { ChevronLeft, RefreshCw, ShieldAlert } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ColaVerificaciones } from "@/components/ColaVerificaciones";
 import { FotoGrupo } from "@/components/FotoGrupo";
-import { fotosDeGrupos } from "@/lib/descubrir-remoto";
+import { fotosDeGrupos, galeriaDe } from "@/lib/descubrir-remoto";
 import { Boton, Etiqueta, Fila, s } from "@/components/ui";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
@@ -137,6 +137,7 @@ function ModeracionServidor() {
                 </Text>
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
                 {d.grupo_id && fotos[d.grupo_id] ? <FotoGrupo nombre={d.texto_denunciado ?? ""} uri={fotos[d.grupo_id]} lado={160} /> : d.con_foto ? <Text style={t.ayuda}>{tr("La foto denunciada ya no está o no se ha podido cargar.")}</Text> : null}
+                {d.denunciado_id ? <FotosDenunciado id={d.denunciado_id} /> : null}
                 {d.texto_denunciado ? (
                   <View style={{ backgroundColor: C.cardSoft, borderRadius: 10, padding: 10, gap: 4 }}>
                     <Text style={t.etiqueta}>{d.grupo_id ? tr("GRUPO O MENSAJES DENUNCIADOS") : tr("MENSAJE DENUNCIADO")}</Text>
@@ -165,5 +166,35 @@ function ModeracionServidor() {
         )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Las fotos del perfil denunciado, solo si se piden. */
+function FotosDenunciado({ id }: { id: string }) {
+  const [fotos, setFotos] = useState<string[] | null>(null);
+  const [cargando, setCargando] = useState(false);
+  if (!supabase) return null;
+  const sb = supabase;
+  if (!fotos) {
+    return (
+      <Boton
+        variante="texto"
+        disabled={cargando}
+        onPress={() => {
+          setCargando(true);
+          void galeriaDe(sb, id).then(setFotos).finally(() => setCargando(false));
+        }}
+      >
+        {tr("Ver sus fotos")}
+      </Boton>
+    );
+  }
+  if (fotos.length === 0) return <Text style={t.ayuda}>{tr("No tiene fotos o no se han podido cargar.")}</Text>;
+  return (
+    <Fila>
+      {fotos.map((f, i) => (
+        <Image key={f} source={{ uri: f }} accessibilityLabel={tr("Foto {n} del perfil denunciado", { n: i + 1 })} style={{ width: 130, height: 130, borderRadius: 12 }} />
+      ))}
+    </Fila>
   );
 }

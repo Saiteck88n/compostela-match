@@ -24,7 +24,7 @@ export const SECCIONES_EN: Seccion[] = [
       <ul className="list-disc pl-5 space-y-1">
         <li>Your email, only to send you the sign-in code. It is never shown to anyone.</li>
         <li>
-          Your profile: username, date of birth (to check that you are an adult), photo, description, languages, how you
+          Your profile: username, date of birth (to check that you are an adult), your photos, description, languages, how you
           walk, route, dates and stops.
         </li>
         <li>
@@ -81,8 +81,11 @@ export const SECCIONES_EN: Seccion[] = [
     contenido: (
       <ul className="list-disc pl-5 space-y-1">
         <li>
-          People who are not yet your connection see your username, photo, description, languages, how you walk, your age
+          People who are not yet your connection see your username, photos, description, languages, how you walk, your age
           range (not your exact age) and the week you start (not the day).
+        </li>
+        <li>
+          If someone reports you, our moderation team can see your profile photos while they review the report.
         </li>
         <li>
           Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in
@@ -138,7 +141,7 @@ export const SECCIONES_EN: Seccion[] = [
         We don’t sell or give away your data, there is no advertising, and we don’t use tracking cookies or trackers. To
         know how many visits this public website gets (not the app) we use Cloudflare Web Analytics, which counts page
         views in aggregate, without cookies and without identifying you. Photos are stored without location data and can
-        only be seen through links that expire after 10 minutes.
+        only be seen by other people through links that expire after 10 minutes.
       </p>
     ),
   },
