@@ -1163,7 +1163,8 @@ export const pt: Diccionario = {
   "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "Sobes {sube}, desces {baja}. Ponto mais alto: {max}.",
   "Perfil de alturas": "Perfil de altitudes",
   "Toca para ver la altura": "Toca para ver a altitude",
-  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "Aproximado. © OpenStreetMap; altitudes: Mapzen, Copernicus (UE), USGS",
+  "Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE": "Aproximado. © OpenStreetMap (ODbL). Altitudes: Mapzen, USGS e Copernicus, financiado pela UE",
+  "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "A localização chega pouco precisa e não conseguimos medir a distância. Se continuar assim, ativa a localização exata para esta app nas definições.",
   "Ver el perfil de la ruta": "Ver o perfil da rota",
   "Ver subidas y bajadas": "Ver subidas e descidas",
 };

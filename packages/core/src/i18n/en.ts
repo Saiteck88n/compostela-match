@@ -1163,7 +1163,8 @@ export const en: Diccionario = {
   "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "You climb {sube} and descend {baja}. Highest point: {max}.",
   "Perfil de alturas": "Elevation profile",
   "Toca para ver la altura": "Tap to see the elevation",
-  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "Approximate. © OpenStreetMap; elevation: Mapzen, Copernicus (EU), USGS",
+  "Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE": "Approximate. © OpenStreetMap (ODbL). Elevation: Mapzen, USGS and Copernicus, funded by the EU",
+  "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "Your location is not precise enough to measure distance. If this continues, turn on precise location for this app in the settings.",
   "Ver el perfil de la ruta": "See the route profile",
   "Ver subidas y bajadas": "See climbs and descents",
 };

@@ -39,6 +39,8 @@ export const MAX_CAMINATAS = 60;
 
 /** Peor que esto, la lectura no sirve para medir (m). */
 const PRECISION_MAX_M = 50;
+/** Con la ubicación «aproximada» del móvil, todas las lecturas son así. */
+export const lecturaImprecisa = (l: Lectura) => l.precision !== null && l.precision > PRECISION_MAX_M;
 /** Moverse menos que esto es temblor del GPS (m). */
 const PASO_MIN_M = 15;
 /** Más rápido que esto no es caminar (o pedalear): un salto del GPS o un coche. */
@@ -65,7 +67,9 @@ export const tiempoMarcha = (m: Marcha, ahora: number) => m.acumulado + (m.corre
  */
 export function sumarLectura(m: Marcha, ultima: Lectura | null, l: Lectura): { marcha: Marcha; ultima: Lectura | null } {
   if (m.corre === null) return { marcha: m, ultima: null };
-  if (l.precision !== null && l.precision > PRECISION_MAX_M) return { marcha: m, ultima };
+  // Una posición guardada de antes de empezar (o de la pausa) sumaría ese trayecto.
+  if (l.t < m.corre) return { marcha: m, ultima };
+  if (lecturaImprecisa(l)) return { marcha: m, ultima };
   if (!ultima || l.t <= ultima.t) return { marcha: m, ultima: ultima ?? l };
   const tramo = distanciaKm(ultima.lat, ultima.lon, l.lat, l.lon);
   if (tramo * 1000 < Math.max(PASO_MIN_M, l.precision ?? 0)) return { marcha: m, ultima };
@@ -117,15 +121,26 @@ export function terminarMarcha(m: Marcha, ahora: number): Caminata {
 /** Lo guardado en el móvil puede venir de otra versión: si no cuadra, se ignora. */
 export function leerMarcha(texto: string | null): Marcha | null {
   const m = deTexto(texto) as Marcha | null;
-  return m && typeof m === "object" && [m.inicio, m.acumulado, m.km, m.kmEtapa, m.orden].every(Number.isFinite) && Array.isArray(m.parciales)
+  return m &&
+    typeof m === "object" &&
+    [m.inicio, m.acumulado, m.km, m.kmEtapa, m.orden].every(Number.isFinite) &&
+    (m.corre === null || Number.isFinite(m.corre)) &&
+    vale(m)
     ? m
     : null;
 }
 
 export function leerCaminatas(texto: string | null): Caminata[] {
   const l = deTexto(texto);
-  return Array.isArray(l) ? l.filter((c) => c && Number.isFinite(c.km) && Number.isFinite(c.segundos) && Array.isArray(c.parciales)) : [];
+  return Array.isArray(l) ? l.filter((c) => c && [c.km, c.segundos, c.inicio].every(Number.isFinite) && vale(c)) : [];
 }
+
+const vale = (m: Pick<Marcha, "modo" | "desde" | "hasta" | "parciales">) =>
+  m.modo in KMH_MAX &&
+  typeof m.desde === "string" &&
+  typeof m.hasta === "string" &&
+  Array.isArray(m.parciales) &&
+  m.parciales.every(Number.isFinite);
 
 function deTexto(texto: string | null): unknown {
   try {

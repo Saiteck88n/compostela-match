@@ -48,7 +48,7 @@ import {
 } from "@/lib/sello-automatico";
 import { misQuedadas, type MiQuedada } from "@/lib/quedadas-remoto";
 import { misSellos } from "@/lib/sellos-remoto";
-import { sinConexionActivo, useSinRed } from "@/lib/sin-conexion";
+import { sinConexionActivo, uidUltimaSesion, useSinRed } from "@/lib/sin-conexion";
 import { supabase } from "@/lib/supabase";
 
 const DIA_MS = 864e5;
@@ -68,6 +68,7 @@ const TARJETA_DIA = { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.
 export default function HoyTab() {
   const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase;
+  const dueno = sesion?.user.id ?? uidUltimaSesion() ?? "local";
   const ruta = rutaPorId(perfil.rutaId);
   const etapas = etapasDeRuta(ruta.id);
   const hoy = hoyISO();
@@ -266,6 +267,7 @@ export default function HoyTab() {
           ) : null}
           {deViaje ? (
             <EtapaEnMarcha
+              dueno={dueno}
               etapa={{
                 rutaId: ruta.id,
                 orden: etapaHoy.orden,
@@ -294,6 +296,9 @@ export default function HoyTab() {
           </Pressable>
         </View>
       ) : null}
+
+      {/* Fuera del viaje: terminar lo que quedó en marcha, y ver o borrar las caminatas. */}
+      {deViaje && !resumen.terminado && (buscando || etapaHoy) ? null : <EtapaEnMarcha dueno={dueno} etapa={null} />}
 
       {/* Quedadas a las que vas en los próximos días */}
       {quedadas.length > 0 && (

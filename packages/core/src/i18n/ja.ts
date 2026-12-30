@@ -1163,7 +1163,8 @@ export const ja: Diccionario = {
   "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "上り{sube}、下り{baja}。最高地点：{max}。",
   "Perfil de alturas": "高低図",
   "Toca para ver la altura": "タップすると標高を表示",
-  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "おおよその値。© OpenStreetMap; 標高: Mapzen, Copernicus (EU), USGS",
+  "Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE": "おおよその値。© OpenStreetMap (ODbL)。標高：Mapzen、USGS、Copernicus（EU出資）",
+  "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "位置情報の精度が低く、距離を測れません。続く場合は、設定でこのアプリの正確な位置情報をオンにしてください。",
   "Ver el perfil de la ruta": "ルートの高低図を見る",
   "Ver subidas y bajadas": "上り下りを見る",
 };

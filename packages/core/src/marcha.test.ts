@@ -57,6 +57,11 @@ describe("etapa en marcha", () => {
     m = seguirMarcha(m, 60 * MIN);
     expect(tiempoMarcha(m, 65 * MIN)).toBe(15 * MIN);
   });
+  it("no cuenta posiciones de antes de empezar ni de durante la pausa", () => {
+    const m = empezarMarcha(etapa, 10 * MIN);
+    const r = andar(m, [en(0, 2), en(1000, 11), en(1100, 13)]);
+    expect(r.marcha.km).toBeCloseTo(0.1, 2);
+  });
   it("no inventa ritmo al empezar", () => {
     expect(ritmoMarcha(0.1, 5 * MIN)).toBeNull();
     expect(tiempoQueFalta(empezarMarcha(etapa, 0), MIN)).toBeNull();
@@ -73,6 +78,8 @@ describe("etapa en marcha", () => {
     expect(leerMarcha(JSON.stringify(marcha))).toEqual(marcha);
     expect(leerCaminatas(JSON.stringify([c, { km: "x" }, null]))).toEqual([c]);
     expect(leerMarcha("{roto")).toBeNull();
+    for (const mal of [{ corre: undefined }, { corre: "ayer" }, { modo: "coche" }, { parciales: [null] }])
+      expect(leerMarcha(JSON.stringify({ ...marcha, ...mal }))).toBeNull();
     expect(leerCaminatas("{}")).toEqual([]);
   });
 });

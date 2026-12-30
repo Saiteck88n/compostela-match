@@ -1163,7 +1163,8 @@ export const ko: Diccionario = {
   "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "오르막 {sube}, 내리막 {baja}. 최고 지점: {max}.",
   "Perfil de alturas": "고도 프로필",
   "Toca para ver la altura": "탭하여 고도 보기",
-  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "대략적인 값. © OpenStreetMap; 고도: Mapzen, Copernicus (EU), USGS",
+  "Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE": "대략적인 값. © OpenStreetMap (ODbL). 고도: Mapzen, USGS, Copernicus(EU 지원)",
+  "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "위치가 정확하지 않아 거리를 잴 수 없습니다. 계속되면 설정에서 이 앱의 정확한 위치를 켜세요.",
   "Ver el perfil de la ruta": "경로 고도 프로필 보기",
   "Ver subidas y bajadas": "오르막과 내리막 보기",
 };

@@ -1163,7 +1163,8 @@ export const zh: Diccionario = {
   "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "上升{sube}，下降{baja}。最高点：{max}。",
   "Perfil de alturas": "海拔剖面",
   "Toca para ver la altura": "点按查看海拔",
-  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "近似值。© OpenStreetMap; 海拔: Mapzen, Copernicus (欧盟), USGS",
+  "Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE": "近似值。© OpenStreetMap (ODbL)。海拔：Mapzen、USGS 和由欧盟资助的 Copernicus",
+  "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "定位不够精确，无法测量距离。如果持续如此，请在设置中为此应用开启精确位置。",
   "Ver el perfil de la ruta": "查看路线海拔剖面",
   "Ver subidas y bajadas": "查看上坡和下坡",
 };

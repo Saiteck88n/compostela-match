@@ -57,8 +57,16 @@ function Parciales({ segundos }: { segundos: number[] }) {
  * Cronómetro, distancia, lo que falta y ritmo de la etapa, con la app abierta.
  * Todo se queda en el móvil.
  */
-export function EtapaEnMarcha({ etapa }: { etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> }) {
-  const { marcha, historial, cargada, sinSenal, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha();
+export function EtapaEnMarcha({
+  dueno,
+  etapa,
+}: {
+  /** De quién son las caminatas de este móvil. */
+  dueno: string;
+  /** Sin etapa (fuera del viaje) no se puede empezar, pero sí terminar, ver y borrar. */
+  etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> | null;
+}) {
+  const { marcha, historial, cargada, sinSenal, imprecisa, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const [ahora, setAhora] = useState(() => Date.now());
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
@@ -85,7 +93,7 @@ export function EtapaEnMarcha({ etapa }: { etapa: Pick<Marcha, "rutaId" | "orden
     }
   }
 
-  if (!cargada) return null;
+  if (!cargada || (!etapa && !marcha && !historial.length)) return null;
 
   const ms = marcha ? tiempoMarcha(marcha, ahora) : 0;
   const ritmo = marcha ? ritmoMarcha(marcha.km, ms) : null;
@@ -118,6 +126,11 @@ export function EtapaEnMarcha({ etapa }: { etapa: Pick<Marcha, "rutaId" | "orden
           {sinSenal && corriendo && (
             <Text style={[t.ayuda, { color: C.coral }]}>{tr("Sin señal de GPS. El tiempo sigue contando.")}</Text>
           )}
+          {imprecisa && !sinSenal && corriendo && (
+            <Text style={[t.ayuda, { color: C.coral }]}>
+              {tr("La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.")}
+            </Text>
+          )}
           <Parciales segundos={marcha.parciales} />
           <Fila>
             {corriendo ? (
@@ -145,11 +158,11 @@ export function EtapaEnMarcha({ etapa }: { etapa: Pick<Marcha, "rutaId" | "orden
             </Boton>
           </Fila>
         </>
-      ) : (
+      ) : etapa ? (
         <Boton variante="suave" icon={Play} onPress={() => conPermiso(() => empezar(etapa))}>
           {tr("Empezar a caminar")}
         </Boton>
-      )}
+      ) : null}
       <Text style={[t.ayuda, { fontSize: 12.5 }]}>
         {tr("Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.")}
       </Text>

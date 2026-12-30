@@ -3,6 +3,7 @@ import {
   empezarMarcha,
   leerCaminatas,
   leerMarcha,
+  lecturaImprecisa,
   pausarMarcha,
   seguirMarcha,
   sumarLectura,
@@ -23,12 +24,18 @@ import { Platform } from "react-native";
 const CLAVE = "yagora:marcha";
 const CLAVE_HISTORIAL = "yagora:caminatas";
 
-const guardar = (clave: string, valor: unknown) => {
-  (valor === null ? AsyncStorage.removeItem(clave) : AsyncStorage.setItem(clave, JSON.stringify(valor))).catch(() => {});
+/** Se guarda con el nombre de quien es: otra persona en el mismo móvil no debe verlo. */
+const CLAVE_DUENO = "yagora:caminatas-de";
+
+const guardar = (dueno: string, clave: string, valor: unknown) => {
+  (valor === null
+    ? AsyncStorage.removeItem(clave)
+    : AsyncStorage.multiSet([[CLAVE_DUENO, dueno], [clave, JSON.stringify(valor)]])
+  ).catch(() => {});
 };
 
 /** Al cerrar sesión o borrar la cuenta: son de esta persona. */
-export const olvidarCaminatas = () => AsyncStorage.multiRemove([CLAVE, CLAVE_HISTORIAL]).catch(() => {});
+export const olvidarCaminatas = () => AsyncStorage.multiRemove([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO]).catch(() => {});
 
 /** Avisa de cada lectura del GPS hasta que se llama a lo que devuelve. */
 function vigilar(alLeer: (l: Lectura) => void, alFallar: () => void): () => void {
@@ -46,8 +53,10 @@ function vigilar(alLeer: (l: Lectura) => void, alFallar: () => void): () => void
   }
   let vivo = true;
   let sub: Location.LocationSubscription | null = null;
-  Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 10, timeInterval: 5000 }, (p) =>
-    alLeer({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, precision: p.coords.accuracy }),
+  Location.watchPositionAsync(
+    { accuracy: Location.Accuracy.High, distanceInterval: 10, timeInterval: 5000 },
+    (p) => alLeer({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, precision: p.coords.accuracy }),
+    () => vivo && alFallar(),
   )
     .then((x) => {
       if (vivo) sub = x;
@@ -60,17 +69,29 @@ function vigilar(alLeer: (l: Lectura) => void, alFallar: () => void): () => void
   };
 }
 
-export function useMarcha() {
+/** Lecturas malas seguidas antes de avisar: alguna suelta es normal. */
+const MALAS_PARA_AVISAR = 3;
+
+/**
+ * El GPS se vigila mientras el reloj corre, también en las otras pestañas de la
+ * app: se para al pausar, al terminar y al cerrar sesión.
+ */
+export function useMarcha(dueno: string) {
   const [marcha, setMarcha] = useState<Marcha | null>(null);
   const [historial, setHistorial] = useState<Caminata[]>([]);
   const [cargada, setCargada] = useState(false);
   const [sinSenal, setSinSenal] = useState(false);
+  const [imprecisa, setImprecisa] = useState(false);
   const actual = useRef<Marcha | null>(null);
 
   useEffect(() => {
     let vivo = true;
-    AsyncStorage.multiGet([CLAVE, CLAVE_HISTORIAL])
-      .then(([[, m], [, h]]) => {
+    AsyncStorage.multiGet([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO])
+      .then(async ([[, m], [, h], [, de]]) => {
+        if (de !== dueno) {
+          if (de !== null || m !== null || h !== null) await olvidarCaminatas();
+          m = h = null;
+        }
         if (!vivo) return;
         actual.current = leerMarcha(m);
         setMarcha(actual.current);
@@ -81,43 +102,47 @@ export function useMarcha() {
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [dueno]);
 
   function poner(m: Marcha | null) {
     actual.current = m;
     setMarcha(m);
-    guardar(CLAVE, m);
+    guardar(dueno, CLAVE, m);
   }
   function ponerHistorial(h: Caminata[]) {
     setHistorial(h);
-    guardar(CLAVE_HISTORIAL, h.length ? h : null);
+    guardar(dueno, CLAVE_HISTORIAL, h.length ? h : null);
   }
 
   const corriendo = marcha !== null && marcha.corre !== null;
   useEffect(() => {
     if (!corriendo) return;
     let ultima: Lectura | null = null;
+    let malas = 0;
     return vigilar(
       (l) => {
         if (!actual.current) return;
         setSinSenal(false);
+        malas = lecturaImprecisa(l) ? malas + 1 : 0;
+        setImprecisa(malas >= MALAS_PARA_AVISAR);
         const antes = actual.current;
         const r = sumarLectura(antes, ultima, l);
         ultima = r.ultima;
         if (r.marcha === antes) return;
         actual.current = r.marcha;
         setMarcha(r.marcha);
-        guardar(CLAVE, r.marcha);
+        guardar(dueno, CLAVE, r.marcha);
       },
       () => setSinSenal(true),
     );
-  }, [corriendo]);
+  }, [corriendo, dueno]);
 
   return {
     marcha,
     historial,
     cargada,
     sinSenal,
+    imprecisa,
     empezar: (e: Parameters<typeof empezarMarcha>[0]) => {
       setSinSenal(false);
       poner(empezarMarcha(e, Date.now()));

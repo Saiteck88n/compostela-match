@@ -1,7 +1,7 @@
 import { C, alturaEn, escalaAlturas, formatNum, perfilAlturas, tr, type PuntoAltura, type Stage } from "@compostela/core";
 import { ChevronDown, Mountain } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import { F, t } from "@/lib/estilo";
 
@@ -68,7 +68,13 @@ export function PerfilAlturas({ etapas }: { etapas: Stage[] }) {
         </Text>
         <Text style={[t.ayuda, { fontSize: 12 }]}>{formatNum(p.km)} km</Text>
       </View>
-      <Text style={[t.ayuda, { fontSize: 11.5 }]}>{tr("Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS")}</Text>
+      <Text
+        accessibilityRole="link"
+        onPress={() => Linking.openURL("https://www.openstreetmap.org/copyright").catch(() => {})}
+        style={[t.ayuda, { fontSize: 11.5, textDecorationLine: "underline" }]}
+      >
+        {tr("Aproximado. © OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la UE")}
+      </Text>
     </View>
   );
 }
