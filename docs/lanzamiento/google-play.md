@@ -158,6 +158,11 @@ de ubicación en segundo plano. Al centrar el mapa en ti se descarga el fondo de
 zona, así que el servidor del mapa ve la zona, no tu posición: queda cubierto por la
 ubicación aproximada.
 
+**Ventana flotante (desde la 0.3.0):** la app usa el permiso «Mostrar sobre otras
+apps» (`SYSTEM_ALERT_WINDOW`) para enseñar la etapa en marcha y quién ha escrito.
+Lo da cada persona en los Ajustes de Android y se puede quitar. Solo sale con la
+etapa corriendo, no lleva publicidad y no enseña el texto de los mensajes.
+
 **Servicio en primer plano (desde la 0.3.0):** «Empezar a caminar» usa
 `FOREGROUND_SERVICE_LOCATION`. En Contenido de la app → Permisos de servicio en primer
 plano hay que declararlo: tipo **Ubicación**, uso «seguimiento de una actividad que inicia
