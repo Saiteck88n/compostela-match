@@ -23,9 +23,8 @@ begin
   insert into public.consentimientos (usuario_id, tipo, version, aceptado) values (uid, 'terminos', '1', true);
 end;
 $$;
--- Mueve el fin del viaje a hoy + n (dura 10 días).
+-- Mueve el fin del viaje a hoy + n (dura 10 días). Antes, «reset role».
 create or replace function pg_temp.termina(n int) returns void language sql as $$
-  reset role;
   update public.grupos set fecha_inicio = current_date + n - 9, dias = 10 where id = current_setting('prueba.g')::bigint;
 $$;
 select pg_temp.alta('00000000-0000-0000-0000-0000000000a4', 'ana');
@@ -71,6 +70,7 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000c4');
 select solicitar_unirse(current_setting('prueba.g')::bigint);
 
 -- Terminado hace 10 días: se sigue hablando
+reset role;
 select pg_temp.termina(-10);
 select pg_temp.como('00000000-0000-0000-0000-0000000000c4');
 select ok((select not activo and not vigente from mis_grupos()), 'quien espera respuesta no sabe si hay mensajes ni cuándo caduca');
@@ -85,6 +85,7 @@ select throws_ok($$ select editar_grupo(current_setting('prueba.g')::bigint, 'Me
   'P0001', 'Ya organizas 3 grupos. Cierra alguno antes de crear otro.', 'reabrir un viaje cuenta para el límite de 3');
 select salir_grupo(id) from mis_grupos() where nombre like 'Otro%';
 select lives_ok($$ select editar_grupo(current_setting('prueba.g')::bigint, 'Meseta', '', 4, null, current_date, current_date + 9) $$, 'con sitio, se puede alargar');
+reset role;
 select pg_temp.termina(-10);
 select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
 select ok((select vigente and activo from mis_grupos()), 'terminado con mensajes recientes: activo');
@@ -95,6 +96,7 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
 select ok((select vigente and not activo from mis_grupos()), 'un mes sin mensajes: inactivo');
 
 -- Caducado: solo lectura
+reset role;
 select pg_temp.termina(-40);
 select pg_temp.como('00000000-0000-0000-0000-0000000000b4');
 select ok((select not vigente and not activo from mis_grupos()), 'más de un mes después: caducado');
@@ -110,6 +112,7 @@ select is((select solicitudes from mis_grupos()), 0, 'ni se cuentan');
 reset role;
 select is(purgar_grupos_antiguos(), 0, 'aún no se borra');
 select is((select count(*) from grupo_miembros where grupo_id = current_setting('prueba.g')::bigint and estado = 'pendiente')::int, 0, 'pero sí las solicitudes sin responder');
+reset role;
 select pg_temp.termina(-130);
 select is(purgar_grupos_antiguos(), 1, 'a los tres meses de caducar, sí');
 select ok(not has_function_privilege('anon', 'public.mis_grupos()', 'execute'), 'sin sesión no se ven grupos');
