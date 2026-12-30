@@ -31,6 +31,7 @@ import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { PrepararOtroCamino, TusCaminos } from "@/components/OtroCamino";
 import { Pantalla } from "@/components/Pantalla";
 import { FlechaPintada } from "@/components/Pincelada";
+import { PerfilAlturas } from "@/components/PerfilAlturas";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { compartirTexto } from "@/lib/compartir";
@@ -254,6 +255,7 @@ export default function HoyTab() {
               </View>
             ) : null}
           </View>
+          <PerfilAlturas key={etapaHoy.orden} etapas={etapaHoy.etapas} />
           {etapaHoy.lat !== null && etapaHoy.lon !== null ? (
             <TiempoEtapa lat={etapaHoy.lat} lon={etapaHoy.lon} lugar={etapaHoy.to} />
           ) : null}

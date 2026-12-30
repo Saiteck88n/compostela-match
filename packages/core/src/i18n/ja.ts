@@ -1158,4 +1158,12 @@ export const ja: Diccionario = {
   "¿Borrar tus caminatas?": "ウォーキングの記録を削除しますか？",
   "Solo están en este móvil: no se pueden recuperar.": "このスマホにしかないため、元に戻せません。",
   "Borrar mis caminatas": "記録を削除",
+  "Perfil en preparación: no lo hemos podido medir con garantías.": "高低図は準備中です。確実に測定できませんでした。",
+  "Punto más alto: {max}. Falta medir alguna etapa.": "最高地点：{max}。未測定のステージがあります。",
+  "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "上り{sube}、下り{baja}。最高地点：{max}。",
+  "Perfil de alturas": "高低図",
+  "Toca para ver la altura": "タップすると標高を表示",
+  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "おおよその値。© OpenStreetMap; 標高: Mapzen, Copernicus (EU), USGS",
+  "Ver el perfil de la ruta": "ルートの高低図を見る",
+  "Ver subidas y bajadas": "上り下りを見る",
 };

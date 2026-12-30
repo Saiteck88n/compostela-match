@@ -1158,4 +1158,12 @@ export const zh: Diccionario = {
   "¿Borrar tus caminatas?": "删除你的步行记录？",
   "Solo están en este móvil: no se pueden recuperar.": "它们只在这部手机上，无法恢复。",
   "Borrar mis caminatas": "删除我的步行记录",
+  "Perfil en preparación: no lo hemos podido medir con garantías.": "海拔剖面准备中：我们未能可靠测量。",
+  "Punto más alto: {max}. Falta medir alguna etapa.": "最高点：{max}。部分路段尚未测量。",
+  "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "上升{sube}，下降{baja}。最高点：{max}。",
+  "Perfil de alturas": "海拔剖面",
+  "Toca para ver la altura": "点按查看海拔",
+  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "近似值。© OpenStreetMap; 海拔: Mapzen, Copernicus (欧盟), USGS",
+  "Ver el perfil de la ruta": "查看路线海拔剖面",
+  "Ver subidas y bajadas": "查看上坡和下坡",
 };

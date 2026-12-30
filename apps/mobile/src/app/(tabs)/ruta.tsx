@@ -39,6 +39,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { AvisoCompostela } from "@/components/AvisoCompostela";
 import { HoyEstoy } from "@/components/HoyEstoy";
 import { Pantalla } from "@/components/Pantalla";
+import { PerfilPlegable } from "@/components/PerfilAlturas";
 import { MapaRuta } from "@/components/MapaRuta";
 import { Chip, Etiqueta, Fila, Selector, s } from "@/components/ui";
 import { ErrorHoy, cambiarEtapaHoy, peregrinosHoyPorEtapa, useEtapaHoy } from "@/lib/hoy-remoto";
@@ -215,6 +216,7 @@ export default function RutaTab() {
             </Pressable>
           </View>
           <MapaRuta key={ruta.id} rutaId={ruta.id} desde={perfil.etapa} modo={perfil.modo} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+          <PerfilPlegable key={`perfil-${ruta.id}`} etapas={etapas} titulo={tr("Ver el perfil de la ruta")} />
         </View>
       )}
 
@@ -348,6 +350,7 @@ export default function RutaTab() {
                       <ChevronDown size={14} color={C.sky} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }} />
                     </Pressable>
                     {open && <DormirYComer localidad={e.to} />}
+                    <PerfilPlegable etapas={e.etapas} titulo={tr("Ver subidas y bajadas")} />
                   </View>
                 </View>
               );

@@ -1158,4 +1158,12 @@ export const pt: Diccionario = {
   "¿Borrar tus caminatas?": "Apagar as tuas caminhadas?",
   "Solo están en este móvil: no se pueden recuperar.": "Só estão neste telemóvel: não se podem recuperar.",
   "Borrar mis caminatas": "Apagar as minhas caminhadas",
+  "Perfil en preparación: no lo hemos podido medir con garantías.": "Perfil em preparação: não o conseguimos medir com garantias.",
+  "Punto más alto: {max}. Falta medir alguna etapa.": "Ponto mais alto: {max}. Falta medir alguma etapa.",
+  "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "Sobes {sube}, desces {baja}. Ponto mais alto: {max}.",
+  "Perfil de alturas": "Perfil de altitudes",
+  "Toca para ver la altura": "Toca para ver a altitude",
+  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "Aproximado. © OpenStreetMap; altitudes: Mapzen, Copernicus (UE), USGS",
+  "Ver el perfil de la ruta": "Ver o perfil da rota",
+  "Ver subidas y bajadas": "Ver subidas e descidas",
 };

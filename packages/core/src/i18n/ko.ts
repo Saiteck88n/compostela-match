@@ -1158,4 +1158,12 @@ export const ko: Diccionario = {
   "¿Borrar tus caminatas?": "걷기 기록을 삭제할까요?",
   "Solo están en este móvil: no se pueden recuperar.": "이 휴대폰에만 있어 복구할 수 없습니다.",
   "Borrar mis caminatas": "내 걷기 기록 삭제",
+  "Perfil en preparación: no lo hemos podido medir con garantías.": "고도 프로필 준비 중: 정확히 측정하지 못했습니다.",
+  "Punto más alto: {max}. Falta medir alguna etapa.": "최고 지점: {max}. 아직 측정하지 못한 구간이 있습니다.",
+  "Subes {sube}, bajas {baja}. Punto más alto: {max}.": "오르막 {sube}, 내리막 {baja}. 최고 지점: {max}.",
+  "Perfil de alturas": "고도 프로필",
+  "Toca para ver la altura": "탭하여 고도 보기",
+  "Aproximado. © OpenStreetMap; alturas: Mapzen, Copernicus (UE) y USGS": "대략적인 값. © OpenStreetMap; 고도: Mapzen, Copernicus (EU), USGS",
+  "Ver el perfil de la ruta": "경로 고도 프로필 보기",
+  "Ver subidas y bajadas": "오르막과 내리막 보기",
 };
