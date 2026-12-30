@@ -1247,7 +1247,7 @@ export const en: Diccionario = {
   "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "The reported photos are deleted and can't be recovered. If they may be a crime, tell the police first.",
   "Quitó o cambió alguna foto después de la denuncia.": "Some photos were removed or changed after the report.",
   "Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».": "A removed photo couldn't be deleted. Tap “Reload”.",
-  "Mira las fotos antes de quitarlas.": "Look at the photos before removing them.",
+  "Mira las fotos antes de decidir.": "Look at the photos before deciding.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "If they have no other reports, their profile and photos are shown again.",
   "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Their profile is no longer shown in Discover, connections and groups. The reported photos are deleted and can't be recovered. If they may be a crime, tell the police first.",
   "Fotos ocultas hasta que decidas.": "Photos hidden until you decide.",

@@ -1247,7 +1247,7 @@ export const zh: Diccionario = {
   "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "被举报的照片会被删除，无法恢复。如可能涉及犯罪，请先报警。",
   "Quitó o cambió alguna foto después de la denuncia.": "举报后有照片被移除或更换。",
   "Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».": "有已移除的照片未能删除。请点按“刷新”。",
-  "Mira las fotos antes de quitarlas.": "移除前请先查看照片。",
+  "Mira las fotos antes de decidir.": "做决定前请先查看照片。",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "如果没有其他举报，其个人资料和照片会重新显示。",
   "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "其个人资料将不再显示在发现、好友和群组中。被举报的照片会被删除，无法恢复。如可能涉及犯罪，请先报警。",
   "Fotos ocultas hasta que decidas.": "在你决定之前，照片处于隐藏状态。",

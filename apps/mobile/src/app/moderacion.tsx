@@ -37,7 +37,7 @@ function ModeracionServidor() {
   const sb = supabase!;
   const [cola, setCola] = useState<DenunciaPendiente[]>([]);
   const [fotos, setFotos] = useState<Record<number, string>>({});
-  /** Denuncias cuyas fotos ya se han mirado: antes no se pueden quitar. */
+  /** Denuncias cuyas fotos ya se han mirado: antes no se puede decidir. */
   const [miradas, setMiradas] = useState<number[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -66,6 +66,7 @@ function ModeracionServidor() {
 
   function recargar() {
     setCargando(true);
+    setMiradas([]); // puede haber fotos nuevas en la misma denuncia
     setRecarga((n) => n + 1);
   }
 
@@ -138,7 +139,7 @@ function ModeracionServidor() {
           cola.map((d) => {
             const menor = d.motivo === "menor";
             // «Ver sus fotos» enseña todas las denunciadas, también la del grupo.
-            const sinMirar = d.fotos_denunciadas && !miradas.includes(d.id);
+            const sinMirar = d.fotos_denunciadas && !!d.denunciado_id && !miradas.includes(d.id);
             return (
               <View key={d.id} style={[s.tarjeta, { gap: 8, borderColor: menor ? C.coral : C.line }]}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -157,7 +158,7 @@ function ModeracionServidor() {
                 {d.fotos_faltan > 0 ? <Text style={t.ayuda}>{tr("Quitó o cambió alguna foto después de la denuncia.")}</Text> : null}
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
                 {d.grupo_id && fotos[d.grupo_id] ? <FotoGrupo nombre={d.texto_denunciado ?? ""} uri={fotos[d.grupo_id]} lado={160} /> : d.con_foto ? <Text style={t.ayuda}>{tr("La foto denunciada ya no está o no se ha podido cargar.")}</Text> : null}
-                {d.denunciado_id ? <FotosDenunciado id={d.denunciado_id} faltan={d.fotos_faltan > 0} alVer={() => setMiradas((m) => [...m, d.id])} /> : null}
+                {d.denunciado_id ? <FotosDenunciado key={recarga} id={d.denunciado_id} faltan={d.fotos_faltan > 0} alVer={() => setMiradas((m) => [...m, d.id])} /> : null}
                 {d.texto_denunciado ? (
                   <View style={{ backgroundColor: C.cardSoft, borderRadius: 10, padding: 10, gap: 4 }}>
                     <Text style={t.etiqueta}>{d.grupo_id ? tr("GRUPO O MENSAJES DENUNCIADOS") : tr("MENSAJE DENUNCIADO")}</Text>
@@ -169,7 +170,7 @@ function ModeracionServidor() {
                     ))}
                   </View>
                 ) : null}
-                {sinMirar ? <Text style={t.ayuda}>{tr("Mira las fotos antes de quitarlas.")}</Text> : null}
+                {sinMirar ? <Text style={t.ayuda}>{tr("Mira las fotos antes de decidir.")}</Text> : null}
                 <Fila style={{ marginTop: 4 }}>
                   <Boton variante="oro" disabled={ocupado || !d.denunciado_id || sinMirar} onPress={() => decidir(d, "confirmada", true)}>
                     {tr("Ocultar perfil")}
@@ -177,7 +178,7 @@ function ModeracionServidor() {
                   <Boton variante="suave" disabled={ocupado || sinMirar} onPress={() => decidir(d, "confirmada", false)}>
                     {d.fotos_denunciadas ? tr("Quitar las fotos") : tr("Confirmar")}
                   </Boton>
-                  <Boton variante="texto" disabled={ocupado} onPress={() => decidir(d, "descartada", false)}>
+                  <Boton variante="texto" disabled={ocupado || sinMirar} onPress={() => decidir(d, "descartada", false)}>
                     {tr("Descartar")}
                   </Boton>
                 </Fila>
@@ -199,10 +200,10 @@ function FotosDenunciado({ id, faltan, alVer }: { id: string; faltan: boolean; a
   async function ver() {
     setCargando(true);
     const urls = await galeriaDe(sb, id);
-    setFotos(urls);
+    setFotos(urls ?? []);
     setCargando(false);
-    // Si ya las quitó, no queda nada que mirar.
-    if (urls.length || faltan) alVer();
+    // Si ya las quitó, no queda nada que mirar; si ha fallado la carga, hay que repetir.
+    if (urls && (urls.length || faltan)) alVer();
   }
   if (!fotos?.length) {
     return (

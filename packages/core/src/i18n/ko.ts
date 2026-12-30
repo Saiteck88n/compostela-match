@@ -1247,7 +1247,7 @@ export const ko: Diccionario = {
   "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "신고된 사진은 삭제되며 복구할 수 없습니다. 범죄일 수 있다면 먼저 경찰에 알리세요.",
   "Quitó o cambió alguna foto después de la denuncia.": "신고 후 일부 사진이 삭제되거나 변경되었습니다.",
   "Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».": "내린 사진 일부를 삭제하지 못했습니다. '새로고침'을 누르세요.",
-  "Mira las fotos antes de quitarlas.": "삭제하기 전에 사진을 확인하세요.",
+  "Mira las fotos antes de decidir.": "결정하기 전에 사진을 확인하세요.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "다른 신고가 없으면 프로필과 사진이 다시 표시됩니다.",
   "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "프로필이 둘러보기, 연결, 그룹에 더 이상 표시되지 않습니다. 신고된 사진은 삭제되며 복구할 수 없습니다. 범죄일 수 있다면 먼저 경찰에 알리세요.",
   "Fotos ocultas hasta que decidas.": "결정할 때까지 사진이 숨겨집니다.",

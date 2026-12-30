@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(55);
+select plan(60);
 
 insert into auth.users (id, email, aud, role, created_at)
 select ('00000000-0000-0000-0000-0000000000' || x)::uuid, x || '@test.local', 'authenticated', 'authenticated',
@@ -178,6 +178,30 @@ select denuncia_id, denunciante_id, denunciado_id, ambito, rutas, oculta, estado
 where denunciado_id = pg_temp.id('e6') and estado = 'sin_prueba';
 select ok(not puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('e6')), 'una vez más, no siempre');
 select ok(puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('b6')), 'a otra persona, sí');
+-- Una foto revisada no se vuelve a ocultar, salvo que el fichero sea otro con ese nombre.
+delete from public.denuncias;
+delete from public.fotos_denunciadas;
+insert into storage.objects (bucket_id, name) values ('fotos', pg_temp.id('b6')::text || '/revisada.jpg');
+update public.perfiles set foto_path = pg_temp.id('b6')::text || '/revisada.jpg' where id = pg_temp.id('b6');
+select pg_temp.denuncia('a6', 'b6', 'contenido_sexual');
+select pg_temp.resolver('b6', 'descartada');
+select pg_temp.denuncia('e6', 'b6', 'contenido_sexual');
+select is(pg_temp.ve('f6', 'b6'), 1, 'la que ya se revisó no se vuelve a ocultar');
+reset role;
+delete from public.denuncias where denunciante_id = pg_temp.id('e6');
+update storage.objects set created_at = now() + interval '1 second' where name = pg_temp.id('b6')::text || '/revisada.jpg';
+select pg_temp.denuncia('e6', 'b6', 'contenido_sexual');
+select is(pg_temp.ve('f6', 'b6'), 0, 'si subió otra con el mismo nombre, sí');
+select pg_temp.como('16');
+select is((select fotos_faltan from denuncias_pendientes()), 1, 'y la cola avisa de que ha cambiado');
+select pg_temp.resolver('b6', 'descartada');
+reset role;
+select is((select estado from fotos_denunciadas where denunciante_id = pg_temp.id('e6')), 'sin_prueba', 'descartarla no cuenta como denuncia falsa');
+-- La limpieza diaria borra las que no se retiraron, al año.
+update public.fotos_denunciadas set revisado_en = now() - interval '366 days' where estado = 'descartada';
+select purgar_mensajes_antiguos();
+select is((select array_agg(estado) from fotos_denunciadas), array['sin_prueba'], 'al año se borran las descartadas');
+delete from public.fotos_denunciadas;
 -- Tres sin revisar a la vez como mucho.
 delete from public.denuncias;
 insert into public.denuncias (denunciante_id, denunciado_id, motivo) values (pg_temp.id('b6'), pg_temp.id('c6'), 'spam');

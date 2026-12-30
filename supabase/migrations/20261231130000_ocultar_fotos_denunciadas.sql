@@ -80,6 +80,20 @@ as $$
 $$;
 revoke all on function public.fotos_retenidas(uuid) from public, anon, authenticated;
 
+/** ¿Es el mismo fichero que había entonces? Se puede borrar y subir otro con ese nombre. */
+create function public.foto_sin_cambiar(ruta text, desde timestamptz)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from storage.objects o
+    where o.bucket_id = 'fotos' and o.name = ruta and greatest(o.created_at, o.updated_at) <= desde);
+$$;
+revoke all on function public.foto_sin_cambiar(text, timestamptz) from public, anon, authenticated;
+
 /** Apunta las fotos que hay al denunciar y, si procede, las oculta. */
 create function public.anotar_fotos_denunciadas(p_denuncia bigint, denunciante uuid, denunciado uuid, p_grupo bigint)
 returns void
@@ -116,7 +130,8 @@ begin
       select 1 from unnest(v_rutas) u(ruta)
       where not exists (
         select 1 from public.fotos_denunciadas r
-        where r.denunciado_id = denunciado and r.estado = 'descartada' and u.ruta = any (r.rutas)))
+        where r.denunciado_id = denunciado and r.estado = 'descartada' and u.ruta = any (r.rutas)
+          and public.foto_sin_cambiar(u.ruta, r.creado_en)))
     -- Solo oculta quien podía verlas. (En un grupo ya se ha comprobado antes.)
     and (p_grupo is not null
       or (public.puede_ver(denunciante, denunciado)
@@ -217,10 +232,10 @@ begin
   for r in select * from public.fotos_denunciadas
            where denuncia_id = p_denuncia and estado = 'pendiente' for update loop
     if p_estado = 'descartada' then
-      -- Si la foto ya no estaba, no se puede decir que la denuncia fuera falsa.
+      -- Si la foto ya no estaba o es otra, no se puede decir que la denuncia fuera falsa.
       update public.fotos_denunciadas set revisado_en = now(), estado = case
         when exists (select 1 from unnest(r.rutas) u(ruta)
-                     where not exists (select 1 from storage.objects o where o.bucket_id = 'fotos' and o.name = u.ruta))
+                     where not public.foto_sin_cambiar(u.ruta, r.creado_en))
         then 'sin_prueba' else 'descartada' end
       where id = r.id;
       continue;
@@ -441,9 +456,6 @@ begin
   end if;
 
   perform public.resolver_fotos_denunciadas(d.id, p_estado);
-  -- Las que no se retiraron no se guardan para siempre.
-  delete from public.fotos_denunciadas
-  where estado in ('descartada', 'sin_prueba') and revisado_en < now() - interval '1 year';
 
   if p_estado = 'confirmada' and p_suspender then
     update public.perfiles set oculto_por_moderacion = true where id = d.denunciado_id;
@@ -478,7 +490,7 @@ as $$
   cross join lateral (
     select count(*) > 0 as hay, coalesce(bool_or(r.oculta), false) as ocultas,
            coalesce(sum((select count(*) from unnest(r.rutas) u(ruta)
-                         where not exists (select 1 from storage.objects o where o.bucket_id = 'fotos' and o.name = u.ruta))), 0)::int as faltan
+                         where not public.foto_sin_cambiar(u.ruta, r.creado_en))), 0)::int as faltan
     from public.fotos_denunciadas r where r.denuncia_id = d.id and r.estado = 'pendiente'
   ) f
   where d.estado = 'pendiente' and public.es_moderador((select auth.uid()))
@@ -486,3 +498,31 @@ as $$
 $$;
 revoke all on function public.denuncias_pendientes() from public, anon;
 grant execute on function public.denuncias_pendientes() to authenticated;
+
+-- La limpieza diaria, con las fotos denunciadas.
+create or replace function public.purgar_mensajes_antiguos()
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n int;
+begin
+  -- Conexiones que ya no están vigentes: 30 días. Cualquier mensaje: 180.
+  delete from public.mensajes m
+  where (m.creado_en < now() - interval '30 days' and not public.son_conexion(m.de_id, m.a_id))
+     or m.creado_en < now() - interval '180 days';
+  get diagnostics n = row_count;
+  -- Copias de texto en denuncias ya resueltas: un año tras la revisión.
+  update public.denuncias set texto_denunciado = null
+  where texto_denunciado is not null and estado <> 'pendiente' and revisado_en < now() - interval '365 days';
+  delete from public.denuncia_mensajes dm
+  using public.denuncias d
+  where d.id = dm.denuncia_id and d.estado <> 'pendiente' and d.revisado_en < now() - interval '365 days';
+  -- Fotos denunciadas que no se retiraron: lo mismo.
+  delete from public.fotos_denunciadas
+  where estado in ('descartada', 'sin_prueba') and revisado_en < now() - interval '365 days';
+  return n;
+end;
+$$;
