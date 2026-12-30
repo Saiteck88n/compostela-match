@@ -224,13 +224,17 @@ cambiar en Supabase, pero entonces también hay que cambiarla en Play Console.
 
 ## Novedades de la versión (máx. 500)
 
-**Español:** Primera versión de prueba de Yagora: encuentra personas y grupos de tu
-ruta, habla con tus conexiones, organiza quedadas, mira tu ruta en el mapa y guarda
-tus sellos. Cuéntanos qué falla y qué echas en falta.
+**Español:** Novedades: mide tu etapa también con la pantalla apagada (tiempo, distancia
+y ritmo) y tenla a la vista en una ventana flotante. Mira quién quiere caminar contigo,
+con más fotos por perfil. Filtra por quién está cerca o ya ha empezado. Los grupos
+tienen fechas, filtros y cuentas compartidas. Añadimos el perfil de alturas de las
+etapas, el modo oscuro y colores nuevos. ¡Cuéntanos qué falla!
 
-**English:** First test version of Yagora: find people and groups on your route, chat
-with your connections, organise meetups, see your route on the map and collect your
-stamps. Tell us what breaks and what you miss.
+**English:** What's new: track your stage even with the screen off (time, distance and
+pace) and keep it in view in a floating window. See who wants to walk with you, with
+more photos per profile. Filter by who is nearby or already walking. Groups now have
+dates, filters and shared expenses. We also added stage elevation profiles, dark mode
+and new colours. Tell us what breaks!
 
 ## Invitación a la prueba cerrada
 
