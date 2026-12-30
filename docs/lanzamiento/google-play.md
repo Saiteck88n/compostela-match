@@ -127,10 +127,17 @@ mano. Como guardamos en qué tramo está hoy, la declaramos: es lo más prudente
 Ubicación **precisa: no**.
 
 **Aviso de uso de la ubicación:** la app pide el permiso solo al pulsar «Dónde estoy»
-en el mapa, al activar «Sellar sola al llegar» o al buscar «Gente cerca ahora», con la app abierta. No hay permiso
+en el mapa, al activar «Sellar sola al llegar» al buscar «Gente cerca ahora» o al pulsar «Empezar a caminar». No hay permiso
 de ubicación en segundo plano. Al centrar el mapa en ti se descarga el fondo de esa
 zona, así que el servidor del mapa ve la zona, no tu posición: queda cubierto por la
 ubicación aproximada.
+
+**Servicio en primer plano (desde la 0.3.0):** «Empezar a caminar» usa
+`FOREGROUND_SERVICE_LOCATION`. En Contenido de la app → Permisos de servicio en primer
+plano hay que declararlo: tipo **Ubicación**, uso «seguimiento de una actividad que inicia
+la persona» (mide distancia, tiempo y ritmo de la etapa). Google pide un vídeo corto:
+abrir Hoy, pulsar «Empezar a caminar», enseñar el aviso fijo con la app en segundo plano
+y pulsar «Terminar». La posición no se guarda ni sale del móvil.
 
 ## Borrador: contenido de la app
 

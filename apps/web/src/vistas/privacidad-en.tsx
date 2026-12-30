@@ -112,7 +112,8 @@ export const SECCIONES_EN: Seccion[] = [
           end. We neither store it nor send it: only the stage number is saved, just as when you mark it by hand.
         </li>
         <li>
-          If you use “Start walking”, your phone uses its GPS to measure distance, time and pace, only while the app is open.
+          If you use “Start walking”, your phone uses its GPS to measure distance, time and pace until you pause or finish.
+          In the installed app it continues with the screen off, with a visible notice; in the browser, only while the page is open.
           Your position is neither stored nor sent: your phone keeps the kilometres and times of your last 60 walks until you
           delete them, sign out or delete your account.
         </li>

@@ -164,7 +164,9 @@ export function EtapaEnMarcha({
         </Boton>
       ) : null}
       <Text style={[t.ayuda, { fontSize: 12.5 }]}>
-        {tr("Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.")}
+        {Platform.OS === "web"
+          ? tr("Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.")
+          : tr("Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.")}
       </Text>
       {historial.length > 0 && !marcha && (
         <>

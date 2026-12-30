@@ -13,149 +13,153 @@ import {
   type Marcha,
 } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Location from "expo-location";
-import { useEffect, useRef, useState } from "react";
-import { Platform } from "react-native";
+import { useEffect, useSyncExternalStore } from "react";
+import { alLeerGps, arrancarGps, pararGps } from "./marcha-gps";
 
 /**
- * Etapa en marcha. La posición se usa solo aquí, con la app abierta, y no se
- * guarda ni se envía. En el móvil quedan kilómetros y tiempos (sin coordenadas).
+ * Etapa en marcha. La posición se usa solo aquí y no se guarda ni se envía: en
+ * el móvil quedan kilómetros y tiempos (sin coordenadas). Vive fuera de las
+ * pantallas porque sigue midiendo con el móvil bloqueado; el GPS se para al
+ * pausar, al terminar y al cerrar sesión.
  */
 const CLAVE = "yagora:marcha";
 const CLAVE_HISTORIAL = "yagora:caminatas";
-
 /** Se guarda con el nombre de quien es: otra persona en el mismo móvil no debe verlo. */
 const CLAVE_DUENO = "yagora:caminatas-de";
 
-const guardar = (dueno: string, clave: string, valor: unknown) => {
-  (valor === null
+/** Lecturas malas seguidas antes de avisar: alguna suelta es normal. */
+const MALAS_PARA_AVISAR = 3;
+/** Nadie camina tanto seguido: se quedó encendido. Se pausa solo para no gastar batería. */
+const MAX_SEGUIDO_MS = 16 * 3_600_000;
+
+type EstadoMarcha = {
+  marcha: Marcha | null;
+  historial: Caminata[];
+  cargada: boolean;
+  sinSenal: boolean;
+  imprecisa: boolean;
+};
+const VACIO: EstadoMarcha = { marcha: null, historial: [], cargada: false, sinSenal: false, imprecisa: false };
+
+let estado = VACIO;
+let dueno: string | null = null;
+let ultima: Lectura | null = null;
+let malas = 0;
+const oyentes = new Set<() => void>();
+
+function cambiar(c: Partial<EstadoMarcha>) {
+  estado = { ...estado, ...c };
+  oyentes.forEach((f) => f());
+}
+
+const guardar = (clave: string, valor: unknown): Promise<void> =>
+  (valor === null || dueno === null
     ? AsyncStorage.removeItem(clave)
     : AsyncStorage.multiSet([[CLAVE_DUENO, dueno], [clave, JSON.stringify(valor)]])
   ).catch(() => {});
-};
 
-/** Al cerrar sesión o borrar la cuenta: son de esta persona. */
-export const olvidarCaminatas = () => AsyncStorage.multiRemove([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO]).catch(() => {});
-
-/** Avisa de cada lectura del GPS hasta que se llama a lo que devuelve. */
-function vigilar(alLeer: (l: Lectura) => void, alFallar: () => void): () => void {
-  if (Platform.OS === "web") {
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      alFallar();
-      return () => {};
-    }
-    const id = navigator.geolocation.watchPosition(
-      (p) => alLeer({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, precision: p.coords.accuracy }),
-      alFallar,
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 },
-    );
-    return () => navigator.geolocation.clearWatch(id);
-  }
-  let vivo = true;
-  let sub: Location.LocationSubscription | null = null;
-  Location.watchPositionAsync(
-    { accuracy: Location.Accuracy.High, distanceInterval: 10, timeInterval: 5000 },
-    (p) => alLeer({ lat: p.coords.latitude, lon: p.coords.longitude, t: p.timestamp, precision: p.coords.accuracy }),
-    () => vivo && alFallar(),
-  )
-    .then((x) => {
-      if (vivo) sub = x;
-      else x.remove();
-    })
-    .catch(() => vivo && alFallar());
-  return () => {
-    vivo = false;
-    sub?.remove();
-  };
+function poner(marcha: Marcha | null) {
+  cambiar({ marcha });
+  return guardar(CLAVE, marcha);
 }
 
-/** Lecturas malas seguidas antes de avisar: alguna suelta es normal. */
-const MALAS_PARA_AVISAR = 3;
+function ponerHistorial(historial: Caminata[]) {
+  cambiar({ historial });
+  return guardar(CLAVE_HISTORIAL, historial.length ? historial : null);
+}
 
-/**
- * El GPS se vigila mientras el reloj corre, también en las otras pestañas de la
- * app: se para al pausar, al terminar y al cerrar sesión.
- */
-export function useMarcha(dueno: string) {
-  const [marcha, setMarcha] = useState<Marcha | null>(null);
-  const [historial, setHistorial] = useState<Caminata[]>([]);
-  const [cargada, setCargada] = useState(false);
-  const [sinSenal, setSinSenal] = useState(false);
-  const [imprecisa, setImprecisa] = useState(false);
-  const actual = useRef<Marcha | null>(null);
+/** Al cerrar sesión o borrar la cuenta: son de esta persona. */
+export async function olvidarCaminatas(): Promise<void> {
+  dueno = null;
+  ultima = null;
+  cambiar(VACIO);
+  await pararGps().catch(() => {});
+  await AsyncStorage.multiRemove([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO]).catch(() => {});
+}
 
-  useEffect(() => {
-    let vivo = true;
-    AsyncStorage.multiGet([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO])
-      .then(async ([[, m], [, h], [, de]]) => {
-        if (de !== dueno) {
-          if (de !== null || m !== null || h !== null) await olvidarCaminatas();
-          m = h = null;
-        }
-        if (!vivo) return;
-        actual.current = leerMarcha(m);
-        setMarcha(actual.current);
-        setHistorial(leerCaminatas(h));
-      })
-      .catch(() => {})
-      .finally(() => vivo && setCargada(true));
-    return () => {
-      vivo = false;
-    };
-  }, [dueno]);
-
-  function poner(m: Marcha | null) {
-    actual.current = m;
-    setMarcha(m);
-    guardar(dueno, CLAVE, m);
+/** Lee lo guardado. Sin `quien`, el sistema ha despertado la app: vale para quien lo empezó. */
+async function cargar(quien: string | null): Promise<void> {
+  if (estado.cargada && (quien === null || quien === dueno)) return;
+  const [[, m], [, h], [, de]] = await AsyncStorage.multiGet([CLAVE, CLAVE_HISTORIAL, CLAVE_DUENO]);
+  if (quien !== null && quien !== de) {
+    if (de !== null || m !== null || h !== null) await olvidarCaminatas();
+    dueno = quien;
+    cambiar({ ...VACIO, cargada: true });
+    return;
   }
-  function ponerHistorial(h: Caminata[]) {
-    setHistorial(h);
-    guardar(dueno, CLAVE_HISTORIAL, h.length ? h : null);
-  }
+  // Mientras se leía, ha podido cargarlo la pantalla.
+  if (estado.cargada && de === dueno) return;
+  dueno = de;
+  cambiar({ ...VACIO, marcha: de === null ? null : leerMarcha(m), historial: de === null ? [] : leerCaminatas(h), cargada: true });
+}
 
-  const corriendo = marcha !== null && marcha.corre !== null;
+const encender = () => arrancarGps().catch(() => cambiar({ sinSenal: true }));
+
+async function pausar() {
+  if (!estado.marcha) return;
+  ultima = null;
+  await Promise.all([poner(pausarMarcha(estado.marcha, Date.now())), pararGps().catch(() => {})]);
+}
+
+alLeerGps(async (lecturas) => {
+  await cargar(null).catch(() => {});
+  if (!estado.marcha || estado.marcha.corre === null) return pararGps().catch(() => {});
+  if (!lecturas) return cambiar({ sinSenal: true });
+  if (Date.now() - estado.marcha.corre > MAX_SEGUIDO_MS) return pausar();
+  const antes = estado.marcha;
+  let marcha = antes;
+  for (const l of lecturas) {
+    malas = lecturaImprecisa(l) ? malas + 1 : 0;
+    const r = sumarLectura(marcha, ultima, l);
+    ultima = r.ultima;
+    marcha = r.marcha;
+  }
+  const imprecisa = malas >= MALAS_PARA_AVISAR;
+  if (estado.sinSenal || estado.imprecisa !== imprecisa) cambiar({ sinSenal: false, imprecisa });
+  if (marcha !== antes) await poner(marcha);
+});
+
+const suscribir = (f: () => void) => {
+  oyentes.add(f);
+  return () => void oyentes.delete(f);
+};
+const leer = () => estado;
+
+export function useMarcha(quien: string) {
+  const e = useSyncExternalStore(suscribir, leer, leer);
   useEffect(() => {
-    if (!corriendo) return;
-    let ultima: Lectura | null = null;
-    let malas = 0;
-    return vigilar(
-      (l) => {
-        if (!actual.current) return;
-        setSinSenal(false);
-        malas = lecturaImprecisa(l) ? malas + 1 : 0;
-        setImprecisa(malas >= MALAS_PARA_AVISAR);
-        const antes = actual.current;
-        const r = sumarLectura(antes, ultima, l);
-        ultima = r.ultima;
-        if (r.marcha === antes) return;
-        actual.current = r.marcha;
-        setMarcha(r.marcha);
-        guardar(dueno, CLAVE, r.marcha);
-      },
-      () => setSinSenal(true),
-    );
-  }, [corriendo, dueno]);
+    cargar(quien)
+      // Tras reiniciar el móvil o recargar la página, el GPS estaba parado.
+      .then(() => (estado.marcha && estado.marcha.corre !== null ? encender() : undefined))
+      .catch(() => cambiar({ cargada: true }));
+  }, [quien]);
 
   return {
-    marcha,
-    historial,
-    cargada,
-    sinSenal,
-    imprecisa,
-    empezar: (e: Parameters<typeof empezarMarcha>[0]) => {
-      setSinSenal(false);
-      poner(empezarMarcha(e, Date.now()));
+    ...e,
+    empezar: (etapa: Parameters<typeof empezarMarcha>[0]) => {
+      ultima = null;
+      malas = 0;
+      cambiar({ sinSenal: false, imprecisa: false });
+      void poner(empezarMarcha(etapa, Date.now()));
+      void encender();
     },
-    pausar: () => actual.current && poner(pausarMarcha(actual.current, Date.now())),
-    seguir: () => actual.current && poner(seguirMarcha(actual.current, Date.now())),
+    pausar: () => void pausar(),
+    seguir: () => {
+      if (!estado.marcha) return;
+      ultima = null;
+      cambiar({ sinSenal: false });
+      void poner(seguirMarcha(estado.marcha, Date.now()));
+      void encender();
+    },
     terminar: () => {
-      if (!actual.current) return;
-      const c = terminarMarcha(actual.current, Date.now());
-      poner(null);
+      if (!estado.marcha) return;
+      const c = terminarMarcha(estado.marcha, Date.now());
+      ultima = null;
+      void pararGps().catch(() => {});
+      void poner(null);
       // Un toque sin haber andado nada no merece quedarse en la lista.
-      if (c.km >= 0.1) ponerHistorial([c, ...historial].slice(0, MAX_CAMINATAS));
+      if (c.km >= 0.1) void ponerHistorial([c, ...estado.historial].slice(0, MAX_CAMINATAS));
     },
-    borrarHistorial: () => ponerHistorial([]),
+    borrarHistorial: () => void ponerHistorial([]),
   };
 }
