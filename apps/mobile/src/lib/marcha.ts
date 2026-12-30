@@ -55,7 +55,7 @@ const oyentes = new Set<() => void>();
 function cambiar(c: Partial<EstadoMarcha>) {
   estado = { ...estado, ...c };
   oyentes.forEach((f) => f());
-  if ("marcha" in c) pintarBurbuja(estado.marcha);
+  if ("marcha" in c) pintarBurbuja(estado.marcha, dueno);
 }
 
 const guardar = (clave: string, valor: unknown): Promise<void> =>
@@ -90,7 +90,10 @@ function gps(encendido: boolean): Promise<void> {
 }
 
 /** Sin sesión que se pueda leer: se deja de medir, pero no se borra nada. */
-export const apagarGps = () => gps(false);
+export const apagarGps = () => {
+  pintarBurbuja(null, null);
+  return gps(false);
+};
 
 /** Al cerrar sesión o borrar la cuenta: son de esta persona. */
 export async function olvidarCaminatas(): Promise<void> {

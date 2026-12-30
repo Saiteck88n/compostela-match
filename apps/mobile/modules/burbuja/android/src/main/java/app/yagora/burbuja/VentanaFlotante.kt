@@ -39,7 +39,11 @@ import kotlin.math.abs
  * nada. Todo se usa desde el hilo principal.
  */
 @SuppressLint("ViewConstructor")
-class VentanaFlotante(private val context: Context, private val alRefrescar: () -> Unit) : DefaultLifecycleObserver {
+class VentanaFlotante(
+  private val context: Context,
+  private val alRefrescar: () -> Unit,
+  private val alQuitar: () -> Unit
+) : DefaultLifecycleObserver {
   private val gestor = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
   private val energia = context.getSystemService(Context.POWER_SERVICE) as PowerManager
   private val reloj = Handler(Looper.getMainLooper())
@@ -68,7 +72,7 @@ class VentanaFlotante(private val context: Context, private val alRefrescar: () 
     override fun run() {
       val ahora = SystemClock.elapsedRealtime()
       // Con la pantalla apagada nadie la mira: no se gasta batería ni datos.
-      if (energia.isInteractive && ahora - ultimoRefresco >= CADA_MS) {
+      if (energia.isInteractive && (ultimoRefresco == 0L || ahora - ultimoRefresco >= CADA_MS)) {
         ultimoRefresco = ahora
         alRefrescar()
       }
@@ -80,7 +84,11 @@ class VentanaFlotante(private val context: Context, private val alRefrescar: () 
     ciclo.addObserver(this)
   }
 
-  override fun onStart(owner: LifecycleOwner) = esconder()
+  override fun onStart(owner: LifecycleOwner) {
+    esconder()
+    // Al volver a salir, mirar enseguida: aquí se han podido leer chats.
+    ultimoRefresco = 0L
+  }
 
   override fun onStop(owner: LifecycleOwner) = pintar()
 
@@ -100,6 +108,7 @@ class VentanaFlotante(private val context: Context, private val alRefrescar: () 
     raiz?.let { runCatching { gestor.removeView(it) } }
     raiz = null
     desplegada = false
+    arrastrando = false
   }
 
   private fun pintar() {
@@ -193,6 +202,7 @@ class VentanaFlotante(private val context: Context, private val alRefrescar: () 
       boton(d.quitar, color(d.tenue)) {
         descartada = true
         esconder()
+        alQuitar()
       }.apply { setPadding(dp(24), dp(12), 0, dp(12)) }
     )
     caja.addView(pie)
@@ -205,14 +215,14 @@ class VentanaFlotante(private val context: Context, private val alRefrescar: () 
 
   /** Abre una pantalla de Yagora. Si tiene el bloqueo puesto, antes pide la huella. */
   private fun abrir(ruta: String) {
-    esconder()
+    // Se esconde al abrirse la app, no antes: Android puede exigir una ventana a la vista para abrirla.
     runCatching {
       context.startActivity(
         Intent(Intent.ACTION_VIEW, Uri.parse("yagora://$ruta"))
           .setPackage(context.packageName)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       )
-    }.onFailure { pintar() }
+    }
   }
 
   private fun texto(t: String, c: Int, sp: Float, negrita: Boolean) = TextView(context).apply {

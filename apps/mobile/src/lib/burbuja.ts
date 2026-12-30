@@ -2,8 +2,8 @@ import { C, chatsBurbuja, formatNum, kmQueFaltan, tiempoMarcha, tr, type ChatNue
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { requireOptionalNativeModule } from "expo";
 import { useEffect, useSyncExternalStore } from "react";
-import { AppState } from "react-native";
-import { conBloqueo } from "./bloqueo";
+import { AppState, Linking, Platform } from "react-native";
+import { alCambiarBloqueo, conBloqueo } from "./bloqueo";
 import { sinLeer } from "./chat-remoto";
 import { misConexiones } from "./descubrir-remoto";
 import { avisarConAjustes } from "./dialogos";
@@ -20,21 +20,37 @@ import { supabase } from "./supabase";
  */
 type ModuloBurbuja = {
   tienePermiso(): boolean;
-  abrirPermiso(): void;
+  abrirPermiso(): boolean;
   mostrar(datos: Record<string, unknown>): Promise<void>;
   quitar(): Promise<void>;
-  addListener(evento: "alRefrescar", f: () => void): { remove(): void };
+  addListener(evento: "alRefrescar" | "alQuitar", f: () => void): { remove(): void };
 };
-const Nativo = requireOptionalNativeModule<ModuloBurbuja>("Burbuja");
+// Las ventanas flotantes de este tipo existen desde Android 8.
+const Nativo =
+  Platform.OS === "android" && Number(Platform.Version) >= 26 ? requireOptionalNativeModule<ModuloBurbuja>("Burbuja") : null;
 
 const CLAVE = "yagora:burbuja";
 const CLAVE_OFRECIDA = "yagora:burbuja-ofrecida";
 
-type Estado = { querida: boolean; permiso: boolean };
-let estado: Estado = { querida: true, permiso: Nativo?.tienePermiso() ?? false };
+type Estado = {
+  querida: boolean;
+  permiso: boolean;
+  /** Quitada desde la propia ventana: vuelve la próxima vez que se ponga en marcha. */
+  descartada: boolean;
+};
+let estado: Estado = { querida: true, permiso: Nativo?.tienePermiso() ?? false, descartada: false };
 const oyentes = new Set<() => void>();
 let marcha: Marcha | null = null;
+let dueno: string | null = null;
 let chats: ChatNuevo[] = [];
+/** Cambia al vaciar los chats: lo que se estuviera consultando deja de valer. */
+let consulta = 0;
+let reservado = conBloqueo();
+
+function olvidarChats() {
+  consulta++;
+  chats = [];
+}
 
 function cambiar(c: Partial<Estado>) {
   estado = { ...estado, ...c };
@@ -44,11 +60,11 @@ function cambiar(c: Partial<Estado>) {
 
 function pintar() {
   if (!Nativo) return;
-  if (!marcha || marcha.corre === null || !estado.querida || !estado.permiso) {
+  if (!marcha || marcha.corre === null || !estado.querida || !estado.permiso || estado.descartada) {
     void Nativo.quitar().catch(() => {});
     return;
   }
-  const { total, chats: visibles } = chatsBurbuja(chats, conBloqueo());
+  const { total, chats: visibles } = chatsBurbuja(chats, reservado);
   void Nativo.mostrar({
     etapa: `${marcha.desde} → ${marcha.hasta}`,
     avance: tr("{hechos} km hechos · faltan {faltan} km", {
@@ -70,21 +86,25 @@ function pintar() {
 }
 
 /** La llama la etapa en marcha cada vez que cambia. Sin marcha (o en pausa), se quita. */
-export function pintarBurbuja(m: Marcha | null) {
+export function pintarBurbuja(m: Marcha | null, de: string | null) {
   marcha = m;
-  if (!m) chats = [];
+  if (de !== dueno || !m || m.corre === null) olvidarChats();
+  dueno = de;
+  if (estado.descartada && (!m || m.corre === null)) return cambiar({ descartada: false });
   pintar();
 }
 
 /** Quién ha escrito. Solo nombres y cantidades: el texto de los mensajes no se pide. */
 async function mirarChats() {
   const sb = supabase;
-  const inicio = marcha?.inicio;
-  if (!sb || inicio === undefined || !estado.querida || !estado.permiso) return;
+  if (!sb || !marcha || !estado.querida || !estado.permiso) return;
+  const mia = ++consulta;
+  const deQuien = async () => (await sb.auth.getSession()).data.session?.user.id;
+  if ((await deQuien()) !== dueno) return;
   const [por, grupos] = await Promise.all([sinLeer(sb), misGrupos(sb)]);
   const personas = Object.keys(por).length ? await misConexiones(sb) : [];
-  // Mientras se miraba, ha podido terminar la etapa o cerrar sesión.
-  if (marcha?.inicio !== inicio) return;
+  // Mientras se miraba, ha podido abrir la app, terminar la etapa o cambiar de cuenta.
+  if ((await deQuien()) !== dueno || mia !== consulta) return;
   chats = [
     ...personas.map((p) => ({ nombre: p.usuario, cuantos: por[p.id] ?? 0, ruta: `chat/${p.id}` })),
     ...grupos.map((g) => ({ nombre: g.nombre, cuantos: g.sin_leer, ruta: `grupo/${g.id}` })),
@@ -97,9 +117,19 @@ if (Nativo) {
     .then((v) => v === "0" && cambiar({ querida: false }))
     .catch(() => {});
   Nativo.addListener("alRefrescar", () => void mirarChats().catch(() => {}));
+  Nativo.addListener("alQuitar", () => cambiar({ descartada: true }));
+  // Al poner el bloqueo, los nombres se van en el momento.
+  alCambiarBloqueo(() => {
+    if (reservado === conBloqueo()) return;
+    reservado = conBloqueo();
+    pintar();
+  });
   AppState.addEventListener("change", (a) => {
+    if (a !== "active") return;
+    // Con la app abierta se pueden leer chats o bloquear a alguien: se vuelve a mirar al salir.
+    olvidarChats();
     // Vuelve de los Ajustes con el permiso dado, o sin él.
-    if (a === "active") cambiar({ permiso: Nativo.tienePermiso() });
+    cambiar({ permiso: Nativo.tienePermiso() });
   });
 }
 
@@ -115,7 +145,9 @@ function explicarPermiso() {
   avisarConAjustes(
     tr("Tu etapa, siempre a la vista"),
     tr("Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve."),
-    () => Nativo?.abrirPermiso(),
+    () => {
+      if (!Nativo?.abrirPermiso()) Linking.openSettings().catch(() => {});
+    },
   );
 }
 
@@ -130,12 +162,12 @@ export function useBurbuja() {
   useEffect(() => {
     if (Nativo && Nativo.tienePermiso() !== estado.permiso) cambiar({ permiso: Nativo.tienePermiso() });
   }, []);
-  const activa = e.querida && e.permiso;
+  const activa = e.querida && e.permiso && !e.descartada;
   return {
     disponible: Nativo !== null,
     activa,
     cambiar: () => {
-      cambiar({ querida: !activa });
+      cambiar({ querida: !activa, descartada: false });
       AsyncStorage.setItem(CLAVE, activa ? "0" : "1").catch(() => {});
       if (!activa && !e.permiso) explicarPermiso();
     },

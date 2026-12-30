@@ -8,6 +8,7 @@ on:
       - "apps/mobile/modules/**"
       - "apps/mobile/app.json"
       - "apps/mobile/package.json"
+      - "package-lock.json"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -46,4 +47,4 @@ jobs:
           m=$(find app/build/intermediates/merged_manifest* -name AndroidManifest.xml | head -1)
           grep -o 'uses-permission[^>]*android:name="[^"]*"' "$m" | grep -o 'android:name="[^"]*"' | sort -u
           grep -q 'android.permission.SYSTEM_ALERT_WINDOW' "$m"
-          ! grep -E 'ACCESS_BACKGROUND_LOCATION|RECORD_AUDIO' "$m"
+          ! grep -E 'ACCESS_BACKGROUND_LOCATION|RECORD_AUDIO|RECEIVE_BOOT_COMPLETED' "$m"

@@ -128,7 +128,8 @@ export const SECCIONES: Seccion[] = [
           Si usas «Empezar a caminar», tu móvil mide con su GPS la distancia, el tiempo y el ritmo hasta que pausas o terminas.
           En la app instalada sigue con la pantalla apagada, con un aviso a la vista si permites las notificaciones; en el navegador, solo con la página abierta.
           Tu posición no se guarda ni se envía: en el móvil quedan los kilómetros y los tiempos de tus últimas 60 caminatas,
-          hasta que las borres, cierres sesión o borres la cuenta.
+          hasta que las borres, cierres sesión o borres la cuenta. En Android, si das el permiso, una ventana flotante enseña encima de
+          otras apps tu etapa y el nombre de quien te ha escrito, nunca el texto. Con el bloqueo de la app puesto no salen nombres, y puedes quitarla cuando quieras.
         </li>
         <li>
           Si usas el filtro «Gente cerca ahora», tu móvil calcula con su GPS en qué zona de tu ruta estás (bloques de unas 3

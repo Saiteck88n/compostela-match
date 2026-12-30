@@ -123,7 +123,9 @@ export const SECCIONES_EN: Seccion[] = [
           If you use “Start walking”, your phone uses its GPS to measure distance, time and pace until you pause or finish.
           In the installed app it continues with the screen off, with a visible notice if you allow notifications; in the browser, only while the page is open.
           Your position is neither stored nor sent: your phone keeps the kilometres and times of your last 60 walks until you
-          delete them, sign out or delete your account.
+          delete them, sign out or delete your account. On Android, if you grant the permission, a floating
+          window shows your stage and the names of people who have written to you on top of other apps, never the text. With
+          the app lock on, no names are shown, and you can remove it whenever you like.
         </li>
         <li>
           If you use the “People nearby now” filter, your phone uses its GPS to work out which area of your route you are

@@ -47,21 +47,24 @@ class BurbujaModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("Burbuja")
 
-    // Toca mirar si hay mensajes nuevos.
-    Events("alRefrescar")
+    // Toca mirar si hay mensajes nuevos; la persona ha quitado la ventana.
+    Events("alRefrescar", "alQuitar")
 
     Function("tienePermiso") { Settings.canDrawOverlays(context) }
 
     // Android no deja pedir este permiso con un diálogo: se da en su pantalla de Ajustes.
+    // Devuelve false si este móvil no tiene esa pantalla.
     Function("abrirPermiso") {
-      context.startActivity(
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      )
+      runCatching {
+        context.startActivity(
+          Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+      }.isSuccess
     }
 
     AsyncFunction("mostrar") { datos: Datos ->
-      val v = ventana ?: VentanaFlotante(context.applicationContext) { sendEvent("alRefrescar") }.also { ventana = it }
+      val v = ventana ?: VentanaFlotante(context.applicationContext, { sendEvent("alRefrescar") }, { sendEvent("alQuitar") }).also { ventana = it }
       v.mostrar(datos)
     }.runOnQueue(Queues.MAIN)
 
