@@ -363,6 +363,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       await desactivarSinConexion();
       await olvidarBloqueo();
       olvidarInvitacion();
+      limpiarBorradores();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
       return { ok: true };
     } catch (e) {

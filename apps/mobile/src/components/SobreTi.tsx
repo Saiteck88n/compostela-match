@@ -17,7 +17,7 @@ import { Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
-import { Boton, Campo, Chip, Fila, s } from "./ui";
+import { Boton, Campo, Chip, Fila } from "./ui";
 
 function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (

@@ -84,6 +84,9 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
           <Pressable
             onPress={() => setElegido(!desplegadas)}
             accessibilityRole="button"
+            accessibilityLabel={
+              tr("Quedadas ({n})", { n: lista.length }) + (porContestar > 0 ? `, ${tr("{n} sin contestar", { n: porContestar })}` : "")
+            }
             accessibilityState={{ expanded: desplegadas }}
             aria-expanded={desplegadas}
             style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, flexShrink: 1 }}
@@ -91,8 +94,12 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
             <MapPin size={16} color={C.goldDark} />
             <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text, flexShrink: 1 }} numberOfLines={1}>
               {tr("Quedadas ({n})", { n: lista.length })}
-              {!desplegadas && porContestar > 0 ? ` · ${tr("{n} sin contestar", { n: porContestar })}` : ""}
             </Text>
+            {!desplegadas && porContestar > 0 && (
+              <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: C.coralFuerte, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.blanco }}>{porContestar}</Text>
+              </View>
+            )}
             <Flecha size={18} color={C.textDim} />
           </Pressable>
         )}

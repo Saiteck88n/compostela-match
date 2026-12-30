@@ -1,9 +1,8 @@
 -- =============================================================================
--- 1. Cambios de fechas o días del viaje: de 5 a 30 al día
+-- Cambios de fechas o días del viaje: de 5 a 30 al día
 --   * Con 5, quien estaba planificando se quedaba bloqueado. El límite no se
 --     quita del todo porque evita deducir las fechas de otra persona probando
 --     muchas fechas propias.
--- 2. Al invitar a alguien a un grupo, su app se entera al momento (número rojo)
 -- =============================================================================
 create or replace function public.limitar_cambios_viaje()
 returns trigger
@@ -34,24 +33,3 @@ begin
 end;
 $$;
 revoke execute on function public.limitar_cambios_viaje() from public, anon, authenticated;
-
--- El toque no dice de quién ni a qué grupo: solo «mira tus grupos».
-create function public.toque_invitacion_grupo()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if public.invitacion_en_pie(new) then
-    perform public.dar_toque(new.usuario_id, 'grupo');
-  end if;
-  return null;
-exception when others then
-  raise warning 'toque_invitacion_grupo: %', sqlstate;
-  return null;
-end;
-$$;
-revoke all on function public.toque_invitacion_grupo() from public, anon, authenticated;
-create trigger grupo_invitados_toque after insert on public.grupo_invitados
-for each row execute function public.toque_invitacion_grupo();
