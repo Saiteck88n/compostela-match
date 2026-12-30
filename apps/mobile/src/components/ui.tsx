@@ -108,19 +108,19 @@ export function OpcionCard({
       aria-checked={active}
       style={[
         s.opcion,
-        { borderColor: active ? C.sky : C.line, backgroundColor: active ? C.skySoft : C.card },
+        { borderColor: active ? C.gold : C.line, backgroundColor: active ? C.goldSoft : C.card },
       ]}
     >
       <View
         style={[
           s.check,
-          { borderColor: active ? C.sky : C.line, backgroundColor: active ? C.marca : "transparent" },
+          { borderColor: active ? C.gold : C.line, backgroundColor: active ? C.gold : "transparent" },
         ]}
       >
-        {active && <Check size={13} color={C.gold} />}
+        {active && <Check size={13} color={C.onGold} />}
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: F.heavy, fontSize: 14, color: active ? C.skyDark : C.text }}>
+        <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text }}>
           {titulo}
         </Text>
         {descripcion ? <Text style={t.ayuda}>{descripcion}</Text> : null}
@@ -178,7 +178,7 @@ export function Campo(props: TextInputProps) {
 export function Boton({
   children,
   onPress,
-  variante = "oscuro",
+  variante = "oro",
   disabled,
   icon: Icon,
   iconDerecha: IconDer,
@@ -187,8 +187,8 @@ export function Boton({
 }: {
   children: string;
   onPress: () => void;
-  /** «textoClaro» es «texto» sobre fondo oscuro. */
-  variante?: "oscuro" | "oro" | "suave" | "texto" | "textoClaro";
+  /** «textoClaro» es «texto» sobre el fondo de marca. */
+  variante?: "oro" | "suave" | "texto" | "textoClaro";
   disabled?: boolean;
   icon?: LucideIcon;
   iconDerecha?: LucideIcon;
@@ -196,8 +196,8 @@ export function Boton({
   /** Solo si el texto del botón no basta (p. ej. varios «Invitar» seguidos). */
   accessibilityLabel?: string;
 }) {
-  const fondo = { oscuro: C.text, oro: C.gold, suave: C.cardSoft, texto: "transparent", textoClaro: "transparent" }[variante];
-  const color = { oscuro: C.card, oro: C.onGold, suave: C.text, texto: C.textDim, textoClaro: C.skySoft }[variante];
+  const fondo = { oro: C.gold, suave: C.cardSoft, texto: "transparent", textoClaro: "transparent" }[variante];
+  const color = { oro: C.onGold, suave: C.text, texto: C.textDim, textoClaro: C.sobreMarca }[variante];
   return (
     <Pressable
       onPress={onPress}

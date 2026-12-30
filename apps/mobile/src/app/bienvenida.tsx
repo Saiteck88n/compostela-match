@@ -145,7 +145,7 @@ export default function Bienvenida() {
           </Boton>
         )}
         <Boton
-          variante={esUltimo ? "oro" : "oscuro"}
+          variante="oro"
           iconDerecha={ChevronRight}
           onPress={siguiente}
           disabled={!puedeSeguir || guardando}

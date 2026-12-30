@@ -6,7 +6,7 @@ import "./globals.css";
 
 // Next descarga las fuentes y las sirve desde nuestro propio dominio, así que no
 // dependemos de Google en runtime. Dos juegos, según el tema (ver tokens.ts):
-//   «flecha»: Anton (titulares), Instrument Serif (frases), Inter (texto).
+//   «pincelada»: Anton (titulares), Instrument Serif (frases), Inter (texto).
 //   «clasico»: Fraunces (titulares y frases) y Nunito (texto).
 const anton = Anton({ variable: "--font-display", weight: "400", subsets: ["latin"], display: "swap" });
 const instrument = Instrument_Serif({

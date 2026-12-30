@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const NEGRO = "#1C1B19", ORO = "#F2C230", FONDO = "#EDE9E1";
+const AZUL = "#1F4A73", ORO = "#F0B92B"; // los mismos que LOGO en packages/core/src/tokens.ts
 
 // Trazo con aire de pintada: dos caminos (izquierda y derecha) que se unen y
 // siguen juntos; el de la derecha termina en la flecha amarilla del Camino.
@@ -25,30 +25,31 @@ ${fondo ? `<rect width="1024" height="1024" rx="${radio}" fill="${fondo}"/>` : "
 </svg>`;
 
 const variantes = {
-  "docs/marca/yagora-icono.svg": svg({ fondo: NEGRO, radio: 230 }),
+  "docs/marca/yagora-icono.svg": svg({ fondo: AZUL, radio: 230 }),
   "docs/marca/yagora-simbolo.svg": svg(),
-  "docs/marca/yagora-simbolo-negro.svg": svg({ color: NEGRO }),
-  "apps/web/src/app/icon.svg": svg({ fondo: NEGRO, radio: 230, escala: 1.15, grosor: 110 }),
+  "docs/marca/yagora-simbolo-azul.svg": svg({ color: AZUL }),
+  "apps/web/src/app/icon.svg": svg({ fondo: AZUL, radio: 230, escala: 1.15, grosor: 110 }),
 };
 for (const [f, c] of Object.entries(variantes)) writeFileSync(join(raiz, f), c);
 
 const pngs = [
-  ["apps/mobile/assets/icon.png", 1024, { fondo: NEGRO }],
-  ["apps/mobile/assets/splash-icon.png", 1024, { fondo: NEGRO, radio: 230 }],
+  ["apps/mobile/assets/icon.png", 1024, { fondo: AZUL }],
+  ["apps/mobile/assets/splash-icon.png", 1024, { fondo: AZUL, radio: 230 }],
   ["apps/mobile/assets/android-icon-foreground.png", 512, { escala: 0.62 }],
-  ["apps/mobile/assets/android-icon-background.png", 512, { fondo: NEGRO, color: NEGRO }],
+  ["apps/mobile/assets/android-icon-background.png", 512, { fondo: AZUL, color: AZUL }],
   ["apps/mobile/assets/android-icon-monochrome.png", 512, { color: "#FFFFFF", escala: 0.62 }],
-  ["apps/mobile/assets/favicon.png", 48, { fondo: NEGRO, radio: 230, escala: 1.15, grosor: 120 }],
-  ["apps/mobile/public/icono-180.png", 180, { fondo: NEGRO }],
-  ["apps/mobile/public/icono-192.png", 192, { fondo: NEGRO }],
-  ["apps/mobile/public/icono-512.png", 512, { fondo: NEGRO }],
-  ["apps/web/src/app/apple-icon.png", 180, { fondo: NEGRO }],
-  ["docs/lanzamiento/impresos/icono.png", 512, { fondo: NEGRO, radio: 230 }],
-  ["docs/marca/yagora-icono-1024.png", 1024, { fondo: NEGRO, radio: 230 }],
+  ["apps/mobile/assets/favicon.png", 48, { fondo: AZUL, radio: 230, escala: 1.15, grosor: 120 }],
+  ["apps/mobile/public/icono-180.png", 180, { fondo: AZUL }],
+  ["apps/mobile/public/icono-192.png", 192, { fondo: AZUL }],
+  ["apps/mobile/public/icono-512.png", 512, { fondo: AZUL }],
+  ["apps/web/src/app/apple-icon.png", 180, { fondo: AZUL }],
+  ["docs/marca/yagora-icono-1024.png", 1024, { fondo: AZUL, radio: 230 }],
+  // Foto de perfil de Instagram: sin esquinas (la recorta en círculo) y con aire alrededor.
+  ["docs/marca/yagora-instagram-1080.png", 1080, { fondo: AZUL, escala: 0.9 }],
 ];
 const ico = [16, 32, 48];
 
-const b = await chromium.launch();
+const b = await chromium.launch({ channel: process.env.CANAL }); // CANAL=msedge usa el Edge instalado
 const p = await b.newPage();
 async function render(tam, opciones) {
   await p.setViewportSize({ width: tam, height: tam });
@@ -59,7 +60,7 @@ for (const [f, tam, o] of pngs) { mkdirSync(dirname(join(raiz, f)), { recursive:
 
 // favicon.ico con PNG dentro (16, 32 y 48 px)
 const imgs = [];
-for (const t of ico) imgs.push(await render(t, { fondo: NEGRO, radio: 230, escala: 1.15, grosor: t < 32 ? 140 : 120 }));
+for (const t of ico) imgs.push(await render(t, { fondo: AZUL, radio: 230, escala: 1.15, grosor: t < 32 ? 140 : 120 }));
 function empaquetarIco(imagenes, tams) {
   const cab = Buffer.alloc(6 + 16 * imagenes.length);
   cab.writeUInt16LE(0, 0); cab.writeUInt16LE(1, 2); cab.writeUInt16LE(imagenes.length, 4);
@@ -78,7 +79,7 @@ writeFileSync(join(raiz, "apps/mobile/public/favicon.ico"), favicon);
 // Icono para Windows (carpeta del proyecto, accesos directos): 16 a 256 px.
 const tamWin = [16, 32, 48, 256];
 const win = [];
-for (const t of tamWin) win.push(await render(t, { fondo: NEGRO, radio: 230, escala: t < 48 ? 1.15 : 1, grosor: t < 32 ? 140 : t < 48 ? 120 : 96 }));
+for (const t of tamWin) win.push(await render(t, { fondo: AZUL, radio: 230, escala: t < 48 ? 1.15 : 1, grosor: t < 32 ? 140 : t < 48 ? 120 : 96 }));
 writeFileSync(join(raiz, "docs/marca/yagora.ico"), empaquetarIco(win, tamWin));
 await b.close();
 console.log("Logo e iconos generados");

@@ -216,7 +216,7 @@ export function ConexionesServidor() {
                       {c.es_bot ? (
                         <Bot size={26} color={C.blanco} />
                       ) : (
-                        <Text style={{ fontFamily: F.display, color: C.blanco, fontSize: 20 }}>{c.usuario[0]?.toUpperCase()}</Text>
+                        <Text style={{ fontFamily: F.display, color: C.enMarca, fontSize: 20 }}>{c.usuario[0]?.toUpperCase()}</Text>
                       )}
                     </View>
                   )}

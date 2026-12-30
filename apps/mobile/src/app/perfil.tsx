@@ -366,7 +366,7 @@ function PerfilConDatos() {
               )}
               <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
               {modera && (
-                <Boton variante="oscuro" onPress={() => router.push("/moderacion")}>
+                <Boton variante="oro" onPress={() => router.push("/moderacion")}>
                   {tr("Moderación")}
                 </Boton>
               )}

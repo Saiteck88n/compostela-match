@@ -278,8 +278,8 @@ test("al terminar el viaje se puede preparar otro Camino", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Preparar otro Camino" })).toHaveCount(0);
 });
 
-const FONDO_OSCURO = "rgb(20, 19, 16)";
-const FONDO_CLARO = "rgb(237, 233, 225)";
+const FONDO_OSCURO = "rgb(18, 23, 28)";
+const FONDO_CLARO = "rgb(243, 240, 232)";
 
 test("colores: se elige claro u oscuro en el perfil y se recuerda", async ({ page }) => {
   await completarBienvenida(page, { usuario: "noctambula", legal: false });
@@ -287,7 +287,7 @@ test("colores: se elige claro u oscuro en el perfil y se recuerda", async ({ pag
   await page.getByRole("button", { name: "Oscuro", exact: true }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", FONDO_OSCURO);
   await expect(page.getByText(/noctambula, 30/)).toBeVisible();
-  await expect(page.getByText(/noctambula, 30/)).toHaveCSS("color", "rgb(244, 239, 230)");
+  await expect(page.getByText(/noctambula, 30/)).toHaveCSS("color", "rgb(241, 236, 225)");
   await page.reload();
   await expect(page.getByRole("button", { name: "Oscuro", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Claro", exact: true }).click();
@@ -316,4 +316,24 @@ test("si al publicar se mezclan dos versiones, la app se recarga sola una vez", 
   await fallar();
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => (window as unknown as { marca?: boolean }).marca)).toBe(true);
+});
+
+test("«Dónde estoy»: cerca centra el mapa, lejos dice la distancia y sin permiso avisa", async ({ page, context }) => {
+  await completarBienvenida(page, { usuario: "gps", legal: false });
+  await irA(page, "ruta");
+  // Las pestañas ya visitadas siguen detrás, inertes: se elige el botón de esta.
+  const donde = page.getByRole("button", { name: "Dónde estoy" }).and(page.locator(":not([inert] *)"));
+  // Sin permiso (el navegador de pruebas lo niega por defecto).
+  await donde.click();
+  await expect(page.getByText(/^No se ha podido saber dónde estás/)).toBeVisible();
+  // En Madrid: lejos de la ruta.
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 40.42, longitude: -3.7 });
+  await donde.click();
+  await expect(page.getByText(/^Estás a unos \d+ km de la ruta/)).toBeVisible();
+  // En Sarria: en plena ruta.
+  await context.setGeolocation({ latitude: 42.78, longitude: -7.41 });
+  await donde.click();
+  await expect(page.getByText(/^Estás a unos \d+ km de Sarria/)).toBeVisible();
+  await expect(page.locator(".leaflet-container:not([inert] *) path[stroke='#17395A']")).toBeInViewport();
 });

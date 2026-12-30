@@ -13,7 +13,7 @@ import L from "leaflet";
 import { LocateFixed } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { t } from "@/lib/estilo";
+import { F, t } from "@/lib/estilo";
 import { capaFondo } from "@/lib/fondo-mapa";
 import { CSS_PEREGRINOS, SVG_PEREGRINO, TAMANO_PEREGRINOS } from "@/lib/icono-peregrinos";
 import { Boton } from "./ui";
@@ -65,15 +65,15 @@ export function MapaRuta({
     capaFondo(puntos).then((capa: L.Layer) => {
       if (vivo) capa.addTo(m); // las capas de teselas van siempre debajo de la ruta
     });
-    const linea = L.polyline(
-      puntos.map((p) => [p.lat, p.lon] as [number, number]),
-      { color: C.marca, weight: 4, opacity: 0.85 },
-    ).addTo(m);
+    // La ruta va pintada de amarillo, con un borde azul para que se vea sobre el mapa.
+    const recorrido = puntos.map((p) => [p.lat, p.lon] as [number, number]);
+    const linea = L.polyline(recorrido, { color: C.trazoMapa, weight: 7 }).addTo(m);
+    L.polyline(recorrido, { color: C.gold, weight: 4 }).addTo(m);
     for (const [i, p] of puntos.entries()) {
       const es = destacada != null && p.orden === destacada;
       L.circleMarker([p.lat, p.lon], {
         radius: es ? 7 : i === 0 || i === puntos.length - 1 ? 6 : 3.5,
-        color: C.marca,
+        color: C.trazoMapa,
         weight: es ? 2 : 1.5,
         fillColor: es ? C.gold : C.blanco,
         fillOpacity: 1,
@@ -133,11 +133,18 @@ export function MapaRuta({
           setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));
         } else {
           setCercana(null);
-          setAviso(tr("Ahora mismo no estás cerca de esta ruta."));
+          setAviso(c ? tr("Estás a unos {km} km de la ruta. El mapa se centrará en ti cuando estés a menos de 30 km.", { km: Math.round(c.km) }) : "");
         }
       },
-      () => setAviso(tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación.")),
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+      (e) => {
+        setCercana(null);
+        setAviso(
+          e.code === e.PERMISSION_DENIED
+            ? tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación.")
+            : tr("No se ha podido saber dónde estás. Comprueba que la ubicación del dispositivo está encendida y vuelve a intentarlo."),
+        );
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
     );
   }
 
@@ -158,7 +165,7 @@ export function MapaRuta({
           </Boton>
         ) : null}
       </View>
-      {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
+      {aviso ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.bold, fontSize: 15, lineHeight: 21, color: C.text }}>{aviso}</Text> : null}
       <Text style={[t.ayuda, { fontSize: 13 }]}>
         {tr("Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.")}
       </Text>

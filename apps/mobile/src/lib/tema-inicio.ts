@@ -9,7 +9,7 @@ if (Platform.OS === "web") {
   // Barra del navegador, fondo y campos del sistema (fecha) a juego.
   const raiz = document.documentElement;
   raiz.style.colorScheme = oscuro ? "dark" : "light";
-  const fondo = oscuro ? "#141310" : "#EDE9E1";
+  const fondo = oscuro ? "#12171C" : "#F3F0E8";
   raiz.style.backgroundColor = fondo;
   document.body.style.backgroundColor = fondo;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", fondo);

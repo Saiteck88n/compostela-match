@@ -5,7 +5,7 @@ import { LocateFixed, Map as IconoMapa } from "lucide-react-native";
 import { useMemo, useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
-import { t } from "@/lib/estilo";
+import { F, t } from "@/lib/estilo";
 import { htmlMapa } from "@/lib/mapa-html";
 import { pedirPermisoUbicacion } from "@/lib/sello-automatico";
 import { ATRIBUCION_TESELAS, TESELAS } from "@/lib/teselas";
@@ -18,7 +18,7 @@ const CERCA_KM = 30;
 
 /** La última posición conocida si es reciente; si no, una nueva (15 s como mucho). */
 async function posicionActual() {
-  const ultima = await Location.getLastKnownPositionAsync({ maxAge: 300000 });
+  const ultima = await Location.getLastKnownPositionAsync({ maxAge: 30000 });
   if (ultima) return ultima;
   let reloj: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -97,14 +97,14 @@ export function MapaRuta({
       const { latitude: lat, longitude: lon } = (await posicionActual()).coords;
       const c = puntoMasCercano(puntos, lat, lon);
       if (!c || c.km >= CERCA_KM) {
-        setAviso(tr("Ahora mismo no estás cerca de esta ruta."));
+        setAviso(c ? tr("Estás a unos {km} km de la ruta. El mapa se centrará en ti cuando estés a menos de 30 km.", { km: Math.round(c.km) }) : "");
         return;
       }
       web.current?.injectJavaScript(`window.situar&&window.situar(${Number(lat)},${Number(lon)});true;`);
       setCercana(c.punto);
       setAviso(tr("Estás a unos {km} km de {nombre}.", { km: Math.round(c.km), nombre: c.punto.nombre }));
     } catch {
-      setAviso(tr("No se ha podido saber dónde estás. Revisa el permiso de ubicación."));
+      setAviso(tr("No se ha podido saber dónde estás. Comprueba que la ubicación del dispositivo está encendida y vuelve a intentarlo."));
     }
   }
 
@@ -157,7 +157,7 @@ export function MapaRuta({
           {tr("Ver el recorrido en Google Maps")}
         </Boton>
       </View>
-      {aviso ? <Text style={t.ayuda}>{aviso}</Text> : null}
+      {aviso ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.bold, fontSize: 15, lineHeight: 21, color: C.text }}>{aviso}</Text> : null}
       <Text style={[t.ayuda, { fontSize: 13 }]}>
         {tr("Tu ubicación solo se usa en este dispositivo para centrar el mapa: no se guarda ni se comparte.")}
       </Text>

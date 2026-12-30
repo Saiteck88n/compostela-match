@@ -78,7 +78,7 @@ export function Denunciar({
             onPress={() => setBloquear((b) => !b)}
           />
           {error ? <Text style={[t.ayuda, { color: C.coral }]}>{error}</Text> : null}
-          <Boton variante="oscuro" onPress={enviar} disabled={!motivo || enviando} style={{ marginTop: 8 }}>
+          <Boton variante="oro" onPress={enviar} disabled={!motivo || enviando} style={{ marginTop: 8 }}>
             {enviando ? tr("Enviando…") : tr("Enviar denuncia")}
           </Boton>
         </ScrollView>

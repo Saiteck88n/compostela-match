@@ -29,6 +29,7 @@ import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { PrepararOtroCamino, TusCaminos } from "@/components/OtroCamino";
 import { Pantalla } from "@/components/Pantalla";
+import { FlechaPintada } from "@/components/Pincelada";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { compartirTexto } from "@/lib/compartir";
@@ -54,6 +55,9 @@ const DIA_MS = 864e5;
 function diasEntre(a: string, b: string): number {
   return Math.round((new Date(`${b}T00:00:00Z`).getTime() - new Date(`${a}T00:00:00Z`).getTime()) / DIA_MS);
 }
+
+/** La tarjeta del día: blanca, con el amarillo solo en la flecha y el botón. */
+const TARJETA_DIA = { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.line, borderRadius: 22, padding: 18 } as const;
 
 /**
  * Pantalla de inicio: tu etapa de hoy, quién camina cerca, el mapa del tramo
@@ -204,14 +208,14 @@ export default function HoyTab() {
 
       {resumen.terminado ? null : deViaje && buscando ? (
         // Sin esto se vería un momento la etapa que te tocaría, no la que marcaste.
-        <View style={{ backgroundColor: C.marca, borderRadius: 22, padding: 18, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
-          <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.sobreMarca, textAlign: "center" }}>{tr("Cargando…")}</Text>
+        <View style={{ ...TARJETA_DIA, minHeight: 220, justifyContent: "center", marginBottom: 22 }}>
+          <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.textDim, textAlign: "center" }}>{tr("Cargando…")}</Text>
         </View>
       ) : etapaHoy ? (
-        <View style={{ backgroundColor: C.marca, borderRadius: 22, padding: 18, gap: 12, marginBottom: 22 }}>
+        <View style={{ ...TARJETA_DIA, gap: 12, marginBottom: 22 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Navigation size={18} color={C.gold} />
-            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.gold, letterSpacing: espaciado(1) }}>
+            <Navigation size={18} color={C.sky} />
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky, letterSpacing: espaciado(1) }}>
               {enBici
                 ? tr("DÍA EN BICI {n} DE {total}", { n: etapaHoy.numero, total: tramos.length })
                 : tr("ETAPA {n} DE {total}", { n: etapaHoy.numero, total: tramos.length })}
@@ -220,28 +224,32 @@ export default function HoyTab() {
               <Etiqueta fondo={C.gold} color={C.onGold}>
                 {tr("Marcada hoy")}
               </Etiqueta>
-            ) : null}
+            ) : (
+              <View style={{ flex: 1, alignItems: "flex-end" }}>
+                <FlechaPintada />
+              </View>
+            )}
           </View>
-          <Text style={{ fontFamily: F.display, fontSize: 24, color: C.blanco }}>
+          <Text style={{ fontFamily: F.display, fontSize: 24, color: C.text }}>
             {etapaHoy.from} → {etapaHoy.to}
           </Text>
           <View style={{ flexDirection: "row", gap: 20 }}>
             <View>
-              <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatNum(etapaHoy.km)}</Text>
-              <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>km</Text>
+              <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.sky }}>{formatNum(etapaHoy.km)}</Text>
+              <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.textDim }}>km</Text>
             </View>
             {recuento ? (
               <View>
-                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.sky }}>
                   {recuento.coinciden >= 50 ? "50+" : recuento.coinciden}
                 </Text>
-                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>{tr("en tus fechas")}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.textDim }}>{tr("en tus fechas")}</Text>
               </View>
             ) : null}
             {perfil.fechaInicio && !deViaje ? (
               <View>
-                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.blanco }}>{formatFecha(perfil.fechaInicio)}</Text>
-                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.sobreMarca }}>{tr("salida")}</Text>
+                <Text style={{ fontFamily: F.heavy, fontSize: 22, color: C.sky }}>{formatFecha(perfil.fechaInicio)}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.textDim }}>{tr("salida")}</Text>
               </View>
             ) : null}
           </View>
@@ -255,7 +263,7 @@ export default function HoyTab() {
           ) : null}
           {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
           {deViaje && sb ? null : (
-            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.sobreMarca }}>
+            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.textDim }}>
               {perfil.fechaInicio
                 ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")
                 : tr("Pon tu fecha de salida en el perfil para ver tu día a día.")}
@@ -266,8 +274,8 @@ export default function HoyTab() {
             accessibilityRole="link"
             style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 }}
           >
-            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.blanco }}>{tr("Ver todas las etapas")}</Text>
-            <ChevronRight size={14} color={C.blanco} />
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.text }}>{tr("Ver todas las etapas")}</Text>
+            <ChevronRight size={14} color={C.text} />
           </Pressable>
         </View>
       ) : null}
