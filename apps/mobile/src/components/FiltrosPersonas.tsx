@@ -46,7 +46,7 @@ export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersona
         <BarraEdad valor={rangoDeTramos(f.edades)} onCambio={(r) => setF((a) => ({ ...a, edades: tramosDeRango(r) }))} />
       </Pregunta>
 
-      <Pregunta titulo={tr("Cómo camina")}>
+      <Pregunta titulo={tr("Cómo viaja")}>
         <Fila>
           <Chip active={f.modo === "pie"} onPress={() => una("modo", "pie")}>{tr("A pie")}</Chip>
           <Chip active={f.modo === "bici"} onPress={() => una("modo", "bici")}>{tr("Bicicleta")}</Chip>

@@ -1010,7 +1010,7 @@ export const zh: Diccionario = {
   "En Yagora desde {mes}": "{mes}加入Yagora",
   "Su Camino": "路线",
   "Sale": "出发",
-  "Cómo camina": "行走方式",
+  "Cómo viaja": "出行方式",
   "Su forma de ser": "性格",
   "Duerme en": "住宿",
   "Le gusta": "喜好",

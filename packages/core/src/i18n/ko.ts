@@ -1010,7 +1010,7 @@ export const ko: Diccionario = {
   "En Yagora desde {mes}": "{mes}부터 Yagora 이용",
   "Su Camino": "순례길",
   "Sale": "출발",
-  "Cómo camina": "걷는 방식",
+  "Cómo viaja": "이동 방식",
   "Su forma de ser": "성향",
   "Duerme en": "숙소",
   "Le gusta": "좋아하는 것",

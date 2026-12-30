@@ -1010,7 +1010,7 @@ export const ja: Diccionario = {
   "En Yagora desde {mes}": "{mes}からYagoraに登録",
   "Su Camino": "カミーノ",
   "Sale": "出発",
-  "Cómo camina": "歩き方",
+  "Cómo viaja": "移動方法",
   "Su forma de ser": "性格",
   "Duerme en": "宿泊",
   "Le gusta": "好きなこと",

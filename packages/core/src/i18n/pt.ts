@@ -1010,7 +1010,7 @@ export const pt: Diccionario = {
   "En Yagora desde {mes}": "No Yagora desde {mes}",
   "Su Camino": "O seu Caminho",
   "Sale": "Parte",
-  "Cómo camina": "Como caminha",
+  "Cómo viaja": "Como viaja",
   "Su forma de ser": "Maneira de ser",
   "Duerme en": "Dorme em",
   "Le gusta": "Gosta de",
