@@ -199,8 +199,8 @@ select ok(not exists (select 1 from grupos where id = current_setting('prueba.g2
 -- Retención y sin sesión
 -- ---------------------------------------------------------------------------
 reset role;
-update grupos set fecha_inicio = current_date - 80 where id = current_setting('prueba.g')::bigint;
-select ok(purgar_grupos_antiguos() >= 1, 'los grupos se borran 30 días después de terminar el viaje');
+update grupos set fecha_inicio = current_date - 160 where id = current_setting('prueba.g')::bigint;
+select ok(purgar_grupos_antiguos() >= 1, 'los grupos se borran cuatro meses después de terminar el viaje');
 
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;

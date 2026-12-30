@@ -1,7 +1,7 @@
 import { IDIOMA_LABEL } from "./catalogos";
 import { RITMO_LABEL, etapasDeRuta, formatFecha, rutaPorId } from "./data";
 import { idiomaApp, tr } from "./i18n";
-import { PLAZAS_MAX, PLAZAS_MIN, enumerar } from "./validacion";
+import { PLAZAS_MAX, PLAZAS_MIN, diasEntre, enumerar, fechasGrupoValidas } from "./validacion";
 import type { Alojamiento, Busca, Idioma, Madrugar, Modo, Parada, Ritmo, Sociabilidad } from "./types";
 
 /**
@@ -255,8 +255,9 @@ export type GrupoDescubrir = {
 };
 
 /** Filtros de Descubre → Grupos. */
-export type FiltroGrupos = { soloMiRuta: boolean; modo: Modo | null };
-export const FILTRO_GRUPOS_TODOS: FiltroGrupos = { soloMiRuta: false, modo: null };
+/** `desde` y `hasta` (ISO o vacío): cuándo sale el grupo; se compara por semanas. */
+export type FiltroGrupos = { soloMiRuta: boolean; modo: Modo | null; desde: string; hasta: string };
+export const FILTRO_GRUPOS_TODOS: FiltroGrupos = { soloMiRuta: false, modo: null, desde: "", hasta: "" };
 
 export type MiembroGrupo = { id: string; usuario: string; organiza: boolean };
 
@@ -290,10 +291,44 @@ export type MiGrupo = {
   etapa_inicio: number | null;
   /** No sale en Descubre: solo se entra con invitación o enlace. */
   privado: boolean;
+  /** Último día previsto (solo miembros). */
+  fecha_fin: string | null;
+  /** Último día en que se puede escribir (solo miembros). */
+  caduca: string | null;
+  /** Falso si el viaje terminó y nadie escribe desde hace un mes, o si ha caducado. */
+  activo: boolean;
 };
 
+/** Días antes de caducar en que se avisa en el grupo. */
+export const AVISO_CADUCIDAD_DIAS = 5;
+
+/** Aviso para quienes están en el grupo sobre su fecha de caducidad (null: nada que decir). */
+export function avisoCaducidad(
+  g: Pick<MiGrupo, "estado" | "vigente" | "activo" | "fecha_fin" | "caduca" | "soy_creador">,
+  hoy: string,
+): string | null {
+  if (g.estado !== "miembro" || !g.caduca || !g.fecha_fin) return null;
+  if (!g.vigente) return tr("Este grupo ha caducado. Podéis leer el chat tres meses más; después se borra.");
+  const fecha = formatFecha(g.caduca);
+  if (diasEntre(hoy, g.caduca) <= AVISO_CADUCIDAD_DIAS) {
+    return g.soy_creador
+      ? tr("Este grupo caduca el {fecha}. Si el viaje sigue, cambia la fecha de fin en «Integrantes».", { fecha })
+      : tr("Este grupo caduca el {fecha}. Si el viaje sigue, pide a quien organiza que cambie la fecha de fin.", { fecha });
+  }
+  if (g.fecha_fin < hoy) return tr("El viaje ya ha terminado. Podéis escribir hasta el {fecha}.", { fecha });
+  return null;
+}
+
 /** Lo que quien organiza puede cambiar del grupo. */
-export type FichaGrupo = { nombre: string; descripcion: string; plazas: number; privado: boolean };
+export type FichaGrupo = {
+  nombre: string;
+  descripcion: string;
+  plazas: number;
+  privado: boolean;
+  /** Inicio y fin previstos (ISO), o los dos vacíos. */
+  inicio: string;
+  fin: string;
+};
 
 /** Mismas reglas que `editar_grupo()`: no caben menos plazas que integrantes. */
 export function fichaGrupoValida(f: FichaGrupo, integrantes: number): boolean {
@@ -303,7 +338,8 @@ export function fichaGrupoValida(f: FichaGrupo, integrantes: number): boolean {
     f.descripcion.trim().length <= 240 &&
     Number.isInteger(f.plazas) &&
     f.plazas >= Math.max(PLAZAS_MIN, integrantes) &&
-    f.plazas <= PLAZAS_MAX
+    f.plazas <= PLAZAS_MAX &&
+    fechasGrupoValidas(f.inicio, f.fin)
   );
 }
 

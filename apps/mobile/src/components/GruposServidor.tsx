@@ -1,7 +1,9 @@
 import {
   C,
   RITMO_LABEL,
+  avisoCaducidad,
   formatFecha,
+  hoyISO,
   rutaYSalida,
   textoPlazas,
   type MiGrupo,
@@ -11,7 +13,7 @@ import {
   ENLACE_WHATSAPP,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Calendar, Lock, MessageCircle, RefreshCw, Users } from "lucide-react-native";
+import { Calendar, ChevronDown, ChevronUp, Lock, MessageCircle, RefreshCw, Users } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, Text, View, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -44,7 +46,7 @@ import { Boton, Etiqueta, Fila, ModoIcon, s, Campo } from "./ui";
 const msg = (e: unknown) => (e instanceof ErrorGrupo ? e.message : tr("Algo ha fallado. Inténtalo de nuevo."));
 
 /** Línea con ruta, modo, ritmo y fecha de un grupo. */
-function Detalles({ g, fecha, semana }: { g: { ruta_id: string; etapa_inicio: number | null; modo: MiGrupo["modo"]; ritmo: MiGrupo["ritmo"] }; fecha: string | null; semana: boolean }) {
+function Detalles({ g, fecha, fin, semana }: { g: { ruta_id: string; etapa_inicio: number | null; modo: MiGrupo["modo"]; ritmo: MiGrupo["ritmo"] }; fecha: string | null; fin?: string | null; semana: boolean }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
       <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaYSalida(g.ruta_id, g.etapa_inicio)}</Text>
@@ -55,7 +57,7 @@ function Detalles({ g, fecha, semana }: { g: { ruta_id: string; etapa_inicio: nu
       {fecha ? (
         <>
           <Calendar size={12} color={C.textDim} />
-          <Text style={t.dim}>{semana ? tr("Semana del {formatFecha}", { formatFecha: formatFecha(fecha) }) : formatFecha(fecha)}</Text>
+          <Text style={t.dim}>{semana ? tr("Semana del {formatFecha}", { formatFecha: formatFecha(fecha) }) : fin ? `${formatFecha(fecha)} – ${formatFecha(fin)}` : formatFecha(fecha)}</Text>
         </>
       ) : null}
     </View>
@@ -149,6 +151,7 @@ export function GruposServidor() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [verTerminados, setVerTerminados] = useState(false);
   const [revisando, setRevisando] = useState<MiGrupo | null>(null);
   const [solicitudes, setSolicitudes] = useState<SolicitudGrupo[]>([]);
   const [fotosSolicitudes, setFotosSolicitudes] = useState<Record<string, string>>({});
@@ -255,6 +258,56 @@ export function GruposServidor() {
     });
   }
 
+  const terminados = mios.filter((g) => !g.activo);
+
+  const tarjeta = (g: MiGrupo) => (
+    <View key={g.id} style={[s.tarjeta, { borderRadius: 16, borderColor: g.estado === "miembro" ? C.gold : C.line }]}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        {g.con_foto && <FotoGrupo nombre={g.nombre} uri={fotos[g.id]} />}
+        <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
+        <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : !g.vigente ? tr("Caducado") : !g.activo ? tr("Inactivo") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
+      </View>
+      {g.privado && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
+          <Lock size={12} color={C.textDim} />
+          <Text style={t.dim}>{tr("Grupo privado")}</Text>
+        </View>
+      )}
+      <Detalles g={g} fecha={g.fecha_inicio} fin={g.fecha_fin} semana={g.estado === "pendiente"} />
+      {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
+      {g.miembros.length > 0 && (
+        <IntegrantesGrupo enTarjeta grupo={g} yo={yo} foto={fotos[g.id]} alCambiar={cargar} />
+      )}
+      {avisoCaducidad(g, hoyISO()) && <Text style={[t.dim, { marginTop: 8 }]}>{avisoCaducidad(g, hoyISO())}</Text>}
+      {respuestas[g.id] ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
+          <InsigniaQuedada n={respuestas[g.id]} />
+          <Text style={[t.cuerpo, { fontFamily: F.bold, fontSize: 14, flex: 1 }]}>{textoRespuestas(respuestas[g.id])}</Text>
+        </View>
+      ) : null}
+      <Fila style={{ marginTop: 12 }}>
+        {g.estado === "miembro" && (
+          <Boton
+            variante={g.vigente ? "oro" : "suave"}
+            icon={MessageCircle}
+            onPress={() => router.push({ pathname: "/grupo/[id]", params: { id: String(g.id) } })}
+          >
+            {g.sin_leer > 0 ? (g.sin_leer === 1 ? tr("Chat (1 nuevo)") : tr("Chat ({n} nuevos)", { n: g.sin_leer })) : tr("Chat")}
+          </Boton>
+        )}
+        {g.soy_creador && g.solicitudes > 0 && (
+          <Boton variante="oro" onPress={() => abrirSolicitudes(g)}>
+            {tr("Solicitudes ({solicitudes})", { solicitudes: g.solicitudes })}
+          </Boton>
+        )}
+        <Boton variante="texto" onPress={() => salir(g)} disabled={ocupado}>
+          {g.estado === "pendiente" ? tr("Retirar solicitud") : tr("Salir")}
+        </Boton>
+      </Fila>
+      {g.estado === "miembro" && g.vigente && <EnlaceWhatsApp g={g} onGuardado={cargar} />}
+    </View>
+  );
+
   return (
     <Pantalla>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
@@ -294,53 +347,13 @@ export function GruposServidor() {
       )}
 
       <View style={{ gap: 12, marginBottom: 28 }}>
-        {mios.map((g) => (
-          <View key={g.id} style={[s.tarjeta, { borderRadius: 16, borderColor: g.estado === "miembro" ? C.gold : C.line }]}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              {g.con_foto && <FotoGrupo nombre={g.nombre} uri={fotos[g.id]} />}
-              <Text style={{ fontFamily: F.display, fontSize: 17, color: C.text, flex: 1 }}>{g.nombre}</Text>
-              <Etiqueta>{g.estado === "pendiente" ? tr("Solicitud enviada") : textoPlazas(g.ocupadas, g.plazas)}</Etiqueta>
-            </View>
-            {g.privado && (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
-                <Lock size={12} color={C.textDim} />
-                <Text style={t.dim}>{tr("Grupo privado")}</Text>
-              </View>
-            )}
-            <Detalles g={g} fecha={g.fecha_inicio} semana={g.estado === "pendiente"} />
-            {g.descripcion ? <Text style={[t.cuerpo, { fontSize: 13, marginTop: 8 }]}>{g.descripcion}</Text> : null}
-            {g.miembros.length > 0 && (
-              <IntegrantesGrupo enTarjeta grupo={g} yo={yo} foto={fotos[g.id]} alCambiar={cargar} />
-            )}
-            {!g.vigente && <Text style={[t.dim, { marginTop: 8 }]}>{tr("El viaje de este grupo ya ha terminado.")}</Text>}
-            {respuestas[g.id] ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
-                <InsigniaQuedada n={respuestas[g.id]} />
-                <Text style={[t.cuerpo, { fontFamily: F.bold, fontSize: 14, flex: 1 }]}>{textoRespuestas(respuestas[g.id])}</Text>
-              </View>
-            ) : null}
-            <Fila style={{ marginTop: 12 }}>
-              {g.estado === "miembro" && g.vigente && (
-                <Boton
-                  variante="oro"
-                  icon={MessageCircle}
-                  onPress={() => router.push({ pathname: "/grupo/[id]", params: { id: String(g.id) } })}
-                >
-                  {g.sin_leer > 0 ? (g.sin_leer === 1 ? tr("Chat (1 nuevo)") : tr("Chat ({n} nuevos)", { n: g.sin_leer })) : tr("Chat")}
-                </Boton>
-              )}
-              {g.soy_creador && g.solicitudes > 0 && (
-                <Boton variante="oro" onPress={() => abrirSolicitudes(g)}>
-                  {tr("Solicitudes ({solicitudes})", { solicitudes: g.solicitudes })}
-                </Boton>
-              )}
-              <Boton variante="texto" onPress={() => salir(g)} disabled={ocupado}>
-                {g.estado === "pendiente" ? tr("Retirar solicitud") : tr("Salir")}
-              </Boton>
-            </Fila>
-            {g.estado === "miembro" && g.vigente && <EnlaceWhatsApp g={g} onGuardado={cargar} />}
-          </View>
-        ))}
+        {mios.filter((g) => g.activo).map(tarjeta)}
+        {terminados.length > 0 && (
+          <Boton variante="texto" icon={verTerminados ? ChevronUp : ChevronDown} onPress={() => setVerTerminados((v) => !v)}>
+            {tr("Grupos inactivos ({n})", { n: terminados.length })}
+          </Boton>
+        )}
+        {verTerminados && terminados.map(tarjeta)}
       </View>
 
       <Modal visible={revisando !== null} animationType="slide" onRequestClose={() => setRevisando(null)}>

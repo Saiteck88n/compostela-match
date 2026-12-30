@@ -4,6 +4,7 @@ import {
   grupoEnBlanco,
   RITMO_LABEL,
   formatFecha,
+  hoyISO,
   grupoValido,
   rutaYSalida,
   textoPlazas,
@@ -32,6 +33,7 @@ import { usePerfilSeguro } from "@/lib/perfil-store";
 import { usePlan } from "@/lib/plan";
 import { supabase } from "@/lib/supabase";
 import { Compatibilidad } from "./Compatibilidad";
+import { CampoFecha } from "./campos";
 import { FormGrupo } from "./FormGrupo";
 import { Pantalla } from "./Pantalla";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
@@ -81,6 +83,7 @@ export function DescubreGrupos() {
   const [agotado, setAgotado] = useState(false);
   /** Grupos que ya han pasado por el mazo: no se repiten aunque el servidor los devuelva. */
   const vistos = useRef(new Set<number>());
+  const [conFechas, setConFechas] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nuevo, setNuevo] = useState<NuevoGrupo>(() => grupoEnBlanco(perfil));
   /** Grupo en el que se está escribiendo la presentación para pedir plaza. */
@@ -240,7 +243,34 @@ export function DescubreGrupos() {
         <Chip activo={filtro.modo === "bici"} onPress={() => cambiarModo("bici")}>
           {tr("Bicicleta")}
         </Chip>
+        <Chip activo={conFechas || !!filtro.desde || !!filtro.hasta} onPress={() => setConFechas((v) => !v)}>
+          {tr("Fechas")}
+        </Chip>
       </View>
+
+      {conFechas && (
+        <View style={[s.tarjeta, { gap: 10, marginBottom: 16 }]}>
+          <Text style={t.dim}>{tr("Grupos que salen entre")}</Text>
+          <CampoFecha
+            valor={filtro.desde}
+            maximo={filtro.hasta || undefined}
+            etiqueta={tr("Desde qué fecha")}
+            onCambio={(desde) => cambiarFiltro((f) => ({ ...f, desde }))}
+          />
+          <CampoFecha
+            valor={filtro.hasta}
+            minimo={filtro.desde || hoyISO()}
+            etiqueta={tr("Hasta qué fecha")}
+            onCambio={(hasta) => cambiarFiltro((f) => ({ ...f, hasta }))}
+          />
+          <Text style={[t.ayuda, { fontSize: 12.5 }]}>{tr("Se busca por semanas. Los grupos sin fecha no salen.")}</Text>
+          {filtro.desde || filtro.hasta ? (
+            <Boton variante="texto" icon={X} onPress={() => cambiarFiltro((f) => ({ ...f, desde: "", hasta: "" }))}>
+              {tr("Quitar las fechas")}
+            </Boton>
+          ) : null}
+        </View>
+      )}
 
       {cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
