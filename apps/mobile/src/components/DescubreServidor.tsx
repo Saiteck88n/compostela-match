@@ -1,6 +1,7 @@
 import {
   C,
   FILTRO_PERSONAS_TODAS,
+  TARJETAS_ENTRE_GLOBOS,
   RITMO_LABEL,
   cuantosFiltros,
   formatFecha,
@@ -17,7 +18,7 @@ import {
   type RecuentoRuta,
 } from "@compostela/core";
 import { router, useFocusEffect } from "expo-router";
-import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, SlidersHorizontal, Sparkles, X, BadgeCheck } from "lucide-react-native";
+import { Bot, Calendar, PartyPopper, Flag, Handshake, MessageCircle, MoreHorizontal, Users, RefreshCw, RotateCcw, ShieldOff, SlidersHorizontal, Sparkles, X, BadgeCheck } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { useBloqueo } from "@/lib/bloqueo";
@@ -25,14 +26,18 @@ import { ErrorCerca, activarCerca, cercaHasta, quitarCerca } from "@/lib/cerca-r
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
   ErrorDescubrir,
+  ErrorLimite,
+  abrirGlobo,
   bloquear,
   cargarDescubrir,
   decidir,
   denunciar,
   fotosYMas,
+  globosPendientes,
   misConexiones,
   recuentoRuta,
   repasarPasados,
+  responderGlobo,
 } from "@/lib/descubrir-remoto";
 import { F, t } from "@/lib/estilo";
 import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
@@ -43,6 +48,7 @@ import { Denunciar } from "./Denunciar";
 import { Compatibilidad } from "./Compatibilidad";
 import { FiltrosPersonas } from "./FiltrosPersonas";
 import { FotoGrande } from "./FotoGrande";
+import { Globos } from "./Globos";
 import { InvitarAmigos } from "./InvitarAmigos";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Pantalla } from "./Pantalla";
@@ -62,6 +68,9 @@ function EtiquetaBot() {
   );
 }
 
+/** Una tarjeta del mazo; las que salen de un globo no traen compatibilidad. */
+type Tarjeta = Omit<TarjetaDescubrir, "puntuacion"> & { puntuacion?: number; globo?: { pasada: boolean } };
+
 /** Se recuerda mientras la app está abierta y solo para la misma cuenta. */
 let filtroRecordado: { de: string; filtro: FiltroPersonas; hasta: number } | null = null;
 
@@ -79,7 +88,7 @@ export function DescubreServidor() {
   const [filtro, setFiltro] = useState<FiltroPersonas>(() => recordado(yo));
   const [filtrando, setFiltrando] = useState(false);
   const nFiltros = cuantosFiltros(filtro);
-  const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
+  const [mazo, setMazo] = useState<Tarjeta[]>([]);
   const [fotos, setFotos] = useState<Record<string, string>>({});
   /** Las fotos de más de cada persona. */
   const [galerias, setGalerias] = useState<Record<string, string[]>>({});
@@ -97,9 +106,13 @@ export function DescubreServidor() {
   const [conectado, setConectado] = useState<{ id: string; usuario: string } | null>(null);
   const { fase } = useBloqueo();
   /** El último «Pasar», por si fue sin querer. */
-  const [ultimoPasado, setUltimoPasado] = useState<TarjetaDescubrir | null>(null);
+  const [ultimoPasado, setUltimoPasado] = useState<Tarjeta | null>(null);
   /** Bloquear y denunciar, a mano pero sin estar siempre a la vista. */
   const [menuAbierto, setMenuAbierto] = useState(false);
+  /** Cuánta gente me ha elegido y espera respuesta, y si se están viendo sus globos. */
+  const [globos, setGlobos] = useState(0);
+  const [verGlobos, setVerGlobos] = useState(false);
+  const decididas = useRef(0);
 
   // Al pasar tarjetas, trae las fotos de las siguientes (de 10 en 10).
   useEffect(() => {
@@ -207,6 +220,7 @@ export function DescubreServidor() {
   useFocusEffect(
     useCallback(() => {
       misConexiones(sb).then(setConexiones).catch(() => {});
+      globosPendientes(sb).then(setGlobos).catch(() => {});
     }, [sb]),
   );
 
@@ -221,7 +235,7 @@ export function DescubreServidor() {
     if (!actual || ocupado) return;
     setOcupado(true);
     try {
-      const mutua = await decidir(sb, actual.id, tipo);
+      const mutua = await (actual.globo ? responderGlobo : decidir)(sb, actual.id, tipo);
       if (tipo === "juntos" && !mutua) void ofrecerAvisos("conexion");
       setUltimoPasado(tipo === "pasar" ? actual : null);
       if (mutua) {
@@ -229,9 +243,33 @@ export function DescubreServidor() {
         setConexiones(await misConexiones(sb));
       }
       siguiente();
+      // De vez en cuando, si alguien espera, aparecen los globos.
+      const quedan = await globosPendientes(sb);
+      setGlobos(quedan);
+      decididas.current += 1;
+      if (quedan > 0 && !mutua && decididas.current % TARJETAS_ENTRE_GLOBOS === 0) setVerGlobos(true);
     } catch (e) {
       avisar(tr("No se ha podido guardar"), msg(e));
-      if (e instanceof ErrorDescubrir) siguiente();
+      if (e instanceof ErrorDescubrir && !(e instanceof ErrorLimite)) siguiente();
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  /** Abre un globo: esa persona pasa a ser la primera tarjeta. */
+  async function abrir() {
+    if (ocupado) return;
+    setOcupado(true);
+    try {
+      const g = await abrirGlobo(sb);
+      if (g) {
+        const { pasada, ...tarjeta } = g;
+        setMazo((m) => [{ ...tarjeta, globo: { pasada } }, ...m.filter((x) => x.id !== g.id)]);
+        setUltimoPasado(null);
+      } else setGlobos(0);
+      setVerGlobos(false);
+    } catch (e) {
+      avisar(tr("No se ha podido abrir"), msg(e));
     } finally {
       setOcupado(false);
     }
@@ -319,7 +357,7 @@ export function DescubreServidor() {
         </Pressable>
       </View>
 
-      <View style={{ flexDirection: "row", marginBottom: 12 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <Pressable
           onPress={() => setFiltrando((v) => !v)}
           accessibilityRole="button"
@@ -331,6 +369,22 @@ export function DescubreServidor() {
             {nFiltros > 0 ? tr("Filtros ({n})", { n: nFiltros }) : tr("Filtros")}
           </Text>
         </Pressable>
+        {globos > 0 && !actual?.globo ? (
+          <Pressable
+            onPress={() => {
+              setFiltrando(false);
+              setVerGlobos((v) => filtrando || !v);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verGlobos }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.goldSoft }}
+          >
+            <PartyPopper size={16} color={C.goldDark} />
+            <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.goldDark }}>
+              {tr("Quieren caminar contigo ({n})", { n: globos >= 9 ? "9+" : globos })}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {visibleHasta ? (
@@ -357,6 +411,8 @@ export function DescubreServidor() {
             {tr("Reintentar")}
           </Boton>
         </View>
+      ) : verGlobos && globos > 0 ? (
+        <Globos cuantos={globos} ocupado={ocupado} onAbrir={abrir} onCerrar={() => setVerGlobos(false)} />
       ) : !actual ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
@@ -449,6 +505,15 @@ export function DescubreServidor() {
               </View>
             )}
             {actual.es_bot && <EtiquetaBot />}
+            {actual.globo ? (
+              <View style={{ backgroundColor: C.goldSoft, borderRadius: 12, padding: 10 }}>
+                <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.goldDark }}>
+                  {actual.globo.pasada
+                    ? tr("{usuario} quiere caminar contigo. La otra vez elegiste pasar: puedes cambiar de idea.", { usuario: actual.usuario })
+                    : tr("{usuario} quiere caminar contigo.", { usuario: actual.usuario })}
+                </Text>
+              </View>
+            ) : null}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               <Text style={[t.etiqueta, { letterSpacing: 0 }]}>{rutaPorId(actual.ruta_id).nombre}</Text>
               {actual.ruta_id !== perfil.rutaId ? (
@@ -480,7 +545,7 @@ export function DescubreServidor() {
             </Fila>
 
             {actual.descripcion ? <Text style={[t.cuerpo, { lineHeight: 21 }]}>{actual.descripcion}</Text> : null}
-            <Compatibilidad score={actual.puntuacion} />
+            {actual.puntuacion != null ? <Compatibilidad score={actual.puntuacion} /> : null}
 
             </View>
           </View>
@@ -508,14 +573,15 @@ export function DescubreServidor() {
           </View>
           <Text style={[t.ayuda, { textAlign: "center", fontSize: 13, marginTop: 10 }]}>
             {tr("Desliza a la derecha para caminar juntos o a la izquierda para pasar.")}{" "}
-            {tr("Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.")}
+            {tr("Si los dos elegís caminar juntos, os veréis la edad exacta y las fechas de salida.")}{" "}
+            {tr("Al elegir a alguien, esa persona puede ver que quieres caminar con ella.")}
           </Text>
 
         </>
       )}
 
       {/* Fuera del mazo: también sirve si era la última tarjeta. */}
-      {ultimoPasado && !cargando && !filtrando && (
+      {ultimoPasado && !cargando && !filtrando && !verGlobos && (
         <View style={{ alignItems: "center", marginTop: 4 }}>
           <Boton variante="texto" icon={RotateCcw} onPress={recuperarPasado} disabled={ocupado}>
             {tr("Volver a ver a {usuario}", { usuario: ultimoPasado.usuario })}

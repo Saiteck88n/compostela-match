@@ -6,6 +6,9 @@ set search_path = public, extensions;
 
 select plan(63);
 
+-- Aquí se prueban las reglas del nombre; que no se pueda cambiar, en nombre_fijo.test.sql.
+alter table public.perfiles disable trigger nombre_fijo;
+
 -- ---------------------------------------------------------------------------
 -- Preparación: dos usuarios de prueba (Ana y Bea)
 -- ---------------------------------------------------------------------------

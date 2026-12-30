@@ -9,11 +9,11 @@ import { anadirFotoExtra, misFotosExtra, quitarFotoExtra, type FotoExtra } from 
 import { ErrorPerfil } from "@/lib/perfil-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
-import { Pregunta } from "./ui";
+import { Boton, Pregunta } from "./ui";
 
 const LADO = 96;
 
-/** Hasta tres fotos más. Cada una se guarda (o se quita) al momento. */
+/** Hasta tres fotos más. La elegida se enseña antes de subirla; quitar es al momento. */
 export function MasFotos() {
   const { sesion } = usePerfilSeguro();
   const sb = supabase;
@@ -21,6 +21,8 @@ export function MasFotos() {
   const [fotos, setFotos] = useState<FotoExtra[] | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
+  /** Foto elegida que aún no se ha subido. */
+  const [nueva, setNueva] = useState("");
 
   useEffect(() => {
     if (!sb || !uid) return;
@@ -49,11 +51,20 @@ export function MasFotos() {
     }
   }
 
-  const anadir = () =>
+  async function elegir() {
+    if (ocupado) return;
+    setOcupado(true);
+    setError("");
+    const r = await elegirFoto("galeria");
+    if (r.ok) setNueva(r.dataUrl);
+    else if (!r.cancelada) setError(r.error);
+    setOcupado(false);
+  }
+
+  const subir = () =>
     hacer(async () => {
-      const r = await elegirFoto("galeria");
-      if (r.ok) await anadirFotoExtra(sb, uid, r.dataUrl, (fotos ?? []).map((f) => f.orden));
-      else if (!r.cancelada) throw new ErrorPerfil(r.error);
+      await anadirFotoExtra(sb, uid, nueva, (fotos ?? []).map((f) => f.orden));
+      setNueva("");
     });
 
   const quitar = (f: FotoExtra) =>
@@ -65,7 +76,7 @@ export function MasFotos() {
     });
 
   return (
-    <Pregunta titulo={tr("Más fotos")} ayuda={tr("Hasta 3 más. Las ve quien puede ver tu foto principal. Se guardan al momento.")}>
+    <Pregunta titulo={tr("Más fotos")} ayuda={tr("Hasta 3 más. Las ve quien puede ver tu foto principal.")}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         {(fotos ?? []).map((f, i) => (
           <View key={f.ruta} style={{ width: LADO, height: LADO }}>
@@ -90,9 +101,9 @@ export function MasFotos() {
           <View style={{ width: LADO, height: LADO, alignItems: "center", justifyContent: "center" }}>
             <ActivityIndicator color={C.sky} />
           </View>
-        ) : fotos && fotos.length < MAX_FOTOS_EXTRA ? (
+        ) : fotos && !nueva && fotos.length < MAX_FOTOS_EXTRA ? (
           <Pressable
-            onPress={anadir}
+            onPress={elegir}
             accessibilityRole="button"
             accessibilityLabel={tr("Añadir foto")}
             style={{ width: LADO, height: LADO, borderRadius: 14, borderWidth: 2, borderStyle: "dashed", borderColor: C.line, alignItems: "center", justifyContent: "center" }}
@@ -101,6 +112,20 @@ export function MasFotos() {
           </Pressable>
         ) : null}
       </View>
+      {nueva ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: C.goldSoft }}>
+          <Image source={{ uri: nueva }} accessibilityLabel={tr("Foto elegida")} style={{ width: LADO, height: LADO, borderRadius: 14 }} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={t.cuerpo}>{tr("¿Añadir esta foto? Aún no se ha subido.")}</Text>
+            <Boton variante="oro" onPress={subir} disabled={ocupado}>
+              {ocupado ? tr("Guardando…") : tr("Añadir")}
+            </Boton>
+            <Boton variante="suave" onPress={() => setNueva("")} disabled={ocupado}>
+              {tr("Descartar")}
+            </Boton>
+          </View>
+        </View>
+      ) : null}
       {error ? (
         <Text accessibilityRole="alert" style={[t.ayuda, { color: C.coral, marginTop: 8 }]}>{error}</Text>
       ) : null}

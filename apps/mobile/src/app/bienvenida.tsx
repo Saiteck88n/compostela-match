@@ -224,7 +224,7 @@ export default function Bienvenida() {
               {errorFoto ? <Text style={[t.ayuda, { color: C.coral, marginTop: 8 }]}>{errorFoto}</Text> : null}
             </Pregunta>
 
-            <Pregunta titulo={tr("Nombre de usuario")} ayuda={tr("Tu nombre o apodo, como quieras que te llamen en el Camino. Puede llevar espacios y tildes.")}>
+            <Pregunta titulo={tr("Nombre de usuario")} ayuda={`${tr("Tu nombre o apodo, como quieras que te llamen en el Camino. Puede llevar espacios y tildes.")} ${tr("Elígelo bien: después no se puede cambiar.")}`}>
               <Campo
                 value={p.usuario}
                 onChangeText={(v) => set("usuario", v)}

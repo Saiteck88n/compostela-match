@@ -8,6 +8,8 @@ import { tr } from ".";
 export function catalogoServidor(): string[] {
   return [
     tr("El grupo está completo."),
+    tr("El nombre no se puede cambiar."),
+    tr("Abrir globos forma parte del Pase del Camino."),
     tr("Las cuentas han cambiado mientras tanto. Revísalas y vuelve a intentarlo."),
     tr("Este grupo ya tiene el máximo de gastos."),
     tr("Has apuntado muchos gastos hoy. Inténtalo mañana."),

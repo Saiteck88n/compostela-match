@@ -1,5 +1,5 @@
 import { C, tr } from "@compostela/core";
-import { CloudOff, Download, Home, Languages, NotebookPen, Route, Sparkles, type LucideIcon } from "lucide-react-native";
+import { CloudOff, Download, Handshake, Home, Languages, NotebookPen, PartyPopper, RotateCcw, Route, Sparkles, type LucideIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
@@ -20,6 +20,13 @@ const PROXIMAMENTE: { icono: LucideIcon; texto: () => string }[] = [
   { icono: NotebookPen, texto: () => tr("«Mi Camino»: la gente con la que caminaste, etapa a etapa") },
   { icono: Home, texto: () => tr("Compartir mi Camino con casa") },
   { icono: Route, texto: () => tr("Planificador: tengo N días, ¿desde dónde salgo?") },
+];
+
+/** Lo que ya funciona en Descubre. */
+const EN_DESCUBRE: { icono: LucideIcon; texto: () => string }[] = [
+  { icono: PartyPopper, texto: () => tr("«Quieren caminar contigo»: abre los globos y mira quién te ha elegido, también si antes pasaste") },
+  { icono: Handshake, texto: () => tr("Elegir a toda la gente que quieras") },
+  { icono: RotateCcw, texto: () => tr("Volver a ver a quien pasaste") },
 ];
 
 /** Perfil → «Pase del Camino» (Premium): de momento, el modo sin conexión. */
@@ -119,6 +126,16 @@ export function PaseDelCamino() {
             {tr("Este dispositivo aún no puede traducir. De momento funciona en Chrome y Edge.")}
           </Text>
         )}
+      </View>
+
+      <View style={{ gap: 4, marginTop: 4 }}>
+        <Text style={t.etiqueta}>{tr("EN DESCUBRE")}</Text>
+        {EN_DESCUBRE.map(({ icono: Icono, texto }) => (
+          <View key={texto()} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Icono size={15} color={C.sky} />
+            <Text style={[t.ayuda, { flex: 1 }]}>{texto()}</Text>
+          </View>
+        ))}
       </View>
 
       <View style={{ gap: 4, marginTop: 4 }}>
