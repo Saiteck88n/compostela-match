@@ -27,7 +27,7 @@
 |---|---|
 | Finalidad | Comunicación entre conexiones y miembros de grupos |
 | Base legal | Contrato (art. 6.1.b) |
-| Datos | Texto de los mensajes, grupos (nombre, descripción y foto, sin EXIF), invitaciones a grupos, solicitudes, quedadas y lecturas. Avisos en tiempo real: solo a quién van, de qué tipo son y la hora |
+| Datos | Texto de los mensajes, grupos (nombre, descripción y foto, sin EXIF), invitaciones a grupos, gastos del grupo (concepto, importe, quién paga, reparto y quién lo apunta o lo quita; sin datos bancarios; si se borra la cuenta, quedan los importes sin nombre ni texto hasta que se borra el grupo), solicitudes, quedadas y lecturas. Avisos en tiempo real: solo a quién van, de qué tipo son y la hora |
 | Destinatarios | Solo los participantes de cada conversación o grupo |
 | Plazo | Mensajes: 30 días tras terminar la conexión y 180 como máximo. Grupos: caducan un mes tras el viaje y se borran tres meses después (sin fecha, un año después de crearse); las solicitudes sin responder, al caducar. Avisos en tiempo real: unos 3 días (los purga Supabase) o al borrar la cuenta |
 

@@ -11,15 +11,17 @@ import {
   localeApp,
 } from "@compostela/core";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, Send } from "lucide-react-native";
+import { ChevronLeft, MessageCircle, ReceiptEuro, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
+import { GastosGrupo } from "@/components/GastosGrupo";
 import { FotoGrupo } from "@/components/FotoGrupo";
 import { IntegrantesGrupo } from "@/components/IntegrantesGrupo";
 import { fotosDeGrupos } from "@/lib/descubrir-remoto";
 import { Quedadas } from "@/components/Quedadas";
+import { Segmentos, useSeccion } from "@/components/Segmentos";
 import { SeparadorDia } from "@/components/SeparadorDia";
 import { MenuMensaje } from "@/components/MenuMensaje";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
@@ -69,6 +71,9 @@ function ChatGrupoServidor() {
   const [menuDe, setMenuDe] = useState<MensajeGrupo | null>(null);
   const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
+  const [seccion, setSeccion] = useSeccion(["chat", "gastos"] as const, "chat");
+  /** Con los gastos delante no se dan por leídos los mensajes. */
+  const enChat = seccion === "chat";
 
   // El nombre y los integrantes los da el servidor (nunca la URL).
   useEffect(() => {
@@ -97,7 +102,7 @@ function ChatGrupoServidor() {
           setMensajes(m);
           setError("");
           const ultimo = m[0]?.id;
-          if (ultimo && ultimo > marcado && aLaVista()) {
+          if (ultimo && ultimo > marcado && enChat && aLaVista()) {
             marcarLeidosGrupo(sb, id, ultimo)
               .then(() => {
                 marcado = Math.max(marcado, ultimo);
@@ -111,7 +116,7 @@ function ChatGrupoServidor() {
       vivo = false;
       parar();
     };
-  }, [sb, id, recarga]);
+  }, [sb, id, recarga, enChat]);
 
   const aviso = grupo ? avisoCaducidad(grupo, hoyISO()) : null;
   const soloLeer = grupo !== null && !grupo.vigente;
@@ -182,7 +187,20 @@ function ChatGrupoServidor() {
         </Text>
       )}
 
-      {grupo?.estado === "miembro" && !soloLeer && (
+      {grupo?.estado === "miembro" && (
+        <View style={{ paddingHorizontal: 12, paddingTop: 10, marginBottom: -12 }}>
+          <Segmentos
+            opciones={[
+              { k: "chat", l: tr("Chat"), Icon: MessageCircle },
+              { k: "gastos", l: tr("Gastos"), Icon: ReceiptEuro },
+            ]}
+            valor={seccion}
+            alCambiar={setSeccion}
+          />
+        </View>
+      )}
+
+      {grupo?.estado === "miembro" && !soloLeer && seccion === "chat" && (
         <Quedadas
           donde={{ grupo: id }}
           alProponer={(txt) =>
@@ -194,6 +212,10 @@ function ChatGrupoServidor() {
       )}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        {seccion === "gastos" && grupo?.estado === "miembro" ? (
+          <GastosGrupo sb={sb} grupo={id} soloLeer={soloLeer} />
+        ) : (
+        <>
         {error ? <Text style={[t.ayuda, { color: C.coral, padding: 16 }]}>{error}</Text> : null}
         <FlatList
           inverted
@@ -266,6 +288,8 @@ function ChatGrupoServidor() {
             <Send size={18} color={C.onGold} />
           </Pressable>
         </View>}
+        </>
+        )}
       </KeyboardAvoidingView>
 
       {menuDe && (

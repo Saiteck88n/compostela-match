@@ -36,7 +36,7 @@ export const SECCIONES: Seccion[] = [
           Si eliges el motivo espiritual y das tu consentimiento expreso, tus creencias. Es un dato especialmente
           protegido: sin ese consentimiento no se guarda, y puedes retirarlo cuando quieras.
         </li>
-        <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
+        <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes, grupos y los gastos que apuntéis en ellos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>
           Si activas «Gente cerca ahora», tu ruta y la zona aproximada en la que estás (6 horas), y cuántas veces has cambiado
@@ -105,7 +105,11 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           En un grupo, sus miembros ven tu nombre y lo que escribes. La foto del grupo, si quien organiza pone una, solo la ven
-          sus miembros (y nuestro equipo, si alguien denuncia el grupo).
+          sus miembros (y nuestro equipo, si alguien denuncia el grupo). En «Gastos» ven también qué se ha apuntado, quién pagó y
+          cuánto le toca a cada persona: son solo cuentas, sin datos bancarios ni movimientos de dinero. Se ve
+          también quién apunta o quita un gasto. Si sales del grupo, tu nombre sigue en los gastos en los que estabas. Se borran con el
+          grupo; si borras tu cuenta antes, se quitan tu nombre y lo que escribiste, y quedan solo los importes para que las cuentas de
+          las demás personas sigan cuadrando.
         </li>
         <li>
           Si una conexión te invita a su grupo, solo entras si aceptas. Si dices que no, no se lo contamos. La invitación
