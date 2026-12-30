@@ -14,7 +14,7 @@ const raiz = join(aqui, "..", "..", "..");
 const salida = join(aqui, idioma);
 mkdirSync(salida, { recursive: true });
 
-const NEGRO = "#1C1B19", ORO = "#F2C230", FONDO = "#EDE9E1";
+const AZUL = "#1F4A73", TINTA = "#1C2F42", ORO = "#F0B92B", FONDO = "#F3F0E8";
 const dato = (ruta, tipo) => `data:${tipo};base64,${readFileSync(ruta).toString("base64")}`;
 const letra = (familia, peso, f) =>
   `@font-face{font-family:${familia};font-weight:${peso};src:url(${dato(join(raiz, "node_modules/@expo-google-fonts", f), "font/ttf")})}`;
@@ -29,7 +29,7 @@ const TITULOS = en
   ? { "1-personas": "Find people walking your way", "2-chat": "Chat and plan to meet", "3-hoy": "Your stage, at a glance", "4-grupos": "Or join a group", "5-etapas": "Every stage of your route", "6-credencial": "Stamp every stage you walk" }
   : { "1-personas": "Encuentra gente que va a tu paso", "2-chat": "Hablad y quedad por el camino", "3-hoy": "Tu etapa de hoy, de un vistazo", "4-grupos": "O apúntate a un grupo", "5-etapas": "Todas las etapas de tu ruta", "6-credencial": "Sella cada etapa que caminas" };
 const TEMAS = [
-  { fondo: NEGRO, texto: FONDO }, { fondo: ORO, texto: NEGRO }, { fondo: FONDO, texto: NEGRO },
+  { fondo: ORO, texto: "#17395A" }, { fondo: FONDO, texto: AZUL },
 ];
 const aviso = en ? "Real app screens with made-up sample data" : "Pantallas reales de la app con datos de ejemplo";
 
@@ -54,15 +54,15 @@ for (const [archivo, titulo] of Object.entries(TITULOS)) {
   <div style="height:330px;width:940px;display:flex;align-items:center;justify-content:center">
     <h1 data-texto style="font:400 92px/1.16 Anton;text-align:center;text-wrap:balance">${titulo}</h1>
   </div>
-  <img src="${dato(join(crudos, `${archivo}.png`), "image/png")}" style="width:812px;border-radius:52px;border:12px solid ${fondo === NEGRO ? "#45433E" : NEGRO}">
+  <img src="${dato(join(crudos, `${archivo}.png`), "image/png")}" style="width:812px;border-radius:52px;border:12px solid ${TINTA}">
   <p data-texto style="margin:auto 0;font:500 26px/1.2 Inter;opacity:.85">${aviso}</p>
 </body>`);
 }
 
 // Portada. Lo importante va centrado: Google puede recortar los bordes.
 await guardar("portada", 1024, 500, `
-<body style="background:${NEGRO};color:${FONDO}">
-  ${simbolo("#2B2925", "position:absolute;right:-70px;top:-60px;height:640px")}
+<body style="background:${AZUL};color:${FONDO}">
+  ${simbolo("#285A89", "position:absolute;right:-70px;top:-60px;height:640px")}
   <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:56px">
     ${simbolo(ORO, "height:228px;flex:none")}
     <div>

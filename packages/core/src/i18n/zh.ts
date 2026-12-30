@@ -1244,8 +1244,10 @@ export const zh: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "使用其他应用时，悬浮窗会显示当前行程以及谁给你发了消息。Android 需要一项权限：找到 Yagora，开启“显示在其他应用的上层”，然后返回。",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "禁止裸露、色情或暴力图片：会被移除，你也可能失去账号。",
   "Quitar las fotos": "移除照片",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "隐藏的照片会从个人资料或群组中移除，无法恢复。",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "被举报的照片会被删除，无法恢复。如可能涉及犯罪，请先报警。",
+  "Quitó o cambió alguna foto después de la denuncia.": "举报后有照片被移除或更换。",
+  "Mira las fotos antes de quitarlas.": "移除前请先查看照片。",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "如果没有其他举报，其个人资料和照片会重新显示。",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "其个人资料将不再显示在发现、好友和群组中。隐藏的照片会被移除且无法恢复。",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "其个人资料将不再显示在发现、好友和群组中。被举报的照片会被删除，无法恢复。如可能涉及犯罪，请先报警。",
   "Fotos ocultas hasta que decidas.": "在你决定之前，照片处于隐藏状态。",
 };

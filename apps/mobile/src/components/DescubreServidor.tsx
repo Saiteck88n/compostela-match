@@ -312,7 +312,7 @@ export function DescubreServidor() {
   async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
     if (!denunciado) return null;
     try {
-      await denunciar(sb, yo, denunciado.id, motivo, detalle);
+      await denunciar(sb, denunciado.id, motivo, detalle);
       if (tambienBloquear) {
         await bloquear(sb, yo, denunciado.id);
         if (denunciado.conexion) setConexiones((cs) => cs.filter((c) => c.id !== denunciado.id));

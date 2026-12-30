@@ -1244,8 +1244,10 @@ export const it: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "Una finestra mobile ti mostra la tappa e chi ti ha scritto mentre usi altre app. Android chiede un permesso: cerca Yagora, attiva «Mostra sopra altre app» e torna qui.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "Niente nudità né immagini sessuali o violente: vengono rimosse e puoi perdere l'account.",
   "Quitar las fotos": "Rimuovi le foto",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "Le foto nascoste vengono rimosse dal profilo o dal gruppo. Non si possono recuperare.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Le foto segnalate vengono eliminate e non si possono recuperare. Se possono costituire un reato, avvisa prima la polizia.",
+  "Quitó o cambió alguna foto después de la denuncia.": "Alcune foto sono state tolte o cambiate dopo la segnalazione.",
+  "Mira las fotos antes de quitarlas.": "Guarda le foto prima di rimuoverle.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "Se non restano altre segnalazioni, il profilo e le foto tornano visibili.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "Il profilo non è più visibile in Scopri, connessioni e gruppi. Le foto nascoste vengono rimosse e non si possono recuperare.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Il profilo non è più visibile in Scopri, connessioni e gruppi. Le foto segnalate vengono eliminate e non si possono recuperare. Se possono costituire un reato, avvisa prima la polizia.",
   "Fotos ocultas hasta que decidas.": "Foto nascoste finché non decidi.",
 };

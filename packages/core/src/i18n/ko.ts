@@ -1244,8 +1244,10 @@ export const ko: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "다른 앱을 쓰는 동안에도 플로팅 창에서 구간과 메시지를 보낸 사람을 볼 수 있어요. Android 권한이 필요해요. Yagora를 찾아 ‘다른 앱 위에 표시’를 켠 뒤 돌아오세요.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "노출, 성적이거나 폭력적인 이미지는 금지입니다. 삭제되며 계정을 잃을 수 있습니다.",
   "Quitar las fotos": "사진 삭제",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "숨겨진 사진이 프로필이나 그룹에서 삭제됩니다. 복구할 수 없습니다.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "신고된 사진은 삭제되며 복구할 수 없습니다. 범죄일 수 있다면 먼저 경찰에 알리세요.",
+  "Quitó o cambió alguna foto después de la denuncia.": "신고 후 일부 사진이 삭제되거나 변경되었습니다.",
+  "Mira las fotos antes de quitarlas.": "삭제하기 전에 사진을 확인하세요.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "다른 신고가 없으면 프로필과 사진이 다시 표시됩니다.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "프로필이 둘러보기, 연결, 그룹에 더 이상 표시되지 않습니다. 숨겨진 사진은 삭제되며 복구할 수 없습니다.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "프로필이 둘러보기, 연결, 그룹에 더 이상 표시되지 않습니다. 신고된 사진은 삭제되며 복구할 수 없습니다. 범죄일 수 있다면 먼저 경찰에 알리세요.",
   "Fotos ocultas hasta que decidas.": "결정할 때까지 사진이 숨겨집니다.",
 };

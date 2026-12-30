@@ -1244,8 +1244,10 @@ export const fr: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "Une fenêtre flottante te montre l’étape et qui t’a écrit pendant que tu utilises d’autres applis. Android demande une autorisation : cherche Yagora, active « Superposition aux autres applis » et reviens.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "Pas de nudité ni d'images sexuelles ou violentes : elles sont retirées et tu peux perdre ton compte.",
   "Quitar las fotos": "Retirer les photos",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "Les photos masquées sont retirées du profil ou du groupe. Elles ne peuvent pas être récupérées.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Les photos signalées sont supprimées et ne peuvent pas être récupérées. Si elles peuvent constituer un délit, préviens d'abord la police.",
+  "Quitó o cambió alguna foto después de la denuncia.": "Des photos ont été retirées ou changées après le signalement.",
+  "Mira las fotos antes de quitarlas.": "Regarde les photos avant de les retirer.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "S'il ne reste pas d'autres signalements, son profil et ses photos redeviennent visibles.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "Son profil n'apparaît plus dans Découvrir, les connexions et les groupes. Les photos masquées sont retirées et ne peuvent pas être récupérées.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Son profil n'apparaît plus dans Découvrir, les connexions et les groupes. Les photos signalées sont supprimées et ne peuvent pas être récupérées. Si elles peuvent constituer un délit, préviens d'abord la police.",
   "Fotos ocultas hasta que decidas.": "Photos masquées jusqu'à ta décision.",
 };

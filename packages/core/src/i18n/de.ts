@@ -1244,8 +1244,10 @@ export const de: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "Ein schwebendes Fenster zeigt dir die Etappe und wer dir geschrieben hat, während du andere Apps benutzt. Android verlangt dafür eine Berechtigung: Suche Yagora, aktiviere „Über anderen Apps einblenden“ und komm zurück.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "Keine Nacktheit und keine sexuellen oder gewalttätigen Bilder: Sie werden entfernt und du kannst dein Konto verlieren.",
   "Quitar las fotos": "Fotos entfernen",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "Die ausgeblendeten Fotos werden aus dem Profil oder der Gruppe entfernt. Sie lassen sich nicht wiederherstellen.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Die gemeldeten Fotos werden gelöscht und lassen sich nicht wiederherstellen. Falls sie strafbar sein könnten, informiere vorher die Polizei.",
+  "Quitó o cambió alguna foto después de la denuncia.": "Einige Fotos wurden nach der Meldung entfernt oder ausgetauscht.",
+  "Mira las fotos antes de quitarlas.": "Sieh dir die Fotos an, bevor du sie entfernst.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "Wenn keine weiteren Meldungen offen sind, werden Profil und Fotos wieder angezeigt.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "Das Profil wird in Entdecken, Verbindungen und Gruppen nicht mehr angezeigt. Die ausgeblendeten Fotos werden entfernt und lassen sich nicht wiederherstellen.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Das Profil wird in Entdecken, Verbindungen und Gruppen nicht mehr angezeigt. Die gemeldeten Fotos werden gelöscht und lassen sich nicht wiederherstellen. Falls sie strafbar sein könnten, informiere vorher die Polizei.",
   "Fotos ocultas hasta que decidas.": "Fotos ausgeblendet, bis du entscheidest.",
 };

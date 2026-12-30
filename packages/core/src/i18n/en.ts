@@ -1244,8 +1244,10 @@ export const en: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "A floating window shows your stage and who has written to you while you use other apps. Android asks for a permission: find Yagora, turn on “Display over other apps” and come back.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "No nudity and no sexual or violent images: they are removed and you may lose your account.",
   "Quitar las fotos": "Remove the photos",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "The hidden photos are removed from the profile or group. They can't be recovered.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "The reported photos are deleted and can't be recovered. If they may be a crime, tell the police first.",
+  "Quitó o cambió alguna foto después de la denuncia.": "Some photos were removed or changed after the report.",
+  "Mira las fotos antes de quitarlas.": "Look at the photos before removing them.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "If they have no other reports, their profile and photos are shown again.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "Their profile is no longer shown in Discover, connections and groups. The hidden photos are removed and can't be recovered.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "Their profile is no longer shown in Discover, connections and groups. The reported photos are deleted and can't be recovered. If they may be a crime, tell the police first.",
   "Fotos ocultas hasta que decidas.": "Photos hidden until you decide.",
 };

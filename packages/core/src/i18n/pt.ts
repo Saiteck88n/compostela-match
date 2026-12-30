@@ -1244,8 +1244,10 @@ export const pt: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "Uma janela flutuante mostra-te a etapa e quem te escreveu enquanto usas outras apps. O Android pede uma autorização: procura Yagora, ativa «Sobrepor a outras apps» e volta.",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "Sem nudez nem imagens sexuais ou violentas: são retiradas e podes perder a conta.",
   "Quitar las fotos": "Retirar as fotos",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "As fotos ocultas são retiradas do perfil ou do grupo. Não podem ser recuperadas.",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "As fotos denunciadas são apagadas e não podem ser recuperadas. Se puderem ser crime, avisa primeiro a polícia.",
+  "Quitó o cambió alguna foto después de la denuncia.": "Algumas fotos foram retiradas ou alteradas depois da denúncia.",
+  "Mira las fotos antes de quitarlas.": "Vê as fotos antes de as retirares.",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "Se não restarem mais denúncias, o perfil e as fotos voltam a ser visíveis.",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "O perfil deixa de ser visível em Descobrir, ligações e grupos. As fotos ocultas são retiradas e não podem ser recuperadas.",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "O perfil deixa de ser visível em Descobrir, ligações e grupos. As fotos denunciadas são apagadas e não podem ser recuperadas. Se puderem ser crime, avisa primeiro a polícia.",
   "Fotos ocultas hasta que decidas.": "Fotos ocultas até decidires.",
 };

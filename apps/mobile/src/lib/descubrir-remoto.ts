@@ -166,18 +166,11 @@ export async function bloquear(sb: SupabaseClient, yo: string, otro: string) {
   if (error && error.code !== "23505") fallo(error.code, tr("No se ha podido bloquear. Inténtalo de nuevo."));
 }
 
-export async function denunciar(
-  sb: SupabaseClient,
-  yo: string,
-  otro: string,
-  motivo: MotivoDenuncia,
-  detalle: string,
-) {
-  const { error } = await sb.from("denuncias").insert({
-    denunciante_id: yo,
-    denunciado_id: otro,
-    motivo,
-    detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
+export async function denunciar(sb: SupabaseClient, otro: string, motivo: MotivoDenuncia, detalle: string) {
+  const { error } = await sb.rpc("denunciar_perfil", {
+    p_usuario: otro,
+    p_motivo: motivo,
+    p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error.code, tr("No se ha podido enviar la denuncia. Inténtalo de nuevo."));
 }

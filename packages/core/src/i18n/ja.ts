@@ -1244,8 +1244,10 @@ export const ja: Diccionario = {
   "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "ほかのアプリの使用中も、ステージの進み具合とメッセージをくれた人を小さなウィンドウで確認できます。Androidの許可が必要です。Yagoraを探し、「他のアプリの上に重ねて表示」をオンにして戻ってください。",
   "Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.": "ヌードや性的・暴力的な画像は禁止です。削除され、アカウントを失うことがあります。",
   "Quitar las fotos": "写真を削除",
-  "Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.": "非表示の写真はプロフィールまたはグループから削除されます。元に戻せません。",
+  "Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "通報された写真は削除され、元に戻せません。犯罪の可能性がある場合は、先に警察へ知らせてください。",
+  "Quitó o cambió alguna foto después de la denuncia.": "通報後に一部の写真が削除または変更されました。",
+  "Mira las fotos antes de quitarlas.": "削除する前に写真を確認してください。",
   "Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.": "ほかに報告がなければ、プロフィールと写真は再び表示されます。",
-  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.": "プロフィールは「見つける」、つながり、グループに表示されなくなります。非表示の写真は削除され、元に戻せません。",
+  "Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.": "プロフィールは「見つける」、つながり、グループに表示されなくなります。通報された写真は削除され、元に戻せません。犯罪の可能性がある場合は、先に警察へ知らせてください。",
   "Fotos ocultas hasta que decidas.": "判断するまで写真は非表示です。",
 };

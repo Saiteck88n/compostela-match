@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(29);
+select plan(49);
 
 insert into auth.users (id, email, aud, role, created_at)
 select ('00000000-0000-0000-0000-0000000000' || x)::uuid, x || '@test.local', 'authenticated', 'authenticated',
@@ -60,6 +60,9 @@ select pg_temp.alta('f6', 'fina');
 select pg_temp.como('a6');
 insert into perfil_fotos (usuario_id, orden, foto_path) values ('00000000-0000-0000-0000-0000000000a6', 1, '00000000-0000-0000-0000-0000000000a6/uno.jpg');
 
+reset role;
+insert into storage.objects (bucket_id, name)
+select 'fotos', foto_path from public.perfiles where foto_path is not null union select 'fotos', foto_path from public.perfil_fotos;
 select is(pg_temp.ve('c6', 'a6'), 2, 'antes de denunciar se ven');
 
 -- Lo que no oculta.
@@ -78,14 +81,19 @@ select is(pg_temp.ve('16', 'a6'), 2, 'moderación las sigue viendo');
 select is((select fotos_ocultas from denuncias_pendientes()), true, 'y la cola dice que están ocultas');
 reset role;
 select is((select oculto_por_moderacion from perfiles where id = pg_temp.id('a6')), false, 'el perfil no se oculta');
+reset role;
+insert into storage.objects (bucket_id, name) values ('fotos', '00000000-0000-0000-0000-0000000000a6/otra.jpg');
 select pg_temp.como('a6');
 update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/otra.jpg' where id = '00000000-0000-0000-0000-0000000000a6';
 select is(pg_temp.ve('c6', 'a6'), 0, 'volver a subirla no la enseña');
-select throws_ok($$ insert into public.denuncias (denunciante_id, denunciado_id, motivo, retiene_perfil) values ('00000000-0000-0000-0000-0000000000a6', '00000000-0000-0000-0000-0000000000c6', 'otro', true) $$, '42501', null, 'nadie marca la ocultación a mano');
+select is(pg_temp.ve('16', 'a6'), 3, 'moderación ve la nueva y las que había al denunciar');
+select pg_temp.como('a6');
+select throws_ok($$ select * from public.fotos_denunciadas $$, '42501', null, 'nadie lee qué fotos se han denunciado');
 
 -- Descartada: vuelven, y esa persona ya no puede ocultárselas otra vez.
 select pg_temp.resolver('a6', 'descartada');
 select is(pg_temp.ve('c6', 'a6'), 2, 'al descartar vuelven a verse');
+
 select pg_temp.denuncia('b6', 'a6', 'contenido_sexual');
 select is(pg_temp.ve('c6', 'a6'), 2, 'quien denunció en falso a esa persona no lo repite');
 select pg_temp.resolver('a6', 'descartada');
@@ -99,6 +107,23 @@ select pg_temp.resolver('a6', 'confirmada');
 reset role;
 select is((select foto_path from perfiles where id = pg_temp.id('a6')), null, 'al confirmar se quita la principal');
 select is((select count(*) from perfil_fotos where usuario_id = pg_temp.id('a6'))::int, 0, 'y las demás');
+select pg_temp.como('a6');
+select throws_ok($$ update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/otra.jpg' where id = '00000000-0000-0000-0000-0000000000a6' $$, '42501', null, 'no puede volver a poner la que se retiró');
+select throws_ok($$ insert into perfil_fotos (usuario_id, orden, foto_path) values ('00000000-0000-0000-0000-0000000000a6', 1, '00000000-0000-0000-0000-0000000000a6/uno.jpg') $$, '42501', null, 'ni como foto adicional');
+select is((select count(*) from fotos_por_borrar())::int, 0, 'ni ve la lista de ficheros por borrar');
+select ok(not foto_retirada('00000000-0000-0000-0000-0000000000a6/uno.jpg'), 'ni la puede consultar');
+select lives_ok($$ update perfiles set foto_path = '00000000-0000-0000-0000-0000000000a6/buena.jpg' where id = '00000000-0000-0000-0000-0000000000a6' $$, 'pero sí poner una nueva');
+select is(pg_temp.ve('f6', 'a6'), 1, 'que se ve');
+select pg_temp.como('16');
+select is((select string_agg(x, ',' order by x) from fotos_por_borrar() x), '00000000-0000-0000-0000-0000000000a6/otra.jpg,00000000-0000-0000-0000-0000000000a6/uno.jpg', 'moderación borra solo los ficheros retirados');
+select ok(not foto_retirada('00000000-0000-0000-0000-0000000000a6/buena.jpg'), 'y no puede tocar los demás');
+-- Resolver dos veces no quita las nuevas.
+reset role;
+select set_config('prueba.d6', (select max(id)::text from denuncias where estado = 'confirmada'), true);
+select pg_temp.como('16');
+select throws_ok($$ select moderar_denuncia(current_setting('prueba.d6')::bigint, 'confirmada') $$, 'P0002', null, 'una denuncia resuelta no se vuelve a resolver');
+reset role;
+select ok((select foto_path is not null from perfiles where id = pg_temp.id('a6')), 'y la foto nueva sigue');
 select is((select oculto_por_moderacion from perfiles where id = pg_temp.id('a6')), false, 'sin suspender si no se pide');
 
 -- Límite: dos al día.
@@ -108,6 +133,45 @@ select pg_temp.denuncia('c6', 'f6', 'contenido_sexual');
 select is(pg_temp.ve('b6', 'f6'), 1, 'la tercera ya no');
 reset role;
 select is((select count(*) from denuncias where denunciante_id = pg_temp.id('c6'))::int, 3, 'pero queda para moderación');
+
+-- La que no oculta también guarda la prueba, y al confirmar se quita.
+select is((select count(*) from fotos_denunciadas where denunciado_id = pg_temp.id('f6') and not oculta)::int, 1, 'y con la foto apuntada');
+select pg_temp.resolver('f6', 'confirmada');
+reset role;
+select is((select foto_path from perfiles where id = pg_temp.id('f6')), null, 'que se quita si se confirma');
+update public.perfiles set foto_path = id::text || '/nueva.jpg' where id = pg_temp.id('f6');
+
+-- Con otra denuncia abierta, denunciar las fotos las añade.
+delete from public.denuncias;
+select pg_temp.denuncia('f6', 'e6', 'spam');
+select denunciar_perfil(pg_temp.id('e6'), 'contenido_sexual', 'mira la foto');
+select is(pg_temp.ve('b6', 'e6'), 0, 'con otra denuncia abierta, también se ocultan');
+select pg_temp.como('f6');
+select throws_ok($$ select denunciar_perfil(pg_temp.id('e6'), 'contenido_sexual') $$, '23505', null, 'repetirla no suma');
+
+-- Si la cambia antes de la revisión, descartar no cuenta como denuncia falsa.
+select pg_temp.como('e6');
+update perfiles set foto_path = '00000000-0000-0000-0000-0000000000e6/limpia.jpg' where id = '00000000-0000-0000-0000-0000000000e6';
+reset role;
+set local storage.allow_delete_query = 'true';
+delete from storage.objects where name = '00000000-0000-0000-0000-0000000000e6/cara.jpg';
+select pg_temp.como('16');
+select is((select fotos_faltan from denuncias_pendientes()), 1, 'la cola avisa de que la denunciada ya no está');
+select pg_temp.resolver('e6', 'descartada');
+reset role;
+select ok(puede_retener_fotos(pg_temp.id('f6'), pg_temp.id('e6')), 'y quien denunció puede volver a hacerlo');
+
+-- Si quien denunció borra su cuenta, sigue oculta y a la espera, sin su nombre.
+delete from public.denuncias;
+insert into auth.users (id, email, aud, role, created_at) values (pg_temp.id('26'), 'g@test.local', 'authenticated', 'authenticated', now() - interval '9 days');
+select pg_temp.alta('26', 'gala');
+select pg_temp.denuncia('26', 'e6', 'contenido_sexual');
+select pg_temp.denuncia('26', 'b6', 'spam');
+reset role;
+delete from auth.users where id = pg_temp.id('26');
+select is(pg_temp.ve('b6', 'e6'), 0, 'si quien denunció borra su cuenta, siguen ocultas');
+reset role;
+select is((select string_agg(denunciado_id::text || coalesce(denunciante_id::text, '-'), ',') from denuncias), pg_temp.id('e6')::text || '-', 'queda solo esa denuncia, sin su nombre');
 
 -- Mensajes: denunciar uno no toca las fotos.
 delete from public.denuncias;
@@ -140,12 +204,26 @@ select pg_temp.como('e6');
 select is((select count(*) from fotos_grupos_visibles(array[current_setting('prueba.g6')::bigint]))::int, 1, 'quien organiza ve la suya');
 select pg_temp.como('16');
 select is((select count(*) from fotos_grupos_visibles(array[current_setting('prueba.g6')::bigint]))::int, 1, 'y moderación también');
+-- Un segundo grupo de la misma persona no destapa el primero.
+reset role;
+insert into public.grupos (creador_id, nombre, modo, ritmo, ruta_id, fecha_inicio, plazas, foto_path)
+values (pg_temp.id('e6'), 'Beta', 'pie', 'moderado', 'frances', current_date + 5, 6, pg_temp.id('e6')::text || '/grupo-2.jpg');
+select set_config('prueba.h6', (select max(id)::text from public.grupos), true);
+insert into public.grupo_miembros (grupo_id, usuario_id, estado)
+select current_setting('prueba.h6')::bigint, pg_temp.id(x), 'miembro' from unnest(array['e6', 'f6', 'c6']) x on conflict do nothing;
+select pg_temp.como('f6');
+select denunciar_grupo(current_setting('prueba.h6')::bigint, 'contenido_sexual');
+select pg_temp.como('c6');
+select is((select count(*) from fotos_grupos_visibles(array[current_setting('prueba.g6')::bigint, current_setting('prueba.h6')::bigint]))::int, 0, 'denunciar otro grupo suyo no destapa el primero');
 select pg_temp.resolver('e6', 'confirmada');
 reset role;
 select is((select foto_path from grupos where id = current_setting('prueba.g6')::bigint), null, 'al confirmar se quita la foto del grupo');
 select is((select foto_path is not null from perfiles where id = pg_temp.id('e6')), true, 'y la del perfil se queda');
 select ok(not has_function_privilege('authenticated', 'public.puede_retener_fotos(uuid, uuid)', 'execute')
-  and not has_function_privilege('authenticated', 'public.fotos_retenidas(uuid)', 'execute'), 'las comprobaciones internas no se llaman desde la app');
+  and not has_function_privilege('authenticated', 'public.fotos_retenidas(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'public.anotar_fotos_denunciadas(bigint, uuid, uuid, bigint)', 'execute')
+  and not has_function_privilege('authenticated', 'public.resolver_fotos_denunciadas(bigint, text)', 'execute')
+  and not has_function_privilege('anon', 'public.denunciar_perfil(uuid, text, text)', 'execute'), 'las comprobaciones internas no se llaman desde la app');
 
 select * from finish();
 rollback;
