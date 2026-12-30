@@ -67,25 +67,7 @@ export function PaseDelCamino() {
   }
 
   return (
-    <View style={[s.tarjeta, { gap: 8, borderColor: C.gold, borderWidth: 1.5 }]}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Sparkles size={18} color={C.goldDark} />
-        <Text style={{ fontFamily: F.heavy, fontSize: 16, color: C.text, flex: 1 }}>{tr("Pase del Camino")}</Text>
-        <Text
-          style={{
-            fontFamily: F.heavy,
-            fontSize: 11,
-            color: C.sky,
-            backgroundColor: C.gold,
-            paddingHorizontal: 8,
-            paddingVertical: 2,
-            borderRadius: 10,
-            overflow: "hidden",
-          }}
-        >
-          {plan.premium ? "PREMIUM" : "STANDARD"}
-        </Text>
-      </View>
+    <View style={{ gap: 8 }}>
       {plan.beta && (
         <Text style={t.ayuda}>
           {tr("Gratis mientras dure la beta. Más adelante será una suscripción; lo esencial (conocer gente, chatear, grupos y seguridad) seguirá siendo gratis.")}
@@ -130,11 +112,11 @@ export function PaseDelCamino() {
           <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text }}>{tr("Traducir mensajes del chat")}</Text>
         </View>
         <Text style={t.ayuda}>
-          {tr("Pulsa «Traducir» debajo de un mensaje. Se traduce en este dispositivo: el texto no se envía a nadie.")}
+          {tr("Deja pulsado un mensaje y toca «Traducir». Se traduce en este dispositivo: el texto no se envía a nadie.")}
         </Text>
         {!traductorDisponible() && (
           <Text style={[t.ayuda, { fontSize: 12 }]}>
-            {tr("De momento funciona en Chrome y Edge de ordenador; en el móvil llegará con la app.")}
+            {tr("Este dispositivo aún no puede traducir. De momento funciona en Chrome y Edge.")}
           </Text>
         )}
       </View>

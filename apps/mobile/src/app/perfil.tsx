@@ -19,7 +19,7 @@ import {
 } from "@compostela/core";
 import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Bike, ChevronLeft, ChevronRight, Footprints, LogOut, MapPin, Pencil } from "lucide-react-native";
+import { Bell, Bike, ChevronLeft, ChevronRight, Footprints, Languages, Lock, LogOut, MapPin, Palette, Pencil, Settings, ShieldCheck, Sparkles, UserRound } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { AjusteBloqueo } from "@/components/AjusteBloqueo";
 import { AjustesAvisos } from "@/components/AjustesAvisos";
@@ -27,6 +27,7 @@ import { PaseDelCamino } from "@/components/PaseDelCamino";
 import { VerificarPerfil } from "@/components/VerificarPerfil";
 import { CampoDias } from "@/components/campos";
 import { ConsejoInstalar } from "@/components/ConsejoInstalar";
+import { Desplegable } from "@/components/Desplegable";
 import { EditarIdentidad } from "@/components/EditarIdentidad";
 import { SobreTi } from "@/components/SobreTi";
 import { FechaSalida } from "@/components/FechaSalida";
@@ -170,7 +171,9 @@ function PerfilConDatos() {
               ) : null}
             </View>
           </View>
-          <Text style={[t.cuerpo, { fontSize: 13.5, marginTop: 12, lineHeight: 20 }]}>{perfil.descripcion}</Text>
+          {perfil.descripcion ? (
+            <Text style={[t.cuerpo, { fontSize: 13.5, marginTop: 12, lineHeight: 20 }]}>{perfil.descripcion}</Text>
+          ) : null}
           <Boton variante="suave" icon={Pencil} onPress={() => setEditando(true)} style={{ marginTop: 12 }}>
             {tr("Cambiar nombre o foto")}
           </Boton>
@@ -182,210 +185,230 @@ function PerfilConDatos() {
           </Fila>
         </View>
 
-        <View>
-          <Text style={t.etiqueta}>{tr("¿QUÉ BUSCAS?")}</Text>
-          <Fila style={{ marginTop: 12 }}>
-            {BUSCAS.map((b) => (
-              <Chip key={b.k} active={perfil.busca === b.k} onPress={() => actualizar((p) => ({ ...p, busca: b.k }))}>
-                {b.l}
-              </Chip>
-            ))}
-          </Fila>
-        </View>
-
-        <View>
-          <Text style={t.etiqueta}>{tr("TU MODO")}</Text>
-          <Fila style={{ marginTop: 12 }}>
-            <Chip icon={Footprints} active={perfil.modo === "pie"} onPress={() => actualizar((p) => ({ ...p, modo: "pie" }))}>
-              {tr("A pie")}
-            </Chip>
-            <Chip icon={Bike} active={perfil.modo === "bici"} onPress={() => actualizar((p) => ({ ...p, modo: "bici" }))}>
-              {tr("Bicicleta")}
-            </Chip>
-          </Fila>
-        </View>
-
-        <View>
-          <Text style={t.etiqueta}>{tr("TU RITMO")}</Text>
-          <Fila style={{ marginTop: 12 }}>
-            {RITMOS.map((r) => (
-              <Chip key={r} active={perfil.ritmo === r} onPress={() => actualizar((p) => ({ ...p, ritmo: r }))}>
-                {RITMO_LABEL[r]}
-              </Chip>
-            ))}
-          </Fila>
-          <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
-            {tr("~{km} km/día · harías tu Camino en", { km: kmAlDia(perfil.ritmo, perfil.modo) })}{" "}
-            <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{tr("{n} días", { n: dias })}</Text>
-          </Text>
-        </View>
-
-        <View>
-          <Text style={t.etiqueta}>{tr("TUS PARADAS FAVORITAS")}</Text>
-          <Fila style={{ marginTop: 12 }}>
-            {PARADAS.map((k) => (
-              <Chip
-                key={k}
-                icon={ICONO_PARADA[k]}
-                active={perfil.paradas.includes(k)}
-                onPress={() =>
-                  actualizar((p) => ({
-                    ...p,
-                    paradas: p.paradas.includes(k) ? p.paradas.filter((x) => x !== k) : [...p.paradas, k],
-                  }))
-                }
-              >
-                {PARADAS_LABEL[k]}
-              </Chip>
-            ))}
-          </Fila>
-        </View>
-
-        <View>
-          <Text style={t.etiqueta}>{tr("CUÁNDO SALES")}</Text>
-          <View style={{ marginTop: 8 }}>
-            <FechaSalida valor={perfil.fechaInicio} onCambio={(v) => actualizar((p) => ({ ...p, fechaInicio: v }))} />
-          </View>
-        </View>
-
-        <View>
-          <Text style={t.etiqueta}>{tr("DÍAS DISPONIBLES")}</Text>
-          <View style={{ marginTop: 8 }}>
-            <CampoDias
-              valor={perfil.dias}
-              sugerido={dias}
-              onCambio={(n) => actualizar((p) => ({ ...p, dias: n }))}
-            />
-          </View>
-        </View>
-
-        <SobreTi />
-
-        <ElegirApariencia />
-
-        <View>
-          <Text style={t.etiqueta}>{tr("IDIOMA DE LA APP")}</Text>
-          <Fila style={{ marginTop: 12 }}>
-            {IDIOMAS_APP.map((i) => (
-              <Chip key={i.k} active={idioma === i.k} onPress={() => cambiarIdioma(i.k)}>
-                {i.nombre}
-              </Chip>
-            ))}
-          </Fila>
-        </View>
-
-        <View style={{ gap: 4 }}>
-          <Boton iconDerecha={ChevronRight} onPress={() => router.navigate("/ruta")}>
-            {tr("Ver mi ruta")}
+        {modera && (
+          <Boton variante="oro" icon={ShieldCheck} onPress={() => router.push("/moderacion")}>
+            {tr("Moderación")}
           </Boton>
-          {modo === "local" ? (
-            <Boton variante="texto" onPress={rehacer}>
-              {tr("Rehacer mi perfil desde cero")}
-            </Boton>
-          ) : (
-            <>
-              <View style={{ marginTop: 12 }}>
-                <VerificarPerfil />
-              </View>
-              <View style={{ marginTop: 12 }}>
-                <PaseDelCamino />
-              </View>
-              <View style={{ marginTop: 12 }}>
-                <AjustesAvisos />
-              </View>
-              <View style={{ marginTop: 12 }}>
-                <EnviarOpinion />
-              </View>
-            <View style={[s.tarjeta, { gap: 4, marginTop: 12 }]}>
-              <Text style={t.etiqueta}>{tr("TU CUENTA")}</Text>
-              <OpcionCard
-                titulo={tr("Mostrar mi perfil en Descubre")}
-                descripcion={
-                  perfil.visible
-                    ? tr("Otros peregrinos pueden encontrarte. Desmárcalo para desaparecer al instante.")
-                    : tr("Estás oculto: nadie te ve en Descubre, y tú tampoco puedes ver a los demás.")
-                }
-                active={perfil.visible}
-                onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
-              />
-              {perfil.genero === "mujer" && (
-                <OpcionCard
-                  titulo={tr("Solo mujeres")}
-                  descripcion={
-                    perfil.soloMujeres
-                      ? tr("Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.")
-                      : tr("Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.")
-                  }
-                  active={perfil.soloMujeres}
-                  onPress={() => actualizar((p) => ({ ...p, soloMujeres: !p.soloMujeres }))}
-                />
-              )}
-              {(perfil.genero === "mujer" || perfil.genero === "hombre") && (
-                <OpcionCard
-                  titulo={tr("Salir al buscar por hombre o mujer")}
-                  descripcion={
-                    perfil.enFiltroGenero
-                      ? tr("Quien filtre por tu género en Descubre puede encontrarte, y así sabrá cuál es.")
-                      : tr("No sales cuando alguien filtra por hombre o mujer. En Descubre sigues saliendo como siempre.")
-                  }
-                  active={perfil.enFiltroGenero === true}
-                  onPress={async () => {
-                    const r = await elegirFiltroGenero(perfil.enFiltroGenero !== true);
-                    if (!r.ok) avisar(tr("No se ha podido guardar"), r.error);
-                  }}
-                />
-              )}
-              <OpcionCard
-                titulo={tr("Confirmaciones de lectura")}
-                descripcion={
-                  perfil.confirmarLectura
-                    ? tr("Tus conexiones ven cuándo has leído sus mensajes, y tú los suyos.")
-                    : tr("Nadie ve cuándo lees, y tú tampoco lo ves de los demás.")
-                }
-                active={perfil.confirmarLectura}
-                onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
-              />
-              <AjusteBloqueo />
-              {perfil.motivo === "espiritual" && (
-                <Boton
-                  variante="texto"
-                  onPress={() =>
-                    confirmar({
-                      titulo: tr("Retirar consentimiento"),
-                      texto: tr("Se borrará tu motivo religioso o espiritual de nuestros servidores."),
-                      boton: tr("Retirar"),
-                      alAceptar: async () => {
-                        const r = await retirarSensible();
-                        if (!r.ok) avisar(tr("No se ha podido retirar"), r.error);
-                      },
-                    })
-                  }
-                >
-                  {tr("Retirar mi consentimiento sobre el motivo religioso")}
-                </Boton>
-              )}
-              <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
-              {modera && (
-                <Boton variante="oro" onPress={() => router.push("/moderacion")}>
-                  {tr("Moderación")}
-                </Boton>
-              )}
-              <Boton variante="suave" onPress={descargarDatos}>
-                {tr("Descargar mis datos")}
-              </Boton>
-              <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
-                {tr("Privacidad y términos")}
-              </Boton>
-              <Boton variante="suave" icon={LogOut} onPress={salir}>
-                {tr("Cerrar sesión")}
-              </Boton>
-              <Boton variante="texto" onPress={borrarCuentaEntera}>
-                {tr("Borrar mi cuenta")}
-              </Boton>
+        )}
+
+        <View style={{ gap: 12 }}>
+          <Desplegable
+            clave="viaje"
+            icon={Footprints}
+            titulo={tr("Mi viaje")}
+            resumen={[perfil.modo === "pie" ? tr("A pie") : tr("Bicicleta"), RITMO_LABEL[perfil.ritmo], tr("{n} días", { n: perfil.dias })].join(" · ")}
+          >
+            <View>
+              <Text style={t.etiqueta}>{tr("¿QUÉ BUSCAS?")}</Text>
+              <Fila style={{ marginTop: 12 }}>
+                {BUSCAS.map((b) => (
+                  <Chip key={b.k} active={perfil.busca === b.k} onPress={() => actualizar((p) => ({ ...p, busca: b.k }))}>
+                    {b.l}
+                  </Chip>
+                ))}
+              </Fila>
             </View>
+
+            <View>
+              <Text style={t.etiqueta}>{tr("TU MODO")}</Text>
+              <Fila style={{ marginTop: 12 }}>
+                <Chip icon={Footprints} active={perfil.modo === "pie"} onPress={() => actualizar((p) => ({ ...p, modo: "pie" }))}>
+                  {tr("A pie")}
+                </Chip>
+                <Chip icon={Bike} active={perfil.modo === "bici"} onPress={() => actualizar((p) => ({ ...p, modo: "bici" }))}>
+                  {tr("Bicicleta")}
+                </Chip>
+              </Fila>
+            </View>
+
+            <View>
+              <Text style={t.etiqueta}>{tr("TU RITMO")}</Text>
+              <Fila style={{ marginTop: 12 }}>
+                {RITMOS.map((r) => (
+                  <Chip key={r} active={perfil.ritmo === r} onPress={() => actualizar((p) => ({ ...p, ritmo: r }))}>
+                    {RITMO_LABEL[r]}
+                  </Chip>
+                ))}
+              </Fila>
+              <Text style={[t.ayuda, { fontSize: 13, marginTop: 10 }]}>
+                {tr("~{km} km/día · harías tu Camino en", { km: kmAlDia(perfil.ritmo, perfil.modo) })}{" "}
+                <Text style={{ color: C.goldDark, fontFamily: F.heavy }}>{tr("{n} días", { n: dias })}</Text>
+              </Text>
+            </View>
+
+            <View>
+              <Text style={t.etiqueta}>{tr("TUS PARADAS FAVORITAS")}</Text>
+              <Fila style={{ marginTop: 12 }}>
+                {PARADAS.map((k) => (
+                  <Chip
+                    key={k}
+                    icon={ICONO_PARADA[k]}
+                    active={perfil.paradas.includes(k)}
+                    onPress={() =>
+                      actualizar((p) => ({
+                        ...p,
+                        paradas: p.paradas.includes(k) ? p.paradas.filter((x) => x !== k) : [...p.paradas, k],
+                      }))
+                    }
+                  >
+                    {PARADAS_LABEL[k]}
+                  </Chip>
+                ))}
+              </Fila>
+            </View>
+
+            <View>
+              <Text style={t.etiqueta}>{tr("CUÁNDO SALES")}</Text>
+              <View style={{ marginTop: 8 }}>
+                <FechaSalida valor={perfil.fechaInicio} onCambio={(v) => actualizar((p) => ({ ...p, fechaInicio: v }))} />
+              </View>
+            </View>
+
+            <View>
+              <Text style={t.etiqueta}>{tr("DÍAS DISPONIBLES")}</Text>
+              <View style={{ marginTop: 8 }}>
+                <CampoDias
+                  valor={perfil.dias}
+                  sugerido={dias}
+                  onCambio={(n) => actualizar((p) => ({ ...p, dias: n }))}
+                />
+              </View>
+            </View>
+            <Boton variante="suave" iconDerecha={ChevronRight} onPress={() => router.navigate("/ruta")}>
+              {tr("Ver mi ruta")}
+            </Boton>
+          </Desplegable>
+
+          <Desplegable clave="sobre-ti" icon={UserRound} titulo={tr("Sobre ti")} resumen={tr("Descripción, idiomas y cómo caminas")}>
+            <SobreTi />
+          </Desplegable>
+
+          <Desplegable clave="idioma" icon={Languages} titulo={tr("Idioma de la app")} resumen={IDIOMAS_APP.find((i) => i.k === idioma)?.nombre}>
+            <Fila>
+              {IDIOMAS_APP.map((i) => (
+                <Chip key={i.k} active={idioma === i.k} onPress={() => cambiarIdioma(i.k)}>
+                  {i.nombre}
+                </Chip>
+              ))}
+            </Fila>
+          </Desplegable>
+
+          <Desplegable clave="colores" icon={Palette} titulo={tr("Colores de la app")} resumen={tr("Claro u oscuro")}>
+            <ElegirApariencia />
+          </Desplegable>
+
+          {modo === "servidor" && (
+            <>
+              <Desplegable clave="avisos" icon={Bell} titulo={tr("Avisos")} resumen={tr("Mensajes, grupos y conexiones")}>
+                <AjustesAvisos />
+              </Desplegable>
+
+              <Desplegable clave="privacidad" icon={Lock} titulo={tr("Privacidad y seguridad")} resumen={tr("Quién te ve y qué saben de ti")}>
+                <View style={{ gap: 8 }}>
+                  <OpcionCard
+                    titulo={tr("Mostrar mi perfil en Descubre")}
+                    descripcion={
+                      perfil.visible
+                        ? tr("Otros peregrinos pueden encontrarte. Desmárcalo para desaparecer al instante.")
+                        : tr("Estás oculto: nadie te ve en Descubre, y tú tampoco puedes ver a los demás.")
+                    }
+                    active={perfil.visible}
+                    onPress={() => actualizar((p) => ({ ...p, visible: !p.visible }))}
+                  />
+                  {perfil.genero === "mujer" && (
+                    <OpcionCard
+                      titulo={tr("Solo mujeres")}
+                      descripcion={
+                        perfil.soloMujeres
+                          ? tr("Solo te ven y solo ves a mujeres: en Descubre, chats, fotos y grupos. Si tenías conexiones con hombres, dejaréis de veros.")
+                          : tr("Actívalo si prefieres ver y que te vean solo mujeres. Se basa en el género que declara cada persona: si ves un perfil falso, denúncialo. Si alguien te molesta, denúncialo antes de activarlo, porque dejaréis de veros.")
+                      }
+                      active={perfil.soloMujeres}
+                      onPress={() => actualizar((p) => ({ ...p, soloMujeres: !p.soloMujeres }))}
+                    />
+                  )}
+                  {(perfil.genero === "mujer" || perfil.genero === "hombre") && (
+                    <OpcionCard
+                      titulo={tr("Salir al buscar por hombre o mujer")}
+                      descripcion={
+                        perfil.enFiltroGenero
+                          ? tr("Quien filtre por tu género en Descubre puede encontrarte, y así sabrá cuál es.")
+                          : tr("No sales cuando alguien filtra por hombre o mujer. En Descubre sigues saliendo como siempre.")
+                      }
+                      active={perfil.enFiltroGenero === true}
+                      onPress={async () => {
+                        const r = await elegirFiltroGenero(perfil.enFiltroGenero !== true);
+                        if (!r.ok) avisar(tr("No se ha podido guardar"), r.error);
+                      }}
+                    />
+                  )}
+                  <OpcionCard
+                    titulo={tr("Confirmaciones de lectura")}
+                    descripcion={
+                      perfil.confirmarLectura
+                        ? tr("Tus conexiones ven cuándo has leído sus mensajes, y tú los suyos.")
+                        : tr("Nadie ve cuándo lees, y tú tampoco lo ves de los demás.")
+                    }
+                    active={perfil.confirmarLectura}
+                    onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
+                  />
+                  <AjusteBloqueo />
+                  {perfil.motivo === "espiritual" && (
+                    <Boton
+                      variante="texto"
+                      onPress={() =>
+                        confirmar({
+                          titulo: tr("Retirar consentimiento"),
+                          texto: tr("Se borrará tu motivo religioso o espiritual de nuestros servidores."),
+                          boton: tr("Retirar"),
+                          alAceptar: async () => {
+                            const r = await retirarSensible();
+                            if (!r.ok) avisar(tr("No se ha podido retirar"), r.error);
+                          },
+                        })
+                      }
+                    >
+                      {tr("Retirar mi consentimiento sobre el motivo religioso")}
+                    </Boton>
+                  )}
+                </View>
+              </Desplegable>
+
+              <Desplegable clave="pase" icon={Sparkles} titulo={tr("Pase del Camino")} resumen={tr("Sin conexión, traducir y más")}>
+                <PaseDelCamino />
+              </Desplegable>
+
+              <Desplegable clave="cuenta" icon={Settings} titulo={tr("Tu cuenta")} resumen={sesion?.user.email}>
+                <View style={{ gap: 4 }}>
+                  <Text style={[t.ayuda, { marginBottom: 4 }]}>{sesion?.user.email}</Text>
+                  <Boton variante="suave" onPress={descargarDatos}>
+                    {tr("Descargar mis datos")}
+                  </Boton>
+                  <Boton variante="texto" onPress={() => Linking.openURL(URL_PRIVACIDAD).catch(() => {})}>
+                    {tr("Privacidad y términos")}
+                  </Boton>
+                  <Boton variante="suave" icon={LogOut} onPress={salir}>
+                    {tr("Cerrar sesión")}
+                  </Boton>
+                  <Boton variante="texto" onPress={borrarCuentaEntera}>
+                    {tr("Borrar mi cuenta")}
+                  </Boton>
+                </View>
+              </Desplegable>
             </>
           )}
         </View>
+
+        {modo === "local" ? (
+          <Boton variante="texto" onPress={rehacer}>
+            {tr("Rehacer mi perfil desde cero")}
+          </Boton>
+        ) : (
+          <View style={{ gap: 12 }}>
+            <VerificarPerfil />
+            <EnviarOpinion />
+          </View>
+        )}
       </View>
       {editando && <EditarIdentidad visible onCerrar={() => setEditando(false)} />}
     </Pantalla>

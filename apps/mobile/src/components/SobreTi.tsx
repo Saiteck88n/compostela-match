@@ -81,9 +81,7 @@ export function SobreTi() {
   }
 
   return (
-    <View style={[s.tarjeta, { gap: 16 }]}>
-      <Text style={t.titulo}>{tr("Sobre ti")}</Text>
-
+    <View style={{ gap: 16 }}>
       <Bloque titulo={tr("TU DESCRIPCIÓN")}>
         <Campo
           value={descripcion}

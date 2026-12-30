@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(35);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -192,6 +192,14 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
 select enviar_mensaje_grupo(current_setting('prueba.g')::bigint, 'Y otra');
 reset role;
 select is((select count(*) from realtime.messages), 0::bigint, 'quien sale del grupo deja de recibir toques');
+
+-- Invitación a un grupo ----------------------------------------------------------------
+select pg_temp.como('00000000-0000-0000-0000-0000000000a9');
+select invitar_a_grupo(current_setting('prueba.g')::bigint, '00000000-0000-0000-0000-0000000000b9');
+reset role;
+select is(pg_temp.toques('00000000-0000-0000-0000-0000000000b9', 'grupo'), 1::bigint, 'a quien invitan a un grupo le llega un toque');
+select is((select count(*) from realtime.messages), 1::bigint, 'y a nadie más');
+select pg_temp.limpiar();
 
 -- Borrar la cuenta ----------------------------------------------------------------------
 select public.dar_toque('00000000-0000-0000-0000-0000000000b9', 'chat');

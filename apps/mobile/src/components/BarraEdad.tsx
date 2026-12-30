@@ -1,6 +1,6 @@
 import { C, TRAMOS_EDAD, edadesDeRango, moverRango, tr, type RangoEdad } from "@compostela/core";
 import { useRef, useState } from "react";
-import { Platform, Text, View, type GestureResponderEvent, type ViewStyle } from "react-native";
+import { Platform, Text, View, type GestureResponderEvent, type ViewProps, type ViewStyle } from "react-native";
 import { F } from "@/lib/estilo";
 
 const BOLA = 28;
@@ -68,7 +68,7 @@ export function BarraEdad({ valor, onCambio }: { valor: RangoEdad; onCambio: (r:
           { position: "absolute", left: x[cual] - (TOQUE - BOLA) / 2, top: 0, width: TOQUE, height: TOQUE, alignItems: "center", justifyContent: "center" },
           SIN_DESPLAZAR,
         ]}
-        {...(Platform.OS === "web" ? teclado : null)}
+        {...((Platform.OS === "web" ? teclado : null) as ViewProps | null)}
       >
         <View style={{ width: BOLA, height: BOLA, borderRadius: BOLA / 2, backgroundColor: C.gold, borderWidth: 3, borderColor: C.card, boxShadow: "0 1px 4px rgba(0, 0, 0, 0.35)" }} />
       </View>

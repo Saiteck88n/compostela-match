@@ -33,7 +33,6 @@ export function problemaUsuario(v: string): string | null {
   return null;
 }
 export const MAX_USUARIO = 24;
-export const MIN_DESCRIPCION = 20;
 export const MAX_ORIGEN = 40;
 export const DIAS_MIN = 1;
 export const DIAS_MAX = 45;
@@ -72,11 +71,7 @@ export function faltasPaso(paso: number, p: PerfilUsuario): string[] {
     }
     if (p.idiomas.length === 0) faltas.push(tr("al menos un idioma"));
   }
-  // La fecha de salida es opcional: se puede entrar solo a mirar.
-  if (paso === 2 && p.descripcion.trim().length < MIN_DESCRIPCION) {
-    faltas.push(tr("una descripción algo más larga"));
-  }
-  if (paso === 3 && p.paradas.length === 0) faltas.push(tr("alguna parada favorita"));
+  // La fecha de salida, la descripción y las paradas son opcionales.
   return faltas;
 }
 

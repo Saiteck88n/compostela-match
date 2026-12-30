@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { sinLeer } from "./chat-remoto";
-import { misGrupos } from "./grupos-remoto";
+import { misGrupos, misInvitacionesGrupo } from "./grupos-remoto";
 import { respuestasSinVer } from "./quedadas-remoto";
 import { supabase } from "./supabase";
 import { mantenerAlDia } from "./tiempo-real";
@@ -10,7 +10,7 @@ const suma = (por: Record<string, number>) => Object.values(por).reduce((a, b) =
 export type Avisos = {
   /** Mensajes sin leer de conexiones y respuestas a quedadas sin ver. */
   chat: number;
-  /** Mensajes de grupo sin leer más solicitudes por responder y respuestas a quedadas. */
+  /** Mensajes de grupo sin leer, solicitudes por responder, invitaciones y respuestas a quedadas. */
   grupos: number;
 };
 
@@ -26,12 +26,12 @@ export function useAvisos(activo: boolean): Avisos {
     if (!activo || !sb) return;
     let vivo = true;
     const mirar = () => {
-      Promise.all([sinLeer(sb), misGrupos(sb).catch(() => []), respuestasSinVer(sb)])
-        .then(([chat, grupos, respuestas]) => {
+      Promise.all([sinLeer(sb), misGrupos(sb).catch(() => []), respuestasSinVer(sb), misInvitacionesGrupo(sb).catch(() => [])])
+        .then(([chat, grupos, respuestas, invitaciones]) => {
           if (!vivo) return;
           setAvisos({
             chat: suma(chat) + suma(respuestas.chats),
-            grupos: grupos.reduce((a, g) => a + g.sin_leer + g.solicitudes, 0) + suma(respuestas.grupos),
+            grupos: grupos.reduce((a, g) => a + g.sin_leer + g.solicitudes, 0) + invitaciones.length + suma(respuestas.grupos),
           });
         })
         .catch(() => {});

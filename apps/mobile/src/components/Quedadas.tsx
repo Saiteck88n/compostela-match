@@ -1,8 +1,9 @@
 import { C, cuandoQuedada, diasParaQuedar, textoCuando, tr } from "@compostela/core";
-import { CalendarPlus, Check, MapPin, X } from "lucide-react-native";
+import { CalendarPlus, Check, ChevronDown, ChevronUp, MapPin, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBorrador } from "@/lib/borrador";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
@@ -33,6 +34,12 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
   /** Quedada que se está a punto de cancelar (se pregunta en su tarjeta). */
   const [aCancelar, setACancelar] = useState<number | null>(null);
   const clave = "con" in donde ? `c:${donde.con}` : `g:${donde.grupo}`;
+  const { height: alto } = useWindowDimensions();
+  /** Ocultas o a la vista, según lo último que se eligió en este chat. Con más de una, empiezan ocultas. */
+  const [elegido, setElegido] = useBorrador<boolean | null>(`quedadas.${clave}`, null);
+  const desplegadas = elegido ?? lista.length === 1;
+  const porContestar = lista.filter((q) => !q.mia && q.mi_respuesta === null).length;
+  const Flecha = desplegadas ? ChevronUp : ChevronDown;
 
   const cargar = useCallback(() => {
     // Primero se marcan como vistas y luego se leen: así, una respuesta que
@@ -71,61 +78,84 @@ export function Quedadas({ donde, alProponer }: { donde: Donde; alProponer?: (te
   }
 
   return (
-    <View style={{ paddingHorizontal: 12, paddingTop: 8, gap: 8, borderBottomWidth: 1, borderBottomColor: C.line, paddingBottom: 8 }}>
-      {lista.map((q) => (
-        <View key={q.id} style={[s.tarjeta, { padding: 12, gap: 6, borderColor: C.gold, borderWidth: 1.5 }]}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <View style={{ paddingHorizontal: 12, paddingTop: 4, gap: 4, borderBottomWidth: 1, borderBottomColor: C.line, paddingBottom: 4 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        {lista.length > 0 && (
+          <Pressable
+            onPress={() => setElegido(!desplegadas)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: desplegadas }}
+            aria-expanded={desplegadas}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, flexShrink: 1 }}
+          >
             <MapPin size={16} color={C.goldDark} />
-            <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text, flex: 1 }} numberOfLines={2}>
-              {q.lugar}
+            <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text, flexShrink: 1 }} numberOfLines={1}>
+              {tr("Quedadas ({n})", { n: lista.length })}
+              {!desplegadas && porContestar > 0 ? ` · ${tr("{n} sin contestar", { n: porContestar })}` : ""}
             </Text>
-          </View>
-          <Text style={[t.dim, { fontSize: 13 }]}>
-            {textoCuando(q.cuando)} · {q.mia ? tr("la propones tú") : tr("propone {usuario}", { usuario: q.creador })}
-          </Text>
-          {q.nota ? <Text style={[t.cuerpo, { fontSize: 14 }]}>{q.nota}</Text> : null}
-          <Text style={[t.ayuda]}>
-            {q.van.length ? tr("Van: {lista}", { lista: q.van.join(", ") }) : tr("Aún no va nadie")}
-            {q.no_pueden ? ` · ${tr("{n} no pueden", { n: q.no_pueden })}` : ""}
-          </Text>
-          {q.mia && aCancelar === q.id ? (
-            <View style={{ gap: 8, marginTop: 4 }}>
-              <Text style={[t.cuerpo, { fontFamily: F.heavy }]} accessibilityLiveRegion="polite">
-                {tr("¿Cancelar la quedada?")} {tr("Desaparecerá para todos.")}
+            <Flecha size={18} color={C.textDim} />
+          </Pressable>
+        )}
+        <Pressable
+          onPress={() => setAbierto(true)}
+          accessibilityRole="button"
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 }}
+        >
+          <CalendarPlus size={16} color={C.sky} />
+          <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.sky }}>{tr("Proponer quedada")}</Text>
+        </Pressable>
+      </View>
+      {lista.length > 0 && desplegadas && (
+        // Con muchas quedadas se desplazan aquí dentro: el chat siempre se ve.
+        <ScrollView style={{ maxHeight: Math.round(alto * 0.4) }} contentContainerStyle={{ gap: 8 }} nestedScrollEnabled>
+          {lista.map((q) => (
+            <View key={q.id} style={[s.tarjeta, { padding: 12, gap: 6, borderColor: C.gold, borderWidth: 1.5 }]}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <MapPin size={16} color={C.goldDark} />
+                <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text, flex: 1 }} numberOfLines={2}>
+                  {q.lugar}
+                </Text>
+              </View>
+              <Text style={[t.dim, { fontSize: 13 }]}>
+                {textoCuando(q.cuando)} · {q.mia ? tr("la propones tú") : tr("propone {usuario}", { usuario: q.creador })}
               </Text>
-              <Fila>
-                <Boton onPress={() => cancelar(q)} disabled={ocupado}>
-                  {tr("Sí")}
+              {q.nota ? <Text style={[t.cuerpo, { fontSize: 14 }]}>{q.nota}</Text> : null}
+              <Text style={[t.ayuda]}>
+                {q.van.length ? tr("Van: {lista}", { lista: q.van.join(", ") }) : tr("Aún no va nadie")}
+                {q.no_pueden ? ` · ${tr("{n} no pueden", { n: q.no_pueden })}` : ""}
+              </Text>
+              {q.mia && aCancelar === q.id ? (
+                <View style={{ gap: 8, marginTop: 4 }}>
+                  <Text style={[t.cuerpo, { fontFamily: F.heavy }]} accessibilityLiveRegion="polite">
+                    {tr("¿Cancelar la quedada?")} {tr("Desaparecerá para todos.")}
+                  </Text>
+                  <Fila>
+                    <Boton onPress={() => cancelar(q)} disabled={ocupado}>
+                      {tr("Sí")}
+                    </Boton>
+                    <Boton variante="suave" onPress={() => setACancelar(null)} disabled={ocupado}>
+                      {tr("No")}
+                    </Boton>
+                  </Fila>
+                </View>
+              ) : q.mia ? (
+                <Boton variante="texto" onPress={() => setACancelar(q.id)}>
+                  {tr("Cancelar quedada")}
                 </Boton>
-                <Boton variante="suave" onPress={() => setACancelar(null)} disabled={ocupado}>
-                  {tr("No")}
-                </Boton>
-              </Fila>
+              ) : (
+                <Fila>
+                  <Chip active={q.mi_respuesta === true} icon={Check} onPress={() => !ocupado && responder(q, true)}>
+                    {tr("Voy")}
+                  </Chip>
+                  <Chip active={q.mi_respuesta === false} icon={X} onPress={() => !ocupado && responder(q, false)}>
+                    {tr("No puedo")}
+                  </Chip>
+                </Fila>
+              )}
             </View>
-          ) : q.mia ? (
-            <Boton variante="texto" onPress={() => setACancelar(q.id)}>
-              {tr("Cancelar quedada")}
-            </Boton>
-          ) : (
-            <Fila>
-              <Chip active={q.mi_respuesta === true} icon={Check} onPress={() => !ocupado && responder(q, true)}>
-                {tr("Voy")}
-              </Chip>
-              <Chip active={q.mi_respuesta === false} icon={X} onPress={() => !ocupado && responder(q, false)}>
-                {tr("No puedo")}
-              </Chip>
-            </Fila>
-          )}
-        </View>
-      ))}
-      <Pressable
-        onPress={() => setAbierto(true)}
-        accessibilityRole="button"
-        style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, alignSelf: "flex-start" }}
-      >
-        <CalendarPlus size={16} color={C.sky} />
-        <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.sky }}>{tr("Proponer quedada")}</Text>
-      </Pressable>
+          ))}
+        </ScrollView>
+      )}
       {abierto && (
         <FormQuedada
           onCerrar={() => setAbierto(false)}

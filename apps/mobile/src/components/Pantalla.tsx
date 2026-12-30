@@ -1,5 +1,5 @@
 import { C, tr } from "@compostela/core";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { usePerfil } from "@/lib/perfil-store";
@@ -18,15 +18,20 @@ export function Pantalla({
   children,
   pie,
   conCabecera = true,
+  arribaAlCambiar,
 }: {
   children: ReactNode;
   /** Contenido fijo abajo (botones del asistente). */
   pie?: ReactNode;
   conCabecera?: boolean;
+  /** Al cambiar este valor (p. ej. el paso del asistente) se vuelve arriba. */
+  arribaAlCambiar?: string | number;
 }) {
   // El pie queda por encima de la barra de inicio del iPhone.
   const { bottom } = useSafeAreaInsets();
   const antes = useContext(AntesDelContenido);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [arribaAlCambiar]);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
       {/* «padding» también en Android: la app va de borde a borde y la ventana ya
@@ -36,6 +41,7 @@ export function Pantalla({
         behavior="padding"
       >
         <ScrollView
+          ref={scroll}
           contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, width: "100%", maxWidth: 640, alignSelf: "center" }}
           keyboardShouldPersistTaps="handled"
         >
