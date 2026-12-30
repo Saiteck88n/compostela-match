@@ -90,6 +90,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>
           If someone reports you, our moderation team can see your profile photos while they review the report.
+          If it is about sexual or violent content, other people may stop seeing your photos until it is reviewed.
         </li>
         <li>
           Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in

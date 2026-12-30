@@ -17,6 +17,8 @@ export type DenunciaPendiente = {
   grupo_id: number | null;
   /** El grupo tenía foto al denunciarlo (puede que ya la hayan quitado). */
   con_foto: boolean;
+  /** Sus fotos (o la del grupo) no se ven hasta que se resuelva. */
+  fotos_ocultas: boolean;
 };
 
 export class ErrorModeracion extends Error {}

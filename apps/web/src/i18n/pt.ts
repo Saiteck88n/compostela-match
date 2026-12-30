@@ -60,7 +60,7 @@ export const pt: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "Se algo não te agrada, bloqueia: deixam de se ver os dois. Se alguém não cumpre estas regras, denuncia. Revemos as denúncias e podemos ocultar ou eliminar contas. As denúncias falsas também violam as regras.",
   "Normas de la comunidad": "Regras da comunidade",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "A Yagora serve para fazer o Caminho acompanhado. Para que todos se sintam seguros, quem usa a app aceita estas regras.",
-  "Última actualización: noviembre de 2026.": "Última atualização: novembro de 2026.",
+  "Última actualización: diciembre de 2026.": "Última atualização: dezembro de 2026.",
   "Privacidad · Yagora": "Privacidade · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Que dados guarda a Yagora, para quê, quem os vê e como apagá-los.",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "As {n} etapas do {ruta} desde {desde} ({km} km). Encontra com quem o fazer nas tuas datas e ao teu ritmo.",
@@ -210,4 +210,6 @@ export const pt: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "Conta a alguém de confiança com quem vais e por onde.",
   "No envíes dinero ni documentos a quien no conoces.": "Não envies dinheiro nem documentos a quem não conheces.",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "Se algo não te agradar, vai-te embora. Na app podes bloquear e denunciar.",
+  "Fotos para todo el mundo": "Fotos para toda a gente",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "Nada de nudez nem de imagens sexuais ou violentas, nem na foto de um grupo. Se alguém as denunciar, podem deixar de ser visíveis até as revermos. Se se confirmar, retiramo-las e podemos fechar a conta.",
 };

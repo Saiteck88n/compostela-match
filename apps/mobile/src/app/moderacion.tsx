@@ -69,13 +69,22 @@ function ModeracionServidor() {
     let titulo = tr("Confirmar la denuncia");
     let texto = tr("Queda registrada como confirmada, sin ocultar el perfil.");
     let boton = tr("Confirmar");
+    if (d.fotos_ocultas) {
+      titulo = tr("Quitar las fotos");
+      texto = tr("Las fotos ocultas se quitan del perfil o del grupo. No se pueden recuperar.");
+      boton = tr("Quitar las fotos");
+    }
     if (estado === "descartada") {
       titulo = tr("Descartar la denuncia");
-      texto = tr("Si no le quedan más denuncias, su perfil vuelve a verse.");
+      texto = d.fotos_ocultas
+        ? tr("Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.")
+        : tr("Si no le quedan más denuncias, su perfil vuelve a verse.");
       boton = tr("Descartar");
     } else if (suspender) {
       titulo = tr("Ocultar a {nombre}", { nombre });
-      texto = tr("Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.");
+      texto = d.fotos_ocultas
+        ? tr("Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos ocultas se quitan y no se pueden recuperar.")
+        : tr("Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.");
       boton = tr("Ocultar");
     }
     confirmar({
@@ -135,6 +144,7 @@ function ModeracionServidor() {
                   {new Date(d.creado_en).toLocaleString(localeApp(), { dateStyle: "short", timeStyle: "short" })}
                   {d.total_abiertas > 1 ? tr(" · {total_abiertas} denuncias abiertas contra esta cuenta", { total_abiertas: d.total_abiertas }) : ""}
                 </Text>
+                {d.fotos_ocultas ? <Text style={[t.ayuda, { color: C.coral }]}>{tr("Fotos ocultas hasta que decidas.")}</Text> : null}
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
                 {d.grupo_id && fotos[d.grupo_id] ? <FotoGrupo nombre={d.texto_denunciado ?? ""} uri={fotos[d.grupo_id]} lado={160} /> : d.con_foto ? <Text style={t.ayuda}>{tr("La foto denunciada ya no está o no se ha podido cargar.")}</Text> : null}
                 {d.denunciado_id ? <FotosDenunciado id={d.denunciado_id} /> : null}
@@ -154,7 +164,7 @@ function ModeracionServidor() {
                     {tr("Ocultar perfil")}
                   </Boton>
                   <Boton variante="suave" disabled={ocupado} onPress={() => decidir(d, "confirmada", false)}>
-                    {tr("Confirmar")}
+                    {d.fotos_ocultas ? tr("Quitar las fotos") : tr("Confirmar")}
                   </Boton>
                   <Boton variante="texto" disabled={ocupado} onPress={() => decidir(d, "descartada", false)}>
                     {tr("Descartar")}

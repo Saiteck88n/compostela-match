@@ -31,6 +31,12 @@ function normas(t: T): { titulo: string; texto: string }[] {
       texto: t("Usa una foto tuya y reciente, y no te hagas pasar por otra persona. Los perfiles falsos se eliminan."),
     },
     {
+      titulo: t("Fotos para todo el mundo"),
+      texto: t(
+        "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.",
+      ),
+    },
+    {
       titulo: t("Respeto siempre"),
       texto: t(
         "Ni acoso, ni insultos, ni discriminación por origen, religión, género, orientación, edad o discapacidad. Tampoco amenazas ni contenido violento.",
@@ -77,7 +83,7 @@ export function Normas({ idioma }: { idioma: Idioma }) {
             </li>
           ))}
         </ol>
-        <p style={{ fontSize: 12.5, color: C.textDim, marginTop: 24 }}>{t("Última actualización: noviembre de 2026.")}</p>
+        <p style={{ fontSize: 12.5, color: C.textDim, marginTop: 24 }}>{t("Última actualización: diciembre de 2026.")}</p>
       </div>
     </main>
   );

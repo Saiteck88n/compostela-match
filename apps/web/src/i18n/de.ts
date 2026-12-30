@@ -60,7 +60,7 @@ export const de: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "Wenn dir etwas nicht gefällt, blockiere: Dann seht ihr euch beide nicht mehr. Wenn jemand gegen diese Regeln verstößt, melde es. Wir prüfen Meldungen und können Konten ausblenden oder löschen. Falsche Meldungen verstoßen ebenfalls gegen die Regeln.",
   "Normas de la comunidad": "Gemeinschaftsregeln",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagora ist dafür da, den Weg in Begleitung zu gehen. Damit sich alle sicher fühlen, akzeptiert jeder, der die App nutzt, diese Regeln.",
-  "Última actualización: noviembre de 2026.": "Zuletzt aktualisiert: November 2026.",
+  "Última actualización: diciembre de 2026.": "Zuletzt aktualisiert: Dezember 2026.",
   "Privacidad · Yagora": "Datenschutz · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Welche Daten Yagora speichert, wofür, wer sie sieht und wie du sie löschst.",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "Die {n} Etappen des {ruta} ab {desde} ({km} km). Finde Begleitung zu deinen Terminen und in deinem Tempo.",
@@ -210,4 +210,6 @@ export const de: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "Sag einer Vertrauensperson, mit wem und wo du unterwegs bist.",
   "No envíes dinero ni documentos a quien no conoces.": "Schick kein Geld und keine Dokumente an Leute, die du nicht kennst.",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "Wenn dir etwas nicht gefällt, geh. In der App kannst du blockieren und melden.",
+  "Fotos para todo el mundo": "Fotos für alle",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "Keine Nacktheit und keine sexuellen oder gewalttätigen Bilder, auch nicht als Gruppenfoto. Werden sie gemeldet, können sie bis zu unserer Prüfung ausgeblendet werden. Bestätigt sich die Meldung, entfernen wir sie und können das Konto schließen.",
 };

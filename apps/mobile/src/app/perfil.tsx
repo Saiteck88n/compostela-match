@@ -150,11 +150,15 @@ function PerfilConDatos() {
         {/* Cabecera con lo que rellenaste en la bienvenida. */}
         <View style={s.tarjeta}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-            <Image
-              source={{ uri: perfil.foto }}
-              accessibilityLabel={tr("Foto de {usuario}", { usuario: perfil.usuario })}
-              style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: C.gold }}
-            />
+            {perfil.foto ? (
+              <Image
+                source={{ uri: perfil.foto }}
+                accessibilityLabel={tr("Foto de {usuario}", { usuario: perfil.usuario })}
+                style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: C.gold }}
+              />
+            ) : (
+              <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: C.line, backgroundColor: C.cardSoft }} />
+            )}
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>
                 {perfil.usuario}, {perfil.edad}

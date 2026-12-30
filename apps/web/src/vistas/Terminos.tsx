@@ -57,7 +57,8 @@ export const SECCIONES: Seccion[] = [
     contenido: (
       <p>
         Revisamos las denuncias. Podemos ocultar perfiles, borrar contenido o cerrar cuentas que incumplan las
-        normas. Si alguien denuncia que un perfil puede ser de un menor, se oculta al momento hasta revisarlo.
+        normas. Si alguien denuncia que un perfil puede ser de un menor, se oculta al momento hasta revisarlo. Si
+        denuncia fotos sexuales o violentas, pueden dejar de verse hasta revisarlas; si se confirma, las quitamos.
       </p>
     ),
   },

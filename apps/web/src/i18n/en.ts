@@ -60,7 +60,7 @@ export const en: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "If something bothers you, block: neither of you will see the other again. If someone breaks these rules, report them. We review reports and can hide or remove accounts. False reports also break the rules.",
   "Normas de la comunidad": "Community rules",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagora is for walking the Camino with company. So that everyone feels safe, anyone who uses the app accepts these rules.",
-  "Última actualización: noviembre de 2026.": "Last updated: November 2026.",
+  "Última actualización: diciembre de 2026.": "Last updated: December 2026.",
   "Privacidad · Yagora": "Privacy · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "What data Yagora keeps, why, who sees it and how to delete it.",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "The {n} stages of the {ruta} from {desde} ({km} km). Find someone to walk it with on your dates and at your pace.",
@@ -210,4 +210,6 @@ export const en: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "Tell someone you trust who you are going with and where.",
   "No envíes dinero ni documentos a quien no conoces.": "Don't send money or documents to people you don't know.",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "If something feels wrong, leave. You can block and report in the app.",
+  "Fotos para todo el mundo": "Photos anyone can see",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "No nudity and no sexual or violent images, including in group photos. If someone reports them, they may be hidden until we review them. If confirmed, we remove them and may close the account.",
 };

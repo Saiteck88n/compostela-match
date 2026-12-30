@@ -60,7 +60,7 @@ export const fr: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "Si quelque chose vous déplaît, bloquez : vous ne vous verrez plus ni l'un ni l'autre. Si quelqu'un enfreint ces règles, signalez-le. Nous examinons les signalements et pouvons masquer ou supprimer des comptes. Les faux signalements enfreignent aussi les règles.",
   "Normas de la comunidad": "Règles de la communauté",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagora sert à faire le Chemin accompagné. Pour que chacun se sente en sécurité, toute personne qui utilise l'app accepte ces règles.",
-  "Última actualización: noviembre de 2026.": "Dernière mise à jour : novembre 2026.",
+  "Última actualización: diciembre de 2026.": "Dernière mise à jour : décembre 2026.",
   "Privacidad · Yagora": "Confidentialité · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Quelles données Yagora conserve, pourquoi, qui les voit et comment les supprimer.",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "Les {n} étapes du {ruta} depuis {desde} ({km} km). Trouvez avec qui le faire à vos dates et à votre rythme.",
@@ -210,4 +210,6 @@ export const fr: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "Dis à une personne de confiance avec qui tu pars et par où tu passes.",
   "No envíes dinero ni documentos a quien no conoces.": "N'envoie ni argent ni documents à quelqu'un que tu ne connais pas.",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "Si quelque chose ne te plaît pas, pars. Dans l'app, tu peux bloquer et signaler.",
+  "Fotos para todo el mundo": "Des photos pour tout le monde",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "Ni nudité ni images sexuelles ou violentes, y compris pour la photo d'un groupe. Si quelqu'un les signale, elles peuvent être masquées jusqu'à notre vérification. Si c'est confirmé, nous les retirons et pouvons fermer le compte.",
 };

@@ -95,6 +95,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil mientras revisa la denuncia.
+          Si es por contenido sexual o violento, las demás personas pueden dejar de ver tus fotos hasta que se revise.
         </li>
         <li>
           Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en

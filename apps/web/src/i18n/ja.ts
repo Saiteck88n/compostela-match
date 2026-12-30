@@ -60,7 +60,7 @@ export const ja: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "嫌なことがあればブロックを：お互いに見えなくなります。ルールを破る人がいたら通報してください。通報を確認し、アカウントを非表示または削除することがあります。虚偽の通報もルール違反です。",
   "Normas de la comunidad": "コミュニティのルール",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagoraは仲間と巡礼路を歩くためのアプリです。誰もが安心できるよう、アプリを使う人はこのルールに同意します。",
-  "Última actualización: noviembre de 2026.": "最終更新：2026年11月。",
+  "Última actualización: diciembre de 2026.": "最終更新：2026年12月。",
   "Privacidad · Yagora": "プライバシー · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Yagoraがどんなデータを、何のために保存し、誰が見て、どう削除できるか。",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "{desde}から始まる{ruta}の{n}ステージ（{km} km）。あなたの日程とペースで一緒に歩く人を見つけよう。",
@@ -210,4 +210,6 @@ export const ja: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "誰とどこを歩くのか、信頼できる人に伝えましょう。",
   "No envíes dinero ni documentos a quien no conoces.": "知らない人にお金や書類を送らないでください。",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "嫌だと感じたら、その場を離れましょう。アプリでブロックや通報ができます。",
+  "Fotos para todo el mundo": "誰が見ても安心な写真",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "ヌードや性的・暴力的な画像は、グループの写真も含めて禁止です。報告があると、確認が終わるまで非表示になることがあります。違反が確認された場合は削除し、アカウントを停止することがあります。",
 };

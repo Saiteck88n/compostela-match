@@ -34,7 +34,7 @@ export function responsableEn(): string {
   return `${nombre}Contact: ${RESPONSABLE.contacto}.`;
 }
 
-const ACTUALIZACION = new Date(Date.UTC(2026, 11, 30));
+const ACTUALIZACION = new Date(Date.UTC(2026, 11, 31));
 
 /** «28 de noviembre de 2026», «28 November 2026»… */
 function fechaActualizacion(idioma: Idioma, fecha: Date): string {
