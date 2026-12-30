@@ -1153,7 +1153,9 @@ export const zh: Diccionario = {
   "Se para el reloj y el resumen queda guardado en este móvil.": "计时停止，总结保存在这部手机上。",
   "Terminar": "结束",
   "Empezar a caminar": "开始步行",
-  "Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.": "应用打开时才测量：屏幕关闭时，距离可能偏短。所有数据只留在这部手机上，退出登录时删除。",
+  "Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.": "应用打开且屏幕亮起时测量：步行时我们会尽量保持屏幕不熄灭。所有数据只留在这部手机上，退出登录时删除。",
+  "Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.": "屏幕关闭时也能测量：步行时会显示正在使用位置的提示，并稍多耗电。所有数据只留在这部手机上，退出登录时删除。",
+  "Yagora mide tu distancia. Toca para volver a la app.": "Yagora正在测量你的距离。点按返回应用。",
   "Tus caminatas ({n})": "你的步行记录（{n}）",
   "¿Borrar tus caminatas?": "删除你的步行记录？",
   "Solo están en este móvil: no se pueden recuperar.": "它们只在这部手机上，无法恢复。",
@@ -1167,4 +1169,5 @@ export const zh: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "定位不够精确，无法测量距离。如果持续如此，请在设置中为此应用开启精确位置。",
   "Ver el perfil de la ruta": "查看路线海拔剖面",
   "Ver subidas y bajadas": "查看上坡和下坡",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "没有通知权限就看不到常驻提示，但仍会测量路段。",
 };

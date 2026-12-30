@@ -57,6 +57,13 @@ export const pausarMarcha = (m: Marcha, ahora: number): Marcha => ({ ...m, acumu
 
 export const seguirMarcha = (m: Marcha, ahora: number): Marcha => (m.corre === null ? { ...m, corre: ahora } : m);
 
+/** Nadie camina tanto seguido: se quedó encendido. */
+const MAX_SEGUIDO_MS = 16 * 3_600_000;
+
+/** Pausa una marcha olvidada, sin contar más que el máximo seguido. */
+export const pausarSiOlvidada = (m: Marcha, ahora: number): Marcha =>
+  m.corre !== null && ahora - m.corre > MAX_SEGUIDO_MS ? pausarMarcha(m, m.corre + MAX_SEGUIDO_MS) : m;
+
 /** Tiempo caminado, sin las pausas (ms). */
 export const tiempoMarcha = (m: Marcha, ahora: number) => m.acumulado + (m.corre === null ? 0 : Math.max(0, ahora - m.corre));
 

@@ -1153,7 +1153,9 @@ export const de: Diccionario = {
   "Se para el reloj y el resumen queda guardado en este móvil.": "Die Uhr stoppt und die Zusammenfassung wird auf diesem Handy gespeichert.",
   "Terminar": "Beenden",
   "Empezar a caminar": "Losgehen",
-  "Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.": "Gemessen wird bei geöffneter App: Bei ausgeschaltetem Bildschirm kann die Strecke zu kurz ausfallen. Alles bleibt auf diesem Handy und wird beim Abmelden gelöscht.",
+  "Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.": "Gemessen wird bei geöffneter App und eingeschaltetem Bildschirm: Wir versuchen, ihn beim Gehen anzulassen. Alles bleibt auf diesem Handy und wird beim Abmelden gelöscht.",
+  "Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.": "Misst auch bei ausgeschaltetem Bildschirm: Beim Gehen siehst du einen Hinweis, dass dein Standort verwendet wird, und der Akkuverbrauch ist etwas höher. Alles bleibt auf diesem Handy und wird beim Abmelden gelöscht.",
+  "Yagora mide tu distancia. Toca para volver a la app.": "Yagora misst deine Strecke. Tippe, um zur App zurückzukehren.",
   "Tus caminatas ({n})": "Deine Wanderungen ({n})",
   "¿Borrar tus caminatas?": "Deine Wanderungen löschen?",
   "Solo están en este móvil: no se pueden recuperar.": "Sie sind nur auf diesem Handy und können nicht wiederhergestellt werden.",
@@ -1167,4 +1169,5 @@ export const de: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "Dein Standort ist zu ungenau, um die Strecke zu messen. Wenn das so bleibt, aktiviere in den Einstellungen den genauen Standort für diese App.",
   "Ver el perfil de la ruta": "Höhenprofil der Route ansehen",
   "Ver subidas y bajadas": "Auf- und Abstiege ansehen",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "Ohne Benachrichtigungen siehst du den festen Hinweis nicht, die Etappe wird aber trotzdem gemessen.",
 };

@@ -1153,7 +1153,9 @@ export const en: Diccionario = {
   "Se para el reloj y el resumen queda guardado en este móvil.": "The clock stops and the summary is saved on this phone.",
   "Terminar": "Finish",
   "Empezar a caminar": "Start walking",
-  "Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.": "It measures with the app open: with the screen off, the distance may fall short. Everything stays on this phone and is deleted when you sign out.",
+  "Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.": "It measures with the app open and the screen on: we try to keep it from turning off while you walk. Everything stays on this phone and is deleted when you sign out.",
+  "Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.": "It also measures with the screen off: while you walk you will see a notice that your location is in use, and it uses a bit more battery. Everything stays on this phone and is deleted when you sign out.",
+  "Yagora mide tu distancia. Toca para volver a la app.": "Yagora is measuring your distance. Tap to return to the app.",
   "Tus caminatas ({n})": "Your walks ({n})",
   "¿Borrar tus caminatas?": "Delete your walks?",
   "Solo están en este móvil: no se pueden recuperar.": "They are only on this phone and cannot be recovered.",
@@ -1167,4 +1169,5 @@ export const en: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "Your location is not precise enough to measure distance. If this continues, turn on precise location for this app in the settings.",
   "Ver el perfil de la ruta": "See the route profile",
   "Ver subidas y bajadas": "See climbs and descents",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "Without notification permission you won’t see the fixed notice, but the stage is still measured.",
 };

@@ -39,7 +39,7 @@ import {
   uidUltimaSesion,
 } from "./sin-conexion";
 import { empezarOtroCamino } from "./sellos-remoto";
-import { olvidarCaminatas } from "./marcha";
+import { apagarGps, olvidarCaminatas } from "./marcha";
 import { olvidarInvitacion } from "./invitacion-pendiente";
 import { quitarCerca } from "./cerca-remoto";
 import { supabase } from "./supabase";
@@ -177,8 +177,15 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     // sesión en vez de quedarse en blanco para siempre.
     sb.auth
       .getSession()
-      .then(({ data }) => alCambiarSesion(data.session))
-      .catch(() => alCambiarSesion(null));
+      .then(({ data, error }) => {
+        // Sin sesión de verdad (no por falta de cobertura): las caminatas eran de otra.
+        if (!data.session && !error) void olvidarCaminatas();
+        return alCambiarSesion(data.session);
+      })
+      .catch(() => {
+        void apagarGps();
+        return alCambiarSesion(null);
+      });
     const { data: sub } = sb.auth.onAuthStateChange((evento, sesion) => {
       // El refresco del token no cambia el perfil: evitamos recargarlo.
       if (evento === "SIGNED_IN" || evento === "SIGNED_OUT") {

@@ -5,6 +5,7 @@ import {
   leerCaminatas,
   leerMarcha,
   pausarMarcha,
+  pausarSiOlvidada,
   ritmoMarcha,
   seguirMarcha,
   sumarLectura,
@@ -61,6 +62,14 @@ describe("etapa en marcha", () => {
     const m = empezarMarcha(etapa, 10 * MIN);
     const r = andar(m, [en(0, 2), en(1000, 11), en(1100, 13)]);
     expect(r.marcha.km).toBeCloseTo(0.1, 2);
+  });
+  it("una marcha olvidada se pausa sola y no suma la noche", () => {
+    const m = empezarMarcha(etapa, 0);
+    expect(pausarSiOlvidada(m, 15 * 60 * MIN)).toBe(m);
+    const p = pausarSiOlvidada(m, 40 * 60 * MIN);
+    expect(p.corre).toBeNull();
+    expect(p.acumulado).toBe(16 * 60 * MIN);
+    expect(pausarSiOlvidada(p, 80 * 60 * MIN)).toBe(p);
   });
   it("no inventa ritmo al empezar", () => {
     expect(ritmoMarcha(0.1, 5 * MIN)).toBeNull();

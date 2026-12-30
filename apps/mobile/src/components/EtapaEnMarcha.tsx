@@ -66,7 +66,7 @@ export function EtapaEnMarcha({
   /** Sin etapa (fuera del viaje) no se puede empezar, pero sí terminar, ver y borrar. */
   etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> | null;
 }) {
-  const { marcha, historial, cargada, sinSenal, imprecisa, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
+  const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const [ahora, setAhora] = useState(() => Date.now());
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
@@ -131,6 +131,7 @@ export function EtapaEnMarcha({
               {tr("La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.")}
             </Text>
           )}
+          {sinAviso && corriendo && <Text style={t.ayuda}>{tr("Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.")}</Text>}
           <Parciales segundos={marcha.parciales} />
           <Fila>
             {corriendo ? (
@@ -164,7 +165,9 @@ export function EtapaEnMarcha({
         </Boton>
       ) : null}
       <Text style={[t.ayuda, { fontSize: 12.5 }]}>
-        {tr("Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.")}
+        {Platform.OS === "web"
+          ? tr("Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.")
+          : tr("Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.")}
       </Text>
       {historial.length > 0 && !marcha && (
         <>

@@ -1153,7 +1153,9 @@ export const pt: Diccionario = {
   "Se para el reloj y el resumen queda guardado en este móvil.": "O relógio para e o resumo fica guardado neste telemóvel.",
   "Terminar": "Terminar",
   "Empezar a caminar": "Começar a caminhar",
-  "Mide con la app abierta: con la pantalla apagada, la distancia puede quedarse corta. Todo se queda en este móvil y se borra al cerrar sesión.": "Mede com a app aberta: com o ecrã desligado, a distância pode ficar aquém. Tudo fica neste telemóvel e é apagado ao terminar sessão.",
+  "Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.": "Mede com a app aberta e o ecrã ligado: tentamos que não se apague enquanto caminhas. Tudo fica neste telemóvel e é apagado ao terminar sessão.",
+  "Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.": "Mede também com o ecrã desligado: enquanto caminhas verás um aviso de que a tua localização está a ser usada, e gasta um pouco mais de bateria. Tudo fica neste telemóvel e é apagado ao terminar sessão.",
+  "Yagora mide tu distancia. Toca para volver a la app.": "A Yagora mede a tua distância. Toca para voltar à app.",
   "Tus caminatas ({n})": "As tuas caminhadas ({n})",
   "¿Borrar tus caminatas?": "Apagar as tuas caminhadas?",
   "Solo están en este móvil: no se pueden recuperar.": "Só estão neste telemóvel: não se podem recuperar.",
@@ -1167,4 +1169,5 @@ export const pt: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "A localização chega pouco precisa e não conseguimos medir a distância. Se continuar assim, ativa a localização exata para esta app nas definições.",
   "Ver el perfil de la ruta": "Ver o perfil da rota",
   "Ver subidas y bajadas": "Ver subidas e descidas",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "Sem permissão de notificações não verás o aviso fixo, mas a etapa é medida na mesma.",
 };
