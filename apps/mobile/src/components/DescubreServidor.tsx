@@ -1,11 +1,14 @@
 import {
   C,
+  CERCA_DURA_MS,
   FILTRO_PERSONAS_TODAS,
   RITMO_LABEL,
   cuantosFiltros,
   formatFecha,
+  hoyISO,
   razonesCompatibilidad,
   rutaPorId,
+  salidaPorSemana,
   type Conexion,
   type FiltroPersonas,
   type MotivoDenuncia,
@@ -18,6 +21,7 @@ import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, R
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { useBloqueo } from "@/lib/bloqueo";
+import { ErrorCerca, activarCerca, quitarCerca } from "@/lib/cerca-remoto";
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
   ErrorDescubrir,
@@ -59,15 +63,20 @@ function EtiquetaBot() {
 }
 
 /** Se recuerda mientras la app está abierta y solo para la misma cuenta. */
-let filtroRecordado: { de: string; filtro: FiltroPersonas } | null = null;
+let filtroRecordado: { de: string; filtro: FiltroPersonas; cercaHasta: number } | null = null;
+
+/** El filtro recordado; «cerca» solo mientras siga valiendo en el servidor. */
+function recordado(de: string): FiltroPersonas {
+  if (filtroRecordado?.de !== de) return FILTRO_PERSONAS_TODAS;
+  const { filtro, cercaHasta } = filtroRecordado;
+  return filtro.cerca && Date.now() > cercaHasta ? { ...filtro, cerca: false } : filtro;
+}
 
 export function DescubreServidor() {
   const { perfil, sesion } = usePerfilSeguro();
   const sb = supabase!;
   const yo = sesion?.user.id ?? "";
-  const [filtro, setFiltro] = useState<FiltroPersonas>(() =>
-    filtroRecordado?.de === yo ? filtroRecordado.filtro : FILTRO_PERSONAS_TODAS,
-  );
+  const [filtro, setFiltro] = useState<FiltroPersonas>(() => recordado(yo));
   const [filtrando, setFiltrando] = useState(false);
   const nFiltros = cuantosFiltros(filtro);
   const [mazo, setMazo] = useState<TarjetaDescubrir[]>([]);
@@ -149,8 +158,26 @@ export function DescubreServidor() {
     setRecarga((n) => n + 1);
   }
 
-  function aplicarFiltro(f: FiltroPersonas) {
-    filtroRecordado = { de: yo, filtro: f };
+  const [situando, setSituando] = useState(false);
+
+  async function aplicarFiltro(f: FiltroPersonas) {
+    if (situando) return;
+    if (f.cerca || filtro.cerca) {
+      setSituando(true);
+      try {
+        if (f.cerca) await activarCerca(sb, perfil.rutaId);
+        else if (!(await quitarCerca(sb))) {
+          avisar(tr("No se ha podido quitar"), tr("«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo."));
+          return;
+        }
+      } catch (e) {
+        avisar(tr("No se puede buscar cerca"), e instanceof ErrorCerca ? e.message : msg(e));
+        return;
+      } finally {
+        setSituando(false);
+      }
+    }
+    filtroRecordado = { de: yo, filtro: f, cercaHasta: Date.now() + CERCA_DURA_MS };
     setFiltrando(false);
     setUltimoPasado(null);
     setMenuAbierto(false);
@@ -243,6 +270,7 @@ export function DescubreServidor() {
     }
   }
 
+  const salida = salidaPorSemana(actual?.semana_inicio ?? null, hoyISO());
   const razones = actual ? razonesCompatibilidad(actual, perfil) : [];
 
   return (
@@ -288,7 +316,7 @@ export function DescubreServidor() {
       </View>
 
       {filtrando ? (
-        <FiltrosPersonas inicial={filtro} onAplicar={aplicarFiltro} />
+        <FiltrosPersonas inicial={filtro} onAplicar={aplicarFiltro} ocupado={situando} />
       ) : cargando ? (
         <ActivityIndicator color={C.sky} style={{ marginTop: 40 }} />
       ) : error ? (
@@ -302,7 +330,9 @@ export function DescubreServidor() {
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>
-            {nFiltros > 0 ? tr("No hay más peregrinos con estos filtros.") : tr("No hay más peregrinos por ahora.")}
+            {filtro.cerca
+              ? tr("Ahora no hay nadie cerca que también lo tenga activado.")
+              : nFiltros > 0 ? tr("No hay más peregrinos con estos filtros.") : tr("No hay más peregrinos por ahora.")}
           </Text>
           {nFiltros > 0 && (
             <Boton variante="oro" onPress={() => aplicarFiltro(FILTRO_PERSONAS_TODAS)}>
@@ -312,7 +342,7 @@ export function DescubreServidor() {
           <Text style={[t.ayuda, { textAlign: "center" }]}>
             {tr("Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.")}
           </Text>
-          <Boton variante="suave" icon={RefreshCw} onPress={cargar}>
+          <Boton variante="suave" icon={RefreshCw} onPress={() => (filtro.cerca ? void aplicarFiltro(filtro) : cargar())} disabled={situando}>
             {tr("Buscar de nuevo")}
           </Boton>
           <Boton
@@ -398,7 +428,13 @@ export function DescubreServidor() {
             {actual.semana_inicio ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Calendar size={13} color={C.textDim} />
-                <Text style={t.dim}>{tr("Sale la semana del {fecha}", { fecha: formatFecha(actual.semana_inicio) })}</Text>
+                <Text style={t.dim}>
+                  {salida === "iniciado"
+                    ? tr("Camino iniciado")
+                    : salida === "esta-semana"
+                      ? tr("Sale esta semana")
+                      : tr("Sale la semana del {fecha}", { fecha: formatFecha(actual.semana_inicio) })}
+                </Text>
               </View>
             ) : null}
 

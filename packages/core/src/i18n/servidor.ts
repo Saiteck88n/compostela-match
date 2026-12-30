@@ -25,6 +25,7 @@ export function catalogoServidor(): string[] {
     tr("Has propuesto muchas quedadas hoy. Vuelve a intentarlo mañana."),
     tr("Ya organizas 3 grupos. Cierra alguno antes de crear otro."),
     tr("Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana."),
+    tr("Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana."),
     tr("Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje)."),
     tr("Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana."),
     tr("Has elegido a mucha gente hoy. Vuelve mañana."),

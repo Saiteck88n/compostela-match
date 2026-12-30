@@ -74,6 +74,25 @@ export function razonesCompatibilidad(
   return razones;
 }
 
+// ---------- En camino o planificando ----------
+
+export type EstadoCamino = "en-camino" | "planificando";
+
+/**
+ * Cómo va el viaje de alguien, por semanas (la fecha exacta no se enseña).
+ * Quien sale esta misma semana puede haber salido ya o no: se dice tal cual.
+ */
+export function salidaPorSemana(semanaInicio: string | null, hoy: string): "iniciado" | "esta-semana" | "futura" | "sin-fecha" {
+  if (!semanaInicio) return "sin-fecha";
+  const d = new Date(`${hoy}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const lunes = d.toISOString().slice(0, 10);
+  return semanaInicio < lunes ? "iniciado" : semanaInicio === lunes ? "esta-semana" : "futura";
+}
+
+/** Lo que dura «cerca de mí» en el servidor (6 horas), en milisegundos. */
+export const CERCA_DURA_MS = 6 * 60 * 60 * 1000;
+
 // ---------- Filtros de Descubre ----------
 
 /** Los mismos tramos que da `tramo_edad()` en el servidor. */
@@ -87,22 +106,27 @@ export type FiltroPersonas = {
   modo: Modo | null;
   ritmos: Ritmo[];
   idiomas: Idioma[];
+  /** Solo gente a un tramo o menos de donde estás ahora (recíproco: las dos personas lo activan). */
+  cerca: boolean;
+  estado: EstadoCamino | null;
 };
-export const FILTRO_PERSONAS_TODAS: FiltroPersonas = { genero: null, edades: [], modo: null, ritmos: [], idiomas: [] };
+export const FILTRO_PERSONAS_TODAS: FiltroPersonas = { genero: null, edades: [], modo: null, ritmos: [], idiomas: [], cerca: false, estado: null };
 
 /** Cuántos apartados filtran de verdad (para el número del botón). */
 export function cuantosFiltros(f: FiltroPersonas): number {
-  return [f.genero, f.modo].filter(Boolean).length + [f.edades, f.ritmos, f.idiomas].filter((l) => l.length > 0).length;
+  return [f.genero, f.modo, f.cerca, f.estado].filter(Boolean).length + [f.edades, f.ritmos, f.idiomas].filter((l) => l.length > 0).length;
 }
 
 /** Los filtros como los espera `descubrir_perfiles()`: solo los que se usan. */
-export function filtroAParametros(f: FiltroPersonas): Record<string, string | string[]> {
+export function filtroAParametros(f: FiltroPersonas): Record<string, string | string[] | boolean> {
   return {
     ...(f.genero && { p_genero: f.genero }),
     ...(f.edades.length > 0 && { p_edades: f.edades }),
     ...(f.modo && { p_modo: f.modo }),
     ...(f.ritmos.length > 0 && { p_ritmos: f.ritmos }),
     ...(f.idiomas.length > 0 && { p_idiomas: f.idiomas }),
+    ...(f.cerca && { p_cerca: true }),
+    ...(f.estado && { p_estado: f.estado }),
   };
 }
 

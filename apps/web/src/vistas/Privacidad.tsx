@@ -101,9 +101,15 @@ export const SECCIONES: Seccion[] = [
           caduca a los 30 días y su registro se borra con el grupo.
         </li>
         <li>
-          Nadie ve tu email. Tu ubicación tampoco: si pulsas «Dónde estoy» en el mapa o activas «Sellar sola al
+          Nadie ve tu email. Tu posición tampoco: si pulsas «Dónde estoy» en el mapa o activas «Sellar sola al
           llegar», se usa solo en tu móvil para centrar el mapa, sugerirte la etapa o sellarla al llegar a su final. No
           la guardamos ni la enviamos: solo se guarda el número de etapa, como cuando la marcas a mano.
+        </li>
+        <li>
+          Si usas el filtro «Gente cerca ahora», tu móvil calcula con su GPS en qué tramo de tu ruta estás y nos envía solo
+          la ruta y el número de tramo, nunca tu posición. Quien también lo tenga activado y esté a un tramo o menos puede
+          encontrarte y sabrá que estáis cerca, pero no dónde. Lo activas tú cada vez, se quita al quitar el filtro y deja
+          de usarse a las 6 horas; después se borra.
         </li>
         <li>
           Si marcas «Hoy estoy en…», solo tus conexiones ven en qué etapa estás. El resto ve cuánta gente hay en
@@ -299,7 +305,7 @@ export function Privacidad({ idioma }: { idioma: Idioma }) {
         )
       }
       secciones={[...secciones.slice(0, corte), en ? seccionCookiesEn(boton) : seccionCookies(boton), ...secciones.slice(corte)]}
-      actualizacion={new Date(Date.UTC(2026, 11, 28))}
+      actualizacion={new Date(Date.UTC(2026, 11, 30))}
     />
   );
 }

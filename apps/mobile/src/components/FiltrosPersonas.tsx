@@ -19,16 +19,32 @@ import { Boton, Chip, Fila, Pregunta, s } from "./ui";
 const alternar = <T,>(lista: T[], x: T): T[] => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x]);
 
 /** Panel de filtros de Descubre → Personas. No cambia nada hasta «Ver resultados». */
-export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersonas; onAplicar: (f: FiltroPersonas) => void }) {
+export function FiltrosPersonas({ inicial, onAplicar, ocupado = false }: { inicial: FiltroPersonas; onAplicar: (f: FiltroPersonas) => void; ocupado?: boolean }) {
   const { perfil } = usePerfilSeguro();
   const [f, setF] = useState(inicial);
   /** En las opciones de una sola elección, volver a pulsar la quita. */
-  function una<K extends "genero" | "modo">(k: K, v: FiltroPersonas[K]) {
+  function una<K extends "genero" | "modo" | "estado">(k: K, v: FiltroPersonas[K]) {
     setF((a) => ({ ...a, [k]: a[k] === v ? null : v }));
   }
   return (
     <View style={[s.tarjeta, { gap: 22 }]}>
       <Text style={t.ayuda}>{tr("Elige a quién quieres ver. Lo que no marques no filtra nada.")}</Text>
+
+      <Pregunta
+        titulo={tr("Cerca de mí")}
+        ayuda={tr("Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.")}
+      >
+        <Fila>
+          <Chip active={f.cerca} onPress={() => setF((a) => ({ ...a, cerca: !a.cerca }))}>{tr("Gente cerca ahora")}</Chip>
+        </Fila>
+      </Pregunta>
+
+      <Pregunta titulo={tr("Su Camino")}>
+        <Fila>
+          <Chip active={f.estado === "en-camino"} onPress={() => una("estado", "en-camino")}>{tr("Camino iniciado")}</Chip>
+          <Chip active={f.estado === "planificando"} onPress={() => una("estado", "planificando")}>{tr("Planificándolo")}</Chip>
+        </Fila>
+      </Pregunta>
 
       <Pregunta titulo={tr("Hombre o mujer")} ayuda={tr("Solo sale quien ha elegido aparecer en este filtro.")}>
         <Fila>
@@ -74,9 +90,9 @@ export function FiltrosPersonas({ inicial, onAplicar }: { inicial: FiltroPersona
       </Pregunta>
 
       <View style={{ gap: 6 }}>
-        <Boton variante="oro" onPress={() => onAplicar(f)}>{tr("Ver resultados")}</Boton>
+        <Boton variante="oro" onPress={() => onAplicar(f)} disabled={ocupado}>{tr("Ver resultados")}</Boton>
         {cuantosFiltros(f) > 0 && (
-          <Boton variante="texto" onPress={() => onAplicar(FILTRO_PERSONAS_TODAS)}>{tr("Quitar filtros")}</Boton>
+          <Boton variante="texto" onPress={() => onAplicar(FILTRO_PERSONAS_TODAS)} disabled={ocupado}>{tr("Quitar filtros")}</Boton>
         )}
       </View>
     </View>

@@ -79,7 +79,7 @@ select is((select count(*) from descubrir_perfiles(p_genero => 'mujer') where us
 
 -- Permisos.
 reset role;
-select ok(not has_function_privilege('anon', 'public.descubrir_perfiles(int, text, text[], text, text, text[], text[])', 'execute'),
+select ok(not has_function_privilege('anon', 'public.descubrir_perfiles(int, text, text[], text, text, text[], text[], boolean, text)', 'execute'),
   'sin sesión no hay Descubre');
 select ok(to_regprocedure('public.descubrir_perfiles(int)') is null, 'no queda la versión anterior');
 select ok(to_regprocedure('public.descubrir_perfiles(int, text, text[], text, text, text[])') is null, 'ni la de un solo ritmo');

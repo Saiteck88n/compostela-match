@@ -96,9 +96,15 @@ export const SECCIONES_EN: Seccion[] = [
           invitation expires after 30 days and its record is deleted with the group.
         </li>
         <li>
-          Nobody sees your email. Nor your location: if you tap “Where am I” on the map or turn on “Stamp automatically on
+          Nobody sees your email. Nor your position: if you tap “Where am I” on the map or turn on “Stamp automatically on
           arrival”, it is used only on your phone to centre the map, suggest your stage or stamp it when you reach its
           end. We neither store it nor send it: only the stage number is saved, just as when you mark it by hand.
+        </li>
+        <li>
+          If you use the “People nearby now” filter, your phone uses its GPS to work out which stretch of your route you are
+          on and sends us only the route and the stretch number, never your position. Anyone who also has it on and is one
+          stretch away or less can find you and will know you are close, but not where. You turn it on each time, it is
+          removed when you remove the filter and stops being used after 6 hours; it is then deleted.
         </li>
         <li>
           If you mark the stage you are on today, only your connections see which stage it is. Everyone else

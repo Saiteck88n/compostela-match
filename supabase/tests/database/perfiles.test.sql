@@ -204,7 +204,7 @@ select is((select semana_inicio from descubrir_perfiles()), '2027-09-13'::date,
 select is((select usuario from descubrir_perfiles()), 'ana_camino',
   'Descubrir devuelve el nombre de usuario');
 
-select ok(pg_get_function_result('public.descubrir_perfiles(int, text, text[], text, text, text[], text[])'::regprocedure) !~ '(origen|motivo|fecha_inicio|alojamiento|etapa| edad )',
+select ok(pg_get_function_result('public.descubrir_perfiles(int, text, text[], text, text, text[], text[], boolean, text)'::regprocedure) !~ '(origen|motivo|fecha_inicio|alojamiento|etapa| edad )',
   'Descubrir no expone origen, motivo, fecha exacta, alojamiento, etapa ni edad exacta');
 
 update perfiles set ruta_id = 'primitivo' where id = '00000000-0000-0000-0000-00000000000b';

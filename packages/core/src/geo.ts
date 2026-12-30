@@ -2,7 +2,8 @@ import { etapasDeRuta } from "./data";
 
 /**
  * Utilidades de mapa. Las coordenadas del usuario (si las da) se usan solo en
- * su dispositivo para centrar el mapa y sugerirle su etapa: nunca se envían.
+ * su dispositivo para centrar el mapa, sugerirle su etapa o calcular en qué tramo
+ * está: nunca se envían.
  */
 
 export type PuntoRuta = {
@@ -38,6 +39,18 @@ export function puntoMasCercano(
     if (!mejor || km < mejor.km) mejor = { punto: p, km };
   }
   return mejor;
+}
+
+/** Más lejos de la ruta que esto no se considera que estés en ella. */
+export const EN_RUTA_KM = 30;
+
+/**
+ * El tramo en el que estás: el número del punto de la ruta más cercano (0 = la
+ * salida), o null si estás lejos. Es lo único que se envía al buscar gente cerca.
+ */
+export function tramoCercano(rutaId: string, lat: number, lon: number): number | null {
+  const c = puntoMasCercano(puntosDeRuta(rutaId), lat, lon);
+  return c && c.km < EN_RUTA_KM ? c.punto.orden : null;
 }
 
 /** Radio para dar por llegada una etapa: el centro del pueblo y sus albergues. */

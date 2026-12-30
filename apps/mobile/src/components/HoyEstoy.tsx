@@ -95,7 +95,7 @@ export function HoyEstoy() {
         ) : null}
       </View>
       <Text style={[t.ayuda, { fontSize: 12 }]}>
-        {tr("Solo tus conexiones ven en qué etapa estás. El resto ve cuánta gente hay por etapa, sin nombres. Se borra al acabar el día. Tu ubicación nunca sale del dispositivo.")}
+        {tr("Solo tus conexiones ven en qué etapa estás. El resto ve cuánta gente hay por etapa, sin nombres. Se borra al acabar el día. Tu posición exacta nunca sale del dispositivo.")}
       </Text>
     </View>
   );
