@@ -118,7 +118,7 @@ export function AjustesAvisos() {
           />
           <OpcionCard
             titulo={tr("Conexiones")}
-            descripcion={tr("Cuando alguien también quiere caminar contigo")}
+            descripcion={tr("Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis")}
             active={perfil.avisoConexiones}
             onPress={() =>
               actualizar((p) => ({ ...p, avisoConexiones: !p.avisoConexiones }))

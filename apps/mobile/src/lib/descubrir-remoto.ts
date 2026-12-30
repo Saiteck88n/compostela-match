@@ -115,7 +115,7 @@ async function guardarDecision(sb: SupabaseClient, funcion: string, otro: string
   const { data, error } = await sb.rpc(funcion, { p_otro: otro, p_tipo: tipo, ...mas });
   if (error?.code === "P0001") throw new ErrorLimite(tr(error.message));
   if (error) fallo(error.code, tr("No se ha podido guardar. Inténtalo de nuevo."));
-  if (data === true) avisar(sb, { tipo: "conexion", otro });
+  if (tipo === "juntos") avisar(sb, { tipo: data === true ? "conexion" : "globo", otro });
   return data === true;
 }
 

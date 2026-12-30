@@ -615,7 +615,7 @@ export const fr: Diccionario = {
   "De tus conexiones y de tus grupos": "De tes connexions et de tes groupes",
   "Peticiones de plaza y cuando te aceptan": "Demandes de place et quand on t'accepte",
   "Conexiones": "Connexions",
-  "Cuando alguien también quiere caminar contigo": "Quand quelqu'un veut aussi marcher avec toi",
+  "Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis": "Quand quelqu’un te choisit (sans dire qui, une fois par jour maximum) ou que vous vous connectez",
   "Desactivar avisos en este móvil": "Désactiver les notifications sur ce téléphone",
   "Los chats necesitan una cuenta.": "Les discussions nécessitent un compte.",
   "En esta versión de prueba no hay otras personas reales con quien hablar.": "Dans cette version d'essai, il n'y a pas d'autres vraies personnes avec qui parler.",

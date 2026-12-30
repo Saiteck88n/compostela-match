@@ -615,7 +615,7 @@ export const en: Diccionario = {
   "De tus conexiones y de tus grupos": "From your connections and your groups",
   "Peticiones de plaza y cuando te aceptan": "Spot requests and when you're accepted",
   "Conexiones": "Connections",
-  "Cuando alguien también quiere caminar contigo": "When someone also wants to walk with you",
+  "Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis": "When someone picks you (without saying who, once a day at most) or you connect",
   "Desactivar avisos en este móvil": "Turn off notifications on this phone",
   "Los chats necesitan una cuenta.": "Chats need an account.",
   "En esta versión de prueba no hay otras personas reales con quien hablar.": "In this test version there are no other real people to talk to.",

@@ -173,6 +173,7 @@ export type Aviso =
   | { tipo: "solicitud"; ref: number }
   | { tipo: "aceptado"; ref: number; otro: string }
   | { tipo: "conexion"; otro: string }
+  | { tipo: "globo"; otro: string }
   | { tipo: "etapa" };
 
 /**
