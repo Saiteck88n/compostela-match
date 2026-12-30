@@ -1169,4 +1169,5 @@ export const it: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "La posizione è poco precisa e non possiamo misurare la distanza. Se continua, attiva la posizione esatta per questa app nelle impostazioni.",
   "Ver el perfil de la ruta": "Vedi il profilo del percorso",
   "Ver subidas y bajadas": "Vedi salite e discese",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "Senza il permesso per le notifiche non vedrai l’avviso fisso, ma la tappa viene misurata lo stesso.",
 };

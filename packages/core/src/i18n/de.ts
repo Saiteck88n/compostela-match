@@ -1169,4 +1169,5 @@ export const de: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "Dein Standort ist zu ungenau, um die Strecke zu messen. Wenn das so bleibt, aktiviere in den Einstellungen den genauen Standort für diese App.",
   "Ver el perfil de la ruta": "Höhenprofil der Route ansehen",
   "Ver subidas y bajadas": "Auf- und Abstiege ansehen",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "Ohne Benachrichtigungen siehst du den festen Hinweis nicht, die Etappe wird aber trotzdem gemessen.",
 };

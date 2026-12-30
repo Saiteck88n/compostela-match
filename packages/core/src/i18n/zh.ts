@@ -1169,4 +1169,5 @@ export const zh: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "定位不够精确，无法测量距离。如果持续如此，请在设置中为此应用开启精确位置。",
   "Ver el perfil de la ruta": "查看路线海拔剖面",
   "Ver subidas y bajadas": "查看上坡和下坡",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "没有通知权限就看不到常驻提示，但仍会测量路段。",
 };

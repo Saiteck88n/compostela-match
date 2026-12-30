@@ -25,6 +25,8 @@ async function mantenerPantalla() {
   }
 }
 
+export const pedirAvisoFijo = async () => true;
+
 export async function arrancarGps(): Promise<void> {
   if (vigia !== null) return;
   if (typeof navigator === "undefined" || !("geolocation" in navigator)) throw new Error("sin GPS");

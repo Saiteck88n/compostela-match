@@ -1,6 +1,7 @@
 import { tr, type Lectura } from "@compostela/core";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
+import { PermissionsAndroid, Platform } from "react-native";
 
 /**
  * GPS de la etapa en marcha, también con la pantalla apagada. Solo hace falta el
@@ -30,7 +31,16 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(TAREA, async ({
   );
 });
 
+/** Desde Android 13, el aviso fijo solo se ve con permiso de notificaciones. */
+export async function pedirAvisoFijo(): Promise<boolean> {
+  if (Platform.OS !== "android" || Number(Platform.Version) < 33) return true;
+  const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+  return r === PermissionsAndroid.RESULTS.GRANTED;
+}
+
 export async function arrancarGps(): Promise<void> {
+  // Con la ubicación del móvil apagada, Android no falla: simplemente no mide.
+  if (!(await Location.hasServicesEnabledAsync())) throw new Error("ubicación apagada");
   if (await Location.hasStartedLocationUpdatesAsync(TAREA)) return;
   await Location.startLocationUpdatesAsync(TAREA, {
     accuracy: Location.Accuracy.High,

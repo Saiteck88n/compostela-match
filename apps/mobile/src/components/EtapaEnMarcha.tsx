@@ -66,7 +66,7 @@ export function EtapaEnMarcha({
   /** Sin etapa (fuera del viaje) no se puede empezar, pero sí terminar, ver y borrar. */
   etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> | null;
 }) {
-  const { marcha, historial, cargada, sinSenal, imprecisa, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
+  const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const [ahora, setAhora] = useState(() => Date.now());
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
@@ -131,6 +131,7 @@ export function EtapaEnMarcha({
               {tr("La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.")}
             </Text>
           )}
+          {sinAviso && corriendo && <Text style={t.ayuda}>{tr("Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.")}</Text>}
           <Parciales segundos={marcha.parciales} />
           <Fila>
             {corriendo ? (

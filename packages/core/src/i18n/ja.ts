@@ -1169,4 +1169,5 @@ export const ja: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "位置情報の精度が低く、距離を測れません。続く場合は、設定でこのアプリの正確な位置情報をオンにしてください。",
   "Ver el perfil de la ruta": "ルートの高低図を見る",
   "Ver subidas y bajadas": "上り下りを見る",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "通知を許可しないと常時表示のお知らせは出ませんが、ステージは計測されます。",
 };

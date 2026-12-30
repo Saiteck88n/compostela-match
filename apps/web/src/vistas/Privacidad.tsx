@@ -118,7 +118,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Si usas «Empezar a caminar», tu móvil mide con su GPS la distancia, el tiempo y el ritmo hasta que pausas o terminas.
-          En la app instalada sigue con la pantalla apagada, con un aviso a la vista; en el navegador, solo con la página abierta.
+          En la app instalada sigue con la pantalla apagada, con un aviso a la vista si permites las notificaciones; en el navegador, solo con la página abierta.
           Tu posición no se guarda ni se envía: en el móvil quedan los kilómetros y los tiempos de tus últimas 60 caminatas,
           hasta que las borres, cierres sesión o borres la cuenta.
         </li>

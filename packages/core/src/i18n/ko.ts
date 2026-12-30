@@ -1169,4 +1169,5 @@ export const ko: Diccionario = {
   "La ubicación llega poco precisa y no podemos medir la distancia. Si sigue así, activa la ubicación precisa para esta app en los ajustes.": "위치가 정확하지 않아 거리를 잴 수 없습니다. 계속되면 설정에서 이 앱의 정확한 위치를 켜세요.",
   "Ver el perfil de la ruta": "경로 고도 프로필 보기",
   "Ver subidas y bajadas": "오르막과 내리막 보기",
+  "Sin permiso de notificaciones no verás el aviso fijo, pero la etapa se mide igual.": "알림 권한이 없으면 고정 알림이 보이지 않지만 구간은 그대로 측정됩니다.",
 };
