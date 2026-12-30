@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
+import { EtapaEnMarcha } from "@/components/EtapaEnMarcha";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
 import { PrepararOtroCamino, TusCaminos } from "@/components/OtroCamino";
@@ -260,6 +261,18 @@ export default function HoyTab() {
             <Boton variante="oro" onPress={marcar} disabled={ocupado || marcadaHoy}>
               {marcadaHoy ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
             </Boton>
+          ) : null}
+          {deViaje ? (
+            <EtapaEnMarcha
+              etapa={{
+                rutaId: ruta.id,
+                orden: etapaHoy.orden,
+                desde: etapaHoy.from,
+                hasta: etapaHoy.to,
+                modo: perfil.modo,
+                kmEtapa: etapaHoy.km,
+              }}
+            />
           ) : null}
           {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
           {deViaje && sb ? null : (

@@ -26,3 +26,4 @@ export * from "./cookies";
 export * from "./etapa-hoy";
 export * from "./revision";
 export * from "./bloqueo";
+export * from "./marcha";

@@ -1,0 +1,136 @@
+import { distanciaKm } from "./geo";
+import type { Modo } from "./types";
+
+/**
+ * Etapa en marcha: cronómetro, distancia y ritmo mientras caminas. Todo se
+ * calcula en el móvil. La posición solo vive en memoria: lo que se guarda (en
+ * el propio móvil) son kilómetros y tiempos, nunca coordenadas.
+ */
+
+export type Marcha = {
+  rutaId: string;
+  /** Etapa en la que acaba el día. */
+  orden: number;
+  desde: string;
+  hasta: string;
+  modo: Modo;
+  /** Kilómetros de la etapa según la ruta. */
+  kmEtapa: number;
+  /** Cuándo empezó (ms). */
+  inicio: number;
+  /** Tiempo ya contado antes de la última pausa (ms). */
+  acumulado: number;
+  /** Desde cuándo corre el cronómetro (ms), o null en pausa. */
+  corre: number | null;
+  km: number;
+  /** Segundos que costó cada kilómetro completo. */
+  parciales: number[];
+};
+
+/** Una lectura del GPS. */
+export type Lectura = { lat: number; lon: number; t: number; precision: number | null };
+
+/** Una caminata terminada, para el historial del móvil. */
+export type Caminata = Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "inicio" | "km" | "parciales"> & {
+  segundos: number;
+};
+
+export const MAX_CAMINATAS = 60;
+
+/** Peor que esto, la lectura no sirve para medir (m). */
+const PRECISION_MAX_M = 50;
+/** Moverse menos que esto es temblor del GPS (m). */
+const PASO_MIN_M = 15;
+/** Más rápido que esto no es caminar (o pedalear): un salto del GPS o un coche. */
+const KMH_MAX: Record<Modo, number> = { pie: 12, bici: 60 };
+
+export function empezarMarcha(
+  e: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">,
+  ahora: number,
+): Marcha {
+  return { ...e, inicio: ahora, acumulado: 0, corre: ahora, km: 0, parciales: [] };
+}
+
+export const pausarMarcha = (m: Marcha, ahora: number): Marcha => ({ ...m, acumulado: tiempoMarcha(m, ahora), corre: null });
+
+export const seguirMarcha = (m: Marcha, ahora: number): Marcha => (m.corre === null ? { ...m, corre: ahora } : m);
+
+/** Tiempo caminado, sin las pausas (ms). */
+export const tiempoMarcha = (m: Marcha, ahora: number) => m.acumulado + (m.corre === null ? 0 : Math.max(0, ahora - m.corre));
+
+/**
+ * Suma una lectura del GPS. `ultima` es la última lectura buena (null al
+ * empezar, tras una pausa o al reabrir la app). Devuelve la marcha y la lectura
+ * desde la que medir la próxima vez.
+ */
+export function sumarLectura(m: Marcha, ultima: Lectura | null, l: Lectura): { marcha: Marcha; ultima: Lectura | null } {
+  if (m.corre === null) return { marcha: m, ultima: null };
+  if (l.precision !== null && l.precision > PRECISION_MAX_M) return { marcha: m, ultima };
+  if (!ultima || l.t <= ultima.t) return { marcha: m, ultima: ultima ?? l };
+  const tramo = distanciaKm(ultima.lat, ultima.lon, l.lat, l.lon);
+  if (tramo * 1000 < Math.max(PASO_MIN_M, l.precision ?? 0)) return { marcha: m, ultima };
+  // Demasiado rápido: no se cuenta, y se vuelve a medir desde aquí.
+  if (tramo / ((l.t - ultima.t) / 3_600_000) > KMH_MAX[m.modo]) return { marcha: m, ultima: l };
+
+  const km = m.km + tramo;
+  const parciales = [...m.parciales];
+  const antes = tiempoMarcha(m, ultima.t);
+  const ahora = tiempoMarcha(m, l.t);
+  while (parciales.length < Math.floor(km)) {
+    // El momento de pasar cada kilómetro, a paso constante dentro del tramo.
+    const cuando = antes + ((parciales.length + 1 - m.km) / tramo) * (ahora - antes);
+    const contados = parciales.reduce((a, s) => a + s, 0);
+    parciales.push(Math.max(1, Math.round(cuando / 1000) - contados));
+  }
+  return { marcha: { ...m, km, parciales }, ultima: l };
+}
+
+/** Lo que queda según los kilómetros de la etapa (aproximado). */
+export const kmQueFaltan = (m: Pick<Marcha, "km" | "kmEtapa">) => Math.max(0, m.kmEtapa - m.km);
+
+/** Minutos por kilómetro, o null si aún no hay bastante para medirlo. */
+export const ritmoMarcha = (km: number, ms: number) => (km < 0.2 ? null : ms / 60_000 / km);
+
+/** «1:05:09» o «5:09». */
+export function textoReloj(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${dos(m)}:${dos(s % 60)}` : `${m}:${dos(s % 60)}`;
+}
+
+/** Ritmo en minutos por kilómetro: «12:30». */
+export const textoRitmo = (minPorKm: number) => textoReloj(Math.round(minPorKm * 60) * 1000);
+
+/** Milisegundos que faltan para llegar a este ritmo, o null si no se sabe. */
+export function tiempoQueFalta(m: Marcha, ahora: number): number | null {
+  const r = ritmoMarcha(m.km, tiempoMarcha(m, ahora));
+  return r === null ? null : r * 60_000 * kmQueFaltan(m);
+}
+
+export function terminarMarcha(m: Marcha, ahora: number): Caminata {
+  const { rutaId, orden, desde, hasta, modo, inicio, km, parciales } = m;
+  return { rutaId, orden, desde, hasta, modo, inicio, km, parciales, segundos: Math.round(tiempoMarcha(m, ahora) / 1000) };
+}
+
+/** Lo guardado en el móvil puede venir de otra versión: si no cuadra, se ignora. */
+export function leerMarcha(texto: string | null): Marcha | null {
+  const m = deTexto(texto) as Marcha | null;
+  return m && typeof m === "object" && [m.inicio, m.acumulado, m.km, m.kmEtapa, m.orden].every(Number.isFinite) && Array.isArray(m.parciales)
+    ? m
+    : null;
+}
+
+export function leerCaminatas(texto: string | null): Caminata[] {
+  const l = deTexto(texto);
+  return Array.isArray(l) ? l.filter((c) => c && Number.isFinite(c.km) && Number.isFinite(c.segundos) && Array.isArray(c.parciales)) : [];
+}
+
+function deTexto(texto: string | null): unknown {
+  try {
+    return texto ? JSON.parse(texto) : null;
+  } catch {
+    return null;
+  }
+}

@@ -39,6 +39,7 @@ import {
   uidUltimaSesion,
 } from "./sin-conexion";
 import { empezarOtroCamino } from "./sellos-remoto";
+import { olvidarCaminatas } from "./marcha";
 import { olvidarInvitacion } from "./invitacion-pendiente";
 import { quitarCerca } from "./cerca-remoto";
 import { supabase } from "./supabase";
@@ -363,6 +364,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
       }
       await desactivarSinConexion();
       await olvidarBloqueo();
+      await olvidarCaminatas();
       olvidarInvitacion();
       limpiarBorradores();
       setEstado({ cargando: false, sesion: null, perfil: null, errorCarga: "", errorGuardado: "" });
@@ -383,6 +385,7 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut({ scope: "local" });
     await quitar;
     await olvidarBloqueo();
+    await olvidarCaminatas();
     borrarCopias();
   }, []);
 
