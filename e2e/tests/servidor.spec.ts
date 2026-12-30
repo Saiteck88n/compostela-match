@@ -336,7 +336,17 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   };
   await filtrar("Mujeres", /^Filtros$/);
   await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });
-  await filtrar("18-25", /^Filtros \(1\)$/); // Vera tiene 30 años
+  // Edad de 18 a 25 (Vera tiene 30): la bola de la derecha baja cinco tramos.
+  await b.getByRole("button", { name: /^Filtros \(1\)$/ }).click();
+  const maxima = b.getByRole("slider", { name: "Edad máxima" });
+  await maxima.focus();
+  for (let i = 0; i < 5; i++) await maxima.press("ArrowLeft");
+  await expect(b.getByText("De 18 a 25 años")).toBeVisible();
+  // El ritmo admite varias opciones a la vez.
+  await b.getByRole("button", { name: "Tranquilo", exact: true }).click();
+  await b.getByRole("button", { name: "Moderado", exact: true }).click();
+  await b.getByRole("button", { name: "Ver resultados" }).click();
+  await expect(b.getByRole("button", { name: /^Filtros \(3\)$/ })).toBeVisible();
   await expect(b.getByText("No hay más peregrinos con estos filtros.")).toBeVisible({ timeout: 20_000 });
   await b.getByRole("button", { name: "Quitar filtros" }).click();
   await expect(b.getByText(vera, { exact: true })).toBeVisible({ timeout: 20_000 });

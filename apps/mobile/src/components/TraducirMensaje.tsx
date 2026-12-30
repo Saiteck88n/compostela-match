@@ -1,5 +1,5 @@
 import { C, tr } from "@compostela/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { F } from "@/lib/estilo";
 import { traducirMensaje, traductorDisponible } from "@/lib/traducir";
@@ -8,11 +8,29 @@ import { traducirMensaje, traductorDisponible } from "@/lib/traducir";
  * «Traducir» debajo de un mensaje recibido (Pase del Camino). La traducción
  * se hace en este dispositivo y no se guarda en ningún sitio. `premium` lo
  * pasa la pantalla (con `usePlan`), para no preguntar el plan por mensaje.
+ * Con `sola` se traduce sin pulsar nada, si el dispositivo ya tiene el idioma.
  */
-export function TraducirMensaje({ texto, premium }: { texto: string; premium: boolean }) {
+export function TraducirMensaje({ texto, premium, sola }: { texto: string; premium: boolean; sola: boolean }) {
   const [estado, setEstado] = useState<"nada" | "traduciendo" | "hecho" | "error">("nada");
   const [traduccion, setTraduccion] = useState<string | null>(null);
   const [verOriginal, setVerOriginal] = useState(false);
+
+  const automatica = premium && sola && traductorDisponible();
+  useEffect(() => {
+    if (!automatica) return;
+    let vivo = true;
+    traducirMensaje(texto, true)
+      .then((x) => {
+        if (!vivo || x === null) return;
+        setTraduccion(x);
+        setEstado("hecho");
+      })
+      // Sin traducción automática queda el botón de siempre.
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [automatica, texto]);
 
   if (!premium || !traductorDisponible()) return null;
 
