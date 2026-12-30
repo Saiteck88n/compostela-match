@@ -1087,7 +1087,6 @@ export const fr: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "Facultatif. Ce que les gens liront avant de décider de marcher avec toi.",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "Facultatif. Sert à te mettre en relation avec des gens qui s'arrêtent où tu t'arrêtes.",
   "Cerca de mí": "Près de moi",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "Ton téléphone calcule sur quel tronçon de ton itinéraire tu es et n'envoie que ça, jamais ta position. Vous vous trouvez si vous l'avez activé tous les deux, sans dire où. Ça dure 6 heures.",
   "Gente cerca ahora": "Gens à proximité maintenant",
   "Camino iniciado": "Chemin commencé",
   "Planificándolo": "En préparation",
@@ -1098,5 +1097,9 @@ export const fr: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "« Près de moi » est toujours activé. Il se désactive tout seul au bout de 6 heures, ou réessaie.",
   "No se puede buscar cerca": "Recherche à proximité impossible",
   "Ahora no hay nadie cerca que también lo tenga activado.": "Il n'y a personne à proximité qui l'ait aussi activé pour le moment.",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "Tu as déjà cherché des gens à proximité sur 4 tronçons différents aujourd'hui. Réessaie demain.",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "Ton téléphone calcule dans quelle zone de ton itinéraire tu es (environ 3 étapes) et n'envoie que ça, jamais ta position. Vous vous trouvez si vous l'avez activé tous les deux et êtes dans la même zone. Ça dure 6 heures.",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "Tu as déjà cherché des gens à proximité dans 2 zones ces dernières 24 heures. Réessaie plus tard.",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "Tu pourras chercher des gens à proximité quand tu seras sur le Chemin.",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "Tu pourras chercher des gens à proximité un jour après la création de ton compte.",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "Qui cherche aussi des gens à proximité peut te trouver jusqu'à {hora}.",
 };

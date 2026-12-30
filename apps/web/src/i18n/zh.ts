@@ -93,7 +93,7 @@ export const zh: Record<string, string> = {
   "Cálculo orientativo: cada peregrino adapta las etapas a su ritmo y a los albergues.": "仅供参考：每位朝圣者都会根据自己的节奏和庇护所调整路段。",
   "Ver las etapas": "查看路段",
   "¿Sales en {mes}? Encuentra con quién caminar": "{mes}出发？找人一起走",
-  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu ubicación.": "填写你的路线和日期，就能看到同几周出发的人，步行或骑车。没有人能看到你的邮箱或位置。",
+  "Pon tu ruta y tu fecha y verás quién sale tus mismas semanas, a pie o en bici. Nadie ve tu email ni tu posición exacta.": "填写你的路线和日期，就能看到同几周出发的人，步行或骑车。没有人能看到你的邮箱或精确位置。",
   "Otros meses": "其他月份",
   "Desde {desde}": "从{desde}出发",
   "{n} etapas": "{n} 个赛段",

@@ -1087,7 +1087,6 @@ export const de: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "Optional. Was die Leute lesen, bevor sie entscheiden, ob sie mit dir gehen.",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "Optional. Damit vermitteln wir dich an Leute, die dort anhalten, wo du anhältst.",
   "Cerca de mí": "In meiner Nähe",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "Dein Handy berechnet, auf welchem Abschnitt deiner Route du bist, und sendet nur das, nie deine Position. Ihr findet euch, wenn ihr es beide aktiviert habt, ohne Ortsangabe. Es gilt 6 Stunden.",
   "Gente cerca ahora": "Leute jetzt in der Nähe",
   "Camino iniciado": "Camino begonnen",
   "Planificándolo": "In Planung",
@@ -1098,5 +1097,9 @@ export const de: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "„In meiner Nähe“ ist noch aktiv. Es endet nach 6 Stunden von selbst, oder versuch es noch einmal.",
   "No se puede buscar cerca": "Suche in der Nähe nicht möglich",
   "Ahora no hay nadie cerca que también lo tenga activado.": "Gerade ist niemand in der Nähe, der es auch aktiviert hat.",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "Du hast heute schon auf 4 verschiedenen Abschnitten nach Leuten in der Nähe gesucht. Versuch es morgen noch einmal.",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "Dein Handy berechnet, in welchem Bereich deiner Route du bist (etwa 3 Etappen), und sendet nur das, nie deine Position. Ihr findet euch, wenn ihr es beide aktiviert habt und im selben Bereich seid. Es gilt 6 Stunden.",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "Du hast in den letzten 24 Stunden schon in 2 Bereichen nach Leuten in der Nähe gesucht. Versuch es später noch einmal.",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "Du kannst Leute in der Nähe suchen, sobald du auf dem Camino bist.",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "Du kannst Leute in der Nähe einen Tag nach dem Erstellen deines Kontos suchen.",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "Wer auch Leute in der Nähe sucht, kann dich bis {hora} finden.",
 };

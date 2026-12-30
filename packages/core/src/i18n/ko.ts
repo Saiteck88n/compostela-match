@@ -1087,7 +1087,6 @@ export const ko: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "선택 사항. 함께 걸을지 정하기 전에 사람들이 읽게 될 내용이에요.",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "선택 사항. 같은 곳에 들르는 사람과 매칭하는 데 쓰여요.",
   "Cerca de mí": "내 근처",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "휴대폰이 경로의 어느 구간에 있는지 계산해 그 정보만 보내고, 위치는 절대 보내지 않아요. 둘 다 켜 두면 서로를 찾을 수 있고, 장소는 알려 주지 않아요. 6시간 동안 유지돼요.",
   "Gente cerca ahora": "지금 근처에 있는 사람",
   "Camino iniciado": "카미노 진행 중",
   "Planificándolo": "계획 중",
@@ -1098,5 +1097,9 @@ export const ko: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "‘내 근처’가 아직 켜져 있어요. 6시간 후 자동으로 꺼지며, 다시 시도할 수도 있어요.",
   "No se puede buscar cerca": "근처를 검색할 수 없어요",
   "Ahora no hay nadie cerca que también lo tenga activado.": "지금 근처에 이 기능을 켠 사람이 없어요.",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "오늘 이미 4개 구간에서 근처 사람을 찾았어요. 내일 다시 시도해 주세요.",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "휴대폰이 경로의 어느 구역(약 3개 구간)에 있는지 계산해 그 정보만 보내고, 위치는 절대 보내지 않아요. 둘 다 켜 두고 같은 구역에 있으면 서로를 찾을 수 있어요. 6시간 동안 유지돼요.",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "지난 24시간 동안 이미 2개 구역에서 근처 사람을 찾았어요. 나중에 다시 시도해 주세요.",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "카미노를 걷는 동안 근처 사람을 찾을 수 있어요.",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "계정을 만든 지 하루가 지나면 근처 사람을 찾을 수 있어요.",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "근처 사람을 찾는 다른 사람이 {hora}까지 나를 찾을 수 있어요.",
 };

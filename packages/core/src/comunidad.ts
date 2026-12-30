@@ -106,7 +106,7 @@ export type FiltroPersonas = {
   modo: Modo | null;
   ritmos: Ritmo[];
   idiomas: Idioma[];
-  /** Solo gente a un tramo o menos de donde estás ahora (recíproco: las dos personas lo activan). */
+  /** Solo gente en tu misma zona de la ruta ahora (recíproco: las dos personas lo activan). */
   cerca: boolean;
   estado: EstadoCamino | null;
 };

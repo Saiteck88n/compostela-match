@@ -67,7 +67,7 @@ flowchart LR
   GH -- db push --> DB
 ```
 
-- **GPS:** solo se usa en el dispositivo. Nunca se envía ni se guarda; solo se guarda el número de etapa.
+- **GPS:** solo se usa en el dispositivo. La posición nunca se envía ni se guarda; solo el número de etapa y, si se activa «Gente cerca ahora», la zona (bloques de 3 etapas, 6 horas).
 - **Todo el código** está en `Saiteck88n/compostela-match`. Cada cambio va por PR, y CI ejecuta lint, tipos, tests, pgTAP, E2E, CodeQL, la búsqueda de secretos y las dependencias.
 - **Despliegue:** Cloudflare Workers Builds compila y publica las dos webs en cada push a `main` (unos 5 min). Las migraciones de base de datos se aplican con `supabase db push` antes de fusionar.
 

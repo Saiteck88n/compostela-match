@@ -9,7 +9,7 @@ import {
   salidaPorSemana,
   tramosDeRango,
 } from "./comunidad";
-import { puntosDeRuta, tramoCercano } from "./geo";
+import { puntosDeRuta, zonaCercana } from "./geo";
 
 describe("filtros de Descubre", () => {
   it("sin filtros no manda nada ni cuenta nada", () => {
@@ -42,10 +42,11 @@ describe("cerca y en camino", () => {
     expect(salidaPorSemana("2027-01-04", "2026-12-30")).toBe("futura");
     expect(salidaPorSemana(null, "2026-12-30")).toBe("sin-fecha");
   });
-  it("el tramo es el punto más cercano, y lejos de la ruta no hay", () => {
-    const [p] = puntosDeRuta("frances").slice(3);
-    expect(tramoCercano("frances", p.lat + 0.01, p.lon)).toBe(p.orden);
-    expect(tramoCercano("frances", 0, 0)).toBeNull();
+  it("la zona agrupa 3 tramos, y lejos de la ruta no hay", () => {
+    for (const p of puntosDeRuta("frances")) {
+      expect(zonaCercana("frances", p.lat, p.lon)).toBe(Math.floor(p.orden / 3));
+    }
+    expect(zonaCercana("frances", 0, 0)).toBeNull();
   });
 });
 

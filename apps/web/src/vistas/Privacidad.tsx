@@ -39,6 +39,10 @@ export const SECCIONES: Seccion[] = [
         <li>Con quién has elegido caminar o a quién has pasado, tus conexiones, mensajes y grupos.</li>
         <li>La etapa en la que dices estar hoy, si la marcas (solo ese día).</li>
         <li>
+          Si activas «Gente cerca ahora», tu ruta y la zona aproximada en la que estás (6 horas), y cuántas veces has cambiado
+          de zona en las últimas 24 horas, para evitar abusos.
+        </li>
+        <li>
           Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú. Los
           Caminos anteriores puedes borrarlos uno a uno; todo se borra con tu cuenta.
         </li>
@@ -69,6 +73,10 @@ export const SECCIONES: Seccion[] = [
         <li>
           Verificar tu perfil (voluntario): tu consentimiento (art. 6.1.a), que retiras cuando quieras borrando la
           cuenta o pidiéndolo; la marca se quita también al cambiar de foto.
+        </li>
+        <li>
+          Buscar gente cerca (voluntario): tu consentimiento (art. 6.1.a), que das cada vez que lo activas y retiras con
+          «Quitar» en Descubre.
         </li>
       </ul>
     ),
@@ -106,9 +114,9 @@ export const SECCIONES: Seccion[] = [
           la guardamos ni la enviamos: solo se guarda el número de etapa, como cuando la marcas a mano.
         </li>
         <li>
-          Si usas el filtro «Gente cerca ahora», tu móvil calcula con su GPS en qué tramo de tu ruta estás y nos envía solo
-          la ruta y el número de tramo, nunca tu posición. Quien también lo tenga activado y esté a un tramo o menos puede
-          encontrarte y sabrá que estáis cerca, pero no dónde. Lo activas tú cada vez, se quita al quitar el filtro y deja
+          Si usas el filtro «Gente cerca ahora», tu móvil calcula con su GPS en qué zona de tu ruta estás (bloques de unas 3
+          etapas) y nos envía solo la ruta y el número de zona, nunca tu posición. Quien también lo tenga activado en la misma
+          zona puede encontrarte. No le decimos cuál es, pero puede deducir la zona aproximada en la que estás. Lo activas tú cada vez, se quita al quitar el filtro y deja
           de usarse a las 6 horas; después se borra.
         </li>
         <li>

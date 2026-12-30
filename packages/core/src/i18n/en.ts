@@ -1087,7 +1087,6 @@ export const en: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "Optional. What people will read before deciding whether to walk with you.",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "Optional. It's used to match you with people who stop where you do.",
   "Cerca de mí": "Near me",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "Your phone works out which stretch of your route you're on and sends only that, never your position. You find each other if you both have it on, without saying where. It lasts 6 hours.",
   "Gente cerca ahora": "People nearby now",
   "Camino iniciado": "Camino under way",
   "Planificándolo": "Planning it",
@@ -1098,5 +1097,9 @@ export const en: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "“Near me” is still on. It turns off by itself after 6 hours, or try again.",
   "No se puede buscar cerca": "Can't search nearby",
   "Ahora no hay nadie cerca que también lo tenga activado.": "There's nobody nearby right now who also has it on.",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "You've already looked for people nearby on 4 different stretches today. Try again tomorrow.",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "Your phone works out which area of your route you're in (about 3 stages) and sends only that, never your position. You find each other if you both have it on and are in the same area. It lasts 6 hours.",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "You've already looked for people nearby in 2 areas in the last 24 hours. Try again later.",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "You can look for people nearby once you're on the Camino.",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "You can look for people nearby one day after creating your account.",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "Anyone else looking for people nearby can find you until {hora}.",
 };

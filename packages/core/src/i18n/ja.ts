@@ -1087,7 +1087,6 @@ export const ja: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "任意。一緒に歩くかどうか決める前に、みんなが読む内容です。",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "任意。同じ場所に立ち寄る人とのマッチングに使います。",
   "Cerca de mí": "近くの人",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "スマホがルートのどの区間にいるかを計算し、その区間だけを送ります。位置は送りません。お互いにオンにしていると見つけ合えますが、場所は表示されません。6時間有効です。",
   "Gente cerca ahora": "今近くにいる人",
   "Camino iniciado": "カミーノ進行中",
   "Planificándolo": "計画中",
@@ -1098,5 +1097,9 @@ export const ja: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "「近くの人」はまだオンです。6時間後に自動でオフになります。もう一度試すこともできます。",
   "No se puede buscar cerca": "近くを検索できません",
   "Ahora no hay nadie cerca que también lo tenga activado.": "今、近くに同じくオンにしている人はいません。",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "今日はすでに4つの区間で近くの人を探しました。明日もう一度お試しください。",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "スマホがルートのどのエリア（約3ステージ分）にいるかを計算し、それだけを送ります。位置は送りません。お互いにオンにしていて同じエリアにいると見つけ合えます。6時間有効です。",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "過去24時間にすでに2つのエリアで近くの人を探しました。後でもう一度お試しください。",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "カミーノを歩いている間に、近くの人を探せます。",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "アカウント作成の1日後から、近くの人を探せます。",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "同じく近くの人を探している人は、{hora}まであなたを見つけられます。",
 };

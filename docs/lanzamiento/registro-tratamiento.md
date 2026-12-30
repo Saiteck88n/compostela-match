@@ -57,9 +57,9 @@
 |---|---|
 | Finalidad | Mostrar a las conexiones en qué etapa estás hoy |
 | Base legal | Contrato (art. 6.1.b), a petición de la persona |
-| Datos | Número de etapa del día. «Gente cerca ahora» (se activa cada vez, base: consentimiento, art. 6.1.a): ruta y número de tramo, calculados en el móvil. El GPS se usa solo en el dispositivo y nunca se envía |
-| Destinatarios | Etapa: conexiones. Cerca: nadie ve el tramo; quien también lo activa y está a un tramo o menos sabe que estáis cerca |
-| Plazo | Etapa: se borra al acabar el día. Cerca: deja de usarse a las 6 horas y se borra en la hora siguiente |
+| Datos | Número de etapa del día. «Gente cerca ahora» (se activa cada vez, base: consentimiento, art. 6.1.a): ruta y número de zona (bloques de 3 etapas), calculados en el móvil, y cambios de zona en 24 horas. El GPS se usa solo en el dispositivo y nunca se envía |
+| Destinatarios | Etapa: conexiones. Cerca: quien también lo activa en la misma zona puede encontrar a la persona y deducir la zona aproximada |
+| Plazo | Etapa: se borra al acabar el día. Cerca: deja de usarse a las 6 horas y se borra en la hora siguiente; el contador, a las 24 horas |
 
 ## 6. Avisos (notificaciones)
 

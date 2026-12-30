@@ -32,7 +32,7 @@ export function FiltrosPersonas({ inicial, onAplicar, ocupado = false }: { inici
 
       <Pregunta
         titulo={tr("Cerca de mí")}
-        ayuda={tr("Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.")}
+        ayuda={tr("Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.")}
       >
         <Fila>
           <Chip active={f.cerca} onPress={() => setF((a) => ({ ...a, cerca: !a.cerca }))}>{tr("Gente cerca ahora")}</Chip>

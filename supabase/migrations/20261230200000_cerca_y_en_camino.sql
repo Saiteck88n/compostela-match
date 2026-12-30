@@ -1,45 +1,29 @@
 -- =============================================================================
 -- Descubre: gente cerca, quién ya está en el Camino y quién ya no está
 --
--- 1. Cerca de mí (p_cerca). El móvil calcula con su GPS en qué tramo de la ruta
---    está y manda SOLO la ruta y el número de tramo: nunca coordenadas.
+-- 1. Cerca de mí (p_cerca). El móvil calcula con su GPS en qué zona de la ruta
+--    está (bloques fijos de 3 tramos) y manda SOLO la ruta y el número de zona:
+--    ni coordenadas ni el tramo.
 --      * Hay que activarlo, dura 6 horas y se puede quitar al momento.
---      * Es recíproco: solo encuentra a quien también lo tiene activado.
---      * A la otra persona solo se le dice que estáis cerca (un tramo o menos
---        de diferencia), nunca en cuál.
---      * Como mucho 4 tramos distintos al día: no se puede ir probando toda la
---        ruta para averiguar dónde está alguien.
+--      * Es recíproco: solo encuentra a quien también lo tiene activado y está
+--        en la misma zona. No se dice cuál.
+--      * El servidor no puede comprobar la zona que se manda. Por eso los bloques
+--        son fijos (probando no se afina más que la zona) y hace falta estar de
+--        viaje, ser tu ruta, una cuenta de más de un día y como mucho 2 zonas en
+--        24 horas. Con varias cuentas aún se podría llegar a saber la zona.
 -- 2. En camino o planificando (p_estado), por semanas: el día no se revela.
--- 3. No sale quien ha terminado, quien está de viaje y lleva más de 7 días sin
+-- 3. No sale quien ha terminado, quien ya salió (en semanas anteriores) y lleva más de 7 días sin
 --    abrir la app, ni el resto si lleva más de 60. Al volver a abrirla, salen.
 -- =============================================================================
 
 alter table public.perfiles
   add column cerca_ruta text,
-  add column cerca_tramo smallint,
+  add column cerca_zona smallint,
   add column cerca_en timestamptz,
-  add column cerca_dia date,
+  -- Ventana de 24 horas del límite: cuándo empezó y cuántas zonas lleva.
+  add column cerca_ventana timestamptz,
   add column cerca_cambios smallint not null default 0;
--- La app no puede escribirlas: los permisos de cambio van por columna.
-
--- Al crear el perfil sí se podrían mandar: se ignoran.
-create function public.perfil_nuevo_sin_cerca()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  new.cerca_ruta := null;
-  new.cerca_tramo := null;
-  new.cerca_en := null;
-  new.cerca_dia := null;
-  new.cerca_cambios := 0;
-  return new;
-end;
-$$;
-revoke all on function public.perfil_nuevo_sin_cerca() from public, anon, authenticated;
-create trigger perfiles_sin_cerca before insert on public.perfiles
-for each row execute function public.perfil_nuevo_sin_cerca();
+-- La app no puede escribirlas: los permisos de alta y de cambio van por columna.
 
 -- Como en 20261228100000_otro_camino.sql, sin contar las columnas nuevas.
 create or replace function public.tocar_actualizado()
@@ -51,7 +35,7 @@ declare
   ignorar constant text[] := array['etapa_hoy', 'etapa_hoy_dia', 'cambios_etapa_hoy', 'actualizado_en',
                                    'aviso_mensajes', 'aviso_grupos', 'aviso_conexiones', 'aviso_actividad',
                                    'verificado', 'verificado_foto', 'fechas_cambiadas_dia',
-                                   'cerca_ruta', 'cerca_tramo', 'cerca_en', 'cerca_dia', 'cerca_cambios'];
+                                   'cerca_ruta', 'cerca_zona', 'cerca_en', 'cerca_ventana', 'cerca_cambios'];
 begin
   if (to_jsonb(new) - ignorar) is distinct from (to_jsonb(old) - ignorar) then
     new.actualizado_en := now();
@@ -60,8 +44,8 @@ begin
 end;
 $$;
 
--- Activa «cerca de mí» en un tramo (0 = salida de la ruta) o lo quita (null).
-create function public.marcar_cerca(p_ruta text, p_tramo int)
+-- Activa «cerca de mí» en una zona o lo quita (null).
+create function public.marcar_cerca(p_ruta text, p_zona int)
 returns void
 language plpgsql
 security definer
@@ -70,7 +54,8 @@ as $$
 declare
   yo uuid := (select auth.uid());
   mio public.perfiles;
-  usados int;
+  sigue boolean;
+  usadas int;
 begin
   if yo is null then
     raise exception 'Sin sesión' using errcode = 'insufficient_privilege';
@@ -79,28 +64,35 @@ begin
   if mio.id is null then
     raise exception 'Completa tu perfil' using errcode = 'insufficient_privilege';
   end if;
-  if p_ruta is null or p_tramo is null then
-    -- El último tramo se borra; el contador del día se queda.
-    update public.perfiles set cerca_ruta = null, cerca_tramo = null, cerca_en = null where id = yo;
+  if p_ruta is null or p_zona is null then
+    -- Quitarlo siempre se puede; el límite no se reinicia.
+    update public.perfiles set cerca_ruta = null, cerca_zona = null, cerca_en = null where id = yo;
     return;
   end if;
   if not public.puede_participar(yo) then
     raise exception 'No puedes usar esta función ahora' using errcode = 'insufficient_privilege';
   end if;
-  if p_tramo not between 0 and 200 or char_length(p_ruta) > 40 then
-    raise exception 'Tramo no válido' using errcode = 'check_violation';
+  if p_zona not between 0 and 66 or p_ruta <> mio.ruta_id then
+    raise exception 'Zona no válida' using errcode = 'check_violation';
   end if;
-  usados := case when mio.cerca_dia is null or mio.cerca_dia < public.hoy() then 0 else mio.cerca_cambios end;
-  -- Seguir en el mismo tramo no gasta.
-  if mio.cerca_en is null or mio.cerca_ruta is distinct from p_ruta or mio.cerca_tramo is distinct from p_tramo then
-    if usados >= 4 then
-      raise exception 'Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.' using errcode = 'P0001';
+  if not public.de_viaje_hoy(yo) then
+    raise exception 'Podrás buscar gente cerca cuando estés haciendo el Camino.' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from auth.users u where u.id = yo and u.created_at <= now() - interval '24 hours') then
+    raise exception 'Podrás buscar gente cerca un día después de crear tu cuenta.' using errcode = 'P0001';
+  end if;
+  sigue := coalesce(mio.cerca_ventana > now() - interval '24 hours', false);
+  usadas := case when sigue then mio.cerca_cambios else 0 end;
+  -- Seguir en la misma zona no gasta.
+  if mio.cerca_en is null or mio.cerca_ruta is distinct from p_ruta or mio.cerca_zona is distinct from p_zona or not sigue then
+    if usadas >= 2 then
+      raise exception 'Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.' using errcode = 'P0001';
     end if;
-    usados := usados + 1;
+    usadas := usadas + 1;
   end if;
   update public.perfiles
-  set cerca_ruta = p_ruta, cerca_tramo = p_tramo, cerca_en = now(),
-      cerca_dia = greatest(coalesce(cerca_dia, public.hoy()), public.hoy()), cerca_cambios = usados
+  set cerca_ruta = p_ruta, cerca_zona = p_zona, cerca_en = now(),
+      cerca_ventana = case when sigue then cerca_ventana else now() end, cerca_cambios = usadas
   where id = yo;
 end;
 $$;
@@ -115,7 +107,7 @@ set search_path = ''
 as $$
   select coalesce(
     a.cerca_en > now() - interval '6 hours' and b.cerca_en > now() - interval '6 hours'
-    and a.cerca_ruta = b.cerca_ruta and abs(a.cerca_tramo - b.cerca_tramo) <= 1, false);
+    and a.cerca_ruta = b.cerca_ruta and a.cerca_zona = b.cerca_zona, false);
 $$;
 revoke all on function public.estan_cerca(public.perfiles, public.perfiles) from public, anon, authenticated;
 
@@ -128,7 +120,8 @@ set search_path = ''
 as $$
   select (p.fecha_inicio is null or p.fecha_inicio + p.dias >= public.hoy())
     and (p.es_bot or p.ultima_actividad >= public.hoy()
-      - case when p.fecha_inicio is not null and p.fecha_inicio <= public.hoy() then 7 else 60 end);
+      -- Por semanas: si cambiara el mismo día de la salida, se sabría la fecha exacta.
+      - case when date_trunc('week', p.fecha_inicio) < date_trunc('week', public.hoy()) then 7 else 60 end);
 $$;
 revoke all on function public.sigue_en_camino(public.perfiles) from public, anon, authenticated;
 
@@ -256,7 +249,7 @@ $$;
 revoke all on function public.recuento_ruta() from public, anon;
 grant execute on function public.recuento_ruta() to authenticated;
 
--- El tramo se borra cuando deja de servir, no solo se deja de usar.
+-- La zona se borra cuando deja de servir, y el límite a las 24 horas.
 create function public.purgar_cerca()
 returns int
 language sql
@@ -264,8 +257,13 @@ security definer
 set search_path = ''
 as $$
   with borradas as (
-    update public.perfiles set cerca_ruta = null, cerca_tramo = null, cerca_en = null
-    where cerca_en < now() - interval '6 hours'
+    update public.perfiles
+    set cerca_ruta = case when cerca_en >= now() - interval '6 hours' then cerca_ruta end,
+        cerca_zona = case when cerca_en >= now() - interval '6 hours' then cerca_zona end,
+        cerca_en = case when cerca_en >= now() - interval '6 hours' then cerca_en end,
+        cerca_cambios = case when cerca_ventana >= now() - interval '24 hours' then cerca_cambios else 0 end,
+        cerca_ventana = case when cerca_ventana >= now() - interval '24 hours' then cerca_ventana end
+    where cerca_en < now() - interval '6 hours' or cerca_ventana < now() - interval '24 hours'
     returning 1
   )
   select count(*)::int from borradas;

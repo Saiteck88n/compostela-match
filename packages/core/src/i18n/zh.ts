@@ -1087,7 +1087,6 @@ export const zh: Diccionario = {
   "Opcional. Lo que leerá la gente antes de decidir si camina contigo.": "选填。别人在决定是否与你同行前会读到的内容。",
   "Opcional. Se usa para emparejarte con gente que para donde tú.": "选填。用于为你匹配在同样地方停留的人。",
   "Cerca de mí": "我附近",
-  "Tu móvil calcula en qué tramo de tu ruta estás y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado, sin decir dónde. Dura 6 horas.": "手机会计算你在路线的哪一段，只发送这一项，绝不发送你的位置。双方都开启时才能互相找到，且不显示具体地点。有效期 6 小时。",
   "Gente cerca ahora": "现在附近的人",
   "Camino iniciado": "已在路上",
   "Planificándolo": "计划中",
@@ -1098,5 +1097,9 @@ export const zh: Diccionario = {
   "«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo.": "“我附近”仍处于开启状态。6 小时后会自动关闭，你也可以重试。",
   "No se puede buscar cerca": "无法搜索附近",
   "Ahora no hay nadie cerca que también lo tenga activado.": "目前附近没有同样开启此功能的人。",
-  "Ya has buscado gente cerca en 4 tramos distintos hoy. Vuelve a intentarlo mañana.": "你今天已在 4 个不同路段查找过附近的人。请明天再试。",
+  "Tu móvil calcula en qué zona de tu ruta estás (unas 3 etapas) y envía solo eso, nunca tu posición. Os encontráis si los dos lo tenéis activado y estáis en la misma zona. Dura 6 horas.": "手机会计算你在路线的哪个区域（约 3 段），只发送这一项，绝不发送你的位置。双方都开启且在同一区域时才能互相找到。有效期 6 小时。",
+  "Ya has buscado gente cerca en 2 zonas en las últimas 24 horas. Vuelve a intentarlo más tarde.": "过去 24 小时内你已在 2 个区域查找过附近的人。请稍后再试。",
+  "Podrás buscar gente cerca cuando estés haciendo el Camino.": "踏上朝圣之路后即可查找附近的人。",
+  "Podrás buscar gente cerca un día después de crear tu cuenta.": "创建账户一天后即可查找附近的人。",
+  "Quien también busque gente cerca puede encontrarte hasta las {hora}.": "同样在查找附近的人在 {hora} 之前都能找到你。",
 };

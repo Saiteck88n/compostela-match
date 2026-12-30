@@ -1,11 +1,11 @@
 import {
   C,
-  CERCA_DURA_MS,
   FILTRO_PERSONAS_TODAS,
   RITMO_LABEL,
   cuantosFiltros,
   formatFecha,
   hoyISO,
+  localeApp,
   razonesCompatibilidad,
   rutaPorId,
   salidaPorSemana,
@@ -21,7 +21,7 @@ import { Bot, Calendar, Flag, Handshake, MessageCircle, MoreHorizontal, Users, R
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { useBloqueo } from "@/lib/bloqueo";
-import { ErrorCerca, activarCerca, quitarCerca } from "@/lib/cerca-remoto";
+import { ErrorCerca, activarCerca, cercaHasta, quitarCerca } from "@/lib/cerca-remoto";
 import { avisar, confirmar } from "@/lib/dialogos";
 import {
   ErrorDescubrir,
@@ -63,13 +63,13 @@ function EtiquetaBot() {
 }
 
 /** Se recuerda mientras la app está abierta y solo para la misma cuenta. */
-let filtroRecordado: { de: string; filtro: FiltroPersonas; cercaHasta: number } | null = null;
+let filtroRecordado: { de: string; filtro: FiltroPersonas; hasta: number } | null = null;
 
 /** El filtro recordado; «cerca» solo mientras siga valiendo en el servidor. */
 function recordado(de: string): FiltroPersonas {
   if (filtroRecordado?.de !== de) return FILTRO_PERSONAS_TODAS;
-  const { filtro, cercaHasta } = filtroRecordado;
-  return filtro.cerca && Date.now() > cercaHasta ? { ...filtro, cerca: false } : filtro;
+  const { filtro, hasta } = filtroRecordado;
+  return filtro.cerca && Date.now() > hasta ? { ...filtro, cerca: false } : filtro;
 }
 
 export function DescubreServidor() {
@@ -159,17 +159,28 @@ export function DescubreServidor() {
   }
 
   const [situando, setSituando] = useState(false);
+  /** Hasta cuándo me pueden encontrar: lo dice el servidor, aunque se haya cerrado la app. */
+  const [visibleHasta, setVisibleHasta] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      cercaHasta(sb, yo).then(setVisibleHasta).catch(() => {});
+    }, [sb, yo]),
+  );
 
   async function aplicarFiltro(f: FiltroPersonas) {
     if (situando) return;
-    if (f.cerca || filtro.cerca) {
+    let hasta: number | null = null;
+    if (f.cerca || filtro.cerca || visibleHasta) {
       setSituando(true);
       try {
-        if (f.cerca) await activarCerca(sb, perfil.rutaId);
-        else if (!(await quitarCerca(sb))) {
+        if (f.cerca) {
+          await activarCerca(sb, perfil.rutaId);
+          hasta = await cercaHasta(sb, yo);
+        } else if (!(await quitarCerca(sb))) {
           avisar(tr("No se ha podido quitar"), tr("«Cerca de mí» sigue activado. Se quita solo a las 6 horas, o inténtalo de nuevo."));
           return;
         }
+        setVisibleHasta(hasta);
       } catch (e) {
         avisar(tr("No se puede buscar cerca"), e instanceof ErrorCerca ? e.message : msg(e));
         return;
@@ -177,7 +188,7 @@ export function DescubreServidor() {
         setSituando(false);
       }
     }
-    filtroRecordado = { de: yo, filtro: f, cercaHasta: Date.now() + CERCA_DURA_MS };
+    filtroRecordado = { de: yo, filtro: f, hasta: hasta ?? 0 };
     setFiltrando(false);
     setUltimoPasado(null);
     setMenuAbierto(false);
@@ -314,6 +325,19 @@ export function DescubreServidor() {
           </Text>
         </Pressable>
       </View>
+
+      {visibleHasta ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12, paddingLeft: 14, borderRadius: 14, backgroundColor: C.skySoft }}>
+          <Text style={[t.dim, { flex: 1, color: C.skyDark }]}>
+            {tr("Quien también busque gente cerca puede encontrarte hasta las {hora}.", {
+              hora: new Date(visibleHasta).toLocaleTimeString(localeApp(), { hour: "2-digit", minute: "2-digit" }),
+            })}
+          </Text>
+          <Boton variante="texto" onPress={() => void aplicarFiltro({ ...filtro, cerca: false })} disabled={situando}>
+            {tr("Quitar")}
+          </Boton>
+        </View>
+      ) : null}
 
       {filtrando ? (
         <FiltrosPersonas inicial={filtro} onAplicar={aplicarFiltro} ocupado={situando} />
