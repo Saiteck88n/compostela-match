@@ -12,7 +12,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["¡Estás dentro!", "Te han aceptado en {grupo}"],
     conexion: ["¡Conexión nueva!", "{de} también quiere caminar contigo"],
     etapa: ["Más peregrinos en tu etapa", "Alguien más camina hoy tu etapa. Mira cuánta gente hay."],
-    globo: ["Quieren caminar contigo", "Alguien te ha elegido. Entra en Descubre para verlo."],
+    globo: ["Quieren caminar contigo", "Alguien te ha elegido. Échale un vistazo en Descubre."],
   },
   en: {
     mensaje: ["New message", "{de} wrote to you"],
@@ -21,7 +21,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["You're in!", "You've been accepted into {grupo}"],
     conexion: ["New connection!", "{de} also wants to walk with you"],
     etapa: ["More pilgrims on your stage", "Someone else is walking your stage today. See how many people there are."],
-    globo: ["Someone wants to walk with you", "Someone picked you. Open Discover to see who."],
+    globo: ["Someone wants to walk with you", "Someone picked you. Take a look in Discover."],
   },
   fr: {
     mensaje: ["Nouveau message", "{de} t'a écrit"],
@@ -30,7 +30,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["Tu es dedans !", "Tu as été accepté·e dans {grupo}"],
     conexion: ["Nouvelle connexion !", "{de} veut aussi marcher avec toi"],
     etapa: ["Plus de pèlerins sur ton étape", "Quelqu'un d'autre marche ton étape aujourd'hui. Regarde combien vous êtes."],
-    globo: ["On veut marcher avec toi", "Quelqu'un t'a choisi·e. Ouvre Découvrir pour voir qui."],
+    globo: ["On veut marcher avec toi", "Quelqu'un t'a choisi·e. Va voir dans Découvrir."],
   },
   it: {
     mensaje: ["Nuovo messaggio", "{de} ti ha scritto"],
@@ -39,7 +39,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["Sei dentro!", "Sei stato accettato in {grupo}"],
     conexion: ["Nuova connessione!", "Anche {de} vuole camminare con te"],
     etapa: ["Più pellegrini nella tua tappa", "Qualcun altro cammina oggi la tua tappa. Guarda quante persone ci sono."],
-    globo: ["Vogliono camminare con te", "Qualcuno ti ha scelto. Apri Scopri per vedere chi è."],
+    globo: ["Vogliono camminare con te", "Qualcuno ti ha scelto. Dai un'occhiata in Scopri."],
   },
   de: {
     mensaje: ["Neue Nachricht", "{de} hat dir geschrieben"],
@@ -57,7 +57,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["Estás dentro!", "Foste aceite em {grupo}"],
     conexion: ["Nova ligação!", "{de} também quer caminhar contigo"],
     etapa: ["Mais peregrinos na tua etapa", "Mais alguém caminha hoje a tua etapa. Vê quantas pessoas há."],
-    globo: ["Querem caminhar contigo", "Alguém te escolheu. Abre Descobrir para ver quem é."],
+    globo: ["Querem caminhar contigo", "Alguém te escolheu. Dá uma vista de olhos em Descobrir."],
   },
   zh: {
     mensaje: ["新消息", "{de} 给你发了消息"],
@@ -66,7 +66,7 @@ const T: Record<string, Plantilla> = {
     aceptado: ["你已加入！", "你已被 {grupo} 接受"],
     conexion: ["新的同行者！", "{de} 也想和你一起走"],
     etapa: ["你的路段有更多朝圣者", "今天还有人走你这一段。看看有多少人。"],
-    globo: ["有人想和你一起走", "有人选择了你。打开“发现”看看是谁。"],
+    globo: ["有人想和你一起走", "有人选择了你。打开“发现”看看吧。"],
   },
   ko: {
     mensaje: ["새 메시지", "{de}님이 메시지를 보냈어요"],

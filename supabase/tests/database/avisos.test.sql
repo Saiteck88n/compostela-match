@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(42);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a9', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -174,6 +174,10 @@ set local role service_role;
 select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'globo', null, '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'ni de alguien a quien ha bloqueado');
 reset role;
 delete from bloqueos;
+-- Bloquear borra la elección: Bea vuelve a elegirla.
+select pg_temp.como('00000000-0000-0000-0000-0000000000b9');
+select decidir('00000000-0000-0000-0000-0000000000a9', 'juntos', true);
+reset role;
 delete from avisos_enviados;
 update perfiles set aviso_conexiones = false where id = '00000000-0000-0000-0000-0000000000a9';
 set local role service_role;
@@ -184,6 +188,21 @@ update perfiles set aviso_conexiones = true where id = '00000000-0000-0000-0000-
 insert into interacciones (de_id, a_id, tipo, sin_globo) values ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000b9', 'pasar', true);
 set local role service_role;
 select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'globo', null, '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'ni si Ana ya dijo que no desde un globo');
+reset role;
+delete from avisos_enviados;
+update interacciones set sin_globo = false where de_id = '00000000-0000-0000-0000-0000000000a9';
+insert into avisos_enviados (clave, de_id, actividad) select 'tope' || n, '00000000-0000-0000-0000-0000000000b9', true from generate_series(1, 60) n;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'globo', null, '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'tope de avisos por hora de quien elige');
+reset role;
+delete from avisos_enviados;
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'globo', null, '00000000-0000-0000-0000-0000000000a9'))::int, 1, 'si Ana solo la pasó en Descubre, sí se entera');
+reset role;
+delete from avisos_enviados;
+update interacciones set tipo = 'juntos' where de_id = '00000000-0000-0000-0000-0000000000a9';
+set local role service_role;
+select is((select count(*) from preparar_aviso('00000000-0000-0000-0000-0000000000b9', 'globo', null, '00000000-0000-0000-0000-0000000000a9'))::int, 0, 'si ya han conectado, no hay aviso de globo');
 
 select * from finish();
 rollback;

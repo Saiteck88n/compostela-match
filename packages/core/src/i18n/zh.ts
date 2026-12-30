@@ -615,7 +615,7 @@ export const zh: Diccionario = {
   "De tus conexiones y de tus grupos": "来自同行者和你的小组",
   "Peticiones de plaza y cuando te aceptan": "加入申请以及你被接受时",
   "Conexiones": "同行者",
-  "Cuando alguien también quiere caminar contigo": "当有人也想和你同行时",
+  "Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis": "有人选择你时（不透露是谁，每天最多一次），或你们建立联系时",
   "Desactivar avisos en este móvil": "在此手机上关闭通知",
   "Los chats necesitan una cuenta.": "聊天需要账号。",
   "En esta versión de prueba no hay otras personas reales con quien hablar.": "在这个测试版本中，没有其他真实的人可以聊天。",

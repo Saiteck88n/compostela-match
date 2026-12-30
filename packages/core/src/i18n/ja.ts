@@ -615,7 +615,7 @@ export const ja: Diccionario = {
   "De tus conexiones y de tus grupos": "つながった人とグループから",
   "Peticiones de plaza y cuando te aceptan": "参加リクエストと承認されたとき",
   "Conexiones": "つながり",
-  "Cuando alguien también quiere caminar contigo": "誰かがあなたと歩きたいとき",
+  "Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis": "誰かがあなたを選んだとき（相手は伏せて、1日1回まで）、またはつながったとき",
   "Desactivar avisos en este móvil": "このスマホで通知をオフにする",
   "Los chats necesitan una cuenta.": "チャットにはアカウントが必要です。",
   "En esta versión de prueba no hay otras personas reales con quien hablar.": "このテスト版には、話せる実在の人はいません。",

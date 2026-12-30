@@ -615,7 +615,7 @@ export const ko: Diccionario = {
   "De tus conexiones y de tus grupos": "연결된 사람과 그룹에서",
   "Peticiones de plaza y cuando te aceptan": "참가 요청과 승인되었을 때",
   "Conexiones": "연결",
-  "Cuando alguien también quiere caminar contigo": "누군가 함께 걷고 싶어할 때",
+  "Cuando alguien te elige (sin decirte quién, uno al día como mucho) o conectáis": "누군가 나를 선택했을 때(누구인지는 알리지 않고 하루 최대 한 번) 또는 서로 연결되었을 때",
   "Desactivar avisos en este móvil": "이 휴대폰에서 알림 끄기",
   "Los chats necesitan una cuenta.": "채팅은 계정이 필요해요.",
   "En esta versión de prueba no hay otras personas reales con quien hablar.": "이 테스트 버전에는 대화할 실제 사람이 없어요.",

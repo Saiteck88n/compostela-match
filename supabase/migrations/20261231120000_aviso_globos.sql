@@ -101,6 +101,11 @@ begin
                    where g.de_id = p_de and g.creado_en > now() - interval '2 minutes') then
       return;
     end if;
+    -- Tope por hora de quien elige: nadie llega a mano, frena a los programas.
+    if (select count(*) from public.avisos_enviados a
+        where a.de_id = p_de and a.actividad and a.creado_en > now() - interval '1 hour') >= 60 then
+      return;
+    end if;
     -- Una vez por pareja: quitar y volver a poner no sirve para insistir.
     insert into public.avisos_enviados (clave, de_id, actividad)
     values (md5('gp:' || p_de || ':' || p_otro), p_de, true)
