@@ -365,6 +365,57 @@ test("filtros de Descubre: el género solo encuentra a quien lo elige; y un grup
   await b.close();
 });
 
+test("gente cerca: solo se encuentran si las dos lo activan, y nunca se manda la posición", async ({ browser }, info) => {
+  test.setTimeout(90_000);
+  const sufijo = Date.now() % 1_000_000;
+  // Sarria; en el reintento, Pamplona, para no encontrar a las del primer intento.
+  const geolocation = info.retry ? { latitude: 42.8169, longitude: -1.6432 } : { latitude: 42.7806, longitude: -7.4144 };
+  const enviado: string[] = [];
+  const persona = async (nombre: string) => {
+    const page = await browser.newPage({ geolocation, permissions: ["geolocation"] });
+    page.on("request", (r) => {
+      if (r.url().includes("/rpc/marcar_cerca")) enviado.push(r.postData() ?? "");
+    });
+    await entrar(page, emailUnico(nombre));
+    await completarBienvenida(page, { usuario: `${nombre}_${sufijo}`, legal: true, ruta: /Camino Francés/ });
+    await irA(page, "descubre");
+    return page;
+  };
+  const buscarCerca = async (page: Page) => {
+    await page.getByRole("button", { name: /^Filtros$/ }).click();
+    await page.getByRole("button", { name: "Gente cerca ahora", exact: true }).click();
+    await page.getByRole("button", { name: "Ver resultados" }).click();
+    await expect(page.getByRole("button", { name: /^Filtros \(1\)$/ })).toBeVisible({ timeout: 20_000 });
+  };
+  const nadie = "Ahora no hay nadie cerca que también lo tenga activado.";
+
+  const a = await persona("lara");
+  await buscarCerca(a);
+  await expect(a.getByText(nadie)).toBeVisible({ timeout: 20_000 });
+  const b = await persona("marta");
+  await buscarCerca(b);
+  await expect(b.getByText(`lara_${sufijo}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+  await a.getByRole("button", { name: "Buscar de nuevo" }).click();
+  await expect(a.getByText(`marta_${sufijo}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+
+  // Al quitarlo se borra: la otra persona deja de encontrarla.
+  await b.getByRole("button", { name: /^Filtros \(1\)$/ }).click();
+  const borrado = b.waitForResponse((r) => r.url().includes("/rpc/marcar_cerca") && r.ok());
+  await b.getByRole("button", { name: "Quitar filtros" }).click();
+  await borrado;
+  await a.getByRole("button", { name: /^Filtros \(1\)$/ }).click();
+  await a.getByRole("button", { name: "Ver resultados" }).click();
+  await expect(a.getByText(nadie)).toBeVisible({ timeout: 20_000 });
+
+  expect(enviado.length).toBeGreaterThan(2);
+  for (const cuerpo of enviado) {
+    expect(Object.keys(JSON.parse(cuerpo)).sort()).toEqual(["p_ruta", "p_tramo"]);
+    expect(cuerpo).not.toMatch(/\d\.\d/);
+  }
+  await a.close();
+  await b.close();
+});
+
 test("un grupo real: crear, pedir plaza, aceptar y hablar en el chat del grupo", async ({ browser }, info) => {
   const sufijo = Date.now() % 1_000_000;
   const organiza = `carmen_${sufijo}`;
