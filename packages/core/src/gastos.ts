@@ -21,10 +21,17 @@ export type Gasto = {
   centimos: number;
   paga: number;
   fecha: string;
-  puedo_borrar: boolean;
+  /** Quién lo apuntó; null si ya no tiene cuenta o no podéis veros. */
+  autor: string | null;
+  lo_apunte_yo: boolean;
+  /** Quitado: se sigue viendo, pero no cuenta. */
+  anulado: boolean;
+  anulado_por: string | null;
+  puedo_anular: boolean;
   partes: { cuenta: number; centimos: number }[];
 };
-export type CuentasGrupo = { personas: PersonaGastos[]; gastos: Gasto[] };
+/** `version` cambia con cada apunte; el servidor rechaza apuntar sobre una vieja. */
+export type CuentasGrupo = { version: string; personas: PersonaGastos[]; gastos: Gasto[] };
 export type Deuda = { de: number; a: number; centimos: number };
 
 export const MAX_CONCEPTO = 60;
@@ -55,6 +62,7 @@ export function saldos({ personas, gastos }: CuentasGrupo): Map<number, number> 
   const s = new Map(personas.map((p) => [p.id, 0]));
   const sumar = (id: number, c: number) => s.set(id, (s.get(id) ?? 0) + c);
   for (const g of gastos) {
+    if (g.anulado) continue;
     sumar(g.paga, g.centimos);
     for (const p of g.partes) sumar(p.cuenta, -p.centimos);
   }

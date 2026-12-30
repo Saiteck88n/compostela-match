@@ -72,6 +72,8 @@ function ChatGrupoServidor() {
   const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
   const [seccion, setSeccion] = useSeccion(["chat", "gastos"] as const, "chat");
+  /** Con los gastos delante no se dan por leídos los mensajes. */
+  const enChat = seccion === "chat";
 
   // El nombre y los integrantes los da el servidor (nunca la URL).
   useEffect(() => {
@@ -100,7 +102,7 @@ function ChatGrupoServidor() {
           setMensajes(m);
           setError("");
           const ultimo = m[0]?.id;
-          if (ultimo && ultimo > marcado && aLaVista()) {
+          if (ultimo && ultimo > marcado && enChat && aLaVista()) {
             marcarLeidosGrupo(sb, id, ultimo)
               .then(() => {
                 marcado = Math.max(marcado, ultimo);
@@ -114,7 +116,7 @@ function ChatGrupoServidor() {
       vivo = false;
       parar();
     };
-  }, [sb, id, recarga]);
+  }, [sb, id, recarga, enChat]);
 
   const aviso = grupo ? avisoCaducidad(grupo, hoyISO()) : null;
   const soloLeer = grupo !== null && !grupo.vigente;

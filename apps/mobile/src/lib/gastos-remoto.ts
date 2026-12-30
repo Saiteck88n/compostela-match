@@ -2,7 +2,7 @@ import { tr, trServidor, type CuentasGrupo, type Gasto } from "@compostela/core"
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ErrorGrupo } from "./grupos-remoto";
 
-/** Gastos del grupo: quién puede verlos, apuntarlos y borrarlos lo decide la base de datos. */
+/** Gastos del grupo: quién puede verlos, apuntarlos y quitarlos lo decide la base de datos. */
 
 function fallo(error: { code?: string; message?: string }, porDefecto: string): never {
   if (error.code === "P0001" && error.message) throw new ErrorGrupo(trServidor(error.message));
@@ -18,7 +18,10 @@ export async function leerGastos(sb: SupabaseClient, grupo: number): Promise<Cue
   return data as CuentasGrupo;
 }
 
-export async function apuntarGasto(sb: SupabaseClient, grupo: number, g: Pick<Gasto, "tipo" | "centimos" | "paga" | "partes"> & { concepto: string }) {
+export type GastoNuevo = Pick<Gasto, "tipo" | "centimos" | "paga" | "partes"> & { concepto: string };
+
+/** `version`: la de las cuentas que se están viendo (evita apuntar lo mismo dos veces). */
+export async function apuntarGasto(sb: SupabaseClient, grupo: number, version: string, g: GastoNuevo) {
   const { error } = await sb.rpc("apuntar_gasto", {
     p_grupo: grupo,
     p_tipo: g.tipo,
@@ -27,11 +30,13 @@ export async function apuntarGasto(sb: SupabaseClient, grupo: number, g: Pick<Ga
     p_paga: g.paga,
     p_cuentas: g.partes.map((p) => p.cuenta),
     p_partes: g.partes.map((p) => p.centimos),
+    p_version: version,
   });
   if (error) fallo(error, tr("No se ha podido apuntar. Inténtalo de nuevo."));
 }
 
-export async function borrarGasto(sb: SupabaseClient, gasto: number) {
-  const { error } = await sb.rpc("borrar_gasto", { p_gasto: gasto });
-  if (error) fallo(error, tr("No se ha podido borrar. Inténtalo de nuevo."));
+/** Deja de contar; todo el grupo ve quién lo ha quitado. */
+export async function anularGasto(sb: SupabaseClient, gasto: number) {
+  const { error } = await sb.rpc("anular_gasto", { p_gasto: gasto });
+  if (error) fallo(error, tr("No se ha podido quitar. Inténtalo de nuevo."));
 }

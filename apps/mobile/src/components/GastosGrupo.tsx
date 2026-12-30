@@ -10,7 +10,6 @@ import {
   textoImporte,
   tr,
   type CuentasGrupo,
-  type Gasto,
 } from "@compostela/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { HandCoins, Plus, Trash2 } from "lucide-react-native";
@@ -18,7 +17,7 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
-import { apuntarGasto, borrarGasto, leerGastos } from "@/lib/gastos-remoto";
+import { anularGasto, apuntarGasto, leerGastos, type GastoNuevo } from "@/lib/gastos-remoto";
 import { ErrorGrupo } from "@/lib/grupos-remoto";
 import { Boton, Campo, Chip, Fila, s } from "./ui";
 
@@ -118,7 +117,7 @@ export function GastosGrupo({ sb, grupo, soloLeer }: { sb: SupabaseClient; grupo
                     boton: tr("Sí, apuntarlo"),
                     alAceptar: () =>
                       void hacer(() =>
-                        apuntarGasto(sb, grupo, { tipo: "pago", concepto: "", centimos: p.centimos, paga: p.de, partes: [{ cuenta: p.a, centimos: p.centimos }] }),
+                        apuntarGasto(sb, grupo, cuentas.version, { tipo: "pago", concepto: "", centimos: p.centimos, paga: p.de, partes: [{ cuenta: p.a, centimos: p.centimos }] }),
                       ),
                   })
                 }
@@ -138,7 +137,7 @@ export function GastosGrupo({ sb, grupo, soloLeer }: { sb: SupabaseClient; grupo
           ocupado={ocupado}
           alCancelar={() => setApuntando(false)}
           alApuntar={async (g) => {
-            if (await hacer(() => apuntarGasto(sb, grupo, g))) setApuntando(false);
+            if (await hacer(() => apuntarGasto(sb, grupo, cuentas.version, g))) setApuntando(false);
           }}
         />
       ) : (
@@ -154,7 +153,7 @@ export function GastosGrupo({ sb, grupo, soloLeer }: { sb: SupabaseClient; grupo
           const titulo = g.tipo === "pago" ? `${nombre(g.paga)} → ${nombre(g.partes[0].cuenta)}` : (g.concepto ?? tr("Gasto"));
           const mia = g.partes.find((p) => p.cuenta === yo)?.centimos ?? 0;
           return (
-            <View key={g.id} style={[s.tarjeta, { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12 }]}>
+            <View key={g.id} style={[s.tarjeta, { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12 }, g.anulado && { opacity: 0.7 }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text }}>{titulo}</Text>
                 <Text style={[t.ayuda, { fontSize: 12.5 }]}>
@@ -166,19 +165,26 @@ export function GastosGrupo({ sb, grupo, soloLeer }: { sb: SupabaseClient; grupo
                       : tr("Pagó {nombre}, entre {n}", { nombre: nombre(g.paga), n: g.partes.length })}
                   {g.tipo === "gasto" && mia > 0 ? ` · ${tr("tu parte: {importe}", { importe: textoImporte(mia) })}` : ""}
                 </Text>
+                {g.anulado ? (
+                  <Text style={[t.ayuda, { fontSize: 12.5, color: C.coral }]}>
+                    {g.anulado_por ? tr("No cuenta: lo quitó {nombre}", { nombre: g.anulado_por }) : tr("No cuenta: se ha quitado")}
+                  </Text>
+                ) : (
+                  g.autor && !g.lo_apunte_yo && <Text style={[t.ayuda, { fontSize: 12.5 }]}>{tr("Lo apuntó {nombre}", { nombre: g.autor })}</Text>
+                )}
               </View>
-              <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text }}>{textoImporte(g.centimos)}</Text>
-              {g.puedo_borrar && (
+              <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.text, textDecorationLine: g.anulado ? "line-through" : "none" }}>{textoImporte(g.centimos)}</Text>
+              {g.puedo_anular && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={tr("Borrar {nombre}", { nombre: titulo })}
+                  accessibilityLabel={tr("Quitar {nombre}", { nombre: titulo })}
                   disabled={ocupado}
                   onPress={() =>
                     confirmar({
-                      titulo: tr("¿Borrar este apunte?"),
-                      texto: tr("Se quita para todo el grupo y se vuelven a hacer las cuentas."),
-                      boton: tr("Borrar"),
-                      alAceptar: () => void hacer(() => borrarGasto(sb, g.id)),
+                      titulo: tr("¿Quitar este apunte?"),
+                      texto: tr("Deja de contar y todo el grupo verá que lo has quitado."),
+                      boton: tr("Quitar"),
+                      alAceptar: () => void hacer(() => anularGasto(sb, g.id)),
                     })
                   }
                   style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
@@ -205,13 +211,17 @@ function NuevoGasto({
   nombre: (id: number) => string;
   ocupado: boolean;
   alCancelar: () => void;
-  alApuntar: (g: Pick<Gasto, "tipo" | "centimos" | "paga" | "partes"> & { concepto: string }) => void;
+  alApuntar: (g: GastoNuevo) => void;
 }) {
   const dentro = cuentas.personas.filter((p) => p.dentro);
   const [concepto, setConcepto] = useState("");
   const [importe, setImporte] = useState("");
-  const [paga, setPaga] = useState(dentro.find((p) => p.yo)?.id ?? 0);
-  const [entre, setEntre] = useState(dentro.map((p) => p.id));
+  const [pagaElegida, setPaga] = useState(dentro.find((p) => p.yo)?.id ?? 0);
+  const [entreElegido, setEntre] = useState(dentro.map((p) => p.id));
+  // Alguien puede salir del grupo mientras se rellena.
+  const sigue = (id: number) => dentro.some((p) => p.id === id);
+  const paga = sigue(pagaElegida) ? pagaElegida : (dentro.find((p) => p.yo)?.id ?? 0);
+  const entre = entreElegido.filter(sigue);
   const centimos = leerImporte(importe);
   const partes = centimos === null ? [] : repartir(centimos, entre);
   const listo = concepto.trim() !== "" && centimos !== null && entre.length > 0;

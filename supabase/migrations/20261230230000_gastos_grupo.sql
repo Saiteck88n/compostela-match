@@ -3,7 +3,8 @@
 --   * Solo son cuentas: la app no mueve dinero ni guarda datos de pago.
 --   * Las ve quien está en el grupo. Los importes no se ocultan entre personas
 --     bloqueadas (las cuentas no cuadrarían), pero sí su nombre y lo que escriben.
---   * Si alguien borra su cuenta, sus importes quedan sin nombre.
+--   * Si alguien borra su cuenta, sus importes quedan sin nombre y su texto se borra.
+--   * Quitar un gasto no lo borra: deja de contar y se ve quién lo ha quitado.
 --   * Se borran con el grupo.
 -- =============================================================================
 
@@ -21,15 +22,35 @@ create table public.grupo_gastos (
   id         bigint generated always as identity primary key,
   grupo_id   bigint not null references public.grupos (id) on delete cascade,
   tipo       text not null check (tipo in ('gasto', 'pago')),
-  concepto   text not null check (char_length(concepto) <= 60 and (tipo = 'pago') = (concepto = '')),
+  concepto   text not null check (char_length(concepto) <= 60 and (tipo = 'gasto' or concepto = '')),
   centimos   int not null check (centimos between 1 and 1000000),
   paga       bigint not null references public.grupo_cuentas (id) on delete cascade,
   creado_por uuid references auth.users (id) on delete set null,
-  creado_en  timestamptz not null default now()
+  creado_en  timestamptz not null default now(),
+  anulado_en  timestamptz,
+  anulado_por uuid references auth.users (id) on delete set null
 );
 create index grupo_gastos_grupo on public.grupo_gastos (grupo_id, id desc);
 create index grupo_gastos_paga on public.grupo_gastos (paga);
 create index grupo_gastos_autor on public.grupo_gastos (creado_por, creado_en);
+create index grupo_gastos_anulado on public.grupo_gastos (anulado_por);
+
+-- El texto se borra con la cuenta de quien lo escribió (o al quitar el gasto).
+create function public.vaciar_concepto_gasto()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.creado_por is null or new.anulado_en is not null then
+    new.concepto := '';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.vaciar_concepto_gasto() from public, anon, authenticated;
+create trigger vaciar_concepto before update on public.grupo_gastos
+  for each row execute function public.vaciar_concepto_gasto();
 
 create table public.grupo_gasto_partes (
   gasto_id  bigint not null references public.grupo_gastos (id) on delete cascade,
@@ -43,6 +64,34 @@ alter table public.grupo_cuentas enable row level security;
 alter table public.grupo_gastos enable row level security;
 alter table public.grupo_gasto_partes enable row level security;
 revoke all on public.grupo_cuentas, public.grupo_gastos, public.grupo_gasto_partes from anon, authenticated;
+
+-- Las mismas personas que se ven en la lista del grupo (mis_grupos): así no se
+-- nota quién te ha bloqueado o está moderado.
+create function public.se_ve_en_grupo(yo uuid, u uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(u = yo or exists (
+    select 1 from public.perfiles p
+    where p.id = u and p.visible and not p.oculto_por_moderacion and not public.hay_bloqueo(yo, u)), false);
+$$;
+revoke all on function public.se_ve_en_grupo(uuid, uuid) from public, anon, authenticated;
+
+-- Cambia con cada apunte: evita apuntar sobre unas cuentas ya viejas (por
+-- ejemplo, el mismo pago dos veces desde dos móviles).
+create function public.version_gastos(p_grupo bigint)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(max(x.id), 0) || '-' || count(x.anulado_en) from public.grupo_gastos x where x.grupo_id = p_grupo;
+$$;
+revoke all on function public.version_gastos(bigint) from public, anon, authenticated;
 
 create function public.gastos_grupo(p_grupo bigint)
 returns jsonb
@@ -63,32 +112,35 @@ begin
   on conflict do nothing;
 
   return jsonb_build_object(
+    'version', public.version_gastos(p_grupo),
     'personas', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', c.id,
         'yo', coalesce(c.usuario_id = yo, false),
-        'nombre', case when c.usuario_id = yo or not (public.hay_bloqueo(yo, c.usuario_id) or p.oculto_por_moderacion)
-                       then p.usuario end,
-        'dentro', c.usuario_id is not null and public.es_miembro(p_grupo, c.usuario_id)) order by c.id)
+        'nombre', case when public.se_ve_en_grupo(yo, c.usuario_id) then p.usuario end,
+        'dentro', public.se_ve_en_grupo(yo, c.usuario_id) and public.es_miembro(p_grupo, c.usuario_id)) order by c.id)
       from public.grupo_cuentas c
       left join public.perfiles p on p.id = c.usuario_id
       where c.grupo_id = p_grupo
-        -- Quien se fue sin tener gastos no pinta nada aquí.
-        and (public.es_miembro(p_grupo, c.usuario_id)
+        -- Sin gastos solo sale quien está en el grupo y puedes ver.
+        and ((public.es_miembro(p_grupo, c.usuario_id) and public.se_ve_en_grupo(yo, c.usuario_id))
              or exists (select 1 from public.grupo_gastos x where x.paga = c.id)
              or exists (select 1 from public.grupo_gasto_partes x where x.cuenta_id = c.id))
     ), '[]'::jsonb),
     'gastos', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', x.id, 'tipo', x.tipo, 'centimos', x.centimos, 'paga', x.paga, 'fecha', x.creado_en,
-        'concepto', case when x.tipo = 'gasto' and (x.creado_por is null or x.creado_por = yo
-                              or not (public.hay_bloqueo(yo, x.creado_por) or coalesce(a.oculto_por_moderacion, false)))
-                         then x.concepto end,
-        'puedo_borrar', public.puede_borrar_gasto(x, yo),
+        'concepto', case when public.se_ve_en_grupo(yo, x.creado_por) then nullif(x.concepto, '') end,
+        'autor', case when public.se_ve_en_grupo(yo, x.creado_por) then a.usuario end,
+        'lo_apunte_yo', coalesce(x.creado_por = yo, false),
+        'anulado', x.anulado_en is not null,
+        'anulado_por', case when public.se_ve_en_grupo(yo, x.anulado_por) then b.usuario end,
+        'puedo_anular', public.puede_anular_gasto(x, yo),
         'partes', (select jsonb_agg(jsonb_build_object('cuenta', t.cuenta_id, 'centimos', t.centimos) order by t.cuenta_id)
                    from public.grupo_gasto_partes t where t.gasto_id = x.id)) order by x.id desc)
       from public.grupo_gastos x
       left join public.perfiles a on a.id = x.creado_por
+      left join public.perfiles b on b.id = x.anulado_por
       where x.grupo_id = p_grupo
     ), '[]'::jsonb));
 end;
@@ -96,26 +148,27 @@ $$;
 revoke all on function public.gastos_grupo(bigint) from public, anon;
 grant execute on function public.gastos_grupo(bigint) to authenticated;
 
--- Lo borra quien lo apuntó o quien organiza; un pago, también quien lo recibe o
--- lo hizo (nadie puede dar por pagado algo contra la voluntad de la otra parte).
-create function public.puede_borrar_gasto(x public.grupo_gastos, u uuid)
+-- Lo quita quien lo apuntó, quien organiza y cualquiera a quien le afecte: nadie
+-- carga con una deuda falsa. Como queda a la vista quién lo ha quitado, tampoco
+-- se puede hacer desaparecer una de verdad.
+create function public.puede_anular_gasto(x public.grupo_gastos, u uuid)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select public.puede_chatear_grupo(x.grupo_id, u) and (
+  select x.anulado_en is null and public.puede_chatear_grupo(x.grupo_id, u) and (
     coalesce(x.creado_por = u, false)
     or exists (select 1 from public.grupos g where g.id = x.grupo_id and g.creador_id = u)
-    or (x.tipo = 'pago' and exists (
+    or exists (
       select 1 from public.grupo_cuentas c
       where c.usuario_id = u and c.grupo_id = x.grupo_id
-        and (c.id = x.paga or exists (select 1 from public.grupo_gasto_partes t where t.gasto_id = x.id and t.cuenta_id = c.id)))));
+        and (c.id = x.paga or exists (select 1 from public.grupo_gasto_partes t where t.gasto_id = x.id and t.cuenta_id = c.id))));
 $$;
-revoke all on function public.puede_borrar_gasto(public.grupo_gastos, uuid) from public, anon, authenticated;
+revoke all on function public.puede_anular_gasto(public.grupo_gastos, uuid) from public, anon, authenticated;
 
-create function public.apuntar_gasto(p_grupo bigint, p_tipo text, p_concepto text, p_centimos int, p_paga bigint, p_cuentas bigint[], p_partes int[])
+create function public.apuntar_gasto(p_grupo bigint, p_tipo text, p_concepto text, p_centimos int, p_paga bigint, p_cuentas bigint[], p_partes int[], p_version text)
 returns bigint
 language plpgsql
 security definer
@@ -142,11 +195,15 @@ begin
     raise exception 'Gasto no válido' using errcode = 'check_violation';
   end if;
   perform pg_advisory_xact_lock(hashtext('gastos_grupo:' || p_grupo::text));
+  if p_version is distinct from public.version_gastos(p_grupo) then
+    raise exception 'Las cuentas han cambiado mientras tanto. Revísalas y vuelve a intentarlo.' using errcode = 'P0001';
+  end if;
   if p_tipo = 'gasto' then
-    -- Solo entre quienes están ahora en el grupo.
+    -- Solo entre quienes están ahora en el grupo y se ven.
     if exists (select 1 from unnest(todas) q where not exists (
         select 1 from public.grupo_cuentas c
-        where c.id = q and c.grupo_id = p_grupo and public.es_miembro(p_grupo, c.usuario_id))) then
+        where c.id = q and c.grupo_id = p_grupo and public.es_miembro(p_grupo, c.usuario_id)
+          and public.se_ve_en_grupo(yo, c.usuario_id))) then
       raise exception 'Gasto no válido' using errcode = 'check_violation';
     end if;
   else
@@ -158,7 +215,9 @@ begin
       raise exception 'Gasto no válido' using errcode = 'check_violation';
     end if;
   end if;
-  if (select count(*) from public.grupo_gastos where grupo_id = p_grupo) >= 300 then
+  -- Los quitados también cuentan: apuntar y quitar no se salta los topes.
+  if (select count(*) from public.grupo_gastos where grupo_id = p_grupo) >= 300
+     or (select count(*) from public.grupo_gastos where grupo_id = p_grupo and creado_por = yo) >= 100 then
     raise exception 'Este grupo ya tiene el máximo de gastos.' using errcode = 'P0001';
   end if;
   if (select count(*) from public.grupo_gastos where creado_por = yo and creado_en > now() - interval '24 hours') >= 50 then
@@ -171,24 +230,25 @@ begin
   return nuevo;
 end;
 $$;
-revoke all on function public.apuntar_gasto(bigint, text, text, int, bigint, bigint[], int[]) from public, anon;
-grant execute on function public.apuntar_gasto(bigint, text, text, int, bigint, bigint[], int[]) to authenticated;
+revoke all on function public.apuntar_gasto(bigint, text, text, int, bigint, bigint[], int[], text) from public, anon;
+grant execute on function public.apuntar_gasto(bigint, text, text, int, bigint, bigint[], int[], text) to authenticated;
 
-create function public.borrar_gasto(p_gasto bigint)
+create function public.anular_gasto(p_gasto bigint)
 returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  delete from public.grupo_gastos x where x.id = p_gasto and public.puede_borrar_gasto(x, (select auth.uid()));
+  update public.grupo_gastos x set anulado_en = now(), anulado_por = (select auth.uid())
+  where x.id = p_gasto and public.puede_anular_gasto(x, (select auth.uid()));
   if not found then
-    raise exception 'No puedes borrar ese gasto' using errcode = 'insufficient_privilege';
+    raise exception 'No puedes quitar ese gasto' using errcode = 'insufficient_privilege';
   end if;
 end;
 $$;
-revoke all on function public.borrar_gasto(bigint) from public, anon;
-grant execute on function public.borrar_gasto(bigint) to authenticated;
+revoke all on function public.anular_gasto(bigint) from public, anon;
+grant execute on function public.anular_gasto(bigint) to authenticated;
 
 -- «Descargar mis datos»: también los gastos en los que participas.
 create or replace function public.exportar_mis_datos()
@@ -252,12 +312,13 @@ as $$
       select jsonb_agg(jsonb_build_object('grupo', g.nombre, 'tipo', x.tipo,
           'concepto', case when x.creado_por = c.usuario_id then x.concepto end,
           'importe_centimos', x.centimos, 'pague_yo', x.paga = c.id, 'lo_apunte_yo', coalesce(x.creado_por = c.usuario_id, false),
-          'mi_parte_centimos', coalesce(p.centimos, 0), 'fecha', x.creado_en) order by x.id)
+          'mi_parte_centimos', coalesce(p.centimos, 0), 'quitado', x.anulado_en is not null,
+          'lo_quite_yo', coalesce(x.anulado_por = c.usuario_id, false), 'fecha', x.creado_en) order by x.id)
       from public.grupo_cuentas c
       join public.grupos g on g.id = c.grupo_id
       join public.grupo_gastos x on x.grupo_id = c.grupo_id
       left join public.grupo_gasto_partes p on p.gasto_id = x.id and p.cuenta_id = c.id
-      where c.usuario_id = (select auth.uid()) and (x.paga = c.id or p.cuenta_id is not null or x.creado_por = c.usuario_id)
+      where c.usuario_id = (select auth.uid()) and (x.paga = c.id or p.cuenta_id is not null or x.creado_por = c.usuario_id or x.anulado_por = c.usuario_id)
     ), '[]'::jsonb),
     'sellos', coalesce((
       select jsonb_agg(jsonb_build_object('ruta', s.ruta_id, 'etapa', s.etapa, 'dia', s.dia) order by s.dia, s.etapa)

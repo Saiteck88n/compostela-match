@@ -106,8 +106,10 @@ export const SECCIONES: Seccion[] = [
         <li>
           En un grupo, sus miembros ven tu nombre y lo que escribes. La foto del grupo, si quien organiza pone una, solo la ven
           sus miembros (y nuestro equipo, si alguien denuncia el grupo). En «Gastos» ven también qué se ha apuntado, quién pagó y
-          cuánto le toca a cada persona: son solo cuentas, sin datos bancarios ni movimientos de dinero. Se borran con el grupo; si
-          borras tu cuenta antes, los importes se quedan sin tu nombre para que las cuentas de las demás personas sigan cuadrando.
+          cuánto le toca a cada persona: son solo cuentas, sin datos bancarios ni movimientos de dinero. Se ve
+          también quién apunta o quita un gasto. Si sales del grupo, tu nombre sigue en los gastos en los que estabas. Se borran con el
+          grupo; si borras tu cuenta antes, se quitan tu nombre y lo que escribiste, y quedan solo los importes para que las cuentas de
+          las demás personas sigan cuadrando.
         </li>
         <li>
           Si una conexión te invita a su grupo, solo entras si aceptas. Si dices que no, no se lo contamos. La invitación

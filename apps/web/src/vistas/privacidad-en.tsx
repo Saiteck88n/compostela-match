@@ -101,8 +101,10 @@ export const SECCIONES_EN: Seccion[] = [
         <li>
           In a group, its members see your name and what you write. The group photo, if the organiser adds one, is only seen by
           its members (and by our team, if someone reports the group). In “Expenses” they also see what was recorded, who paid and
-          each person’s share: these are only sums, with no bank details or money transfers. They are deleted with the group; if
-          you delete your account earlier, the amounts stay without your name so that everyone else’s balances still add up.
+          each person’s share: these are only sums, with no bank details or money transfers. It also
+          shows who adds or removes an expense. If you leave the group, your name stays on the expenses you were part of. They are
+          deleted with the group; if you delete your account earlier, your name and what you wrote are removed and only the amounts
+          stay, so that everyone else’s balances still add up.
         </li>
         <li>
           If a connection invites you to their group, you only join if you accept. If you say no, we don’t tell them. The

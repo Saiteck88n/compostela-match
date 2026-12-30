@@ -3,9 +3,9 @@ import { comoSaldar, leerImporte, repartir, saldos, type CuentasGrupo, type Gast
 
 const persona = (id: number) => ({ id, nombre: `p${id}`, yo: id === 1, dentro: true });
 const gasto = (paga: number, centimos: number, entre: number[], tipo: Gasto["tipo"] = "gasto"): Gasto => ({
-  id: centimos, tipo, concepto: "x", centimos, paga, fecha: "2027-05-01", puedo_borrar: true, partes: repartir(centimos, entre),
+  id: centimos, tipo, concepto: "x", centimos, paga, fecha: "2027-05-01", autor: "p1", lo_apunte_yo: true, anulado: false, anulado_por: null, puedo_anular: true, partes: repartir(centimos, entre),
 });
-const grupo = (gastos: Gasto[]): CuentasGrupo => ({ personas: [1, 2, 3].map(persona), gastos });
+const grupo = (gastos: Gasto[]): CuentasGrupo => ({ version: "0-0", personas: [1, 2, 3].map(persona), gastos });
 
 describe("gastos del grupo", () => {
   it("lee importes con coma o punto y rechaza lo raro", () => {
@@ -25,6 +25,9 @@ describe("gastos del grupo", () => {
     expect(pagos.length).toBeLessThanOrEqual(2);
     const despues = saldos({ ...g, gastos: [...g.gastos, ...pagos.map((p) => gasto(p.de, p.centimos, [p.a], "pago"))] });
     expect([...despues.values()]).toEqual([0, 0, 0]);
+  });
+  it("lo quitado no cuenta", () => {
+    expect([...saldos(grupo([{ ...gasto(1, 900, [1, 2, 3]), anulado: true }])).values()]).toEqual([0, 0, 0]);
   });
   it("sin deudas no hay nada que pagar", () => {
     expect(comoSaldar(saldos(grupo([])))).toEqual([]);
