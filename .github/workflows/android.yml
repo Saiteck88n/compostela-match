@@ -1,0 +1,49 @@
+name: Android
+
+# Compila la parte nativa propia (la ventana flotante) sin gastar compilaciones
+# de EAS. Solo cuando cambia algo que le afecta.
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/modules/**"
+      - "apps/mobile/app.json"
+      - "apps/mobile/package.json"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nativo:
+    name: Android (ventana flotante y permisos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      JAVA_HOME_ELEGIDO: JAVA_HOME_17_X64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - name: Compilar la ventana flotante y juntar los permisos
+        working-directory: apps/mobile/android
+        run: |
+          export JAVA_HOME="${!JAVA_HOME_ELEGIDO}"
+          ./gradlew --no-daemon :burbuja:compileReleaseKotlin :app:processReleaseMainManifest
+      - name: Revisar los permisos de la app
+        working-directory: apps/mobile/android
+        run: |
+          m=$(find app/build/intermediates/merged_manifest* -name AndroidManifest.xml | head -1)
+          grep -o 'uses-permission[^>]*android:name="[^"]*"' "$m" | grep -o 'android:name="[^"]*"' | sort -u
+          grep -q 'android.permission.SYSTEM_ALERT_WINDOW' "$m"
+          ! grep -E 'ACCESS_BACKGROUND_LOCATION|RECORD_AUDIO' "$m"

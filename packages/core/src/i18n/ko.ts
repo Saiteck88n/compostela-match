@@ -1234,4 +1234,12 @@ export const ko: Diccionario = {
   "¿Añadir esta foto? Aún no se ha subido.": "이 사진을 추가할까요? 아직 업로드되지 않았습니다.",
   "Añadir": "추가",
   "Dejar la que tenía": "원래 사진 유지",
+  "Quitar la ventana flotante": "플로팅 창 없애기",
+  "Poner la ventana flotante": "플로팅 창 띄우기",
+  "{hechos} km hechos · faltan {faltan} km": "{hechos} km 완료 · {faltan} km 남음",
+  "Mensajes nuevos: {n}": "새 메시지: {n}",
+  "Abrir Yagora": "Yagora 열기",
+  "Etapa en marcha. Mensajes nuevos: {n}": "구간 진행 중. 새 메시지: {n}",
+  "Tu etapa, siempre a la vista": "내 구간을 언제나 한눈에",
+  "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "다른 앱을 쓰는 동안에도 플로팅 창에서 구간과 메시지를 보낸 사람을 볼 수 있어요. Android 권한이 필요해요. Yagora를 찾아 ‘다른 앱 위에 표시’를 켠 뒤 돌아오세요.",
 };

@@ -1234,4 +1234,12 @@ export const zh: Diccionario = {
   "¿Añadir esta foto? Aún no se ha subido.": "添加这张照片吗？尚未上传。",
   "Añadir": "添加",
   "Dejar la que tenía": "保留原来的照片",
+  "Quitar la ventana flotante": "关闭悬浮窗",
+  "Poner la ventana flotante": "显示悬浮窗",
+  "{hechos} km hechos · faltan {faltan} km": "已走 {hechos} km · 还剩 {faltan} km",
+  "Mensajes nuevos: {n}": "新消息：{n}",
+  "Abrir Yagora": "打开 Yagora",
+  "Etapa en marcha. Mensajes nuevos: {n}": "行程进行中。新消息：{n}",
+  "Tu etapa, siempre a la vista": "随时查看你的行程",
+  "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "使用其他应用时，悬浮窗会显示当前行程以及谁给你发了消息。Android 需要一项权限：找到 Yagora，开启“显示在其他应用的上层”，然后返回。",
 };

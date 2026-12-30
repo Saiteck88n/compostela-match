@@ -12,9 +12,10 @@ import {
   tr,
   type Marcha,
 } from "@compostela/core";
-import { ChevronDown, ChevronUp, Flag, Pause, Play, Timer, Trash2 } from "lucide-react-native";
+import { ChevronDown, ChevronUp, Flag, Pause, PictureInPicture2, Play, Timer, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Linking, Platform, Text, View } from "react-native";
+import { ofrecerBurbuja, useBurbuja } from "@/lib/burbuja";
 import { avisar, avisarConAjustes, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { useMarcha } from "@/lib/marcha";
@@ -67,6 +68,7 @@ export function EtapaEnMarcha({
   etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> | null;
 }) {
   const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
+  const burbuja = useBurbuja();
   const [ahora, setAhora] = useState(() => Date.now());
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
@@ -77,10 +79,11 @@ export function EtapaEnMarcha({
     return () => clearInterval(id);
   }, [corriendo]);
 
-  async function conPermiso(accion: () => void) {
+  async function conPermiso(accion: () => Promise<void>) {
     if (await pedirPermisoUbicacion()) {
       setAhora(Date.now());
-      return accion();
+      await accion();
+      return ofrecerBurbuja();
     }
     if (Platform.OS === "web") {
       avisar(tr("Sin permiso de ubicación"), tr("Permite la ubicación para esta app en el navegador y vuelve a intentarlo."));
@@ -169,6 +172,11 @@ export function EtapaEnMarcha({
           ? tr("Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.")
           : tr("Mide también con la pantalla apagada: mientras caminas verás un aviso de que se usa tu ubicación, y gasta algo más de batería. Todo se queda en este móvil y se borra al cerrar sesión.")}
       </Text>
+      {burbuja.disponible && (
+        <Boton variante="texto" icon={PictureInPicture2} onPress={burbuja.cambiar}>
+          {burbuja.activa ? tr("Quitar la ventana flotante") : tr("Poner la ventana flotante")}
+        </Boton>
+      )}
       {historial.length > 0 && !marcha && (
         <>
           <Boton variante="texto" icon={verHistorial ? ChevronUp : ChevronDown} onPress={() => setVerHistorial((v) => !v)}>

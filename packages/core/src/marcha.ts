@@ -156,3 +156,21 @@ function deTexto(texto: string | null): unknown {
     return null;
   }
 }
+
+/** Un chat con mensajes sin leer, para la ventana flotante. `ruta` es la pantalla que lo abre. */
+export type ChatNuevo = { nombre: string; cuantos: number; ruta: string };
+
+export const MAX_CHATS_BURBUJA = 3;
+
+/**
+ * Lo que la ventana flotante enseña de los chats: el total y los que más
+ * mensajes tienen. Nunca el texto. Con el bloqueo de la app puesto (`reservado`)
+ * tampoco los nombres, porque se ve encima de otras apps.
+ */
+export function chatsBurbuja(chats: ChatNuevo[], reservado: boolean): { total: number; chats: ChatNuevo[] } {
+  const nuevos = chats.filter((c) => c.cuantos > 0);
+  return {
+    total: nuevos.reduce((a, c) => a + c.cuantos, 0),
+    chats: reservado ? [] : nuevos.sort((a, b) => b.cuantos - a.cuantos).slice(0, MAX_CHATS_BURBUJA),
+  };
+}

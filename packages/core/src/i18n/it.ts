@@ -1234,4 +1234,12 @@ export const it: Diccionario = {
   "¿Añadir esta foto? Aún no se ha subido.": "Aggiungere questa foto? Non è ancora stata caricata.",
   "Añadir": "Aggiungi",
   "Dejar la que tenía": "Tenere quella che avevo",
+  "Quitar la ventana flotante": "Togli la finestra mobile",
+  "Poner la ventana flotante": "Mostra la finestra mobile",
+  "{hechos} km hechos · faltan {faltan} km": "{hechos} km fatti · mancano {faltan} km",
+  "Mensajes nuevos: {n}": "Nuovi messaggi: {n}",
+  "Abrir Yagora": "Apri Yagora",
+  "Etapa en marcha. Mensajes nuevos: {n}": "Tappa in corso. Nuovi messaggi: {n}",
+  "Tu etapa, siempre a la vista": "La tua tappa, sempre in vista",
+  "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "Una finestra mobile ti mostra la tappa e chi ti ha scritto mentre usi altre app. Android chiede un permesso: cerca Yagora, attiva «Mostra sopra altre app» e torna qui.",
 };

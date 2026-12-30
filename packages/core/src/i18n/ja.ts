@@ -1234,4 +1234,12 @@ export const ja: Diccionario = {
   "¿Añadir esta foto? Aún no se ha subido.": "この写真を追加しますか？まだアップロードされていません。",
   "Añadir": "追加",
   "Dejar la que tenía": "元の写真のままにする",
+  "Quitar la ventana flotante": "フローティングウィンドウを消す",
+  "Poner la ventana flotante": "フローティングウィンドウを表示",
+  "{hechos} km hechos · faltan {faltan} km": "{hechos} km 歩きました · 残り {faltan} km",
+  "Mensajes nuevos: {n}": "新着メッセージ：{n}",
+  "Abrir Yagora": "Yagoraを開く",
+  "Etapa en marcha. Mensajes nuevos: {n}": "ステージ進行中。新着メッセージ：{n}",
+  "Tu etapa, siempre a la vista": "ステージをいつでも確認",
+  "Una ventana flotante te enseña la etapa y quién te ha escrito mientras usas otras apps. Android te pide un permiso: busca Yagora, activa «Mostrar sobre otras apps» y vuelve.": "ほかのアプリの使用中も、ステージの進み具合とメッセージをくれた人を小さなウィンドウで確認できます。Androidの許可が必要です。Yagoraを探し、「他のアプリの上に重ねて表示」をオンにして戻ってください。",
 };
