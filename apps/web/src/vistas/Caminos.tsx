@@ -5,6 +5,7 @@ import { Cabecera } from "@/components/Cabecera";
 import { Datos } from "@/components/Datos";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { formatKm, rutasConEtapas, textosRuta } from "@/lib/caminos";
+import { RUTA_PLANIFICAR } from "@/vistas/Planificar";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
 export function metadatosCaminos(idioma: Idioma): Metadata {
@@ -30,6 +31,9 @@ export function Caminos({ idioma }: { idioma: Idioma }) {
         <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 12, color: C.textDim }}>
           {t("Elige tu ruta para ver sus etapas, los kilómetros de cada una y cómo encontrar con quién caminarla.")}
         </p>
+        <Link href={enlace(idioma, RUTA_PLANIFICAR)} className="inline-block mt-4 font-bold" style={{ color: C.sky }}>
+          {t("Compara las rutas y calcula los días")}
+        </Link>
         <ul className="grid gap-4 md:grid-cols-2 mt-8">
           {rutasConEtapas().map(({ ruta, etapas }) => {
             const r = textosRuta(idioma, ruta);

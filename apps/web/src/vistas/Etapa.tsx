@@ -7,6 +7,8 @@ import { Cta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
 import { alternativas, enIdioma, enlace, traductor, type Idioma } from "@/i18n";
 import { buscarEtapa, formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
+import { Migas } from "@/components/Migas";
+import { Perfil } from "@/components/Perfil";
 import { Datos } from "@/components/Datos";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 
@@ -18,7 +20,7 @@ export function metadatosEtapa(idioma: Idioma, rutaId: string, s: string): Metad
   const { nombre } = textosRuta(idioma, ruta);
   return {
     title: t("Etapa {n}: {desde} – {hasta} ({ruta}) · Yagora", { n: etapa.orden, desde: etapa.from, hasta: etapa.to, ruta: nombre }),
-    description: t("{desde} – {hasta}: {km} km del {ruta}. Qué ver y con quién caminar esta etapa.", {
+    description: t("{desde} – {hasta}: {km} km del {ruta}. Perfil de alturas, qué ver y con quién caminar esta etapa.", {
       desde: etapa.from,
       hasta: etapa.to,
       km: formatKm(etapa.km, idioma),
@@ -46,6 +48,14 @@ export function PaginaEtapa({ idioma, rutaId, s }: { idioma: Idioma; rutaId: str
   const servicios = enIdioma(idioma, () => enlacesLocalidad(etapa.to));
   return (
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1">
+      <Migas
+        idioma={idioma}
+        pasos={[
+          { nombre: t("Caminos y etapas"), ruta: "/caminos" },
+          { nombre, ruta: `/caminos/${ruta.id}` },
+          { nombre: `${etapa.from} – ${etapa.to}`, ruta: `/caminos/${ruta.id}/${slugEtapa(etapa)}` },
+        ]}
+      />
       <div className="max-w-3xl mx-auto px-6 py-12">
         <Cabecera
           idioma={idioma}
@@ -63,6 +73,8 @@ export function PaginaEtapa({ idioma, rutaId, s }: { idioma: Idioma; rutaId: str
           ]}
         />
         {enEspanol && etapa.terrain ? <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 14 }}>{etapa.terrain}</p> : null}
+
+        <Perfil idioma={idioma} etapas={[etapa]} />
 
         {lugares.length > 0 || (enEspanol && etapa.pois.length > 0) ? (
           <section className="mt-10">

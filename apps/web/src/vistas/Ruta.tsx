@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cta, CtaCorta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
+import { Migas } from "@/components/Migas";
+import { Perfil } from "@/components/Perfil";
 import { Datos } from "@/components/Datos";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { buscarRuta, formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
@@ -16,7 +18,7 @@ export function metadatosRuta(idioma: Idioma, rutaId: string): Metadata {
   const t = traductor(idioma);
   const { nombre } = textosRuta(idioma, r.ruta);
   return {
-    title: t("{ruta}: etapas y compañeros de Camino · Yagora", { ruta: nombre }),
+    title: t("{ruta}: etapas, kilómetros y perfil · Yagora", { ruta: nombre }),
     description: t(
       "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.",
       { n: r.etapas.length, ruta: nombre, desde: r.ruta.desde, km: formatKm(r.ruta.km, idioma) },
@@ -33,6 +35,13 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
   const { nombre, descripcion } = textosRuta(idioma, ruta);
   return (
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1">
+      <Migas
+        idioma={idioma}
+        pasos={[
+          { nombre: t("Caminos y etapas"), ruta: "/caminos" },
+          { nombre, ruta: `/caminos/${ruta.id}` },
+        ]}
+      />
       <div className="max-w-4xl mx-auto px-6 py-12">
         <Cabecera
           idioma={idioma}
@@ -56,6 +65,8 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
           </p>
         ) : null}
         <CtaCorta idioma={idioma} texto={t("¿Buscas con quién hacer el {ruta}? Mira quién sale en tus fechas.", { ruta: nombre })} />
+
+        <Perfil idioma={idioma} etapas={etapas} />
 
         <h2 style={{ ...fontDisplay, fontSize: 26, marginTop: 34 }}>{t("Etapas")}</h2>
         <ol className="mt-4 grid gap-2">

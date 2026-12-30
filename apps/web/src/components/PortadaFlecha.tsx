@@ -82,6 +82,9 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
           <Link href={a("/caminos")} style={{ color: C.text }}>
             {t("Caminos y etapas")}
           </Link>
+          <Link href={a("/planificar")} style={{ color: C.text }}>
+            {t("Planificar")}
+          </Link>
           <Link href={a("/normas")} style={{ color: C.text }}>
             {t("Seguridad")}
           </Link>
