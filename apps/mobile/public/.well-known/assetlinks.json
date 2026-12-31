@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "app.yagora",
       "sha256_cert_fingerprints": [
-        "B8:8A:B9:33:5A:4B:40:DB:78:1D:FB:DE:89:F2:39:F6:50:AE:D8:A9:D2:50:A6:70:11:E3:9F:77:18:D3:C3:57"
+        "B8:8A:B9:33:5A:4B:40:DB:78:1D:FB:DE:89:F2:39:F6:50:AE:D8:A9:D2:50:A6:70:11:E3:9F:77:18:D3:C3:57",
+        "DC:B5:3D:AA:05:92:64:8E:C0:19:D0:5E:90:03:0B:F1:1A:7D:56:0F:65:35:36:40:1A:F5:41:2E:31:39:9C:21"
       ]
     }
   },
