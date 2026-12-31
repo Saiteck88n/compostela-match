@@ -15,13 +15,14 @@ borradores con lo que pregunte Play Console ese día.
 | 2 | Páginas de borrado de cuenta y protección de menores | Claude | Hecho |
 | 3 | Acceso para el revisor: usuario y perfil creados, entrada probada | Claude + propietario | Hecho |
 | 4 | Capturas y gráfico de cabecera (1024 × 500): carpeta `google-play/` | Claude | Hecho |
-| 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Hecho (compilación 4, en prueba interna) |
-| 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play (hace falta la cuenta). El dominio antiguo ya no está en `app.json` | Claude | Pendiente |
+| 5 | Compilar la versión para la tienda (AAB, perfil `production`) | Claude, con permiso | Hecho (0.3.0, compilación 6, en prueba interna) |
+| 6 | Añadir a `assetlinks.json` la huella de la firma de Google Play | Claude | Hecho |
 | 7 | Avisos en Android con Firebase | Claude + propietario | Pendiente; no impide la prueba |
-| 8 | Prueba cerrada: 12 personas o más, apuntadas 14 días seguidos | Propietario | Pendiente |
+| 8 | Prueba cerrada: 12 personas o más, apuntadas 14 días seguidos | Propietario | Preparada con la 0.3.0; falta declarar el servicio en primer plano (vídeo), confirmar el estado de comerciante y enviarla |
 | 9 | Pedir acceso a producción | Propietario | Pendiente |
 
-La prueba abierta o la interna no cuentan para el paso 8. Mejor captar 15-20
+La prueba abierta o la interna no cuentan para el paso 8. Quien está en la interna no recibe
+la cerrada: primero tiene que salirse de la interna y luego apuntarse a la cerrada. Mejor captar 15-20
 personas con Android, por si alguna se borra.
 
 ## Ficha
@@ -134,6 +135,7 @@ español e inglés; en caso de duda vale el español.
 | Dato | Casilla de Google | ¿Obligatorio? | Para qué |
 |---|---|---|---|
 | Correo | Información personal → Correo | Sí | Gestión de la cuenta |
+| Nombre de usuario | Información personal → Nombre | Sí | Funcionamiento |
 | Nombre de usuario e identificador | Información personal → ID de usuario | Sí | Funcionamiento |
 | Fecha de nacimiento, idiomas | Información personal → Otra información | Sí | Funcionamiento, edad mínima |
 | Género y de dónde eres | Información personal → Otra información | No | Funcionamiento |
@@ -252,6 +254,18 @@ añadir allí el correo de Google de cada persona. Quien recluta debe tener su p
 > Importante: Google pide que sigas apuntado **14 días seguidos**, así que no te
 > borres antes. Es solo para mayores de 18 años. Si algo falla o no se entiende,
 > cuéntamelo: eso es lo que más ayuda.
+
+**Para quien ya está en la prueba interna** (cuando Google apruebe la cerrada):
+
+> ¡Hola! Yagora pasa a la prueba que Google nos exige antes de publicarla, y necesito
+> que te cambies. Es un minuto, con el mismo correo de Google que usas en el móvil:
+>
+> 1. Abre este enlace y pulsa para **dejar** el programa de prueba: [ENLACE DE LA INTERNA]
+> 2. Abre este otro y pulsa para **ser probador**: [ENLACE DE LA CERRADA]
+> 3. Actualiza o instala Yagora desde Google Play.
+>
+> Importante: no te salgas en **14 días seguidos** y úsala de vez en cuando. Si algo
+> falla o no se entiende, cuéntamelo. ¡Gracias!
 
 Al pedir el paso a producción, Google pregunta cómo fue la prueba. Conviene ir
 apuntando qué dijo la gente y qué se cambió.
