@@ -51,7 +51,8 @@ export const SECCIONES_EN: Seccion[] = [
     contenido: (
       <p>
         We review reports. We may hide profiles, delete content or close accounts that break the rules. If someone reports
-        that a profile may belong to a minor, it is hidden immediately until it has been reviewed.
+        that a profile may belong to a minor, it is hidden immediately until it has been reviewed. If
+        someone reports sexual or violent photos, they may be hidden until reviewed; if confirmed, we remove them.
       </p>
     ),
   },

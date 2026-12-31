@@ -231,7 +231,7 @@ export type MotivoDenuncia =
 export const MOTIVOS_DENUNCIA: { k: MotivoDenuncia; l: string; d: string }[] = [
   { k: "menor", get l() { return tr("Puede ser menor de edad"); }, get d() { return tr("Se oculta al momento hasta que lo revisemos."); } },
   { k: "acoso", get l() { return tr("Acoso o insistencia"); }, get d() { return tr("Mensajes que no quieres recibir, amenazas o insultos."); } },
-  { k: "contenido_sexual", get l() { return tr("Contenido sexual"); }, get d() { return tr("Fotos o mensajes sexuales."); } },
+  { k: "contenido_sexual", get l() { return tr("Contenido sexual o violento"); }, get d() { return tr("Desnudos, imágenes violentas o mensajes sexuales. Las fotos pueden ocultarse hasta que lo revisemos."); } },
   { k: "suplantacion", get l() { return tr("Perfil falso"); }, get d() { return tr("Se hace pasar por otra persona o la foto no es suya."); } },
   { k: "spam", get l() { return tr("Publicidad o estafa"); }, get d() { return tr("Vende algo, pide dinero o te lleva a otra web."); } },
   { k: "peligro", get l() { return tr("Me ha hecho sentir en peligro"); }, get d() { return tr("Si es una emergencia, llama al 112."); } },

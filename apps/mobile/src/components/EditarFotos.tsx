@@ -96,7 +96,8 @@ export function EditarFotos({ visible, onCerrar }: { visible: boolean; onCerrar:
               </View>
             </View>
             <Text style={[t.ayuda, { marginTop: 8 }]}>
-              {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}
+              {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}{" "}
+              {tr("Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.")}
             </Text>
           </Pregunta>
 

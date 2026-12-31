@@ -60,7 +60,7 @@ export const zh: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "如果有什么让你不舒服，就屏蔽：你们将互相看不到。如果有人违反这些规则，请举报。我们会审核举报，并可隐藏或删除账号。虚假举报同样违反规则。",
   "Normas de la comunidad": "社区规则",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagora 帮你结伴走朝圣之路。为了让每个人都感到安全，使用本应用即表示接受这些规则。",
-  "Última actualización: noviembre de 2026.": "最后更新：2026年11月。",
+  "Última actualización: diciembre de 2026.": "最后更新：2026年12月。",
   "Privacidad · Yagora": "隐私 · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Yagora 保存哪些数据、用途、谁能看到以及如何删除。",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "{ruta} 从 {desde} 出发的 {n} 个路段（{km} 公里）。找到与你同期、步调一致的同行者。",
@@ -210,4 +210,6 @@ export const zh: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "告诉信任的人你和谁同行、走哪条路。",
   "No envíes dinero ni documentos a quien no conoces.": "不要给不认识的人汇款或发送证件。",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "如果感觉不对，就离开。你可以在应用里屏蔽和举报。",
+  "Fotos para todo el mundo": "适合所有人的照片",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "禁止裸露、色情或暴力图片，群组照片也不例外。如有人举报，在我们审核之前可能会被隐藏。一经确认，我们会移除照片，并可能关闭账号。",
 };

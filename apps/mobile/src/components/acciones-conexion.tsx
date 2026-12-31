@@ -53,7 +53,7 @@ export function useAccionesConexion(yo: string, alQuitar: (id: string) => void) 
   async function enviarDenuncia(motivo: MotivoDenuncia, detalle: string, tambienBloquear: boolean) {
     if (!denunciado) return null;
     try {
-      await denunciar(sb, yo, denunciado.id, motivo, detalle);
+      await denunciar(sb, denunciado.id, motivo, detalle);
     } catch (e) {
       return msg(e);
     }

@@ -17,6 +17,7 @@ import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
   ErrorModeracion,
+  borrarFotosRetiradas,
   denunciasPendientes,
   moderar,
   type DenunciaPendiente,
@@ -36,8 +37,11 @@ function ModeracionServidor() {
   const sb = supabase!;
   const [cola, setCola] = useState<DenunciaPendiente[]>([]);
   const [fotos, setFotos] = useState<Record<number, string>>({});
+  /** Denuncias cuyas fotos ya se han mirado: antes no se puede decidir. */
+  const [miradas, setMiradas] = useState<number[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [quedanFicheros, setQuedanFicheros] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
 
@@ -48,6 +52,7 @@ function ModeracionServidor() {
         if (!vivo) return;
         setCola(c);
         setError("");
+        borrarFotosRetiradas(sb).then((ok) => vivo && setQuedanFicheros(!ok));
         fotosDeGrupos(sb, c.flatMap((d) => d.grupo_id ?? []).slice(0, 50))
           .then((f) => vivo && setFotos(f))
           .catch(() => {});
@@ -61,6 +66,7 @@ function ModeracionServidor() {
 
   function recargar() {
     setCargando(true);
+    setMiradas([]); // puede haber fotos nuevas en la misma denuncia
     setRecarga((n) => n + 1);
   }
 
@@ -69,13 +75,22 @@ function ModeracionServidor() {
     let titulo = tr("Confirmar la denuncia");
     let texto = tr("Queda registrada como confirmada, sin ocultar el perfil.");
     let boton = tr("Confirmar");
+    if (d.fotos_denunciadas) {
+      titulo = tr("Quitar las fotos");
+      texto = tr("Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.");
+      boton = tr("Quitar las fotos");
+    }
     if (estado === "descartada") {
       titulo = tr("Descartar la denuncia");
-      texto = tr("Si no le quedan más denuncias, su perfil vuelve a verse.");
+      texto = d.fotos_ocultas
+        ? tr("Si no le quedan más denuncias, su perfil y sus fotos vuelven a verse.")
+        : tr("Si no le quedan más denuncias, su perfil vuelve a verse.");
       boton = tr("Descartar");
     } else if (suspender) {
       titulo = tr("Ocultar a {nombre}", { nombre });
-      texto = tr("Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.");
+      texto = d.fotos_denunciadas
+        ? tr("Su perfil deja de verse en Descubre, conexiones y grupos. Las fotos denunciadas se borran y no se pueden recuperar. Si pueden ser delito, avisa antes a la policía.")
+        : tr("Su perfil deja de verse en Descubre, conexiones y grupos hasta que se revise de nuevo.");
       boton = tr("Ocultar");
     }
     confirmar({
@@ -87,6 +102,7 @@ function ModeracionServidor() {
         try {
           await moderar(sb, d.id, estado, suspender);
           setCola((c) => c.filter((x) => x.id !== d.id));
+          if (d.fotos_denunciadas && estado === "confirmada") setQuedanFicheros(!(await borrarFotosRetiradas(sb)));
         } catch (e) {
           avisar(tr("No se ha guardado"), e instanceof ErrorModeracion ? e.message : tr("Inténtalo de nuevo."));
         } finally {
@@ -109,6 +125,7 @@ function ModeracionServidor() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}>
         <ColaVerificaciones />
+        {quedanFicheros ? <Text style={[t.ayuda, { color: C.coral }]}>{tr("Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».")}</Text> : null}
         {cargando ? (
           <ActivityIndicator color={C.sky} style={{ marginTop: 32 }} />
         ) : error ? (
@@ -121,6 +138,8 @@ function ModeracionServidor() {
         ) : (
           cola.map((d) => {
             const menor = d.motivo === "menor";
+            // «Ver sus fotos» enseña todas las denunciadas, también la del grupo.
+            const sinMirar = d.fotos_denunciadas && !!d.denunciado_id && !miradas.includes(d.id);
             return (
               <View key={d.id} style={[s.tarjeta, { gap: 8, borderColor: menor ? C.coral : C.line }]}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -135,9 +154,11 @@ function ModeracionServidor() {
                   {new Date(d.creado_en).toLocaleString(localeApp(), { dateStyle: "short", timeStyle: "short" })}
                   {d.total_abiertas > 1 ? tr(" · {total_abiertas} denuncias abiertas contra esta cuenta", { total_abiertas: d.total_abiertas }) : ""}
                 </Text>
+                {d.fotos_ocultas ? <Text style={[t.ayuda, { color: C.coral }]}>{tr("Fotos ocultas hasta que decidas.")}</Text> : null}
+                {d.fotos_faltan > 0 ? <Text style={t.ayuda}>{tr("Quitó o cambió alguna foto después de la denuncia.")}</Text> : null}
                 {d.detalle ? <Text style={t.cuerpo}>{`«${d.detalle}»`}</Text> : null}
                 {d.grupo_id && fotos[d.grupo_id] ? <FotoGrupo nombre={d.texto_denunciado ?? ""} uri={fotos[d.grupo_id]} lado={160} /> : d.con_foto ? <Text style={t.ayuda}>{tr("La foto denunciada ya no está o no se ha podido cargar.")}</Text> : null}
-                {d.denunciado_id ? <FotosDenunciado id={d.denunciado_id} /> : null}
+                {d.denunciado_id ? <FotosDenunciado key={recarga} id={d.denunciado_id} faltan={d.fotos_faltan > 0} alVer={() => setMiradas((m) => [...m, d.id])} /> : null}
                 {d.texto_denunciado ? (
                   <View style={{ backgroundColor: C.cardSoft, borderRadius: 10, padding: 10, gap: 4 }}>
                     <Text style={t.etiqueta}>{d.grupo_id ? tr("GRUPO O MENSAJES DENUNCIADOS") : tr("MENSAJE DENUNCIADO")}</Text>
@@ -149,14 +170,15 @@ function ModeracionServidor() {
                     ))}
                   </View>
                 ) : null}
+                {sinMirar ? <Text style={t.ayuda}>{tr("Mira las fotos antes de decidir.")}</Text> : null}
                 <Fila style={{ marginTop: 4 }}>
-                  <Boton variante="oro" disabled={ocupado || !d.denunciado_id} onPress={() => decidir(d, "confirmada", true)}>
+                  <Boton variante="oro" disabled={ocupado || !d.denunciado_id || sinMirar} onPress={() => decidir(d, "confirmada", true)}>
                     {tr("Ocultar perfil")}
                   </Boton>
-                  <Boton variante="suave" disabled={ocupado} onPress={() => decidir(d, "confirmada", false)}>
-                    {tr("Confirmar")}
+                  <Boton variante="suave" disabled={ocupado || sinMirar} onPress={() => decidir(d, "confirmada", false)}>
+                    {d.fotos_denunciadas ? tr("Quitar las fotos") : tr("Confirmar")}
                   </Boton>
-                  <Boton variante="texto" disabled={ocupado} onPress={() => decidir(d, "descartada", false)}>
+                  <Boton variante="texto" disabled={ocupado || sinMirar} onPress={() => decidir(d, "descartada", false)}>
                     {tr("Descartar")}
                   </Boton>
                 </Fila>
@@ -170,26 +192,29 @@ function ModeracionServidor() {
 }
 
 /** Las fotos del perfil denunciado, solo si se piden. */
-function FotosDenunciado({ id }: { id: string }) {
+function FotosDenunciado({ id, faltan, alVer }: { id: string; faltan: boolean; alVer: () => void }) {
   const [fotos, setFotos] = useState<string[] | null>(null);
   const [cargando, setCargando] = useState(false);
   if (!supabase) return null;
   const sb = supabase;
-  if (!fotos) {
+  async function ver() {
+    setCargando(true);
+    const urls = await galeriaDe(sb, id);
+    setFotos(urls ?? []);
+    setCargando(false);
+    // Si ya las quitó, no queda nada que mirar; si ha fallado la carga, hay que repetir.
+    if (urls && (urls.length || faltan)) alVer();
+  }
+  if (!fotos?.length) {
     return (
-      <Boton
-        variante="texto"
-        disabled={cargando}
-        onPress={() => {
-          setCargando(true);
-          void galeriaDe(sb, id).then(setFotos).finally(() => setCargando(false));
-        }}
-      >
-        {tr("Ver sus fotos")}
-      </Boton>
+      <View style={{ gap: 4 }}>
+        {fotos ? <Text style={t.ayuda}>{tr("No tiene fotos o no se han podido cargar.")}</Text> : null}
+        <Boton variante="texto" disabled={cargando} onPress={() => void ver()}>
+          {tr("Ver sus fotos")}
+        </Boton>
+      </View>
     );
   }
-  if (fotos.length === 0) return <Text style={t.ayuda}>{tr("No tiene fotos o no se han podido cargar.")}</Text>;
   return (
     <Fila>
       {fotos.map((f, i) => (

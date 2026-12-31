@@ -89,7 +89,8 @@ export const SECCIONES_EN: Seccion[] = [
           they have not chosen you or passed on you. If they say no, we don’t tell you.
         </li>
         <li>
-          If someone reports you, our moderation team can see your profile photos while they review the report.
+          If someone reports you, our moderation team can see your profile photos, including the ones you had when you were reported, while they review the report.
+          If it is about sexual or violent content, other people may stop seeing your photos until it is reviewed.
         </li>
         <li>
           Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in
@@ -229,7 +230,7 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>
           Copies of reported messages and group texts: one year after the report is resolved, even if the person who wrote them has deleted
-          their account.
+          their account. If the person who made the report deletes their account while photos are still to be reviewed, the report stays without their name or text. Which photos were reported: one year if they were not removed; if they were, for as long as the account exists, so they cannot be added again.
         </li>
         <li>
           If an account is suspended by moderation, we keep an irreversible fingerprint of its email (not the email itself)

@@ -94,7 +94,8 @@ export const SECCIONES: Seccion[] = [
           elegido o te haya pasado. Si dice que no, no te lo contamos.
         </li>
         <li>
-          Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil mientras revisa la denuncia.
+          Si alguien te denuncia, nuestro equipo de moderación puede ver las fotos de tu perfil, también las que tenías al denunciarte, mientras revisa la denuncia.
+          Si es por contenido sexual o violento, las demás personas pueden dejar de ver tus fotos hasta que se revise.
         </li>
         <li>
           Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en
@@ -227,7 +228,7 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Copias de mensajes y textos de grupos denunciados: un año después de resolver la denuncia, aunque quien los escribió haya
-          borrado su cuenta.
+          borrado su cuenta. Si quien denuncia borra su cuenta y quedan fotos por revisar, la denuncia sigue sin su nombre ni su texto. Qué fotos se denunciaron: un año si no se retiraron; si se retiraron, mientras exista la cuenta, para que no se vuelvan a poner.
         </li>
         <li>
           Si una cuenta es suspendida por moderación, guardamos una huella irreversible de su email (no el email) para

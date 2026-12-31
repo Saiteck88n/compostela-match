@@ -60,9 +60,10 @@ export async function fotosYMas(sb: SupabaseClient, ids: string[]): Promise<{ fo
   return { fotos: r.fotos, mas: Object.fromEntries(Object.entries(r.galerias).map(([id, g]) => [id, enOrden(g, 1)])) };
 }
 
-/** Todas las de una persona, con la principal delante (moderación). */
-export async function galeriaDe(sb: SupabaseClient, id: string): Promise<string[]> {
-  return enOrden((await pedirFotos(sb, { galerias: [id] }, 1)).galerias[id] ?? {}, 0);
+/** Todas las de una persona, con la principal delante (moderación). `null` si no se han podido pedir. */
+export async function galeriaDe(sb: SupabaseClient, id: string): Promise<string[] | null> {
+  const { galerias, fallo } = await pedirFotos(sb, { galerias: [id] }, 1);
+  return fallo ? null : enOrden(galerias[id] ?? {}, 0);
 }
 
 const enOrden = (g: Record<string, string>, desde: number) =>
@@ -74,7 +75,7 @@ async function pedirFotos(
   sb: SupabaseClient,
   body: { ids?: string[]; grupos?: number[]; galerias?: string[] },
   cuantas: number,
-): Promise<{ fotos: Rutas; grupos: Rutas; galerias: Record<string, Rutas> }> {
+): Promise<{ fotos: Rutas; grupos: Rutas; galerias: Record<string, Rutas>; fallo?: boolean }> {
   const nada = { fotos: {}, grupos: {}, galerias: {} };
   if (cuantas === 0) return nada;
   const { data, error } = await sb.functions.invoke<{ fotos?: Rutas; grupos?: Rutas; galerias?: Record<string, Rutas> }>("fotos", { body });
@@ -82,7 +83,7 @@ async function pedirFotos(
   // consola (sin datos personales) para poder diagnosticarlo.
   if (error || !data) {
     console.warn("fotos: no disponibles", error?.name ?? "sin datos");
-    return nada;
+    return { ...nada, fallo: true };
   }
   return {
     fotos: conDireccion(data.fotos),
@@ -166,18 +167,11 @@ export async function bloquear(sb: SupabaseClient, yo: string, otro: string) {
   if (error && error.code !== "23505") fallo(error.code, tr("No se ha podido bloquear. Inténtalo de nuevo."));
 }
 
-export async function denunciar(
-  sb: SupabaseClient,
-  yo: string,
-  otro: string,
-  motivo: MotivoDenuncia,
-  detalle: string,
-) {
-  const { error } = await sb.from("denuncias").insert({
-    denunciante_id: yo,
-    denunciado_id: otro,
-    motivo,
-    detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
+export async function denunciar(sb: SupabaseClient, otro: string, motivo: MotivoDenuncia, detalle: string) {
+  const { error } = await sb.rpc("denunciar_perfil", {
+    p_usuario: otro,
+    p_motivo: motivo,
+    p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error.code, tr("No se ha podido enviar la denuncia. Inténtalo de nuevo."));
 }

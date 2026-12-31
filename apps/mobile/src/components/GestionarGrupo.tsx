@@ -92,7 +92,9 @@ export function FichaDelGrupo({
           )}
         </Fila>
       </View>
-      <Text style={[t.ayuda, { fontSize: 12 }]}>{tr("La foto solo la ven los integrantes del grupo.")}</Text>
+      <Text style={[t.ayuda, { fontSize: 12 }]}>
+        {tr("La foto solo la ven los integrantes del grupo.")} {tr("Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.")}
+      </Text>
       <View style={{ gap: 6 }}>
         <Text style={t.dim}>{tr("Nombre del grupo")}</Text>
         <Campo

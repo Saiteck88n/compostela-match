@@ -60,7 +60,7 @@ export const ko: Record<string, string> = {
   "Si algo no te gusta, bloquea: dejaréis de veros los dos. Si alguien incumple estas normas, denúncialo. Revisamos las denuncias y podemos ocultar o eliminar cuentas. Las denuncias falsas también incumplen las normas.": "불편한 일이 있으면 차단하세요: 서로 더 이상 보이지 않습니다. 규칙을 어기는 사람은 신고하세요. 신고를 검토해 계정을 숨기거나 삭제할 수 있습니다. 허위 신고도 규칙 위반입니다.",
   "Normas de la comunidad": "커뮤니티 규칙",
   "Yagora sirve para hacer el Camino acompañado. Para que todo el mundo se sienta seguro, quien use la app acepta estas normas.": "Yagora는 순례길을 함께 걷기 위한 앱입니다. 모두가 안전하다고 느낄 수 있도록 앱을 사용하는 사람은 이 규칙에 동의합니다.",
-  "Última actualización: noviembre de 2026.": "최종 업데이트: 2026년 11월.",
+  "Última actualización: diciembre de 2026.": "최종 업데이트: 2026년 12월.",
   "Privacidad · Yagora": "개인정보 · Yagora",
   "Qué datos guarda Yagora, para qué, quién los ve y cómo borrarlos.": "Yagora가 어떤 데이터를 왜 보관하는지, 누가 보는지, 어떻게 삭제하는지.",
   "Las {n} etapas del {ruta} desde {desde} ({km} km). Encuentra con quién hacerlo en tus fechas y a tu ritmo.": "{desde}에서 출발하는 {ruta}의 {n}개 구간 ({km} km). 내 일정과 속도에 맞는 동행을 찾으세요.",
@@ -210,4 +210,6 @@ export const ko: Record<string, string> = {
   "Cuéntale a alguien de confianza con quién vas y por dónde.": "누구와 어디로 가는지 믿을 만한 사람에게 알려 두세요.",
   "No envíes dinero ni documentos a quien no conoces.": "모르는 사람에게 돈이나 서류를 보내지 마세요.",
   "Si algo no te gusta, vete. En la app puedes bloquear y denunciar.": "불편한 점이 있으면 자리를 떠나세요. 앱에서 차단하고 신고할 수 있습니다.",
+  "Fotos para todo el mundo": "누구나 볼 수 있는 사진",
+  "Nada de desnudos ni de imágenes sexuales o violentas, tampoco en la foto de un grupo. Si alguien las denuncia, pueden dejar de verse hasta que las revisemos. Si se confirma, las quitamos y podemos cerrar la cuenta.": "노출이나 성적이거나 폭력적인 이미지는 그룹 사진을 포함해 금지입니다. 신고되면 검토할 때까지 숨겨질 수 있습니다. 확인되면 삭제하고 계정을 닫을 수 있습니다.",
 };

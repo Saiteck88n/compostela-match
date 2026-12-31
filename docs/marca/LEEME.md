@@ -21,8 +21,8 @@ Letra: **Anton** para títulos y logotipo (YAGORA, en mayúsculas), **Inter** pa
 
 **Regla de uso:** el azul de fondo va solo en el logo. En el resto manda el color
 piedra, el azul es la tinta y el amarillo marca lo importante. El logo negro de
-antes está en la etiqueta de git `estilo-flecha-negro` (los impresos y las
-imágenes de Google Play todavía lo llevan).
+antes está en la etiqueta de git `estilo-flecha-negro` (los impresos
+todavía lo llevan).
 
 **Regenerar todos los iconos** (app, web, favicon, Android):
 `cd e2e && node ../docs/marca/generar.mjs`.

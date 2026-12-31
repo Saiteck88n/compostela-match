@@ -17,6 +17,12 @@ export type DenunciaPendiente = {
   grupo_id: number | null;
   /** El grupo tenía foto al denunciarlo (puede que ya la hayan quitado). */
   con_foto: boolean;
+  /** Se denunciaron sus fotos (o la del grupo): confirmarla las retira. */
+  fotos_denunciadas: boolean;
+  /** Fotos denunciadas que ya no están: las quitó o las cambió. */
+  fotos_faltan: number;
+  /** Esas fotos no se ven hasta que se resuelva. */
+  fotos_ocultas: boolean;
 };
 
 export class ErrorModeracion extends Error {}
@@ -40,4 +46,21 @@ export async function moderar(
 ) {
   const { error } = await sb.rpc("moderar_denuncia", { p_id: id, p_estado: estado, p_suspender: suspender });
   if (error) throw new ErrorModeracion(tr("No se ha podido guardar la decisión. Inténtalo de nuevo."));
+}
+
+/**
+ * Borra los archivos de las fotos retiradas; la base de datos dice cuáles son.
+ * Devuelve false si queda alguno: se reintenta al abrir la cola.
+ */
+export async function borrarFotosRetiradas(sb: SupabaseClient): Promise<boolean> {
+  try {
+    const { data, error } = await sb.rpc("fotos_por_borrar");
+    if (error) return false;
+    const rutas = (data ?? []) as string[];
+    if (rutas.length === 0) return true;
+    const borradas = await sb.storage.from("fotos").remove(rutas);
+    return !borradas.error && borradas.data.length === rutas.length;
+  } catch {
+    return false;
+  }
 }

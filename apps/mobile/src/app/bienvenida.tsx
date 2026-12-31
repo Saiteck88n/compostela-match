@@ -219,7 +219,8 @@ export default function Bienvenida() {
                 </View>
               </View>
               <Text style={[t.ayuda, { marginTop: 8 }]}>
-                {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}
+                {tr("Se recorta cuadrada, se reduce y se le quitan los datos de ubicación.")}{" "}
+                {tr("Sin desnudos ni imágenes sexuales o violentas: se quitan y puedes perder la cuenta.")}
               </Text>
               {errorFoto ? <Text style={[t.ayuda, { color: C.coral, marginTop: 8 }]}>{errorFoto}</Text> : null}
             </Pregunta>

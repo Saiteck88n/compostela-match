@@ -132,7 +132,8 @@ const subir = (texto) => () => p.getByText(texto, { exact: true }).filter({ visi
   c?.scrollBy(0, -20);
 });
 
-await captura("1-personas", "/descubre");
+// El aviso de activar notificaciones sale una vez y taparía la primera captura.
+await captura("1-personas", "/descubre", () => p.getByText(T("Ahora no", "Not now"), { exact: true }).click({ timeout: 4000 }));
 await captura("2-chat", "/grupo/1");
 await captura("3-hoy", "/hoy");
 await captura("4-grupos", "/descubre?ver=grupos");
