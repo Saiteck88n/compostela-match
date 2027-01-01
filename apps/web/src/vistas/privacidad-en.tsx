@@ -93,6 +93,10 @@ export const SECCIONES_EN: Seccion[] = [
           If it is about sexual or violent content, other people may stop seeing your photos until it is reviewed.
         </li>
         <li>
+          Photos you uploaded and no longer use are deleted by the moderation team when they check the queue, after one day.
+          To be able to delete them, they have access to those files.
+        </li>
+        <li>
           Your gender is not shown. If it is man or woman, we ask whether you want to appear when someone filters by it in
           Discover: you only appear if you say yes, and whoever finds you that way will know it. You can change this at any time in
           your profile. We also use it for “Women only”: whoever turns that on sees only women, so they can infer that you are one.
@@ -222,7 +226,8 @@ export const SECCIONES_EN: Seccion[] = [
         </li>
         <li>
           Group photo: until the person who added it changes or removes it. If the group closes or the organiser changes, it
-          stops being visible at once, and the file is deleted when that person next opens their groups or deletes their account.
+          stops being visible at once, and the file is deleted when that person next opens their groups or deletes their account, or
+          when photos no longer in use are cleaned up.
         </li>
         <li>
           Feedback you send us from the app (“Send us your feedback”): two years, or until you delete your account. Only the
