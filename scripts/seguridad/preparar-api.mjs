@@ -65,7 +65,9 @@ const conEjemplo = (esquema) => ({
 for (const [n, d] of Object.entries(api.definitions)) api.definitions[n] = conEjemplo(d);
 for (const [n, p] of Object.entries(api.parameters)) {
   if (!n.startsWith("rowFilter.")) continue;
-  p.default = `eq.${ejemplo({ type: p.type, format: p.format })}`;
+  // El tipo de verdad está en la definición de la tabla, no en el filtro.
+  const [, tabla, columna] = n.split(".");
+  p.default = `eq.${ejemplo(api.definitions[tabla]?.properties?.[columna] ?? {})}`;
   p.type = "string";
   delete p.format;
 }
