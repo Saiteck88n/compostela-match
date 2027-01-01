@@ -42,6 +42,7 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           EXPO_PUBLIC_SUPABASE_KEY: local
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ""
         run: |
           npm run build:pages -w @compostela/mobile > app.log 2>&1 & a=$!
           npm run build -w @compostela/web > web.log 2>&1 & w=$!

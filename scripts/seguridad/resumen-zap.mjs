@@ -10,7 +10,10 @@ for (const fichero of process.argv.slice(2)) {
     grave = true;
     continue;
   }
-  const avisos = JSON.parse(readFileSync(fichero, "utf8")).site.flatMap((s) => s.alerts);
+  // Solo lo nuestro: el navegador también pasa por páginas ajenas (captcha…).
+  const avisos = JSON.parse(readFileSync(fichero, "utf8"))
+    .site.filter((s) => s["@name"].startsWith("http://127.0.0.1:"))
+    .flatMap((s) => s.alerts);
   avisos.sort((a, b) => b.riskcode - a.riskcode);
   for (const a of avisos) {
     console.log(`\n[${a.riskdesc}] ${a.alert} (regla ${a.pluginid}, ${a.count} veces)`);
