@@ -61,7 +61,8 @@ export async function borrarFotosRetiradas(sb: SupabaseClient): Promise<boolean>
       const rutas = (data ?? []) as string[];
       if (rutas.length === 0) return true;
       const borradas = await sb.storage.from("fotos").remove(rutas);
-      if (borradas.error || borradas.data.length !== rutas.length) return false;
+      // Si ha borrado alguna, se vuelve a pedir la lista (otra persona puede estar limpiando a la vez).
+      if (borradas.error || (borradas.data.length === 0 && tanda > 0)) return false;
     }
     return false;
   } catch {

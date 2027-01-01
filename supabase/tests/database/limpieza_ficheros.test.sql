@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(13);
+select plan(14);
 
 create or replace function pg_temp.como(uid uuid) returns void language sql as $$
   reset role;
@@ -48,6 +48,10 @@ update public.denuncias set estado = 'descartada' where denunciado_id = pg_temp.
 update public.fotos_denunciadas set estado = 'descartada' where denunciado_id = pg_temp.u(2);
 select pg_temp.como(pg_temp.u(1));
 select is((select count(*)::int from public.fotos_por_borrar() f where f like 'f0700000%'), 4, 'al resolver la denuncia, sus fotos sin usar también se limpian');
+
+update public.fotos_denunciadas set estado = 'confirmada', rutas = array[pg_temp.u(3) || '/huerfana.jpg'] where denunciado_id = pg_temp.u(2);
+select pg_temp.como(pg_temp.u(1));
+select is((select f from public.fotos_por_borrar() f limit 1), pg_temp.u(3) || '/huerfana.jpg', 'las retiradas por moderación van primero aunque sean más nuevas');
 
 select pg_temp.como(pg_temp.u(2));
 select is((select count(*)::int from public.fotos_por_borrar()), 0, 'quien no modera no recibe la lista');
