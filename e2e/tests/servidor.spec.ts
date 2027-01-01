@@ -51,6 +51,29 @@ test("un código incorrecto no deja entrar", async ({ page }) => {
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
+test("una cuenta no puede usar sus datos libres como almacén", async () => {
+  const url = process.env.E2E_SUPABASE_URL!;
+  const pedir = (ruta: string, metodo: string, cuerpo: unknown, sesion?: string) =>
+    fetch(`${url}/auth/v1/${ruta}`, {
+      method: metodo,
+      headers: {
+        apikey: process.env.E2E_SUPABASE_KEY!,
+        "Content-Type": "application/json",
+        ...(sesion ? { Authorization: `Bearer ${sesion}` } : {}),
+      },
+      body: JSON.stringify(cuerpo),
+    });
+  const email = emailUnico("almacen");
+  const enviadoEn = Date.now();
+  expect((await pedir("otp", "POST", { email, create_user: true })).ok).toBe(true);
+  const token = await leerCodigo(email, enviadoEn);
+  const r = await pedir("verify", "POST", { type: "email", email, token });
+  const { access_token: sesion } = (await r.json()) as { access_token: string };
+  expect(sesion).toBeTruthy();
+  expect((await pedir("user", "PUT", { data: { nota: "corta" } }, sesion)).ok).toBe(true);
+  expect((await pedir("user", "PUT", { data: { relleno: "a".repeat(20_000) } }, sesion)).ok).toBe(false);
+});
+
 test("solo la cuenta de revisión de las tiendas entra con contraseña", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Email").fill(emailUnico("normal"));

@@ -49,17 +49,21 @@ export async function moderar(
 }
 
 /**
- * Borra los archivos de las fotos retiradas; la base de datos dice cuáles son.
+ * Borra los archivos de las fotos retiradas y de las que ya no usa nadie; la
+ * base de datos dice cuáles son, de 100 en 100.
  * Devuelve false si queda alguno: se reintenta al abrir la cola.
  */
 export async function borrarFotosRetiradas(sb: SupabaseClient): Promise<boolean> {
   try {
-    const { data, error } = await sb.rpc("fotos_por_borrar");
-    if (error) return false;
-    const rutas = (data ?? []) as string[];
-    if (rutas.length === 0) return true;
-    const borradas = await sb.storage.from("fotos").remove(rutas);
-    return !borradas.error && borradas.data.length === rutas.length;
+    for (let tanda = 0; tanda < 10; tanda++) {
+      const { data, error } = await sb.rpc("fotos_por_borrar");
+      if (error) return false;
+      const rutas = (data ?? []) as string[];
+      if (rutas.length === 0) return true;
+      const borradas = await sb.storage.from("fotos").remove(rutas);
+      if (borradas.error || borradas.data.length !== rutas.length) return false;
+    }
+    return false;
   } catch {
     return false;
   }
