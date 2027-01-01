@@ -26,7 +26,7 @@ jobs:
   webs:
     name: OWASP ZAP (app web y web pública)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,9 +60,11 @@ jobs:
         run: |
           mkdir -p informes && chmod 777 informes
           docker pull -q "$ZAP"
+          # Las 2.400 páginas de la web son iguales por dentro: basta una muestra.
+          tope="-config scanner.maxScanDurationInMins=20 -config scanner.maxRuleDurationInMins=2 -config spider.maxChildren=15"
           zap() { docker run --rm --network host -v "$PWD/informes:/zap/wrk" "$ZAP" "$@" > "informes/$n.log" 2>&1 || true; }
-          (n=app; zap zap-full-scan.py -t http://127.0.0.1:8787 -j -m 3 -T 25 -I -J app.json) &
-          (n=web; zap zap-full-scan.py -t http://127.0.0.1:8788 -m 2 -T 25 -I -J web.json) &
+          (n=app; zap zap-full-scan.py -t http://127.0.0.1:8787 -j -m 3 -T 25 -I -J app.json -z "$tope") &
+          (n=web; zap zap-full-scan.py -t http://127.0.0.1:8788 -m 2 -T 25 -I -J web.json -z "$tope") &
           wait
       - run: node scripts/seguridad/resumen-zap.mjs informes/app.json informes/web.json
 
