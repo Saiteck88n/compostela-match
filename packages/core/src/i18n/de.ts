@@ -479,6 +479,8 @@ export const de: Diccionario = {
   "Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana.": "Du hast deine Etappe heute schon 3 Mal geändert. Versuch es morgen noch einmal.",
   "Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje).": "Du kannst deine Etappe markieren, wenn du auf dem Camino bist (zwischen deinem Startdatum und dem Ende deiner Reise).",
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "Du hast deine Reise heute oft geändert. Versuch es morgen noch einmal.",
+  "Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana.": "Du hast deine Einwilligungen heute oft geändert. Versuch es morgen noch einmal.",
+  "Has cambiado tu respuesta muchas veces.": "Du hast deine Antwort zu oft geändert.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "Du hast heute viele Leute ausgewählt. Komm morgen wieder.",
   "Ya has aportado muchas pruebas a esta denuncia.": "Du hast dieser Meldung schon viele Beweise hinzugefügt.",
   "{n} días": "{n} Tage",

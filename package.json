@@ -24,10 +24,14 @@
   },
   "overrides": {
     "css-select": {
-      "domutils": "^4.1.2"
+      "domutils": "^4.1.2",
+      "css-what": "^8.1.0"
     },
     "simple-plist": {
       "plist": "^5.0.1"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.25"
     }
   }
 }

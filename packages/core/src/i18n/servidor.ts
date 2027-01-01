@@ -36,6 +36,8 @@ export function catalogoServidor(): string[] {
     tr("Podrás buscar gente cerca un día después de crear tu cuenta."),
     tr("Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje)."),
     tr("Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana."),
+    tr("Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana."),
+    tr("Has cambiado tu respuesta muchas veces."),
     tr("Has elegido a mucha gente hoy. Vuelve mañana."),
     tr("Has propuesto muchos chats hoy. Vuelve mañana."),
     tr("Vas muy rápido. Espera un poco antes de seguir escribiendo."),

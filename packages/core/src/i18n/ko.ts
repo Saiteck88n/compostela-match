@@ -479,6 +479,8 @@ export const ko: Diccionario = {
   "Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana.": "오늘 이미 구간을 3번 바꿨어요. 내일 다시 시도하세요.",
   "Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje).": "순례길을 걷는 동안(출발일부터 여정이 끝날 때까지) 구간을 표시할 수 있어요.",
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "오늘 여정을 여러 번 바꿨어요. 내일 다시 시도하세요.",
+  "Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana.": "오늘 동의 설정을 여러 번 바꿨어요. 내일 다시 시도하세요.",
+  "Has cambiado tu respuesta muchas veces.": "답변을 너무 여러 번 바꿨어요.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "오늘 많은 사람을 선택했어요. 내일 다시 오세요.",
   "Ya has aportado muchas pruebas a esta denuncia.": "이 신고에 이미 많은 증거를 추가했어요.",
   "{n} días": "{n}일",

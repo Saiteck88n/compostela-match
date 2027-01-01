@@ -479,6 +479,8 @@ export const zh: Diccionario = {
   "Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana.": "你今天已经更换了 3 次路段。请明天再试。",
   "Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje).": "当你在走朝圣之路时（出发日期到行程结束之间）才能标记路段。",
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "你今天多次修改了行程。请明天再试。",
+  "Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana.": "你今天多次修改了授权。请明天再试。",
+  "Has cambiado tu respuesta muchas veces.": "你修改回复的次数过多。",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "你今天选了很多人。明天再来吧。",
   "Ya has aportado muchas pruebas a esta denuncia.": "你已经为这条举报添加了很多证据。",
   "{n} días": "{n} 天",

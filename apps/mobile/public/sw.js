@@ -42,6 +42,8 @@ async function activo() {
 }
 
 self.addEventListener("message", (e) => {
+  // Solo manda la propia app.
+  if (e.origin !== self.location.origin) return;
   const d = e.data || {};
   const puerto = e.ports && e.ports[0];
   const responder = (r) => puerto && puerto.postMessage(r);

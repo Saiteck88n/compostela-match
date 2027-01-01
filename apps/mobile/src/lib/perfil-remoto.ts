@@ -63,7 +63,8 @@ async function registrarConsentimiento(
   const { error } = await sb
     .from("consentimientos")
     .insert({ usuario_id: uid, tipo, version: VERSION_LEGAL, aceptado });
-  if (error) throw new ErrorPerfil(mensajeErrorPerfil(error.code));
+  if (error)
+    throw new ErrorPerfil(error.code === "P0001" && error.message ? trServidor(error.message) : mensajeErrorPerfil(error.code));
 }
 
 /**
