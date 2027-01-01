@@ -1,16 +1,18 @@
 import { URL_APP, WEB_PUBLICA } from "@compostela/core";
+import { CaminoAnimado } from "@/components/CaminoAnimado";
+import css from "@/components/CaminoAnimado.module.css";
 import { Cookies, RUTA_COOKIES } from "@/components/Cookies";
 import { Simbolo } from "@/components/Simbolo";
 import Link from "next/link";
 import { EnlacesRutas, RUTA_COMPANEROS } from "@/vistas/Companeros";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { enlace, traductor, type Idioma } from "@/i18n";
-import { pasos, seguridad } from "@/lib/portada";
+import { datosCamino, lugaresCamino, pasos, seguridad } from "@/lib/portada";
 import { C, fontBody, fontDisplay, fontEditorial } from "@/lib/tokens";
 
 /**
- * Portada del tema «pincelada»: piedra clara, tinta azul y la flecha amarilla
- * pintada en los muros del Camino. El azul de fondo solo va en el logo. La app de verdad (cuentas, Descubre, chat y grupos) es la
+ * Portada del tema «pincelada»: piedra clara, tinta azul y el Camino Francés que
+ * se pinta de amarillo al bajar. El azul de fondo solo va en el logo. La app de verdad (cuentas, Descubre, chat y grupos) es la
  * de Expo; aquí solo se explica y se enlaza.
  */
 
@@ -49,20 +51,17 @@ function BotonApp({ texto }: { texto: string }) {
   );
 }
 
-/** La flecha amarilla, como pintada a brocha. */
-function Flecha() {
+/** Un texto del recorrido. */
+function Tramo({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <svg viewBox="0 0 1200 240" className="block w-full h-auto" style={{ maxHeight: 220 }} aria-hidden>
-      <path d="M30 130 C300 104 620 128 930 112" fill="none" stroke={C.gold} strokeWidth="70" strokeLinecap="round" />
-      <path
-        d="M860 20 L1110 116 L870 216"
-        fill="none"
-        stroke={C.gold}
-        strokeWidth="70"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <>
+      <h2 className={css.titulo} style={fontDisplay}>
+        {titulo}
+      </h2>
+      <p className={css.frase} style={fontEditorial}>
+        {texto}
+      </p>
+    </>
   );
 }
 
@@ -71,8 +70,14 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
   const PASOS = pasos(t);
   const SEGURIDAD = seguridad(t);
   const a = (ruta: string) => enlace(idioma, ruta);
+  const MENU: [string, string][] = [
+    [RUTA_COMPANEROS, t("Buscar compañeros")],
+    ["/caminos", t("Caminos y etapas")],
+    ["/planificar", t("Planificar")],
+    ["/normas", t("Seguridad")],
+  ];
   return (
-    <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1 overflow-hidden">
+    <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1 overflow-x-clip">
       <Cookies idioma={idioma} />
       {/* Para que Google muestre el nombre del sitio. */}
       <script
@@ -81,63 +86,69 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
           __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Yagora", url: WEB_PUBLICA }),
         }}
       />
-      <header className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 items-center justify-between">
-        <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
-          <Simbolo tam={34} />
-          YAGORA
-        </span>
-        <nav className="flex flex-wrap gap-6 items-center" style={{ fontSize: 15 }} aria-label={t("Principal")}>
-          <Link href={a(RUTA_COMPANEROS)} style={{ color: C.text }}>
-            {t("Buscar compañeros")}
-          </Link>
-          <Link href={a("/caminos")} style={{ color: C.text }}>
-            {t("Caminos y etapas")}
-          </Link>
-          <Link href={a("/planificar")} style={{ color: C.text }}>
-            {t("Planificar")}
-          </Link>
-          <Link href={a("/normas")} style={{ color: C.text }}>
-            {t("Seguridad")}
-          </Link>
-          <SelectorIdioma idioma={idioma} ruta="/" color={C.text} fondo={C.card} />
-          <a href={URL_APP} style={{ background: C.gold, color: C.onGold, padding: "10px 18px", fontWeight: 700 }}>
-            {t("Abrir la app")}
-          </a>
-        </nav>
-      </header>
-
-      <section className="max-w-6xl mx-auto px-6 pt-6 pb-20">
-        {/* En escritorio, titular a la izquierda y frase + botón a la derecha:
-            todo a la vista en un portátil (1280×800) sin bajar. */}
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
-          <h1
-            style={{
-              ...fontDisplay,
-              fontSize: "clamp(56px, 8.5vw, 120px)",
-              lineHeight: 0.92,
-              textTransform: "uppercase",
-              maxWidth: "9ch",
-              overflowWrap: "break-word",
-              minWidth: 0,
-            }}
-          >
-            {t("Encuentra con quién hacer el Camino")}
-          </h1>
-          <div className="flex flex-col gap-6 items-start lg:pb-3">
-            <p style={{ ...fontEditorial, fontSize: "clamp(22px, 2.4vw, 30px)", lineHeight: 1.25, maxWidth: "26ch" }}>
-              {t("Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.")}{" "}
-              <i style={{ color: C.goldDark }}>{t("Gratis y sin anuncios.")}</i>
+      <div className="relative">
+        <header className="absolute z-10 inset-x-0 top-0 max-w-6xl mx-auto px-6 py-4 flex gap-4 items-center justify-between">
+          <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
+            <Simbolo tam={34} />
+            YAGORA
+          </span>
+          <nav className="flex gap-4 lg:gap-6 items-center" style={{ fontSize: 15 }} aria-label={t("Principal")}>
+            {MENU.map(([ruta, texto]) => (
+              <Link key={ruta} href={a(ruta)} className="max-lg:hidden" style={{ color: C.text }}>
+                {texto}
+              </Link>
+            ))}
+            <details className="selector-idioma relative lg:hidden">
+              <summary className="cursor-pointer list-none py-2 font-bold">{t("Menú")}</summary>
+              <ul className="absolute right-0 top-full p-2 min-w-52 shadow-lg" style={{ background: C.card }}>
+                {MENU.map(([ruta, texto]) => (
+                  <li key={ruta}>
+                    <Link href={a(ruta)} className="block px-3 py-3" style={{ color: C.text }}>
+                      {texto}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <SelectorIdioma idioma={idioma} ruta="/" color={C.text} fondo={C.card} />
+            <a href={URL_APP} className="max-sm:hidden" style={{ background: C.gold, color: C.onGold, padding: "10px 18px", fontWeight: 700 }}>
+              {t("Abrir la app")}
+            </a>
+          </nav>
+        </header>
+        <CaminoAnimado
+          datos={datosCamino()}
+          lugares={lugaresCamino(t)}
+          altura={t("{n} m de altura")}
+          descripcion={t("Una persona recorre el perfil del Camino Francés. Por el camino se le une más gente y llegan en compañía a Santiago.")}
+          idioma={idioma}
+        >
+          <div>
+            <h1 className={css.grande} style={fontDisplay}>
+              {t("Encuentra con quién hacer el Camino")}
+            </h1>
+            <p className={css.frase} style={fontEditorial}>
+              {t("Peregrinos y grupos de tu misma ruta, que salen las mismas semanas y caminan a tu ritmo.")}
             </p>
-            <div className="flex flex-col gap-3 items-start">
+            <div className="mt-5">
               <BotonApp texto={t("Sigue la flecha")} />
-              <span style={{ fontSize: 14, color: C.textDim }}>{t("Funciona en el navegador del móvil. Pronto en las tiendas.")}</span>
             </div>
           </div>
-        </div>
-        <div className="mt-8">
-          <Flecha />
-        </div>
-      </section>
+          <Tramo titulo={t("Sales a tu aire")} texto={t("El primer día se cruza el Pirineo. Nadie te obliga a hacerlo en grupo.")} />
+          <Tramo titulo={t("Alguien va a tu ritmo")} texto={t("Ves quién sale tus mismas semanas. Si los dos queréis, conectáis.")} />
+          <Tramo
+            titulo={t("La Meseta se hace más corta hablando")}
+            texto={t("Chateáis, quedáis en el siguiente pueblo o seguís cada cual por su lado.")}
+          />
+          <Tramo titulo={t("Ya sois un grupo")} texto={t("Únete a uno con plazas libres o crea el tuyo antes de subir a O Cebreiro.")} />
+          <div>
+            <Tramo titulo={t("Llegáis en compañía")} texto={t("Gratis y sin anuncios.")} />
+            <div className="mt-5">
+              <BotonApp texto={t("Abrir la app")} />
+            </div>
+          </div>
+        </CaminoAnimado>
+      </div>
 
       <div
         style={{
@@ -148,7 +159,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
           letterSpacing: 1,
           padding: "20px 0",
           transform: "rotate(-1.5deg)",
-          margin: "0 -40px",
+          margin: "34px -40px 0",
           whiteSpace: "nowrap",
           overflow: "hidden",
           textTransform: "uppercase",
@@ -224,6 +235,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             {t("Crea tu perfil en un par de minutos y mira quién coincide contigo.")}
           </p>
           <BotonApp texto={t("Abrir la app")} />
+          <p style={{ fontSize: 14, color: C.textDim }}>{t("Funciona en el navegador del móvil. Pronto en las tiendas.")}</p>
           <p style={{ fontSize: 13, color: C.textDim }}>{t("Versión de pruebas: puede cambiar y los datos de prueba podrían borrarse.")}</p>
         </div>
       </section>
@@ -258,6 +270,11 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             </Link>
           </nav>
         </div>
+        <p className="max-w-6xl mx-auto px-6 pb-8" style={{ fontSize: 13, color: C.textDim }}>
+          {t(
+            "El dibujo es una ilustración: las personas no son reales. Kilómetros y alturas aproximados del Camino Francés. Recorrido © colaboradores de OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la Unión Europea.",
+          )}
+        </p>
       </footer>
     </main>
   );
