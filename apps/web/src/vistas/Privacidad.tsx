@@ -98,6 +98,10 @@ export const SECCIONES: Seccion[] = [
           Si es por contenido sexual o violento, las demás personas pueden dejar de ver tus fotos hasta que se revise.
         </li>
         <li>
+          Las fotos que subiste y ya no usas las borra el equipo de moderación al revisar la cola, pasado un día. Para poder
+          borrarlas tiene acceso a esos ficheros.
+        </li>
+        <li>
           Tu género no se enseña. Si es hombre o mujer, te preguntamos si quieres salir cuando alguien filtre por él en
           Descubre: solo sales si dices que sí, y quien te encuentre así sabrá cuál es. Lo cambias cuando quieras en tu perfil.
           También lo usamos para «Solo mujeres»: quien activa esa opción solo ve a mujeres, así que puede deducir que lo eres.
@@ -220,7 +224,8 @@ export const SECCIONES: Seccion[] = [
         </li>
         <li>
           Foto de un grupo: hasta que quien la puso la cambie o la quite. Si el grupo se cierra o cambia quien organiza, deja
-          de verse al momento, y el fichero se borra cuando esa persona vuelve a abrir sus grupos o borra su cuenta.
+          de verse al momento, y el fichero se borra cuando esa persona vuelve a abrir sus grupos o borra su cuenta, o en la
+          limpieza de fotos que ya no se usan.
         </li>
         <li>
           Opiniones que nos envías desde la app («Envíanos tu opinión»): dos años, o hasta que borres tu cuenta. Solo
