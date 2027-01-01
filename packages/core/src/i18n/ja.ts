@@ -479,6 +479,8 @@ export const ja: Diccionario = {
   "Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana.": "今日はすでに3回ステージを変更しました。明日もう一度お試しください。",
   "Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje).": "ステージは巡礼中（出発日から旅の終わりまで）に記録できます。",
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "今日は何度も旅程を変更しました。明日もう一度お試しください。",
+  "Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana.": "今日は何度も同意の設定を変更しました。明日もう一度お試しください。",
+  "Has cambiado tu respuesta muchas veces.": "回答の変更回数が多すぎます。",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "今日はたくさんの人を選びました。また明日来てください。",
   "Ya has aportado muchas pruebas a esta denuncia.": "この通報にはすでにたくさんの証拠を追加しています。",
   "{n} días": "{n}日",

@@ -479,6 +479,8 @@ export const en: Diccionario = {
   "Ya has cambiado tu etapa 3 veces hoy. Vuelve a intentarlo mañana.": "You've already changed your stage 3 times today. Try again tomorrow.",
   "Podrás marcar tu etapa cuando estés haciendo el Camino (entre tu fecha de salida y el final de tu viaje).": "You'll be able to mark your stage while you're on the Camino (between your start date and the end of your trip).",
   "Has cambiado tu viaje muchas veces hoy. Vuelve a intentarlo mañana.": "You've changed your trip many times today. Try again tomorrow.",
+  "Has cambiado tus permisos muchas veces hoy. Vuelve a intentarlo mañana.": "You've changed your permissions many times today. Try again tomorrow.",
+  "Has cambiado tu respuesta muchas veces.": "You've changed your answer too many times.",
   "Has elegido a mucha gente hoy. Vuelve mañana.": "You've chosen a lot of people today. Come back tomorrow.",
   "Ya has aportado muchas pruebas a esta denuncia.": "You've already added a lot of evidence to this report.",
   "{n} días": "{n} days",
