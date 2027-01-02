@@ -9,14 +9,19 @@
 //      el límite por hora y la regla de no repetir.
 //   3. Manda el aviso cifrado a cada dispositivo. El texto no incluye el
 //      contenido del mensaje: solo «Mensaje nuevo de X».
+// Con «denuncia» avisa a quienes moderan, por notificación y por correo, sin
+// decir de quién ni sobre quién (preparar_aviso_denuncia).
 // La clave de servicio y la clave VAPID privada viven solo en el servidor.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { correoDenuncia } from "./correo.ts";
 import { textoAviso, type TipoAviso } from "./textos.ts";
 
 const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa", "globo"];
+/** Avisos en los que quien llama no debe saber si se ha enviado algo. */
+const ANONIMOS = ["etapa", "globo", "denuncia"];
 
 /** Solo servicios de push de los navegadores (igual que el check de la tabla). */
 const SERVICIO_PUSH =
@@ -59,10 +64,8 @@ function registrar(paso: string, detalle?: unknown) {
 }
 
 
-type Destino = {
-  endpoint: string;
-  p256dh: string;
-  auth: string;
+type Dispositivo = { endpoint: string; p256dh: string; auth: string };
+type Destino = Dispositivo & {
   idioma: string;
   de_id: string | null;
   de_nombre: string | null;
@@ -80,7 +83,7 @@ Deno.serve(async (req) => {
   const autorizacion = req.headers.get("Authorization");
   if (!autorizacion) return responder({ error: "Sin sesión" }, 401);
 
-  let tipo: TipoAviso;
+  let tipo: TipoAviso | "denuncia";
   let ref: number | null = null;
   let otro: string | null = null;
   // No dicen quién es, y quien llama no debe poder saber si se ha enviado algo.
@@ -89,9 +92,9 @@ Deno.serve(async (req) => {
     const texto = await req.text();
     if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
     const cuerpo = JSON.parse(texto);
-    if (!TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
+    if (cuerpo?.tipo !== "denuncia" && !TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
     tipo = cuerpo.tipo;
-    anonimo = tipo === "etapa" || tipo === "globo";
+    anonimo = ANONIMOS.includes(tipo);
     if (cuerpo.ref !== undefined) {
       if (!Number.isSafeInteger(cuerpo.ref) || cuerpo.ref <= 0) return responder({ error: "Petición no válida" }, 400);
       ref = cuerpo.ref;
@@ -117,7 +120,9 @@ Deno.serve(async (req) => {
   // Sin claves VAPID los avisos están apagados: no es un error de quien llama.
   // Los anónimos responden igual que siempre (ver abajo): la app y quien
   // mire la red no deben poder distinguir un caso del otro.
-  if (!vapidPublica || !vapidPrivada || !vapidSujeto) {
+  // Las denuncias siguen: también van por correo.
+  const conPush = Boolean(vapidPublica && vapidPrivada && vapidSujeto);
+  if (!conPush && tipo !== "denuncia") {
     return responder(anonimo ? { ok: true } : { enviados: 0 });
   }
 
@@ -130,8 +135,64 @@ Deno.serve(async (req) => {
   if (errorSesion || !sesion?.user) return responder({ error: "Sin sesión" }, 401);
 
   const userId = sesion.user.id;
+  const admin = createClient(url, secreta, { auth: { persistSession: false } });
+
+  /** Manda cada carga a su dispositivo y olvida los caducados. Devuelve cuántas han salido. */
+  async function enviarPush(envios: { a: Dispositivo; carga: string; urgente?: boolean }[]): Promise<number> {
+    if (!conPush || envios.length === 0) return 0;
+    webpush.setVapidDetails(vapidSujeto!, vapidPublica!, vapidPrivada!);
+    const caducados: string[] = [];
+    let enviados = 0;
+    await Promise.all(envios.filter((x) => SERVICIO_PUSH.test(x.a.endpoint)).map(async ({ a, carga, urgente }) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } },
+          carga,
+          { TTL: 60 * 60 * 12, urgency: urgente ? "high" : "normal", timeout: 10_000 },
+        );
+        enviados++;
+      } catch (e) {
+        const estado = (e as { statusCode?: number }).statusCode;
+        if (estado === 404 || estado === 410) caducados.push(a.endpoint);
+        else registrar("enviar", e);
+      }
+    }));
+    if (caducados.length) {
+      const { error: errorOlvidar } = await admin.rpc("olvidar_avisos_push", { p_endpoints: caducados });
+      if (errorOlvidar) registrar("olvidar", errorOlvidar);
+    }
+    return enviados;
+  }
+
+  async function procesarDenuncia(): Promise<number> {
+    const { data, error } = await admin.rpc("preparar_aviso_denuncia", { p_de: userId });
+    if (error) {
+      registrar("preparar_aviso_denuncia", error);
+      return -1;
+    }
+    if (!data) return 0;
+    const d = data as { denuncias: number[]; pendientes: number; correos: string[]; dispositivos: Dispositivo[] };
+    const carga = JSON.stringify({
+      titulo: "Denuncia por revisar",
+      cuerpo: "Hay una denuncia nueva. Ábrela en Moderación.",
+      url: "/moderacion",
+      etiqueta: "denuncia",
+    });
+    const [porPush, porCorreo] = await Promise.all([
+      enviarPush(d.dispositivos.map((a) => ({ a, carga, urgente: true }))),
+      correoDenuncia(d.correos, d.pendientes, (e) => registrar("correo", e)),
+    ]);
+    // Si no ha salido nada, que la siguiente lo vuelva a intentar.
+    if (porPush + porCorreo === 0) {
+      const { error: errorDeshacer } = await admin.rpc("deshacer_aviso_denuncia", { p_denuncias: d.denuncias });
+      if (errorDeshacer) registrar("deshacer", errorDeshacer);
+    }
+    return porPush + porCorreo;
+  }
+
   async function procesar(): Promise<number> {
-    const admin = createClient(url, secreta, { auth: { persistSession: false } });
+    if (tipo === "denuncia") return procesarDenuncia();
+    const clase = tipo;
     const { data, error } = await admin.rpc("preparar_aviso", {
       p_de: userId,
       p_tipo: tipo,
@@ -143,38 +204,16 @@ Deno.serve(async (req) => {
       return -1;
     }
     const destinos = (data ?? []) as Destino[];
-    if (destinos.length === 0) return 0;
-
-    webpush.setVapidDetails(vapidSujeto, vapidPublica, vapidPrivada);
-    const caducados: string[] = [];
-    let enviados = 0;
-    await Promise.all(destinos.filter((d) => SERVICIO_PUSH.test(d.endpoint)).map(async (d) => {
-      const { titulo, cuerpo } = textoAviso(tipo, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
+    return enviarPush(destinos.map((d) => {
+      const { titulo, cuerpo } = textoAviso(clase, d.idioma, d.de_nombre ?? "", d.grupo_nombre ?? "");
       const ruta = tipo === "mensaje" || tipo === "conexion" ? `/chat/${d.de_id}`
         : tipo === "etapa" ? "/mapa"
         : tipo === "globo" ? "/descubre"
         : d.grupo_id ? `/grupo/${d.grupo_id}` : "/grupos";
       // En los avisos anónimos la etiqueta no lleva a nadie (y sustituye al anterior).
       const etiqueta = anonimo ? tipo : `${tipo}:${d.grupo_id ?? d.de_nombre ?? ""}`;
-      const carga = JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta });
-      try {
-        await webpush.sendNotification(
-          { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
-          carga,
-          { TTL: 60 * 60 * 12, urgency: "normal", timeout: 10_000 },
-        );
-        enviados++;
-      } catch (e) {
-        const estado = (e as { statusCode?: number }).statusCode;
-        if (estado === 404 || estado === 410) caducados.push(d.endpoint);
-        else registrar("enviar", e);
-      }
+      return { a: d, carga: JSON.stringify({ titulo, cuerpo, url: ruta, etiqueta }) };
     }));
-    if (caducados.length) {
-      const { error: errorOlvidar } = await admin.rpc("olvidar_avisos_push", { p_endpoints: caducados });
-      if (errorOlvidar) registrar("olvidar", errorOlvidar);
-    }
-    return enviados;
   }
 
   // Avisos anónimos: la respuesta es siempre la misma y se envían en segundo

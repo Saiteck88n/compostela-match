@@ -17,8 +17,8 @@ import {
   tr,
   IDIOMAS_APP,
 } from "@compostela/core";
-import { Redirect, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { Redirect, router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, Bike, ChevronLeft, ChevronRight, Footprints, Languages, Lock, LogOut, MapPin, Palette, Pencil, Settings, ShieldCheck, Sparkles, UserRound } from "lucide-react-native";
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { AjusteBloqueo } from "@/components/AjusteBloqueo";
@@ -38,7 +38,7 @@ import { F, t } from "@/lib/estilo";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { useIdioma } from "@/lib/idioma";
 import { usePerfil, usePerfilSeguro } from "@/lib/perfil-store";
-import { soyModerador } from "@/lib/moderacion-remoto";
+import { denunciasPorRevisar, soyModerador } from "@/lib/moderacion-remoto";
 import { exportarDatos } from "@/lib/perfil-remoto";
 import { EnviarOpinion } from "@/components/EnviarOpinion";
 import { supabase } from "@/lib/supabase";
@@ -59,6 +59,7 @@ function PerfilConDatos() {
   const { idioma, cambiarIdioma } = useIdioma();
   // Solo para moderadores (el servidor responde sobre ti, nunca sobre otros).
   const [modera, setModera] = useState(false);
+  const [porRevisar, setPorRevisar] = useState(0);
   useEffect(() => {
     if (!supabase || !sesion) return;
     let vivo = true;
@@ -69,6 +70,13 @@ function PerfilConDatos() {
       vivo = false;
     };
   }, [sesion]);
+  // Al volver de Moderación el número se pone al día.
+  useFocusEffect(
+    useCallback(() => {
+      if (!supabase || !modera) return;
+      denunciasPorRevisar(supabase).then(setPorRevisar).catch(() => {});
+    }, [modera]),
+  );
 
   function salir() {
     confirmar({
@@ -194,7 +202,7 @@ function PerfilConDatos() {
 
         {modera && (
           <Boton variante="oro" icon={ShieldCheck} onPress={() => router.push("/moderacion")}>
-            {tr("Moderación")}
+            {porRevisar ? `${tr("Moderación")} (${porRevisar})` : tr("Moderación")}
           </Boton>
         )}
 

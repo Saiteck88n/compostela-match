@@ -1,7 +1,8 @@
 import { C, tr } from "@compostela/core";
 import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactNode } from "react";
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { router, usePathname } from "expo-router";
+import { useAvisosPestanas } from "@/lib/avisos";
 import { usePerfil } from "@/lib/perfil-store";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { F, espaciado } from "@/lib/estilo";
@@ -68,16 +69,26 @@ export function Pantalla({
   );
 }
 
+/** Número rojo de cosas pendientes. */
+export function Globito({ n, style }: { n: number; style?: ViewStyle }) {
+  return (
+    <View style={[{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.coralFuerte, alignItems: "center", justifyContent: "center" }, style]}>
+      <Text style={{ fontFamily: F.heavy, fontSize: 10, lineHeight: 14, color: C.blanco }}>{n > 9 ? "9+" : n}</Text>
+    </View>
+  );
+}
+
 /** Avatar con tu foto: lleva a tu perfil desde cualquier pestaña. */
 function AvatarPerfil() {
   const { perfil } = usePerfil();
   const ruta = usePathname();
+  const { denuncias } = useAvisosPestanas();
   if (!perfil || ruta === "/perfil" || ruta.startsWith("/bienvenida") || ruta.startsWith("/entrar")) return null;
   return (
     <Pressable
       onPress={() => router.navigate("/perfil")}
       accessibilityRole="button"
-      accessibilityLabel={tr("Tu perfil")}
+      accessibilityLabel={denuncias ? `${tr("Tu perfil")}. ${tr("Denuncias por revisar: {n}", { n: denuncias })}` : tr("Tu perfil")}
       style={{ minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" }}
     >
       {perfil.foto ? (
@@ -87,6 +98,7 @@ function AvatarPerfil() {
           <Text style={{ fontFamily: F.heavy, color: C.enMarca }}>{perfil.usuario[0]?.toUpperCase()}</Text>
         </View>
       )}
+      {denuncias ? <Globito n={denuncias} style={{ position: "absolute", top: 0, right: -4 }} /> : null}
     </Pressable>
   );
 }
