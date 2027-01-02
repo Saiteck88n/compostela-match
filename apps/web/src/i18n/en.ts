@@ -255,4 +255,6 @@ export const en: Record<string, string> = {
   "Mucha gente lo hace por su cuenta, pero ningún viaje está libre de riesgos. Evita caminar de noche, cuéntale a alguien dónde empiezas y dónde acabas cada día y lleva el móvil cargado. En toda la Unión Europea, el teléfono de emergencias es el 112.": "Many people do it on their own, but no trip is risk-free. Avoid walking at night, tell someone where you start and finish each day, and keep your phone charged. Across the European Union, the emergency number is 112.",
   "¿Hay alguna app para encontrar compañeros del Camino?": "Is there an app to find Camino companions?",
   "Sí. Yagora es una app gratuita para conocer a gente que hace tu misma ruta en tus mismas fechas. Se usa desde el navegador, en yagora.app.": "Yes. Yagora is a free app to meet people doing your route on your dates. You use it in your browser, at yagora.app.",
+  "Autoría de las fotos": "Photo credits",
+  "Fotos de Wikimedia Commons, recortadas. Cada una conserva su licencia Creative Commons.": "Photos from Wikimedia Commons, cropped. Each keeps its Creative Commons licence.",
 };

@@ -255,4 +255,6 @@ export const zh: Record<string, string> = {
   "Mucha gente lo hace por su cuenta, pero ningún viaje está libre de riesgos. Evita caminar de noche, cuéntale a alguien dónde empiezas y dónde acabas cada día y lleva el móvil cargado. En toda la Unión Europea, el teléfono de emergencias es el 112.": "很多人独自上路，但任何旅行都有风险。避免夜间行走，每天告诉别人你的起点和终点，并保持手机有电。整个欧盟的紧急电话是 112。",
   "¿Hay alguna app para encontrar compañeros del Camino?": "有没有能找朝圣之路同伴的应用？",
   "Sí. Yagora es una app gratuita para conocer a gente que hace tu misma ruta en tus mismas fechas. Se usa desde el navegador, en yagora.app.": "有。Yagora 是一款免费应用，帮你认识在相同日期走相同路线的人。在浏览器中打开 yagora.app 即可使用。",
+  "Autoría de las fotos": "图片来源",
+  "Fotos de Wikimedia Commons, recortadas. Cada una conserva su licencia Creative Commons.": "照片来自 Wikimedia Commons，经过裁剪，各自保留其知识共享许可。",
 };

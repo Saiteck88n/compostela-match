@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { alturaEn, dibujarCamino, kmEn, limitar, rango, type DatosCamino } from "@/lib/dibujo-camino";
+import { alturaEn, dibujarCamino, kmEn, limitar, puntaGlobo, rango, type DatosCamino } from "@/lib/dibujo-camino";
+import type { GloboPueblo } from "@/lib/portada";
 import { fontDisplay } from "@/lib/tokens";
 import css from "./CaminoAnimado.module.css";
 
 /** Entre qué kilómetros se ve cada texto. */
 const TRAMOS = [[-1, 5], [12, 75], [133, 230], [290, 455], [520, 655], [735, Infinity]];
+/** El globo de un pueblo se ve entero a esta distancia (km) y se apaga a esta otra. */
+const GLOBO_ENTERO = 6;
+const GLOBO_FUERA = 12;
 
 /**
  * El Camino Francés se recorre al bajar por la página. Sin librerías: un solo
@@ -15,6 +19,7 @@ const TRAMOS = [[-1, 5], [12, 75], [133, 230], [290, 455], [520, 655], [735, Inf
 export function CaminoAnimado({
   datos,
   lugares,
+  globos,
   altura,
   descripcion,
   idioma,
@@ -23,6 +28,7 @@ export function CaminoAnimado({
   datos: DatosCamino;
   /** Qué se lee en la salida, en cada etapa y en la llegada. */
   lugares: string[];
+  globos: GloboPueblo[];
   /** «{n} m de altura», ya traducido. */
   altura: string;
   descripcion: string;
@@ -33,6 +39,7 @@ export function CaminoAnimado({
   const seccion = useRef<HTMLElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const textos = useRef<HTMLDivElement>(null);
+  const fotos = useRef<HTMLDivElement>(null);
   const km = useRef<HTMLSpanElement>(null);
   const lugar = useRef<HTMLSpanElement>(null);
   const metros = useRef<HTMLSpanElement>(null);
@@ -64,6 +71,24 @@ export function CaminoAnimado({
         estilo.visibility = ver > 0.01 ? "visible" : "hidden";
         estilo.transform = `translate3d(0, ${(1 - ver) * 14}px, 0)`;
       });
+      Array.from(fotos.current?.children ?? []).forEach((e, i) => {
+        const globo = e as HTMLElement;
+        const { km: q, foto } = globos[i];
+        const lejos = Math.abs(k - q);
+        // La foto se pide un poco antes de llegar, no las doce de golpe.
+        if (lejos < 60 && !globo.dataset.foto) {
+          globo.dataset.foto = foto;
+          (globo.firstElementChild as HTMLElement).style.backgroundImage = `url(${foto})`;
+        }
+        let ver = 1 - rango(lejos, GLOBO_ENTERO, GLOBO_FUERA);
+        // En móviles bajos el de la salida espera a que se vaya el botón de la portada.
+        if (q === 0 && W < 600 && H < 760) ver *= rango(k, 4, 6);
+        globo.style.visibility = ver > 0.01 ? "visible" : "hidden";
+        if (ver <= 0.01) return;
+        const { x: px, y: py } = puntaGlobo(W, H, p, datos, q);
+        globo.style.opacity = String(ver);
+        globo.style.transform = `translate3d(${px}px, ${py}px, 0) translate(calc(-1 * var(--punta)), -100%) scale(${quieto.matches ? 1 : 0.7 + 0.3 * ver})`;
+      });
       escribir(km.current, numero.format(Math.round(k)));
       escribir(metros.current, altura.replace("{n}", numero.format(Math.round(alturaEn(datos.alturas, k)))));
       const etapa = k <= 0 ? 0 : k >= fin ? lugares.length - 1 : datos.pueblos.findIndex((q) => q >= k);
@@ -93,7 +118,7 @@ export function CaminoAnimado({
       cancelAnimationFrame(cuadro);
       medir.disconnect();
     };
-  }, [datos, lugares, altura, idioma]);
+  }, [datos, lugares, globos, altura, idioma]);
 
   return (
     <section ref={seccion} className={`camino-animado ${css.camino}`}>
@@ -103,6 +128,14 @@ export function CaminoAnimado({
       </noscript>
       <div className={css.fijo}>
         <canvas ref={lienzo} className={css.lienzo} role="img" aria-label={descripcion} />
+        <div ref={fotos} aria-hidden>
+          {globos.map((g) => (
+            <div key={g.pueblo} className={`${css.globo} ${g.km === datos.pueblos[datos.pueblos.length - 1] ? css.final : ""}`}>
+              <span className={css.foto} />
+              {g.pueblo}
+            </div>
+          ))}
+        </div>
         <div ref={textos} className={`max-w-6xl mx-auto ${css.textos}`}>
           {children.map((c, i) => (
             <div key={i} className={css.paso}>

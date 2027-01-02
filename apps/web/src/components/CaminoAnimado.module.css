@@ -12,3 +12,8 @@
 .km { font-size: clamp(34px, 5vw, 62px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .km small { font-size: 0.5em; }
 .lugar { font-weight: 600; text-align: right; line-height: 1.35; font-size: clamp(14px, 1.2vw, 16px); }
+.globo { --punta: 50%; position: absolute; z-index: 1; top: 0; left: 0; visibility: hidden; transform-origin: var(--punta) 100%; width: clamp(112px, 15vw, 190px); padding: 6px 6px 8px; border-radius: 20px; background: #fff; color: #1c2f42; box-shadow: 0 8px 24px rgba(28, 47, 66, 0.22); font-weight: 700; font-size: clamp(13px, 1.2vw, 16px); line-height: 1.2; text-align: center; }
+.globo::after { content: ""; position: absolute; left: var(--punta); top: 100%; margin: -1px 0 0 -9px; border: 9px solid transparent; border-top: 11px solid #fff; border-bottom: 0; }
+/* A un lado, para no tapar la catedral. */
+.final { --punta: 86%; }
+.foto { display: block; aspect-ratio: 4 / 3; margin-bottom: 6px; border-radius: 15px; background: #d5dfe6 center / cover; }

@@ -3,6 +3,7 @@ import { Footprints, MessageCircle, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { T } from "@/i18n";
 import type { DatosCamino } from "./dibujo-camino";
+import { FOTOS_PUEBLOS } from "./fotos-pueblos";
 
 /** Textos de la portada, compartidos por los dos temas (ver PortadaFlecha). */
 export function pasos(t: T): { icono: LucideIcon; titulo: string; texto: string }[] {
@@ -45,6 +46,17 @@ export function datosCamino(): DatosCamino {
   for (const e of FRANCES) pueblos.push(Math.round((pueblos[pueblos.length - 1] + e.km) * 10) / 10);
   const puntos = perfilAlturas(FRANCES)?.trozos.flat() ?? [];
   return { alturas: puntos.map((p) => [Math.round(p.km * 10) / 10, Math.round(p.alt)]), pueblos };
+}
+
+export type GloboPueblo = { pueblo: string; foto: string; km: number };
+
+/** Los pueblos con foto y el kilómetro por el que se pasa. */
+export function globosCamino(): GloboPueblo[] {
+  const { pueblos } = datosCamino();
+  return FOTOS_PUEBLOS.flatMap((f) => {
+    const i = f.pueblo === FRANCES[0].from ? 0 : FRANCES.findIndex((e) => e.to === f.pueblo) + 1;
+    return i || f.pueblo === FRANCES[0].from ? [{ pueblo: f.pueblo, foto: f.archivo, km: pueblos[i] }] : [];
+  });
 }
 
 /** Lo que se lee al pasar por la salida, por cada etapa y al llegar. */

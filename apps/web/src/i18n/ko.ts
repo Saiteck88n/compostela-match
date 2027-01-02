@@ -255,4 +255,6 @@ export const ko: Record<string, string> = {
   "Mucha gente lo hace por su cuenta, pero ningún viaje está libre de riesgos. Evita caminar de noche, cuéntale a alguien dónde empiezas y dónde acabas cada día y lleva el móvil cargado. En toda la Unión Europea, el teléfono de emergencias es el 112.": "많은 사람이 혼자 걷지만, 위험이 전혀 없는 여행은 없어요. 밤에는 걷지 말고, 매일 출발지와 도착지를 누군가에게 알리고, 휴대폰을 충전해 두세요. 유럽연합 전역의 긴급 전화는 112예요.",
   "¿Hay alguna app para encontrar compañeros del Camino?": "순례길 동행을 찾는 앱이 있나요?",
   "Sí. Yagora es una app gratuita para conocer a gente que hace tu misma ruta en tus mismas fechas. Se usa desde el navegador, en yagora.app.": "네. Yagora는 같은 날짜에 같은 길을 걷는 사람을 만나는 무료 앱이에요. 브라우저에서 yagora.app으로 접속해 쓰면 돼요.",
+  "Autoría de las fotos": "사진 출처",
+  "Fotos de Wikimedia Commons, recortadas. Cada una conserva su licencia Creative Commons.": "사진은 Wikimedia Commons에서 가져와 잘라낸 것이며, 각각의 크리에이티브 커먼즈 라이선스를 따릅니다.",
 };

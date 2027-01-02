@@ -255,4 +255,6 @@ export const ja: Record<string, string> = {
   "Mucha gente lo hace por su cuenta, pero ningún viaje está libre de riesgos. Evita caminar de noche, cuéntale a alguien dónde empiezas y dónde acabas cada día y lleva el móvil cargado. En toda la Unión Europea, el teléfono de emergencias es el 112.": "一人で歩く人はたくさんいますが、リスクのない旅はありません。夜間の歩行は避け、毎日の出発地と到着地を誰かに伝え、スマホを充電しておきましょう。EU全域の緊急電話番号は112です。",
   "¿Hay alguna app para encontrar compañeros del Camino?": "巡礼路の仲間を見つけるアプリはありますか？",
   "Sí. Yagora es una app gratuita para conocer a gente que hace tu misma ruta en tus mismas fechas. Se usa desde el navegador, en yagora.app.": "はい。Yagoraは、同じ日程で同じルートを歩く人と知り合える無料アプリです。ブラウザでyagora.appを開いて使います。",
+  "Autoría de las fotos": "写真のクレジット",
+  "Fotos de Wikimedia Commons, recortadas. Cada una conserva su licencia Creative Commons.": "写真はWikimedia Commonsのもので、トリミングしています。それぞれのクリエイティブ・コモンズ・ライセンスに従います。",
 };
