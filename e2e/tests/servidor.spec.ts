@@ -246,6 +246,21 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await b.getByRole("button", { name: "Enviar" }).click();
   await expect(a.getByText(respuesta, { exact: true })).toBeVisible({ timeout: 6_000 });
 
+  // Un enlace se puede pulsar, pero antes de salir se avisa de a qué web lleva.
+  await b.getByLabel("Mensaje", { exact: true }).fill("Mira https://www.example.com/albergue, está bien");
+  await b.getByRole("button", { name: "Enviar" }).click();
+  const enlace = a.getByRole("link", { name: "https://www.example.com/albergue", exact: true });
+  await enlace.click({ timeout: 15_000 });
+  await expect(a.getByRole("heading", { name: "Enlace externo" })).toBeVisible();
+  await expect(a.getByText("example.com", { exact: true })).toBeVisible();
+  await a.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(a.getByRole("heading", { name: "Enlace externo" })).toHaveCount(0);
+  await enlace.click();
+  await a.context().route("https://www.example.com/**", (r) => r.fulfill({ contentType: "text/html", body: "ok" }));
+  const [fuera] = await Promise.all([a.waitForEvent("popup"), a.getByRole("button", { name: "Abrir enlace" }).click()]);
+  await expect(fuera).toHaveURL("https://www.example.com/albergue");
+  await fuera.close();
+
   // Quedada: Alba propone, Bruno contesta y a Alba le sale el icono en Chats.
   const lugar = "Puerto de Ferrol";
   await a.getByRole("button", { name: "Proponer quedada" }).click();

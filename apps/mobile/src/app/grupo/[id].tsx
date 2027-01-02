@@ -9,6 +9,7 @@ import {
   type MotivoDenuncia,
   tr,
   localeApp,
+  type EnlaceMensaje,
 } from "@compostela/core";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, MessageCircle, ReceiptEuro, Send } from "lucide-react-native";
@@ -23,6 +24,7 @@ import { fotosDeGrupos } from "@/lib/descubrir-remoto";
 import { Quedadas } from "@/components/Quedadas";
 import { Segmentos, useSeccion } from "@/components/Segmentos";
 import { SeparadorDia } from "@/components/SeparadorDia";
+import { AvisoEnlace, primerEnlace, pulsarEnlace, TextoMensaje } from "@/components/EnlacesMensaje";
 import { MenuMensaje } from "@/components/MenuMensaje";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { useTraducirSolo } from "@/lib/traducir-solo";
@@ -69,6 +71,7 @@ function ChatGrupoServidor() {
   const [aDenunciar, setADenunciar] = useState<MensajeGrupo | null>(null);
   /** Mensaje que se ha dejado pulsado. */
   const [menuDe, setMenuDe] = useState<MensajeGrupo | null>(null);
+  const [enlace, setEnlace] = useState<EnlaceMensaje | null>(null);
   const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
   const [seccion, setSeccion] = useSeccion(["chat", "gastos"] as const, "chat");
@@ -235,8 +238,15 @@ function ChatGrupoServidor() {
                 onLongPress={() => setMenuDe(item)}
                 accessibilityLabel={`${item.mio ? tr("Tú") : item.autor}: ${item.texto}`}
                 accessibilityHint={tr("Mantén pulsado para traducir, copiar o denunciar")}
-                accessibilityActions={[{ name: "longpress", label: tr("Opciones del mensaje") }]}
-                onAccessibilityAction={() => setMenuDe(item)}
+                accessibilityActions={[
+                  { name: "longpress", label: tr("Opciones del mensaje") },
+                  ...(primerEnlace(item.texto) ? [{ name: "enlace", label: tr("Abrir enlace") }] : []),
+                ]}
+                onAccessibilityAction={(e) => {
+                  const suyo = e.nativeEvent.actionName === "enlace" && primerEnlace(item.texto);
+                  if (suyo) pulsarEnlace(suyo, setEnlace);
+                  else setMenuDe(item);
+                }}
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
@@ -251,7 +261,7 @@ function ChatGrupoServidor() {
                 {!item.mio && (
                   <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
                 )}
-                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.enMarca : C.text }}>{item.texto}</Text>
+                <TextoMensaje texto={item.texto} mio={item.mio} onEnlace={setEnlace} onMantener={() => setMenuDe(item)} />
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} sola={sola} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
@@ -292,6 +302,7 @@ function ChatGrupoServidor() {
         )}
       </KeyboardAvoidingView>
 
+      <AvisoEnlace enlace={enlace} onCerrar={() => setEnlace(null)} />
       {menuDe && (
         <MenuMensaje
           mensaje={menuDe}

@@ -90,3 +90,50 @@ export function codigoDeInvitacion(url: string | null | undefined): string | nul
   const c = new URLSearchParams(url.slice(i + 1)).get("c");
   return esCodigoInvitacion(c) ? c : null;
 }
+
+/** Un enlace escrito en un mensaje. `dominio` es la web de verdad a la que lleva. */
+export type EnlaceMensaje = { url: string; dominio: string; propio: boolean };
+export type TrozoMensaje = { texto: string; enlace?: EnlaceMensaje };
+
+const ENLACE = /(?:https?:\/\/|www\.)[^\s<>"。、，！？；）」』】]+/gi;
+/** Solo letras normales: así no cuelan dominios que imitan a otro con letras de otro alfabeto. */
+const DOMINIO = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i;
+
+/** Lo escrito → enlace, o null si no es fiable (usuario delante de «@», IP, letras raras…). */
+function enlaceDe(escrito: string): EnlaceMensaje | null {
+  const url = /^www\./i.test(escrito) ? `https://${escrito}` : escrito;
+  if (url.includes("\\")) return null;
+  const sitio = /^https?:\/\/([^/?#]+)/i.exec(url)?.[1].replace(/:\d{1,5}$/, "").toLowerCase();
+  if (!sitio || !DOMINIO.test(sitio)) return null;
+  const propio = /^https:/i.test(url) && (sitio === "yagora.app" || sitio === "www.yagora.app");
+  return { url, dominio: sitio.replace(/^www\./, ""), propio };
+}
+
+/** Quita la puntuación de la frase que queda pegada al final: «(mira https://a.com).» */
+function sinPuntuacion(escrito: string): string {
+  let e = escrito;
+  for (;;) {
+    const ultimo = e.at(-1) ?? "";
+    const sobra = /[.,;:!?'*_…»”’\]}]/.test(ultimo) || (ultimo === ")" && e.split(")").length > e.split("(").length);
+    if (!sobra) return e;
+    e = e.slice(0, -1);
+  }
+}
+
+/** Parte un mensaje en texto y enlaces, en orden y sin perder nada. */
+export function trozosMensaje(texto: string): TrozoMensaje[] {
+  const trozos: TrozoMensaje[] = [];
+  let desde = 0;
+  for (const m of texto.matchAll(ENLACE)) {
+    // «awww.que» no es un enlace.
+    if (/[a-z0-9à-ÿ@]/i.test(texto[m.index - 1] ?? "")) continue;
+    const escrito = sinPuntuacion(m[0]);
+    const enlace = enlaceDe(escrito);
+    if (!enlace) continue;
+    if (m.index > desde) trozos.push({ texto: texto.slice(desde, m.index) });
+    trozos.push({ texto: escrito, enlace });
+    desde = m.index + escrito.length;
+  }
+  if (desde < texto.length || trozos.length === 0) trozos.push({ texto: texto.slice(desde) });
+  return trozos;
+}
