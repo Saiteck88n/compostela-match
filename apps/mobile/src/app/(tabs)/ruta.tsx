@@ -44,6 +44,7 @@ import { MapaRuta } from "@/components/MapaRuta";
 import { Chip, Etiqueta, Fila, Selector, s } from "@/components/ui";
 import { ErrorHoy, cambiarEtapaHoy, peregrinosHoyPorEtapa, useEtapaHoy } from "@/lib/hoy-remoto";
 import { supabase } from "@/lib/supabase";
+import { confirmarLlegada } from "@/lib/confirmar-llegada";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { usePerfilSeguro } from "@/lib/perfil-store";
@@ -215,7 +216,7 @@ export default function RutaTab() {
               <Text style={{ fontFamily: F.heavy, fontSize: 13, color: C.sky }}>{tr("Mapa vivo")}</Text>
             </Pressable>
           </View>
-          <MapaRuta key={ruta.id} rutaId={ruta.id} desde={perfil.etapa} modo={perfil.modo} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? sugerirEtapa : undefined} />
+          <MapaRuta key={ruta.id} rutaId={ruta.id} desde={perfil.etapa} modo={perfil.modo} destacada={perfil.etapa - 1} onSugerirEtapa={sb ? (orden) => confirmarLlegada(ruta.id, orden, () => void sugerirEtapa(orden)) : undefined} />
           <PerfilPlegable key={`perfil-${ruta.id}`} etapas={etapas} titulo={tr("Ver el perfil de la ruta")} />
         </View>
       )}

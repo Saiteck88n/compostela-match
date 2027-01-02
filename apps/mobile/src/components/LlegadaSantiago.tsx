@@ -9,7 +9,7 @@ import {
   type ResumenCamino,
 } from "@compostela/core";
 import { router } from "expo-router";
-import { Award, EyeOff, Heart, MessageCircle, Share2 } from "lucide-react-native";
+import { Award, Heart, MessageCircle, Share2, Undo2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, Share, Text, View } from "react-native";
 import { compartirTexto } from "@/lib/compartir";
@@ -28,8 +28,17 @@ const COMPOSTELA = "https://oficinadelperegrino.com/peregrinacion/la-compostela/
  * cierre. «Tu familia del Camino» (conexiones y gente de tus grupos) solo la
  * ves tú; lo que se comparte nunca lleva nombres.
  */
-export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; ruta: string }) {
-  const { perfil, actualizar, sesion } = usePerfilSeguro();
+export function LlegadaSantiago({
+  resumen,
+  ruta,
+  alCorregir,
+}: {
+  resumen: ResumenCamino;
+  ruta: string;
+  /** Quita el sello de la última etapa, por si se marcó sin querer. */
+  alCorregir?: () => void;
+}) {
+  const { sesion } = usePerfilSeguro();
   const yo = sesion?.user.id ?? "";
   const [familia, setFamilia] = useState<Familiar[] | null>(null);
   const personas = familia?.length ?? null;
@@ -68,12 +77,12 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
     }
   }
 
-  function ocultarme() {
+  function corregir() {
     confirmar({
-      titulo: tr("¿Dejar de aparecer en Descubre?"),
-      texto: tr("Tus conexiones y tus chats siguen igual. Puedes volver a aparecer cuando quieras desde tu perfil."),
-      boton: tr("Dejar de aparecer"),
-      alAceptar: () => actualizar((p) => ({ ...p, visible: false })),
+      titulo: tr("¿Aún no has llegado?"),
+      texto: tr("Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan."),
+      boton: tr("Quitar el sello"),
+      alAceptar: () => alCorregir?.(),
     });
   }
 
@@ -162,9 +171,9 @@ export function LlegadaSantiago({ resumen, ruta }: { resumen: ResumenCamino; rut
       >
         {tr("Recomienda Yagora a otros peregrinos")}
       </Boton>
-      {perfil.visible && (
-        <Boton variante="textoClaro" icon={EyeOff} onPress={ocultarme} style={{ alignSelf: "center" }}>
-          {tr("Dejar de aparecer en Descubre")}
+      {resumen.completo && alCorregir && (
+        <Boton variante="textoClaro" icon={Undo2} onPress={corregir} style={{ alignSelf: "center" }}>
+          {tr("Aún no he llegado")}
         </Boton>
       )}
       <Text style={[t.ayuda, { color: C.sobreMarca, fontSize: 12 }]}>

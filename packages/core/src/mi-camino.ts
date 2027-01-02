@@ -15,6 +15,13 @@ export function misEtapas(rutaId: string, desde: number): Stage[] {
   return etapas.some((e) => e.orden === desde) ? etapas.filter((e) => e.orden >= desde) : etapas;
 }
 
+/** El pueblo donde acaba la ruta, si esa etapa es la última (marcarla es haber llegado). */
+export function llegadaFinal(rutaId: string, orden: number | null): string | null {
+  const etapas = etapasDeRuta(rutaId);
+  const ultima = etapas[etapas.length - 1];
+  return ultima && ultima.orden === orden ? ultima.to : null;
+}
+
 /** Km desde tu salida hasta el final de la ruta. */
 export function kmDesde(rutaId: string, desde: number): number {
   const etapas = misEtapas(rutaId, desde);
