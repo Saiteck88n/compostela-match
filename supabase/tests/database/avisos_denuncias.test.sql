@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(21);
+select plan(26);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a7', 'mod1@test.local', 'authenticated', 'authenticated'),
@@ -35,14 +35,28 @@ select is((select jsonb_array_length(j -> 'correos') from r), 2, 'correo a los d
 select ok((select j -> 'correos' from r) @> '["mod1@test.local", "mod2@test.local"]', 'y solo a ellos');
 select is((select j -> 'dispositivos' -> 0 ->> 'endpoint' from r), 'https://fcm.googleapis.com/fcm/send/mod1', 'aviso a su móvil');
 select is((select jsonb_array_length(j -> 'dispositivos') from r), 1, 'no a los de otras personas');
-select is((select (j ->> 'pendientes')::int from r), 1, 'dice cuántas quedan');
 select ok((select j::text from r) !~ 'texto privado|0000000000c7|0000000000d7|carla|dani', 'sin nombres, ids ni contenido');
 select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000c7'), null, 'la misma no avisa dos veces');
 
+select pg_temp.denuncia('00000000-0000-0000-0000-0000000000c7', '00000000-0000-0000-0000-0000000000e7');
+select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000c7'), null, 'la misma persona no avisa otra vez en la misma hora');
 select pg_temp.denuncia('00000000-0000-0000-0000-0000000000e7', '00000000-0000-0000-0000-0000000000d7');
-select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7'), null, 'otra en la misma hora espera si la primera sigue sin revisar');
-update denuncias set estado = 'descartada' where denunciante_id = '00000000-0000-0000-0000-0000000000c7';
-select isnt(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7'), null, 'revisada la primera, la nueva avisa');
+select isnt(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7'), null, 'pero no silencia la denuncia de otra');
+insert into denuncias (denunciante_id, denunciado_id, motivo) values
+  ('00000000-0000-0000-0000-0000000000e7', '00000000-0000-0000-0000-0000000000c7', 'peligro');
+select isnt(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7'), null, 'un peligro avisa siempre');
+
+delete from correos_moderacion;
+insert into correos_moderacion (cuantos) values (20);
+update moderadores set aviso_correo = false where usuario_id = '00000000-0000-0000-0000-0000000000b7';
+select deshacer_aviso_denuncia(array(select id from denuncias));
+select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7') -> 'correos', '["mod1@test.local"]'::jsonb,
+  'pasado el tope normal, lo grave sigue saliendo; y no escribe a quien apagó los correos');
+update denuncias set estado = 'descartada' where motivo = 'peligro';
+select deshacer_aviso_denuncia(array(select id from denuncias));
+select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7') -> 'correos', '[]'::jsonb, 'lo demás ya no gasta correos');
+delete from correos_moderacion;
+update moderadores set aviso_correo = true;
 
 select deshacer_aviso_denuncia(array(select id from denuncias));
 select isnt(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000e7'), null, 'si no salió, se puede reintentar');
@@ -54,6 +68,7 @@ select is(preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000c7') -> 'co
 
 select pg_temp.como('00000000-0000-0000-0000-0000000000a7');
 select is(denuncias_por_revisar(), 0, 'y no cuenta entre las suyas');
+select is((select count(*)::int from denuncias_pendientes()), 0, 'ni la ve en la cola');
 select is(mi_aviso_correo(), true, 'los correos vienen activados');
 select cambiar_aviso_correo(false);
 select is(mi_aviso_correo(), false, 'y se pueden apagar');
@@ -63,6 +78,8 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000c7');
 select is(denuncias_por_revisar(), 0, 'quien no modera no sabe cuántas hay');
 select throws_ok($$ select cambiar_aviso_correo(true) $$, '42501', null, 'ni puede tocar los correos');
 select throws_ok($$ select preparar_aviso_denuncia('00000000-0000-0000-0000-0000000000c7') $$, '42501', null, 'ni leer los correos de quien modera');
+select throws_ok($$ select deshacer_aviso_denuncia(array[1]::bigint[]) $$, '42501', null, 'ni repetir avisos');
+select throws_ok($$ select * from correos_moderacion $$, '42501', null, 'ni ver cuántos correos salen');
 select throws_ok($$ select * from denuncias_avisadas $$, '42501', null, 'ni saber qué se ha avisado');
 
 select * from finish();

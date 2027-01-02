@@ -171,17 +171,22 @@ Deno.serve(async (req) => {
       return -1;
     }
     if (!data) return 0;
-    const d = data as { denuncias: number[]; pendientes: number; correos: string[]; dispositivos: Dispositivo[] };
+    const d = data as { denuncias: number[]; correos: string[]; dispositivos: Dispositivo[] };
     const carga = JSON.stringify({
       titulo: "Denuncia por revisar",
       cuerpo: "Hay una denuncia nueva. Ábrela en Moderación.",
       url: "/moderacion",
       etiqueta: "denuncia",
     });
-    const [porPush, porCorreo] = await Promise.all([
+    // Si uno de los dos caminos falla, el otro sigue.
+    const [porPush, porCorreo] = (await Promise.allSettled([
       enviarPush(d.dispositivos.map((a) => ({ a, carga, urgente: true }))),
-      correoDenuncia(d.correos, d.pendientes, (e) => registrar("correo", e)),
-    ]);
+      correoDenuncia(d.correos, (e) => registrar("correo", e)),
+    ])).map((r) => {
+      if (r.status === "fulfilled") return r.value;
+      registrar("denuncia", r.reason);
+      return 0;
+    });
     // Si no ha salido nada, que la siguiente lo vuelva a intentar.
     if (porPush + porCorreo === 0) {
       const { error: errorDeshacer } = await admin.rpc("deshacer_aviso_denuncia", { p_denuncias: d.denuncias });

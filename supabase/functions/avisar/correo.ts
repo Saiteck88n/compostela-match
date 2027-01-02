@@ -2,11 +2,9 @@
 // quién ni qué ha pasado: para eso hay que entrar en la app.
 const ASUNTO = "Yagora: hay una denuncia por revisar";
 
-function textos(pendientes: number) {
-  const cuantas = pendientes === 1 ? "Hay 1 denuncia pendiente." : `Hay ${pendientes} denuncias pendientes.`;
+function textos() {
   const lineas = [
     "Ha entrado una denuncia nueva en Yagora.",
-    cuantas,
     "Entra en la app y abre Perfil → Moderación para revisarla.",
   ];
   const pie = "Recibes este correo porque moderas Yagora. Puedes apagarlo en Perfil → Moderación.";
@@ -22,7 +20,6 @@ function textos(pendientes: number) {
 /** Uno por persona, para que nadie vea la dirección de otra. Devuelve cuántos han salido. */
 export async function correoDenuncia(
   destinos: string[],
-  pendientes: number,
   fallo: (e: unknown) => void,
 ): Promise<number> {
   const clave = Deno.env.get("RESEND_API_KEY");
@@ -38,7 +35,7 @@ export async function correoDenuncia(
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: remitente, to: [to], subject: ASUNTO, ...textos(pendientes) }),
+        body: JSON.stringify({ from: remitente, to: [to], subject: ASUNTO, ...textos() }),
         signal: AbortSignal.timeout(10_000),
       });
       if (r.ok) enviados++;
