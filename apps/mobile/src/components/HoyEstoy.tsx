@@ -10,6 +10,7 @@ import {
 import { Navigation } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { confirmarLlegada } from "@/lib/confirmar-llegada";
 import { avisar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { ErrorHoy, cambiarEtapaHoy, useEtapaHoy } from "@/lib/hoy-remoto";
@@ -89,7 +90,7 @@ export function HoyEstoy() {
       ) : null}
       <Selector titulo={tr("Etapa de hoy")} valor={eleccion} opciones={opciones} onCambio={setEleccion} />
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Boton variante="oro" onPress={() => guardar(eleccion)} disabled={ocupado || buscando || hoy === eleccion}>
+        <Boton variante="oro" onPress={() => confirmarLlegada(ruta.id, eleccion, () => void guardar(eleccion))} disabled={ocupado || buscando || hoy === eleccion}>
           {hoy ? tr("Cambiar etapa") : tr("Estoy aquí hoy")}
         </Boton>
         {hoy ? (

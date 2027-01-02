@@ -12,6 +12,12 @@ export async function misSellos(sb: SupabaseClient, rutaId: string): Promise<num
   return etapas;
 }
 
+/** Quita un sello puesto sin querer. Devuelve si se ha podido. */
+export async function quitarSello(sb: SupabaseClient, uid: string, rutaId: string, etapa: number): Promise<boolean> {
+  const { error } = await sb.from("sellos").delete().eq("usuario_id", uid).eq("ruta_id", rutaId).eq("etapa", etapa);
+  return !error;
+}
+
 /** Mis viajes anteriores, del más reciente al más antiguo. */
 export async function misCaminos(sb: SupabaseClient): Promise<CaminoHecho[]> {
   const { data, error } = await sb

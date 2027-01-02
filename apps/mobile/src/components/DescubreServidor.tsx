@@ -44,6 +44,7 @@ import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { verificadosDe } from "@/lib/verificacion-remoto";
+import { AvisoOculto } from "./AvisoOculto";
 import { Denunciar } from "./Denunciar";
 import { Compatibilidad } from "./Compatibilidad";
 import { FiltrosPersonas } from "./FiltrosPersonas";
@@ -361,6 +362,8 @@ export function DescubreServidor() {
         </Pressable>
       </View>
 
+      <AvisoOculto alAparecer={cargar} />
+
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <Pressable
           onPress={() => setFiltrando((v) => !v)}
@@ -417,7 +420,7 @@ export function DescubreServidor() {
         </View>
       ) : verGlobos && globos > 0 ? (
         <Globos cuantos={globos} ocupado={ocupado} onAbrir={abrir} onCerrar={() => setVerGlobos(false)} />
-      ) : !actual ? (
+      ) : !actual && !perfil.visible ? null : !actual ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>
@@ -431,7 +434,7 @@ export function DescubreServidor() {
             </Boton>
           )}
           <Text style={[t.ayuda, { textAlign: "center" }]}>
-            {tr("Vuelve en unos días: cada vez se apunta más gente. Comprueba también que tu perfil es visible.")}
+            {tr("Vuelve en unos días: cada vez se apunta más gente.")}
           </Text>
           <Boton variante="suave" icon={RefreshCw} onPress={() => (filtro.cerca ? void aplicarFiltro(filtro) : cargar())} disabled={situando}>
             {tr("Buscar de nuevo")}

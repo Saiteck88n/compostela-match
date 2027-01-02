@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(12);
+select plan(15);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a8', 'ana@test.local', 'authenticated', 'authenticated'),
@@ -40,8 +40,19 @@ select ok((select exportar_mis_datos() -> 'sellos') @> '[{"etapa": 4}]'::jsonb, 
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');
 select is((select count(*) from sellos)::int, 0, 'Bea no ve los sellos de Ana');
 
+delete from sellos where usuario_id = '00000000-0000-0000-0000-0000000000a8';
+
 select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select is((select count(*) from sellos)::int, 2, 'ni puede borrarlos');
 select lives_ok($$ delete from sellos where etapa = 5 $$, 'Ana puede borrar un sello suyo');
+
+-- Se corrige al día siguiente: sin quitar también la etapa guardada, volver a marcarla no sellaría.
+reset role;
+update public.perfiles set etapa_hoy_dia = etapa_hoy_dia - 1, cambios_etapa_hoy = 0 where id = '00000000-0000-0000-0000-0000000000a8';
+select pg_temp.como('00000000-0000-0000-0000-0000000000a8');
+select lives_ok($$ select marcar_etapa_hoy(null) $$, 'quita la etapa que quedó de ayer');
+select marcar_etapa_hoy(5);
+select ok(exists (select 1 from sellos where etapa = 5), 'y al marcarla de nuevo, se sella');
 
 -- En bici un día junta varias etapas.
 select pg_temp.como('00000000-0000-0000-0000-0000000000b8');

@@ -37,6 +37,7 @@ import { PerfilAlturas } from "@/components/PerfilAlturas";
 import { TiempoEtapa } from "@/components/TiempoEtapa";
 import { Boton, Etiqueta, OpcionCard, s } from "@/components/ui";
 import { compartirTexto } from "@/lib/compartir";
+import { confirmarLlegada } from "@/lib/confirmar-llegada";
 import { avisar, avisarConAjustes } from "@/lib/dialogos";
 import { fotosDe, misConexiones, recuentoRuta } from "@/lib/descubrir-remoto";
 import { F, espaciado, t } from "@/lib/estilo";
@@ -49,7 +50,7 @@ import {
   useSelloAutomaticoActivo,
 } from "@/lib/sello-automatico";
 import { misQuedadas, type MiQuedada } from "@/lib/quedadas-remoto";
-import { misSellos } from "@/lib/sellos-remoto";
+import { misSellos, quitarSello } from "@/lib/sellos-remoto";
 import { sinConexionActivo, uidUltimaSesion, useSinRed } from "@/lib/sin-conexion";
 import { supabase } from "@/lib/supabase";
 
@@ -175,9 +176,27 @@ export default function HoyTab() {
     }
   }
 
+  /** Se marcó la última etapa sin querer: fuera su sello y la etapa de hoy, si era esa. */
+  async function noHeLlegado() {
+    const ultima = etapas[etapas.length - 1]?.orden;
+    if (!sb || ultima === undefined) return;
+    try {
+      if (!sesion) throw new Error();
+      // También sin etapa a la vista: la de ayer sigue guardada y, sin quitarla, al llegar de verdad no se sellaría.
+      if (!marcada || marcada === ultima) await cambiarEtapaHoy(null);
+      if (!(await quitarSello(sb, sesion.user.id, ruta.id, ultima))) throw new Error();
+      setSellos((x) => x.filter((n) => n !== ultima));
+      setViajes((n) => n + 1);
+    } catch (e) {
+      avisar(tr("No se ha podido"), e instanceof ErrorHoy ? e.message : tr("Inténtalo de nuevo."));
+    }
+  }
+
   let antetitulo = tr("TU CAMINO");
   let titulo = resumen.terminado ? tr("Camino terminado") : tr("Prepara tu Camino");
-  if (deViaje) {
+  if (resumen.completo) {
+    titulo = tr("Camino terminado");
+  } else if (deViaje) {
     antetitulo = tr("DÍA {n} DE {total}", { n: diaDeViaje, total: perfil.dias });
     titulo = tr("Hoy caminas");
   } else if (perfil.fechaInicio && diasEntre(hoy, perfil.fechaInicio) > 0) {
@@ -202,7 +221,7 @@ export default function HoyTab() {
       <Text style={[t.titulo, { fontSize: 26, marginBottom: 14 }]}>{titulo}</Text>
 
       <View style={{ marginBottom: mostrarResumenCamino(resumen) ? 22 : 0 }}>
-        <LlegadaSantiago resumen={resumen} ruta={ruta.nombre} />
+        <LlegadaSantiago resumen={resumen} ruta={ruta.nombre} alCorregir={sb ? noHeLlegado : undefined} />
       </View>
 
       {(resumen.terminado || resumen.completo) && !sinRed && (
@@ -263,7 +282,7 @@ export default function HoyTab() {
             <TiempoEtapa lat={etapaHoy.lat} lon={etapaHoy.lon} lugar={etapaHoy.to} />
           ) : null}
           {deViaje && sb ? (
-            <Boton variante="oro" onPress={marcar} disabled={ocupado || marcadaHoy}>
+            <Boton variante="oro" onPress={() => confirmarLlegada(ruta.id, etapaHoy.orden, marcar)} disabled={ocupado || marcadaHoy}>
               {marcadaHoy ? tr("Ya estás en esta etapa") : tr("Estoy en esta etapa")}
             </Boton>
           ) : null}

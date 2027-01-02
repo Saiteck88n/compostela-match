@@ -775,6 +775,20 @@ test("los avisos se ofrecen al entrar y, con «Ahora no», quedan a mano en Chat
   expect(registros).toBe(1);
 });
 
+test("perfil oculto: Descubre lo dice y se puede volver a aparecer", async ({ page }) => {
+  await entrar(page, emailUnico("oculta"));
+  await completarBienvenida(page, { usuario: `oculta_${Date.now() % 1_000_000}`, legal: true });
+  await abrirAjuste(page, "Privacidad y seguridad");
+  await page.getByRole("radio", { name: /Mostrar mi perfil en Descubre/ }).click();
+  await irA(page, "descubre");
+  await expect(page.getByText(/^Estás oculto: nadie te ve/)).toBeVisible();
+  await page.getByRole("button", { name: "Volver a aparecer en Descubre" }).click();
+  await expect(page.getByText(/^Estás oculto: nadie te ve/)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("Gente del Camino")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^Estás oculto: nadie te ve/)).toHaveCount(0);
+});
+
 test("preparar otro Camino: guarda el viaje anterior y deja la credencial en blanco", async ({ page }) => {
   await entrar(page, emailUnico("repite"));
   await completarBienvenida(page, {
@@ -787,6 +801,32 @@ test("preparar otro Camino: guarda el viaje anterior y deja la credencial en bla
   await irA(page, "ruta");
   await page.getByRole("button", { name: /^Etapa de hoy/ }).click();
   await page.getByRole("radio", { name: /Santiago/ }).last().click();
+  // Se pregunta antes: si dice que no, no se marca.
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Estoy aquí hoy" }).click();
+  await expect(page.getByText(/^Hoy estás en:/)).toHaveCount(0);
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("¿Has llegado a Santiago");
+    void d.accept();
+  });
+  await page.getByRole("button", { name: "Estoy aquí hoy" }).click();
+  await expect(page.getByText(/^Hoy estás en:/)).toBeVisible();
+  await irA(page, "hoy");
+  await expect(page.getByText(/¡Has llegado a/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Camino terminado", { exact: true })).toBeVisible();
+
+  // Fue sin querer: se quita el sello y el viaje sigue en marcha, también al recargar.
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Aún no he llegado" }).click();
+  await expect(page.getByText(/¡Has llegado a/)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText(/^DÍA 1 DE/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/¡Has llegado a/)).toHaveCount(0);
+
+  await irA(page, "ruta");
+  await page.getByRole("button", { name: /^Etapa de hoy/ }).click();
+  await page.getByRole("radio", { name: /Santiago/ }).last().click();
+  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Estoy aquí hoy" }).click();
   await expect(page.getByText(/^Hoy estás en:/)).toBeVisible();
   await irA(page, "hoy");

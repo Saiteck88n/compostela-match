@@ -5,6 +5,7 @@ import { lugaresDeRuta } from "./guia";
 import {
   compostela,
   kmDesde,
+  llegadaFinal,
   misEtapas,
   nombreEtapa,
   opcionesSalida,
@@ -17,6 +18,14 @@ import {
 
 const SARRIA = 29;
 const PONFERRADA = 25;
+
+describe("llegadaFinal", () => {
+  it("solo la última etapa es haber llegado", () => {
+    expect(llegadaFinal("frances", 33)).toBe("Santiago de Compostela");
+    expect(llegadaFinal("frances", 32)).toBeNull();
+    expect(llegadaFinal("frances", null)).toBeNull();
+  });
+});
 
 describe("tu Camino empieza en tu etapa 1", () => {
   it("desde Sarria, la primera etapa es la 1 y no salen las anteriores", () => {
