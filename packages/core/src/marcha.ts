@@ -1,4 +1,5 @@
 import { distanciaKm } from "./geo";
+import { tr } from "./i18n";
 import type { Modo } from "./types";
 
 /**
@@ -27,6 +28,16 @@ export type Marcha = {
   parciales: number[];
 };
 
+/** Lo que se mide: una etapa, o un entrenamiento (sin pueblos ni kilómetros por delante). */
+export type QueMedir = Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">;
+
+export const entrenamiento = (rutaId: string, modo: Modo): QueMedir => ({ rutaId, orden: 0, desde: "", hasta: "", modo, kmEtapa: 0 });
+
+export const esEntrenamiento = (m: Pick<Marcha, "hasta">) => !m.hasta;
+
+export const nombreMarcha = (m: Pick<Marcha, "desde" | "hasta">) =>
+  esEntrenamiento(m) ? tr("Entrenamiento") : `${m.desde} → ${m.hasta}`;
+
 /** Una lectura del GPS. */
 export type Lectura = { lat: number; lon: number; t: number; precision: number | null };
 
@@ -46,10 +57,7 @@ const PASO_MIN_M = 15;
 /** Más rápido que esto no es caminar (o pedalear): un salto del GPS o un coche. */
 const KMH_MAX: Record<Modo, number> = { pie: 12, bici: 60 };
 
-export function empezarMarcha(
-  e: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">,
-  ahora: number,
-): Marcha {
+export function empezarMarcha(e: QueMedir, ahora: number): Marcha {
   return { ...e, inicio: ahora, acumulado: 0, corre: ahora, km: 0, parciales: [] };
 }
 

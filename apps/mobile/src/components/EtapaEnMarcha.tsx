@@ -1,16 +1,18 @@
 import {
   C,
+  esEntrenamiento,
   formatFecha,
   formatNum,
   hoyISO,
   kmQueFaltan,
+  nombreMarcha,
   ritmoMarcha,
   textoReloj,
   textoRitmo,
   tiempoMarcha,
   tiempoQueFalta,
   tr,
-  type Marcha,
+  type QueMedir,
 } from "@compostela/core";
 import { ChevronDown, ChevronUp, Flag, Pause, PictureInPicture2, Play, Timer, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -20,7 +22,7 @@ import { avisar, avisarConAjustes, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { useMarcha } from "@/lib/marcha";
 import { pedirPermisoUbicacion } from "@/lib/sello-automatico";
-import { Boton, Fila, Selector, s } from "./ui";
+import { Boton, Fila, s } from "./ui";
 
 /** Un número grande con su nombre debajo. */
 function Dato({ valor, nombre }: { valor: string; nombre: string }) {
@@ -54,26 +56,22 @@ function Parciales({ segundos }: { segundos: number[] }) {
   );
 }
 
-type EtapaMarcha = Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">;
-
 /**
  * Cronómetro, distancia, lo que falta y ritmo de la etapa. Todo se queda en el
  * móvil, así que vale también fuera del viaje (para entrenar).
  */
 export function EtapaEnMarcha({
   dueno,
-  etapas,
+  etapa,
 }: {
   /** De quién son las caminatas de este móvil. */
   dueno: string;
-  /** Con una, es la de hoy; con varias (fuera del viaje), se elige; sin ninguna, solo terminar, ver y borrar. */
-  etapas: EtapaMarcha[];
+  etapa: QueMedir;
 }) {
   const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const burbuja = useBurbuja();
   const [ahora, setAhora] = useState(() => Date.now());
-  const [elegida, setElegida] = useState<number | null>(null);
-  const etapa = etapas.find((e) => e.orden === elegida) ?? etapas[0];
+  const libre = esEntrenamiento(marcha ?? etapa);
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
 
@@ -100,7 +98,7 @@ export function EtapaEnMarcha({
     }
   }
 
-  if (!cargada || (!etapa && !marcha && !historial.length)) return null;
+  if (!cargada) return null;
 
   const ms = marcha ? tiempoMarcha(marcha, ahora) : 0;
   const ritmo = marcha ? ritmoMarcha(marcha.km, ms) : null;
@@ -113,13 +111,14 @@ export function EtapaEnMarcha({
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Timer size={18} color={C.sky} />
             <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text, flex: 1 }}>
-              {corriendo ? tr("Etapa en marcha") : tr("En pausa")} · {marcha.desde} → {marcha.hasta}
+              {corriendo ? (libre ? "" : `${tr("Etapa en marcha")} · `) : `${tr("En pausa")} · `}
+              {nombreMarcha(marcha)}
             </Text>
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 12, columnGap: 16 }}>
             <Dato valor={textoReloj(ms)} nombre={tr("tiempo")} />
             <Dato valor={`${formatNum(marcha.km, 2)} km`} nombre={tr("recorridos")} />
-            <Dato valor={`${formatNum(kmQueFaltan(marcha))} km`} nombre={tr("faltan (aprox.)")} />
+            {!libre && <Dato valor={`${formatNum(kmQueFaltan(marcha))} km`} nombre={tr("faltan (aprox.)")} />}
             <Dato valor={ritmo === null ? "–" : `${textoRitmo(ritmo)} /km`} nombre={tr("ritmo medio")} />
           </View>
           {falta !== null && falta > 0 && (
@@ -155,7 +154,7 @@ export function EtapaEnMarcha({
               icon={Flag}
               onPress={() =>
                 confirmar({
-                  titulo: tr("¿Terminar la etapa?"),
+                  titulo: libre ? tr("¿Terminar el entrenamiento?") : tr("¿Terminar la etapa?"),
                   texto: tr("Se para el reloj y el resumen queda guardado en este móvil."),
                   boton: tr("Terminar"),
                   alAceptar: terminar,
@@ -166,30 +165,22 @@ export function EtapaEnMarcha({
             </Boton>
           </Fila>
         </>
-      ) : etapa ? (
+      ) : (
         <>
-          {etapas.length > 1 && (
+          {libre && (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Timer size={18} color={C.sky} />
-                <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("Mide tu caminata")}</Text>
+                <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("Entrena para el Camino")}</Text>
               </View>
-              <Text style={t.ayuda}>
-                {tr("Tiempo, distancia y ritmo, también para entrenar antes del viaje. No marca tu etapa ni sella tu credencial.")}
-              </Text>
-              <Selector
-                titulo={tr("Etapa que mides")}
-                valor={etapa.orden}
-                opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: `${e.desde} → ${e.hasta}` }))}
-                onCambio={setElegida}
-              />
+              <Text style={t.ayuda}>{tr("Mide el tiempo, la distancia y el ritmo. No cuenta para tu credencial.")}</Text>
             </>
           )}
           <Boton variante="suave" icon={Play} onPress={() => conPermiso(() => empezar(etapa))}>
-            {tr("Empezar a caminar")}
+            {tr("Iniciar cronómetro")}
           </Boton>
         </>
-      ) : null}
+      )}
       <Text style={[t.ayuda, { fontSize: 12.5 }]}>
         {Platform.OS === "web"
           ? tr("Mide con la app abierta y la pantalla encendida: intentamos que no se apague mientras caminas. Todo se queda en este móvil y se borra al cerrar sesión.")
@@ -212,7 +203,7 @@ export function EtapaEnMarcha({
                 return (
                   <View key={c.inicio} style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
                     <Text style={{ fontFamily: F.heavy, fontSize: 14, color: C.text }}>
-                      {formatFecha(hoyISO(new Date(c.inicio)))} · {c.desde} → {c.hasta}
+                      {formatFecha(hoyISO(new Date(c.inicio)))} · {nombreMarcha(c)}
                     </Text>
                     <Text style={t.dim}>
                       {formatNum(c.km, 2)} km · {textoReloj(c.segundos * 1000)}

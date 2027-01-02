@@ -40,7 +40,7 @@ export function EmpezarHoy() {
   if (!pedir) return null;
   return (
     <Boton variante="suave" icon={Footprints} onPress={() => pedir()} disabled={ocupado}>
-      {tr("Empiezo hoy")}
+      {tr("Mi Camino empieza hoy")}
     </Boton>
   );
 }

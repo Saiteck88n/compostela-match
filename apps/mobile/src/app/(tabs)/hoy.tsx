@@ -1,6 +1,7 @@
 import {
   C,
   conexionesCerca,
+  entrenamiento,
   etapasDeRuta,
   formatFecha,
   formatNum,
@@ -162,8 +163,6 @@ export default function HoyTab() {
   });
   const lugares = etapaHoy ? etapaHoy.etapas.flatMap((e) => lugaresDeEtapa(ruta.id, e)) : [];
 
-  const paraMedir = (x: Tramo) => ({ rutaId: ruta.id, orden: x.orden, desde: x.from, hasta: x.to, modo: perfil.modo, kmEtapa: x.km });
-
   async function marcar() {
     if (!sb || !etapaHoy) return;
     setOcupado(true);
@@ -271,7 +270,14 @@ export default function HoyTab() {
           {deViaje ? (
             <EtapaEnMarcha
               dueno={dueno}
-              etapas={[paraMedir(etapaHoy)]}
+              etapa={{
+                rutaId: ruta.id,
+                orden: etapaHoy.orden,
+                desde: etapaHoy.from,
+                hasta: etapaHoy.to,
+                modo: perfil.modo,
+                kmEtapa: etapaHoy.km,
+              }}
             />
           ) : null}
           {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
@@ -299,7 +305,7 @@ export default function HoyTab() {
       {/* Fuera del viaje: medir una caminata y avisar a casa no dependen de las fechas. */}
       {deViaje && (buscando || etapaHoy) ? null : (
         <View style={{ gap: 12, marginBottom: 22 }}>
-          <EtapaEnMarcha dueno={dueno} etapas={tramos.map(paraMedir)} />
+          <EtapaEnMarcha dueno={dueno} etapa={entrenamiento(ruta.id, perfil.modo)} />
           <EstoyBien etapa={null} llegado={false} />
         </View>
       )}
