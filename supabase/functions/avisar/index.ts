@@ -9,19 +9,22 @@
 //      el límite por hora y la regla de no repetir.
 //   3. Manda el aviso cifrado a cada dispositivo. El texto no incluye el
 //      contenido del mensaje: solo «Mensaje nuevo de X».
-// Con «denuncia» avisa a quienes moderan, por notificación y por correo, sin
-// decir de quién ni sobre quién (preparar_aviso_denuncia).
+// Con «denuncia» y «reclamacion» avisa a quienes moderan, por notificación y por correo, sin
+// decir de quién ni sobre quién (preparar_aviso_denuncia, preparar_aviso_reclamacion).
 // La clave de servicio y la clave VAPID privada viven solo en el servidor.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { correoDenuncia } from "./correo.ts";
+import { correoModeracion, type Novedad } from "./correo.ts";
 import { textoAviso, type TipoAviso } from "./textos.ts";
 
 const MAX_BYTES = 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIPOS: TipoAviso[] = ["mensaje", "mensaje_grupo", "solicitud", "aceptado", "conexion", "etapa", "globo"];
+/** Para quienes moderan. */
+const NOVEDADES: Novedad[] = ["denuncia", "reclamacion"];
+const esNovedad = (x: string): x is Novedad => (NOVEDADES as string[]).includes(x);
 /** Avisos en los que quien llama no debe saber si se ha enviado algo. */
-const ANONIMOS = ["etapa", "globo", "denuncia"];
+const ANONIMOS = ["etapa", "globo", "denuncia", "reclamacion"];
 
 /** Solo servicios de push de los navegadores (igual que el check de la tabla). */
 const SERVICIO_PUSH =
@@ -83,7 +86,7 @@ Deno.serve(async (req) => {
   const autorizacion = req.headers.get("Authorization");
   if (!autorizacion) return responder({ error: "Sin sesión" }, 401);
 
-  let tipo: TipoAviso | "denuncia";
+  let tipo: TipoAviso | Novedad;
   let ref: number | null = null;
   let otro: string | null = null;
   // No dicen quién es, y quien llama no debe poder saber si se ha enviado algo.
@@ -92,7 +95,7 @@ Deno.serve(async (req) => {
     const texto = await req.text();
     if (texto.length > MAX_BYTES) return responder({ error: "Petición demasiado grande" }, 413);
     const cuerpo = JSON.parse(texto);
-    if (cuerpo?.tipo !== "denuncia" && !TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
+    if (!NOVEDADES.includes(cuerpo?.tipo) && !TIPOS.includes(cuerpo?.tipo)) return responder({ error: "Petición no válida" }, 400);
     tipo = cuerpo.tipo;
     anonimo = ANONIMOS.includes(tipo);
     if (cuerpo.ref !== undefined) {
@@ -122,7 +125,7 @@ Deno.serve(async (req) => {
   // mire la red no deben poder distinguir un caso del otro.
   // Las denuncias siguen: también van por correo.
   const conPush = Boolean(vapidPublica && vapidPrivada && vapidSujeto);
-  if (!conPush && tipo !== "denuncia") {
+  if (!conPush && !esNovedad(tipo)) {
     return responder(anonimo ? { ok: true } : { enviados: 0 });
   }
 
@@ -164,31 +167,31 @@ Deno.serve(async (req) => {
     return enviados;
   }
 
-  async function procesarDenuncia(): Promise<number> {
-    const { data, error } = await admin.rpc("preparar_aviso_denuncia", { p_de: userId });
+  async function procesarNovedad(que: Novedad): Promise<number> {
+    const { data, error } = await admin.rpc(`preparar_aviso_${que}`, { p_de: userId });
     if (error) {
-      registrar("preparar_aviso_denuncia", error);
+      registrar(`preparar_aviso_${que}`, error);
       return -1;
     }
     if (!data) return 0;
-    const d = data as { denuncias: number[]; correos: string[]; dispositivos: Dispositivo[] };
+    const d = data as { denuncias?: number[]; correos: string[]; dispositivos: Dispositivo[] };
     const carga = JSON.stringify({
-      titulo: "Denuncia por revisar",
-      cuerpo: "Hay una denuncia nueva. Ábrela en Moderación.",
+      titulo: que === "denuncia" ? "Denuncia por revisar" : "Reclamación por revisar",
+      cuerpo: que === "denuncia" ? "Hay una denuncia nueva. Ábrela en Moderación." : "Alguien ha reclamado. Ábrela en Moderación.",
       url: "/moderacion",
-      etiqueta: "denuncia",
+      etiqueta: que,
     });
     // Si uno de los dos caminos falla, el otro sigue.
     const [porPush, porCorreo] = (await Promise.allSettled([
       enviarPush(d.dispositivos.map((a) => ({ a, carga, urgente: true }))),
-      correoDenuncia(d.correos, (e) => registrar("correo", e)),
+      correoModeracion(que, d.correos, (e) => registrar("correo", e)),
     ])).map((r) => {
       if (r.status === "fulfilled") return r.value;
-      registrar("denuncia", r.reason);
+      registrar(que, r.reason);
       return 0;
     });
     // Si no ha salido nada, que la siguiente lo vuelva a intentar.
-    if (porPush + porCorreo === 0) {
+    if (porPush + porCorreo === 0 && d.denuncias) {
       const { error: errorDeshacer } = await admin.rpc("deshacer_aviso_denuncia", { p_denuncias: d.denuncias });
       if (errorDeshacer) registrar("deshacer", errorDeshacer);
     }
@@ -196,7 +199,7 @@ Deno.serve(async (req) => {
   }
 
   async function procesar(): Promise<number> {
-    if (tipo === "denuncia") return procesarDenuncia();
+    if (esNovedad(tipo)) return procesarNovedad(tipo);
     const clase = tipo;
     const { data, error } = await admin.rpc("preparar_aviso", {
       p_de: userId,

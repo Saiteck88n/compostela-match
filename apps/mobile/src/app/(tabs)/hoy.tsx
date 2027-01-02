@@ -24,6 +24,7 @@ import { router } from "expo-router";
 import { ChevronRight, CloudOff, MapPin, Navigation, Share2, Sparkles, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
+import { AvisoMedidas } from "@/components/AvisoMedidas";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
 import { EmpezarHoy } from "@/components/EmpezarHoy";
@@ -217,6 +218,7 @@ export default function HoyTab() {
           </Text>
         </View>
       )}
+      <AvisoMedidas />
       <Text style={[t.etiqueta, { letterSpacing: espaciado(1) }]}>{antetitulo}</Text>
       <Text style={[t.titulo, { fontSize: 26, marginBottom: 14 }]}>{titulo}</Text>
 

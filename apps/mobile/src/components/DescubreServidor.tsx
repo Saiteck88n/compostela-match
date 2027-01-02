@@ -44,6 +44,7 @@ import { ofrecerAvisos } from "@/lib/ofrecer-avisos";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { verificadosDe } from "@/lib/verificacion-remoto";
+import { AvisoMedidas } from "./AvisoMedidas";
 import { AvisoOculto } from "./AvisoOculto";
 import { Denunciar } from "./Denunciar";
 import { Compatibilidad } from "./Compatibilidad";
@@ -362,6 +363,7 @@ export function DescubreServidor() {
         </Pressable>
       </View>
 
+      <AvisoMedidas />
       <AvisoOculto alAparecer={cargar} />
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>

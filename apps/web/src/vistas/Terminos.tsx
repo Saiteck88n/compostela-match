@@ -55,11 +55,21 @@ export const SECCIONES: Seccion[] = [
   {
     titulo: "Moderación",
     contenido: (
+      <>
       <p>
         Revisamos las denuncias. Podemos ocultar perfiles, borrar contenido o cerrar cuentas que incumplan las
         normas. Si alguien denuncia que un perfil puede ser de un menor, se oculta al momento hasta revisarlo. Si
         denuncia fotos sexuales o violentas, pueden dejar de verse hasta revisarlas; si se confirma, las quitamos.
+        También se oculta un perfil al momento si lo denuncian varias personas distintas que han tenido contacto con él.
       </p>
+      <p className="mt-2">
+        Si ocultamos tu perfil o tus fotos, te decimos en la app el motivo, desde cuándo y si ha sido automático o lo ha
+        decidido una persona. No te decimos quién te ha denunciado. Si no estás de acuerdo, puedes reclamar en la misma
+        app durante los seis meses siguientes: lo revisa una persona y te responde ahí. También puedes acudir a los
+        tribunales. Si denuncias a alguien, en tu perfil verás cuándo se ha revisado. Las denuncias falsas a propósito
+        incumplen las normas.
+      </p>
+      </>
     ),
   },
   {

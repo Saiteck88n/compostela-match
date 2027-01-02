@@ -23,6 +23,7 @@ import { Bell, Bike, ChevronLeft, ChevronRight, Footprints, Languages, Lock, Log
 import { Image, Linking, Platform, Share, Text, View, Pressable } from "react-native";
 import { AjusteBloqueo } from "@/components/AjusteBloqueo";
 import { AjustesAvisos } from "@/components/AjustesAvisos";
+import { MisDenuncias } from "@/components/MisDenuncias";
 import { PaseDelCamino } from "@/components/PaseDelCamino";
 import { VerificarPerfil } from "@/components/VerificarPerfil";
 import { CampoDias } from "@/components/campos";
@@ -368,6 +369,7 @@ function PerfilConDatos() {
                     onPress={() => actualizar((p) => ({ ...p, confirmarLectura: !p.confirmarLectura }))}
                   />
                   <AjusteBloqueo />
+                  <MisDenuncias />
                   {perfil.motivo === "espiritual" && (
                     <Boton
                       variante="texto"

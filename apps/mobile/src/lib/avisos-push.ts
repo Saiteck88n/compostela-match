@@ -176,7 +176,8 @@ export type Aviso =
   | { tipo: "globo"; otro: string }
   | { tipo: "etapa" }
   /** A quienes moderan: el servidor no dice de quién ni sobre quién. */
-  | { tipo: "denuncia" };
+  | { tipo: "denuncia" }
+  | { tipo: "reclamacion" };
 
 /**
  * Pide al servidor que avise a quien corresponda. Sin esperar ni molestar:

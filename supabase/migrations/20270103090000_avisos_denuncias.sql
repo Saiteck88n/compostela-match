@@ -29,6 +29,7 @@ select id, creado_en from public.denuncias;
 create table public.correos_moderacion (
   id        bigint generated always as identity primary key,
   cuantos   int not null,
+  tipo      text not null default 'denuncia' check (tipo in ('denuncia', 'reclamacion')),
   creado_en timestamptz not null default now()
 );
 alter table public.correos_moderacion enable row level security;
@@ -83,7 +84,7 @@ begin
   delete from public.correos_moderacion where creado_en < now() - interval '1 day';
   select case when exists (select 1 from public.denuncias d where d.id = any (nuevas) and d.motivo in ('menor', 'peligro'))
               then 40 else 20 end into tope;
-  if (select coalesce(sum(c.cuantos), 0) from public.correos_moderacion c) < tope then
+  if (select coalesce(sum(c.cuantos), 0) from public.correos_moderacion c where c.tipo = 'denuncia') < tope then
     select coalesce(jsonb_agg(u.email), '[]'::jsonb) into v_correos
     from auth.users u join public.moderadores m on m.usuario_id = u.id
     where m.aviso_correo and u.id = any (quienes) and u.email is not null;

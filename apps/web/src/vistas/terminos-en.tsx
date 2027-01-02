@@ -49,11 +49,20 @@ export const SECCIONES_EN: Seccion[] = [
   {
     titulo: "Moderation",
     contenido: (
+      <>
       <p>
         We review reports. We may hide profiles, delete content or close accounts that break the rules. If someone reports
         that a profile may belong to a minor, it is hidden immediately until it has been reviewed. If
         someone reports sexual or violent photos, they may be hidden until reviewed; if confirmed, we remove them.
+        A profile is also hidden immediately if several different people who have been in contact with it report it.
       </p>
+      <p className="mt-2">
+        If we hide your profile or photos, we tell you in the app the reason, since when, and whether it was automatic or
+        decided by a person. We do not tell you who reported you. If you disagree, you can appeal in the app within the
+        following six months: a person reviews it and replies there. You can also go to court. If you report someone, your
+        profile shows when it has been reviewed. Deliberately false reports break the rules.
+      </p>
+      </>
     ),
   },
   {

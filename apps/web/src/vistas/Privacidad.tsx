@@ -46,7 +46,7 @@ export const SECCIONES: Seccion[] = [
           Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú. Los
           Caminos anteriores puedes borrarlos uno a uno; todo se borra con tu cuenta.
         </li>
-        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
+        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados. Si moderación oculta tu perfil o tus fotos: el motivo, la decisión y tu reclamación, hasta un año después de resolverse si se levanta; si no, mientras exista la cuenta (el texto de la reclamación, un año).</li>
         <li>
           Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de
           moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático, así que no es un dato
@@ -236,7 +236,7 @@ export const SECCIONES: Seccion[] = [
           borrado su cuenta. Si quien denuncia borra su cuenta y quedan fotos por revisar, la denuncia sigue sin su nombre ni su texto. Qué fotos se denunciaron: un año si no se retiraron; si se retiraron, mientras exista la cuenta, para que no se vuelvan a poner.
         </li>
         <li>
-          Si una cuenta es suspendida por moderación, guardamos una huella irreversible de su email (no el email) para
+          Si una cuenta es suspendida por moderación, o se borra mientras está oculta, guardamos una huella irreversible de su email (no el email) para
           que no pueda volver a registrarse sin revisión. Base: nuestro interés legítimo en proteger la comunidad.
         </li>
       </ul>

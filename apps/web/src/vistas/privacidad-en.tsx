@@ -41,7 +41,7 @@ export const SECCIONES_EN: Seccion[] = [
           Your credential (stamped stages and the day) and your previous Caminos (route, dates and stages). Only you see
           them. You can delete previous Caminos one by one; everything is deleted with your account.
         </li>
-        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
+        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported. If moderation hides your profile or photos: the reason, the decision and your appeal, up to one year after it is resolved if it is lifted; otherwise, while the account exists (the text of the appeal, one year).</li>
         <li>
           If you ask to verify your profile: a selfie making the gesture we ask for. Only you and our moderators see it;
           they compare it with your photo by hand (with no automatic facial recognition, so it is not biometric data). It
@@ -238,7 +238,7 @@ export const SECCIONES_EN: Seccion[] = [
           their account. If the person who made the report deletes their account while photos are still to be reviewed, the report stays without their name or text. Which photos were reported: one year if they were not removed; if they were, for as long as the account exists, so they cannot be added again.
         </li>
         <li>
-          If an account is suspended by moderation, we keep an irreversible fingerprint of its email (not the email itself)
+          If an account is suspended by moderation, or deleted while hidden, we keep an irreversible fingerprint of its email (not the email itself)
           so that it cannot sign up again without review. Basis: our legitimate interest in protecting the community.
         </li>
       </ul>
