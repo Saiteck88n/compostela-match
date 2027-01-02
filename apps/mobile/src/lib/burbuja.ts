@@ -1,4 +1,4 @@
-import { C, chatsBurbuja, esEntrenamiento, formatNum, kmQueFaltan, nombreMarcha, tiempoMarcha, tr, type ChatNuevo, type Marcha } from "@compostela/core";
+import { C, chatsBurbuja, esMarchaLibre, formatNum, kmQueFaltan, nombreMarcha, tiempoMarcha, tr, type ChatNuevo, type Marcha } from "@compostela/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { requireOptionalNativeModule } from "expo";
 import { useEffect, useSyncExternalStore } from "react";
@@ -67,7 +67,7 @@ function pintar() {
   const { total, chats: visibles } = chatsBurbuja(chats, reservado);
   void Nativo.mostrar({
     etapa: nombreMarcha(marcha),
-    avance: esEntrenamiento(marcha)
+    avance: esMarchaLibre(marcha)
       ? tr("{hechos} km hechos", { hechos: formatNum(marcha.km, 2) })
       : tr("{hechos} km hechos · faltan {faltan} km", {
           hechos: formatNum(marcha.km, 2),

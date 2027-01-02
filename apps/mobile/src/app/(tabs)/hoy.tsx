@@ -1,7 +1,7 @@
 import {
   C,
   conexionesCerca,
-  entrenamiento,
+  marchaLibre,
   etapasDeRuta,
   formatFecha,
   formatNum,
@@ -305,7 +305,7 @@ export default function HoyTab() {
       {/* Fuera del viaje: medir una caminata y avisar a casa no dependen de las fechas. */}
       {deViaje && (buscando || etapaHoy) ? null : (
         <View style={{ gap: 12, marginBottom: 22 }}>
-          <EtapaEnMarcha dueno={dueno} etapa={entrenamiento(ruta.id, perfil.modo)} />
+          <EtapaEnMarcha dueno={dueno} etapa={marchaLibre(ruta.id, perfil.modo)} />
           <EstoyBien etapa={null} llegado={false} />
         </View>
       )}

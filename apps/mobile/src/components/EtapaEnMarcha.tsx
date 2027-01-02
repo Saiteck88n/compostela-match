@@ -1,6 +1,6 @@
 import {
   C,
-  esEntrenamiento,
+  esMarchaLibre,
   formatFecha,
   formatNum,
   hoyISO,
@@ -71,7 +71,7 @@ export function EtapaEnMarcha({
   const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const burbuja = useBurbuja();
   const [ahora, setAhora] = useState(() => Date.now());
-  const libre = esEntrenamiento(marcha ?? etapa);
+  const libre = esMarchaLibre(marcha ?? etapa);
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
 
@@ -154,7 +154,7 @@ export function EtapaEnMarcha({
               icon={Flag}
               onPress={() =>
                 confirmar({
-                  titulo: libre ? tr("¿Terminar el entrenamiento?") : tr("¿Terminar la etapa?"),
+                  titulo: libre ? tr("¿Terminar la caminata?") : tr("¿Terminar la etapa?"),
                   texto: tr("Se para el reloj y el resumen queda guardado en este móvil."),
                   boton: tr("Terminar"),
                   alAceptar: terminar,
@@ -171,7 +171,7 @@ export function EtapaEnMarcha({
             <>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Timer size={18} color={C.sky} />
-                <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("Entrena para el Camino")}</Text>
+                <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("Mide tu ritmo")}</Text>
               </View>
               <Text style={t.ayuda}>{tr("Mide el tiempo, la distancia y el ritmo. No cuenta para tu credencial.")}</Text>
             </>

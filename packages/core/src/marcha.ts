@@ -28,15 +28,15 @@ export type Marcha = {
   parciales: number[];
 };
 
-/** Lo que se mide: una etapa, o un entrenamiento (sin pueblos ni kilómetros por delante). */
+/** Lo que se mide: una etapa, o una caminata libre (sin pueblos ni kilómetros por delante). */
 export type QueMedir = Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">;
 
-export const entrenamiento = (rutaId: string, modo: Modo): QueMedir => ({ rutaId, orden: 0, desde: "", hasta: "", modo, kmEtapa: 0 });
+export const marchaLibre = (rutaId: string, modo: Modo): QueMedir => ({ rutaId, orden: 0, desde: "", hasta: "", modo, kmEtapa: 0 });
 
-export const esEntrenamiento = (m: Pick<Marcha, "hasta">) => !m.hasta;
+export const esMarchaLibre = (m: Pick<Marcha, "hasta">) => !m.hasta;
 
 export const nombreMarcha = (m: Pick<Marcha, "desde" | "hasta">) =>
-  esEntrenamiento(m) ? tr("Entrenamiento") : `${m.desde} → ${m.hasta}`;
+  esMarchaLibre(m) ? tr("Caminata") : `${m.desde} → ${m.hasta}`;
 
 /** Una lectura del GPS. */
 export type Lectura = { lat: number; lon: number; t: number; precision: number | null };

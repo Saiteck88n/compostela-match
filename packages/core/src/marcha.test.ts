@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   chatsBurbuja,
   empezarMarcha,
-  entrenamiento,
-  esEntrenamiento,
+  marchaLibre,
+  esMarchaLibre,
   nombreMarcha,
   kmQueFaltan,
   leerCaminatas,
@@ -97,11 +97,11 @@ describe("etapa en marcha", () => {
   });
 });
 
-describe("entrenamiento", () => {
+describe("caminata libre", () => {
   it("se mide y se guarda sin pueblos", () => {
-    const m = empezarMarcha(entrenamiento("frances", "pie"), 0);
-    expect(esEntrenamiento(m)).toBe(true);
-    expect(nombreMarcha(m)).toBe("Entrenamiento");
+    const m = empezarMarcha(marchaLibre("frances", "pie"), 0);
+    expect(esMarchaLibre(m)).toBe(true);
+    expect(nombreMarcha(m)).toBe("Caminata");
     expect(leerMarcha(JSON.stringify(m))).toEqual(m);
     const c = terminarMarcha(m, MIN);
     expect(leerCaminatas(JSON.stringify([c]))).toEqual([c]);

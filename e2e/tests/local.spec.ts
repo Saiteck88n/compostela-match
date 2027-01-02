@@ -285,22 +285,22 @@ test("al terminar el viaje se puede preparar otro Camino", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Preparar otro Camino" })).toHaveCount(0);
 });
 
-test("sin estar de viaje se puede entrenar con el cronómetro, y «Mi Camino empieza hoy» pone el viaje en marcha", async ({ page }) => {
+test("sin estar de viaje se puede medir el ritmo con el cronómetro, y «Mi Camino empieza hoy» pone el viaje en marcha", async ({ page }) => {
   await completarBienvenida(page, { usuario: "sale_antes", legal: false });
   await irA(page, "hoy");
   await expect(page.getByText(/FALTAN \d+ DÍAS/)).toBeVisible();
-  await expect(page.getByText("Entrena para el Camino", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mide tu ritmo", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Iniciar cronómetro" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Avisar a casa: estoy bien" })).toBeVisible();
   await page.screenshot({ path: "test-results/antes-de-salir.png", fullPage: true });
 
-  // Entrenando no hay etapa ni kilómetros por delante.
+  // Sin estar de viaje no hay etapa ni kilómetros por delante.
   await page.context().grantPermissions(["geolocation"]);
   await page.context().setGeolocation({ latitude: 40.4, longitude: -3.7 });
   await page.getByRole("button", { name: "Iniciar cronómetro" }).click();
-  await expect(page.getByText("Entrenamiento", { exact: true })).toBeVisible();
+  await expect(page.getByText("Caminata", { exact: true })).toBeVisible();
   await expect(page.getByText("faltan (aprox.)")).toHaveCount(0);
-  await page.screenshot({ path: "test-results/entrenando.png", fullPage: true });
+  await page.screenshot({ path: "test-results/mide-tu-ritmo.png", fullPage: true });
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Terminar" }).click();
   await expect(page.getByRole("button", { name: "Iniciar cronómetro" })).toBeVisible();
