@@ -10,7 +10,8 @@ import { RUTA_QUE_ES, queEs } from "@/vistas/QueEs";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { enlace, traductor, type Idioma } from "@/i18n";
 import { fichaYagora } from "@/lib/fichas";
-import { datosCamino, lugaresCamino, pasos, seguridad } from "@/lib/portada";
+import { datosCamino, globosCamino, lugaresCamino, pasos, seguridad } from "@/lib/portada";
+import { FOTOS_PUEBLOS, urlLicencia } from "@/lib/fotos-pueblos";
 import { C, fontBody, fontDisplay, fontEditorial } from "@/lib/tokens";
 
 /**
@@ -117,6 +118,7 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
         <CaminoAnimado
           datos={datosCamino()}
           lugares={lugaresCamino(t)}
+          globos={globosCamino()}
           altura={t("{n} m de altura")}
           descripcion={t("Una persona recorre el perfil del Camino Francés. Por el camino se le une más gente y llegan en compañía a Santiago.")}
           idioma={idioma}
@@ -276,6 +278,25 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
             "El dibujo es una ilustración: las personas no son reales. Kilómetros y alturas aproximados del Camino Francés. Recorrido © colaboradores de OpenStreetMap (ODbL). Alturas: Mapzen, USGS y Copernicus, financiado por la Unión Europea.",
           )}
         </p>
+        <details className="max-w-6xl mx-auto px-6 pb-8" style={{ fontSize: 13, color: C.textDim }}>
+          <summary style={{ cursor: "pointer", paddingBlock: 8 }}>{t("Autoría de las fotos")}</summary>
+          <p>{t("Fotos de Wikimedia Commons, recortadas. Cada una conserva su licencia Creative Commons.")}</p>
+          <ul className="mt-2" style={{ columns: "260px", lineHeight: 1.9 }}>
+            {FOTOS_PUEBLOS.map((f) => (
+              <li key={f.pueblo}>
+                <a href={f.pagina} style={{ color: C.sky }}>
+                  {f.pueblo}
+                </a>
+                {" · "}
+                {f.autoria}
+                {" · "}
+                <a href={urlLicencia(f.licencia)} rel="license" style={{ color: C.sky }}>
+                  CC {f.licencia}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </footer>
     </main>
   );

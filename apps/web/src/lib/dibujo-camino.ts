@@ -157,19 +157,31 @@ export function kmEn(datos: DatosCamino, p: number): number {
   return datos.pueblos[datos.pueblos.length - 1] * rango(p, 0.03, 0.95);
 }
 
-/** Dibuja un fotograma. `p` va de 0 (salida) a 1 (llegada). */
-export function dibujarCamino(x: Lienzo, W: number, H: number, p: number, datos: DatosCamino, quieto: boolean) {
-  const fin = datos.pueblos[datos.pueblos.length - 1];
+/** Las medidas del dibujo: dónde cae en pantalla cada kilómetro. */
+function medidas(W: number, H: number, p: number, datos: DatosCamino) {
   const km = kmEn(datos, p);
   const movil = W < 600;
   const esc = movil ? 9 : 15;
   const base = H * 0.9;
   const alto = H * (movil ? 0.32 : 0.38);
   const ancla = W * (movil ? 0.5 : 0.56);
+  const X = (k: number) => ancla + (k - km) * esc;
+  const Y = (k: number) => base - alto * (alturaEn(datos.alturas, k) / 1500);
+  return { km, movil, esc, base, alto, ancla, X, Y };
+}
+
+/** Dónde apunta el globo de un pueblo: por encima de quien camina y de las casas. */
+export function puntaGlobo(W: number, H: number, p: number, datos: DatosCamino, k: number) {
+  const { movil, X, Y } = medidas(W, H, p, datos);
+  return { x: X(k), y: Y(k) - (movil ? 66 : 94) };
+}
+
+/** Dibuja un fotograma. `p` va de 0 (salida) a 1 (llegada). */
+export function dibujarCamino(x: Lienzo, W: number, H: number, p: number, datos: DatosCamino, quieto: boolean) {
+  const fin = datos.pueblos[datos.pueblos.length - 1];
+  const { km, movil, esc, base, alto, ancla, X, Y } = medidas(W, H, p, datos);
   const t = movil ? 0.8 : 1.15;
   const alt = (k: number) => alturaEn(datos.alturas, k);
-  const X = (k: number) => ancla + (k - km) * esc;
-  const Y = (k: number) => base - alto * (alt(k) / 1500);
   const c = colorCielo(p);
 
   const fondo = x.createLinearGradient(0, 0, 0, H);
