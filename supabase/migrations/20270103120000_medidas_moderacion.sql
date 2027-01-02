@@ -35,15 +35,43 @@ create unique index medidas_una_provisional on public.medidas_moderacion (usuari
 alter table public.medidas_moderacion enable row level security;
 revoke all on public.medidas_moderacion from public, anon, authenticated;
 
--- Perfiles que ya estaban ocultos.
-insert into public.medidas_moderacion (usuario_id, tipo, motivo, estado, decidida_en)
+-- La hora a la que se oculta un perfil es la de la denuncia: que no se vea en
+-- la fecha del perfil, porque ayudaría a adivinar quién la puso.
+create or replace function public.tocar_actualizado()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  ignorar constant text[] := array['etapa_hoy', 'etapa_hoy_dia', 'cambios_etapa_hoy', 'actualizado_en',
+                                   'aviso_mensajes', 'aviso_grupos', 'aviso_conexiones', 'aviso_actividad',
+                                   'verificado', 'verificado_foto', 'fechas_cambiadas_dia',
+                                   'cerca_ruta', 'cerca_zona', 'cerca_en', 'cerca_ventana', 'cerca_cambios',
+                                   'oculto_por_moderacion'];
+begin
+  if (to_jsonb(new) - ignorar) is distinct from (to_jsonb(old) - ignorar) then
+    new.actualizado_en := now();
+  end if;
+  return new;
+end;
+$$;
+
+-- Perfiles que ya estaban ocultos. Suspender siempre veta el email, así que solo
+-- es «firme» con una denuncia confirmada y el email vetado. Lo demás, provisional:
+-- si no le queda ninguna denuncia abierta, sale en la cola para que alguien decida.
+insert into public.medidas_moderacion (usuario_id, tipo, motivo, estado, creado_en, decidida_en)
 select p.id, 'perfil',
-       coalesce((select d.motivo from public.denuncias d where d.denunciado_id = p.id
-                 order by (d.estado = 'confirmada') desc, d.id desc limit 1), 'otro'),
-       case when c.hay then 'firme' else 'provisional' end, case when c.hay then now() end
+       case when v.vetada and c.id is null then 'cuenta_anterior' else coalesce(case when v.vetada then c.motivo end, a.motivo, 'otro') end,
+       case when v.vetada and c.id is not null then 'firme' else 'provisional' end,
+       coalesce(case when v.vetada then c.creado_en end, a.creado_en, now()),
+       case when v.vetada and c.id is not null then coalesce(c.revisado_en, now()) end
 from public.perfiles p
-cross join lateral (select exists (select 1 from public.denuncias d
-                                   where d.denunciado_id = p.id and d.estado = 'confirmada') as hay) c
+cross join lateral (select exists (select 1 from public.cuentas_vetadas x where x.huella = public.huella_email(p.id)) as vetada) v
+left join lateral (select d.id, d.motivo, d.creado_en, d.revisado_en from public.denuncias d
+                   where d.denunciado_id = p.id and d.estado = 'confirmada' order by d.id desc limit 1) c on true
+left join lateral (select d.motivo, d.creado_en from public.denuncias d
+                   where d.denunciado_id = p.id and d.estado = 'pendiente'
+                   order by (d.motivo = 'menor') desc, d.id desc limit 1) a on true
 where p.oculto_por_moderacion;
 insert into public.medidas_moderacion (usuario_id, tipo, motivo, creado_en)
 select r.denunciado_id, 'fotos', 'contenido_sexual', min(r.creado_en) from public.fotos_denunciadas r
@@ -59,10 +87,11 @@ security definer
 set search_path = ''
 as $$
 begin
-  -- Lo que hubiera reclamado era sobre lo provisional: contra la decisión puede reclamar otra vez.
+  -- Lo que hubiera reclamado era sobre lo provisional: contra la decisión puede
+  -- reclamar otra vez. Lo que escribió se conserva hasta entonces.
   update public.medidas_moderacion
   set estado = 'firme', motivo = p_motivo, decidida_en = now(), decidida_por = (select auth.uid()), vista_en = null,
-      recurso_texto = null, recurso_en = null, recurso_estado = null, recurso_avisado = false
+      recurso_en = null, recurso_estado = null, recurso_avisado = false
   where usuario_id = u and tipo = p_tipo and estado = 'provisional';
   if not found and not exists (
     select 1 from public.medidas_moderacion
@@ -180,6 +209,12 @@ begin
   if d.denunciado_id is null then
     return;
   end if;
+  -- Si otra denuncia mantiene ocultas más fotos, eso también se explica.
+  insert into public.medidas_moderacion (usuario_id, tipo, motivo, creado_en)
+  select d.denunciado_id, 'fotos', 'contenido_sexual', min(r.creado_en) from public.fotos_denunciadas r
+  where r.denunciado_id = d.denunciado_id and r.oculta and r.estado = 'pendiente' having count(*) > 0
+  on conflict do nothing;
+
   if p_estado = 'confirmada' and p_suspender then
     update public.perfiles set oculto_por_moderacion = true where id = d.denunciado_id;
     perform public.vetar_cuenta(d.denunciado_id);
@@ -195,7 +230,11 @@ begin
     -- Lo decidido por una persona, o el email de una cuenta cerrada, no se levanta solo.
     select 1 from public.medidas_moderacion m
     where m.usuario_id = d.denunciado_id and m.tipo = 'perfil'
-      and (m.estado = 'firme' or (m.estado = 'provisional' and m.motivo = 'cuenta_anterior'))
+      and (m.estado = 'firme' or (m.estado = 'provisional' and m.motivo = 'cuenta_anterior')
+        -- Ni un posible menor cuya denuncia no ha llegado a revisar nadie.
+        or (m.estado = 'provisional' and m.motivo = 'menor' and not exists (
+          select 1 from public.denuncias x
+          where x.denunciado_id = m.usuario_id and x.motivo = 'menor' and x.estado <> 'pendiente' and x.creado_en >= m.creado_en)))
   ) then
     update public.perfiles set oculto_por_moderacion = false where id = d.denunciado_id and oculto_por_moderacion;
   end if;
@@ -382,11 +421,12 @@ begin
   end if;
   select array_agg(m.usuario_id) into quienes from public.moderadores m where m.usuario_id <> p_de;
   delete from public.correos_moderacion where creado_en < now() - interval '1 day';
-  if (select coalesce(sum(c.cuantos), 0) from public.correos_moderacion c) < 20 then
+  -- Tope propio, para no quitarle correos a las denuncias.
+  if (select coalesce(sum(c.cuantos), 0) from public.correos_moderacion c where c.tipo = 'reclamacion') < 6 then
     select coalesce(jsonb_agg(u.email), '[]'::jsonb) into v_correos
     from auth.users u join public.moderadores m on m.usuario_id = u.id
     where m.aviso_correo and u.id = any (quienes) and u.email is not null;
-    insert into public.correos_moderacion (cuantos) values (jsonb_array_length(v_correos));
+    insert into public.correos_moderacion (tipo, cuantos) values ('reclamacion', jsonb_array_length(v_correos));
   end if;
   return jsonb_build_object(
     'correos', v_correos,
@@ -408,7 +448,7 @@ set search_path = ''
 as $$
   delete from public.medidas_moderacion where estado = 'levantada' and decidida_en < now() - interval '365 days';
   update public.medidas_moderacion set recurso_texto = null
-  where recurso_texto is not null and recurso_estado <> 'pendiente' and decidida_en < now() - interval '365 days';
+  where recurso_texto is not null and recurso_estado is distinct from 'pendiente' and decidida_en < now() - interval '365 days';
 $$;
 revoke all on function public.purgar_medidas() from public, anon, authenticated;
 do $$
@@ -551,10 +591,10 @@ as $$
                                           'dias', c.dias, 'etapas', c.etapas, 'creado_en', c.creado_en) order by c.id)
       from public.caminos_hechos c where c.usuario_id = (select auth.uid())
     ), '[]'::jsonb),
-    -- Lo que moderación ha ocultado o quitado, y tus reclamaciones.
+    -- Lo que moderación ha ocultado o quitado (solo el día: la hora delataría a quien denunció), y tus reclamaciones.
     'medidas_moderacion', coalesce((
-      select jsonb_agg(jsonb_build_object('que', m.tipo, 'motivo', m.motivo, 'estado', m.estado, 'desde', m.creado_en,
-                                          'decidida', m.decidida_en, 'reclamacion', m.recurso_texto, 'reclamada', m.recurso_en,
+      select jsonb_agg(jsonb_build_object('que', m.tipo, 'motivo', m.motivo, 'estado', m.estado, 'desde', m.creado_en::date,
+                                          'decidida', m.decidida_en::date, 'reclamacion', m.recurso_texto, 'reclamada', m.recurso_en,
                                           'resultado', m.recurso_estado, 'respuesta', m.respuesta) order by m.id)
       from public.medidas_moderacion m where m.usuario_id = (select auth.uid())
     ), '[]'::jsonb),

@@ -236,7 +236,7 @@ export const SECCIONES: Seccion[] = [
           borrado su cuenta. Si quien denuncia borra su cuenta y quedan fotos por revisar, la denuncia sigue sin su nombre ni su texto. Qué fotos se denunciaron: un año si no se retiraron; si se retiraron, mientras exista la cuenta, para que no se vuelvan a poner.
         </li>
         <li>
-          Si una cuenta es suspendida por moderación, guardamos una huella irreversible de su email (no el email) para
+          Si una cuenta es suspendida por moderación, o se borra mientras está oculta, guardamos una huella irreversible de su email (no el email) para
           que no pueda volver a registrarse sin revisión. Base: nuestro interés legítimo en proteger la comunidad.
         </li>
       </ul>

@@ -26,7 +26,7 @@ export function motivoMedida(motivo: string): string {
     case "suplantacion": return tr("Perfil falso");
     case "spam": return tr("Publicidad o estafa");
     case "peligro": return tr("Comportamiento que puede poner en peligro a otras personas");
-    case "cuenta_anterior": return tr("Este correo ya tuvo una cuenta cerrada por incumplir las normas");
+    case "cuenta_anterior": return tr("Este correo ya tuvo una cuenta oculta por moderación");
     default: return tr("Puede incumplir las normas de la comunidad");
   }
 }
@@ -60,7 +60,7 @@ export function puedeReclamar(m: Pick<Medida, "estado" | "recurso_estado">): boo
 
 /** Cómo va una denuncia, para quien la puso. */
 export function estadoDenuncia(estado: string): string {
-  if (estado === "confirmada") return tr("Revisada: hemos tomado medidas");
+  if (estado === "confirmada") return tr("Revisada: incumplía las normas");
   if (estado === "descartada") return tr("Revisada: no hemos visto que incumpla las normas");
   return tr("Por revisar");
 }

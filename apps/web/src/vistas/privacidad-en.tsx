@@ -238,7 +238,7 @@ export const SECCIONES_EN: Seccion[] = [
           their account. If the person who made the report deletes their account while photos are still to be reviewed, the report stays without their name or text. Which photos were reported: one year if they were not removed; if they were, for as long as the account exists, so they cannot be added again.
         </li>
         <li>
-          If an account is suspended by moderation, we keep an irreversible fingerprint of its email (not the email itself)
+          If an account is suspended by moderation, or deleted while hidden, we keep an irreversible fingerprint of its email (not the email itself)
           so that it cannot sign up again without review. Basis: our legitimate interest in protecting the community.
         </li>
       </ul>

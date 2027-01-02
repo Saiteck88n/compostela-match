@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(46);
 
 create or replace function pg_temp.id(x text) returns uuid language sql immutable as $$
   select ('00000000-0000-0000-0000-0000000000' || x)::uuid;
@@ -40,9 +40,16 @@ reset role;
 insert into interacciones (de_id, a_id, tipo) values (pg_temp.id('c8'), pg_temp.id('d8'), 'pasar'), (pg_temp.id('e8'), pg_temp.id('d8'), 'pasar');
 
 -- Posible menor: se oculta y se explica.
+reset role;
+alter table perfiles disable trigger user;
+update perfiles set actualizado_en = '2020-01-01' where id = pg_temp.id('d8');
+alter table perfiles enable trigger user;
 select pg_temp.como('c8');
 select denunciar_perfil(pg_temp.id('d8'), 'menor', 'secreto de quien denuncia');
 select ok(pg_temp.oculto('d8'), 'queda oculto');
+reset role;
+select is((select actualizado_en::date from perfiles where id = pg_temp.id('d8')), '2020-01-01'::date, 'sin que la fecha del perfil diga a qué hora');
+select pg_temp.como('c8');
 select is((select count(*)::int from mis_medidas()), 0, 'quien denuncia no ve la medida');
 select is((select estado from mis_denuncias()), 'pendiente', 'pero sí que su denuncia está por revisar');
 select pg_temp.como('d8');
@@ -139,8 +146,34 @@ select moderar_denuncia(pg_temp.abierta('d8'), 'confirmada');
 select pg_temp.como('d8');
 select results_eq($$ select tipo, estado from mis_medidas() $$, $$ values ('fotos', 'firme') $$, 'y si se quitan');
 select ok(not pg_temp.oculto('d8'), 'sin ocultar el perfil');
+select ok((exportar_mis_datos() -> 'medidas_moderacion' -> 0 ->> 'desde') ~ '^\d{4}-\d\d-\d\d$', 'al descargar mis datos sale el día, no la hora');
 select ok(jsonb_array_length(exportar_mis_datos() -> 'medidas_moderacion') > 2, 'salen al descargar mis datos');
 select lives_ok($$ select borrar_mi_cuenta() $$, 'y se van al borrar la cuenta');
+
+
+-- Un posible menor sin revisar no se levanta al descartar otra denuncia.
+reset role;
+update perfiles set oculto_por_moderacion = true where id = pg_temp.id('c8');
+update medidas_moderacion set motivo = 'menor' where usuario_id = pg_temp.id('c8');
+insert into denuncias (denunciante_id, denunciado_id, motivo) values (pg_temp.id('e8'), pg_temp.id('c8'), 'otro');
+select pg_temp.como('a8');
+select moderar_denuncia(pg_temp.abierta('c8'), 'descartada');
+select ok(pg_temp.oculto('c8'), 'un posible menor sin revisar sigue oculto');
+select is((select count(*)::int from reclamaciones_pendientes()), 1, 'y vuelve a la cola para decidirlo');
+-- Ni una cuenta que nació oculta por su email.
+reset role;
+update medidas_moderacion set motivo = 'cuenta_anterior' where usuario_id = pg_temp.id('c8');
+insert into denuncias (denunciante_id, denunciado_id, motivo) values (pg_temp.id('e8'), pg_temp.id('c8'), 'spam');
+select pg_temp.como('a8');
+select moderar_denuncia(pg_temp.abierta('c8'), 'descartada');
+select ok(pg_temp.oculto('c8'), 'el email de una cuenta cerrada tampoco se levanta solo');
+-- Quien modera no resuelve lo suyo.
+select pg_temp.alta('a8');
+reset role;
+update perfiles set oculto_por_moderacion = true where id = pg_temp.id('a8');
+select pg_temp.como('a8');
+select throws_ok(format('select resolver_medida(%s, false)', pg_temp.medida('a8')), '42501', null, 'quien modera no resuelve lo suyo');
+select is((select count(*)::int from reclamaciones_pendientes() where usuario_id = pg_temp.id('a8')), 0, 'ni lo ve en la cola');
 
 select * from finish();
 rollback;
