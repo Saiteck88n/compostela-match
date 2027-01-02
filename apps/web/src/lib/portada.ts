@@ -1,4 +1,4 @@
-import { etapasDeRuta, perfilAlturas } from "@compostela/core";
+import { etapasDeRuta, HABITANTES_FRANCES, perfilAlturas } from "@compostela/core";
 import { Footprints, MessageCircle, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { T } from "@/i18n";
@@ -45,7 +45,7 @@ export function datosCamino(): DatosCamino {
   const pueblos = [0];
   for (const e of FRANCES) pueblos.push(Math.round((pueblos[pueblos.length - 1] + e.km) * 10) / 10);
   const puntos = perfilAlturas(FRANCES)?.trozos.flat() ?? [];
-  return { alturas: puntos.map((p) => [Math.round(p.km * 10) / 10, Math.round(p.alt)]), pueblos };
+  return { alturas: puntos.map((p) => [Math.round(p.km * 10) / 10, Math.round(p.alt)]), pueblos, habitantes: [0, ...FRANCES.map((e) => HABITANTES_FRANCES[e.to])] };
 }
 
 export type GloboPueblo = { pueblo: string; foto: string; km: number };

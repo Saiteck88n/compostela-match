@@ -1,6 +1,6 @@
 import { etapasDeRuta, perfilAlturas } from "@compostela/core";
 import { describe, expect, it } from "vitest";
-import { alturaEn, kmEn } from "./dibujo-camino";
+import { alturaEn, kmEn, tamanoPueblo } from "./dibujo-camino";
 import { datosCamino } from "./portada";
 
 describe("el Camino dibujado de la portada", () => {
@@ -10,6 +10,15 @@ describe("el Camino dibujado de la portada", () => {
     expect(datos.pueblos).toHaveLength(34);
     expect(perfilAlturas(etapasDeRuta("frances"))?.trozos).toHaveLength(1);
     expect(datos.alturas.at(-1)![0]).toBeCloseTo(datos.pueblos.at(-1)!, 0);
+  });
+
+  it("dibuja más grandes los pueblos con más gente", () => {
+    expect(datos.habitantes).toHaveLength(datos.pueblos.length);
+    const [aldea, pueblo, villa, ciudad] = [18, 735, 10266, 211402].map(tamanoPueblo);
+    expect(aldea.escala).toBeLessThan(pueblo.escala);
+    expect(pueblo.escala).toBeLessThan(villa.escala);
+    expect(villa.escala).toBeLessThan(ciudad.escala);
+    expect(ciudad.casas.length).toBeGreaterThan(villa.casas.length);
   });
 
   it("interpola la altura y no se sale por los extremos", () => {
