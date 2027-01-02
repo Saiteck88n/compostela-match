@@ -174,7 +174,9 @@ export type Aviso =
   | { tipo: "aceptado"; ref: number; otro: string }
   | { tipo: "conexion"; otro: string }
   | { tipo: "globo"; otro: string }
-  | { tipo: "etapa" };
+  | { tipo: "etapa" }
+  /** A quienes moderan: el servidor no dice de quién ni sobre quién. */
+  | { tipo: "denuncia" };
 
 /**
  * Pide al servidor que avise a quien corresponda. Sin esperar ni molestar:

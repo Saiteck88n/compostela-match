@@ -32,6 +32,23 @@ export async function soyModerador(sb: SupabaseClient): Promise<boolean> {
   return data === true;
 }
 
+/** Cuántas puede revisar esta cuenta: 0 si no modera o si falla. */
+export async function denunciasPorRevisar(sb: SupabaseClient): Promise<number> {
+  const { data } = await sb.rpc("denuncias_por_revisar");
+  return typeof data === "number" ? data : 0;
+}
+
+/** ¿Recibe esta cuenta un correo con cada denuncia? Nulo si no se sabe. */
+export async function miAvisoCorreo(sb: SupabaseClient): Promise<boolean | null> {
+  const { data } = await sb.rpc("mi_aviso_correo");
+  return typeof data === "boolean" ? data : null;
+}
+
+export async function cambiarAvisoCorreo(sb: SupabaseClient, activo: boolean) {
+  const { error } = await sb.rpc("cambiar_aviso_correo", { p_activo: activo });
+  if (error) throw new ErrorModeracion(tr("No se ha podido guardar. Inténtalo de nuevo."));
+}
+
 export async function denunciasPendientes(sb: SupabaseClient): Promise<DenunciaPendiente[]> {
   const { data, error } = await sb.rpc("denuncias_pendientes");
   if (error) throw new ErrorModeracion(tr("No se ha podido cargar la cola de denuncias."));

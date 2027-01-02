@@ -78,6 +78,7 @@ export async function denunciarMensaje(sb: SupabaseClient, id: number, motivo: M
     if (error.code === "23505") throw new ErrorChat(tr("Ya habías denunciado a esta persona. Lo estamos revisando."));
     fallo(error.code, tr("No se ha podido enviar la denuncia."));
   }
+  avisar(sb, { tipo: "denuncia" });
 }
 
 export type UltimoMensaje = { mio: boolean; texto: string; creado_en: string };

@@ -333,7 +333,10 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await b.getByRole("radio", { name: /Publicidad o estafa/ }).click();
   await b.getByLabel("Detalle de la denuncia").fill("Me ha ofrecido un tour de pago.");
   const aviso = b.waitForEvent("dialog");
+  // Al denunciar se pide avisar a quien modera, sin decir nada de la denuncia.
+  const peticion = b.waitForRequest((r) => r.url().includes("/functions/v1/avisar") && r.method() === "POST" && r.postDataJSON()?.tipo === "denuncia");
   await b.getByRole("button", { name: "Enviar denuncia" }).click();
+  expect((await peticion).postDataJSON()).toEqual({ tipo: "denuncia" });
   const dialogo = await aviso;
   expect(dialogo.message()).toContain("Denuncia enviada");
   await dialogo.accept();

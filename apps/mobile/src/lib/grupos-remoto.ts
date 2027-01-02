@@ -213,6 +213,7 @@ export async function denunciarGrupo(sb: SupabaseClient, grupo: number, motivo: 
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error, tr("No se ha podido enviar la denuncia."));
+  avisar(sb, { tipo: "denuncia" });
 }
 
 // ---------- Chat de grupo ----------
@@ -247,6 +248,7 @@ export async function denunciarMensajeGrupo(sb: SupabaseClient, id: number, moti
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error, tr("No se ha podido enviar la denuncia."));
+  avisar(sb, { tipo: "denuncia" });
 }
 
 // ---------- Invitar con enlace ----------

@@ -12,13 +12,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ColaVerificaciones } from "@/components/ColaVerificaciones";
 import { FotoGrupo } from "@/components/FotoGrupo";
 import { fotosDeGrupos, galeriaDe } from "@/lib/descubrir-remoto";
-import { Boton, Etiqueta, Fila, s } from "@/components/ui";
+import { Boton, Etiqueta, Fila, OpcionCard, s } from "@/components/ui";
 import { avisar, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import {
   ErrorModeracion,
   borrarFotosRetiradas,
+  cambiarAvisoCorreo,
   denunciasPendientes,
+  miAvisoCorreo,
   moderar,
   type DenunciaPendiente,
 } from "@/lib/moderacion-remoto";
@@ -44,6 +46,20 @@ function ModeracionServidor() {
   const [quedanFicheros, setQuedanFicheros] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const [correo, setCorreo] = useState<boolean | null>(null);
+  useEffect(() => {
+    miAvisoCorreo(sb).then(setCorreo).catch(() => {});
+  }, [sb]);
+
+  async function cambiarCorreo(activo: boolean) {
+    setCorreo(activo);
+    try {
+      await cambiarAvisoCorreo(sb, activo);
+    } catch (e) {
+      setCorreo(!activo);
+      avisar(tr("No se ha guardado"), e instanceof ErrorModeracion ? e.message : tr("Inténtalo de nuevo."));
+    }
+  }
 
   useEffect(() => {
     let vivo = true;
@@ -186,6 +202,14 @@ function ModeracionServidor() {
             );
           })
         )}
+        {correo !== null ? (
+          <OpcionCard
+            titulo={tr("Avisarme por correo")}
+            descripcion={tr("Un correo cuando entre una denuncia, sin nombres ni detalles.")}
+            active={correo}
+            onPress={() => cambiarCorreo(!correo)}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

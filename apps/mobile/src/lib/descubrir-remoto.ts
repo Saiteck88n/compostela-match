@@ -174,4 +174,5 @@ export async function denunciar(sb: SupabaseClient, otro: string, motivo: Motivo
     p_detalle: detalle.trim().slice(0, MAX_DETALLE_DENUNCIA),
   });
   if (error) fallo(error.code, tr("No se ha podido enviar la denuncia. Inténtalo de nuevo."));
+  avisar(sb, { tipo: "denuncia" });
 }
