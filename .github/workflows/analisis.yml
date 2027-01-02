@@ -1,0 +1,142 @@
+name: Análisis de seguridad
+
+# Herramientas externas contra una copia de usar y tirar: nunca contra la app
+# real ni con datos de nadie. Se lanza a mano, cada mes y al cambiar el análisis.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 4 3 * *"
+  pull_request:
+    paths:
+      - ".github/workflows/analisis.yml"
+      - "scripts/seguridad/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analisis-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZAP: ghcr.io/zaproxy/zaproxy:stable
+  MOBSF: opensecurity/mobile-security-framework-mobsf:latest
+
+jobs:
+  webs:
+    name: OWASP ZAP (app web y web pública)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilar las dos webs como en producción
+        env:
+          EXPORTAR_ESTATICA: "1"
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          EXPO_PUBLIC_SUPABASE_KEY: local
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ""
+        run: |
+          npm run build:pages -w @compostela/mobile > app.log 2>&1 & a=$!
+          npm run build -w @compostela/web > web.log 2>&1 & w=$!
+          wait $a || { tail -40 app.log; exit 1; }
+          wait $w || { tail -40 web.log; exit 1; }
+      # El mismo servidor que en producción: aplica las cabeceras de seguridad.
+      - name: Servirlas
+        run: |
+          npx --yes wrangler@4 dev --config apps/mobile/wrangler.jsonc --port 8787 --ip 127.0.0.1 > s1.log 2>&1 &
+          npx --yes wrangler@4 dev --config apps/web/wrangler.jsonc --port 8788 --inspector-port 9230 --ip 127.0.0.1 > s2.log 2>&1 &
+          for p in 8787 8788; do
+            timeout 120 sh -c "until curl -sf http://127.0.0.1:$p/ -o /dev/null; do sleep 2; done" || { cat s1.log s2.log; exit 1; }
+            curl -sI http://127.0.0.1:$p/
+          done
+      - name: Atacarlas
+        run: |
+          mkdir -p informes && chmod 777 informes
+          docker pull -q "$ZAP"
+          # Las 2.400 páginas de la web son iguales por dentro: basta una muestra.
+          tope="-config scanner.maxScanDurationInMins=20 -config scanner.maxRuleDurationInMins=2 -config spider.maxChildren=15"
+          zap() { docker run --rm --network host -v "$PWD/informes:/zap/wrk" "$ZAP" "$@" > "informes/$n.log" 2>&1 || true; }
+          (n=app; zap zap-full-scan.py -t http://127.0.0.1:8787 -j -m 3 -T 25 -I -J app.json -z "$tope") &
+          (n=web; zap zap-full-scan.py -t http://127.0.0.1:8788 -m 2 -T 25 -I -J web.json -z "$tope") &
+          wait
+      - run: node scripts/seguridad/resumen-zap.mjs informes/app.json informes/web.json
+
+  api:
+    name: OWASP ZAP (API con una cuenta normal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.4.0
+      - run: supabase start -x imgproxy,postgres-meta,studio,logflare,vector,supavisor
+      - name: Preparar la cuenta que ataca y el mapa de la API
+        run: |
+          mkdir -p informes && chmod 777 informes
+          supabase status -o json > estado.json
+          sql() { docker exec supabase_db_compostela-match psql -U postgres -v ON_ERROR_STOP=1 -Atc "$1"; }
+          # Lo que alcanza una cuenta normal, antes de tocar ningún permiso.
+          sql "select distinct proname from pg_proc where pronamespace = 'public'::regnamespace and prokind = 'f' and prorettype <> 'trigger'::regtype and has_function_privilege('authenticated', oid, 'execute')" > funciones.txt
+          sql "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v') and (has_any_column_privilege('authenticated', oid, 'select,insert,update') or has_table_privilege('authenticated', oid, 'delete'))" > tablas.txt
+          wc -l funciones.txt tablas.txt
+          # El mapa de la API solo enseña lo que alcanza la clave de servicio, y
+          # aquí casi nada es suyo. Se le abre en esta copia; a la cuenta no.
+          sql "grant execute on all functions in schema public to service_role; grant all on all tables in schema public to service_role; notify pgrst, 'reload schema'"
+          sleep 5
+          node scripts/seguridad/preparar-api.mjs
+      - name: Atacar la API
+        run: |
+          docker run --rm --network host -v "$PWD/informes:/zap/wrk" "$ZAP" zap-api-scan.py -t api.json -f openapi -I -T 40 -J api-informe.json \
+            -z "-configfile /zap/wrk/sesion.prop" > informes/api.log 2>&1 || true
+          rm -f informes/sesion.prop estado.json
+          tail -60 informes/api.log
+      - run: node scripts/seguridad/resumen-zap.mjs informes/api-informe.json
+      # Cuántas peticiones han llegado a cada sitio y con qué respuesta.
+      - name: Alcance real del ataque
+        if: always()
+        run: docker logs supabase_kong_compostela-match 2>&1 | grep -oE '"(GET|POST|PATCH|DELETE) /rest/v1/[a-z_/]+[^"]*" [0-9]{3}' | sed -E 's/\?[^"]*//; s/ HTTP[^"]*//; s/"//g' | sort | uniq -c | sort -k3,3 -k4,4 | head -400
+      # Una entrada rara que llega hasta aquí es un error sin controlar.
+      - name: Errores internos de la base de datos
+        if: always()
+        run: |
+          docker logs supabase_db_compostela-match 2>&1 | grep -E 'ERROR:' | sed -E 's/^.*ERROR:/ERROR:/; s/"[^"]*"/"…"/g; s/[0-9]+/N/g' | cut -c1-160 | sort | uniq -c | sort -rn | head -60
+
+  movil:
+    name: MobSF (app de Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      # Va firmada con la clave de pruebas: no sirve para publicar.
+      - name: Compilar la app
+        working-directory: apps/mobile/android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./gradlew --no-daemon -q :app:assembleRelease -PreactNativeArchitectures=arm64-v8a > ../gradle.log 2>&1 || { tail -60 ../gradle.log; exit 1; }
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/yagora.apk"
+      - name: Analizarla
+        run: |
+          export CLAVE=$(openssl rand -hex 32)
+          docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY="$CLAVE" "$MOBSF" > /dev/null
+          timeout 180 sh -c 'until curl -s http://127.0.0.1:8000/ -o /dev/null; do sleep 3; done'
+          node scripts/seguridad/mobsf.mjs yagora.apk || { docker logs --tail 40 mobsf; exit 1; }
