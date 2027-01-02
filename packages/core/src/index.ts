@@ -7,6 +7,7 @@ export * from "./types";
 export * from "./tokens";
 export * from "./catalogos";
 export * from "./data";
+export * from "./habitantes";
 export * from "./validacion";
 export * from "./perfil-db";
 export * from "./enlaces";

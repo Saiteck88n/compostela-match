@@ -81,11 +81,15 @@ export function CaminoAnimado({
           (globo.firstElementChild as HTMLElement).style.backgroundImage = `url(${foto})`;
         }
         let ver = 1 - rango(lejos, GLOBO_ENTERO, GLOBO_FUERA);
-        // En móviles bajos el de la salida espera a que se vaya el botón de la portada.
-        if (q === 0 && W < 600 && H < 760) ver *= rango(k, 4, 6);
+        const { x: px, y: py } = puntaGlobo(W, H, p, datos, q);
+        // Si el de la salida no cabe bajo el texto de la portada, espera a que se vaya y a que pase quien camina.
+        if (q === 0 && ver > 0 && W < 600) {
+          const texto = textos.current!;
+          const bajo = texto.offsetTop + (texto.firstElementChild as HTMLElement).offsetHeight;
+          if (py - globo.offsetHeight < bajo + 8) ver = rango(k, 7, 8.5) * (1 - rango(k, 10, 14));
+        }
         globo.style.visibility = ver > 0.01 ? "visible" : "hidden";
         if (ver <= 0.01) return;
-        const { x: px, y: py } = puntaGlobo(W, H, p, datos, q);
         globo.style.opacity = String(ver);
         globo.style.transform = `translate3d(${px}px, ${py}px, 0) translate(calc(-1 * var(--punta)), -100%) scale(${quieto.matches ? 1 : 0.7 + 0.3 * ver})`;
       });
@@ -96,8 +100,9 @@ export function CaminoAnimado({
     };
     const mirar = () => {
       const r = seccion.current!.getBoundingClientRect();
+      const fijo = lienzo.current!.parentElement!.clientHeight;
       if (r.bottom > 0) {
-        const p = limitar(-r.top / Math.max(1, r.height - H));
+        const p = limitar(-r.top / Math.max(1, r.height - fijo));
         if (Math.abs(p - ultimo) > 0.00003) pintar((ultimo = p));
       }
       cuadro = requestAnimationFrame(mirar);
@@ -124,7 +129,7 @@ export function CaminoAnimado({
     <section ref={seccion} className={`camino-animado ${css.camino}`}>
       {/* Sin JavaScript no hay recorrido: que no quede un hueco enorme. */}
       <noscript>
-        <style>{".camino-animado{height:100vh!important}"}</style>
+        <style>{".camino-animado{height:auto!important}"}</style>
       </noscript>
       <div className={css.fijo}>
         <canvas ref={lienzo} className={css.lienzo} role="img" aria-label={descripcion} />

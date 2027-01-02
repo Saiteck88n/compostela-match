@@ -7,6 +7,8 @@ export type DatosCamino = {
   alturas: [number, number][];
   /** Kilómetro de la salida y del final de cada etapa. */
   pueblos: number[];
+  /** Habitantes de cada uno, en el mismo orden (0: no se dibuja). */
+  habitantes: number[];
 };
 
 type Lienzo = CanvasRenderingContext2D;
@@ -106,19 +108,37 @@ function triangulo(x: Lienzo, x1: number, x2: number, base: number, alto: number
   x.fill();
 }
 
-function pueblo(x: Lienzo, px: number, py: number, t: number) {
-  x.save();
-  x.translate(px, py + 2);
-  x.scale(t, t);
-  for (const [izq, ancho, alto, tejado] of [[-34, 18, 15, 10], [-15, 22, 21, 10], [20, 18, 16, 10], [7, 12, 40, 14]]) {
+/** Cada casa: dónde empieza, ancho, alto y tejado. La última es la iglesia. */
+const ALDEA = [[-17, 20, 17, 10], [6, 12, 34, 13]];
+const PUEBLO = [[-34, 18, 15, 10], [-15, 22, 21, 10], [20, 18, 16, 10], [7, 12, 40, 14]];
+const VILLA = [[-54, 19, 18, 10], [38, 18, 20, 10], ...PUEBLO];
+const CIUDAD = [[-75, 20, 23, 9], [57, 20, 24, 9], [-30, 13, 32, 9], [24, 13, 30, 9], ...VILLA];
+
+/** Más gente, más casas y más grandes. La escala es logarítmica: si no, Pamplona sería 10.000 veces Foncebadón. */
+export function tamanoPueblo(habitantes: number) {
+  const casas = habitantes < 200 ? ALDEA : habitantes < 5000 ? PUEBLO : habitantes < 50000 ? VILLA : CIUDAD;
+  return { casas, escala: 0.75 + 0.6 * rango(Math.log10(Math.max(1, habitantes)), 1, 5.3) };
+}
+
+/** `suelo` da la altura en pantalla del terreno: cada casa se apoya en el suyo. */
+function pueblo(x: Lienzo, px: number, suelo: (px: number) => number, t: number, habitantes: number) {
+  const { casas, escala } = tamanoPueblo(habitantes);
+  const e = t * escala;
+  const torre = casas.length - 1;
+  casas.forEach(([izq, ancho, alto, tejado], i) => {
+    x.save();
+    x.translate(px, suelo(px + (izq + ancho / 2) * e) + 2);
+    x.scale(e, e);
     x.fillStyle = CAL;
-    x.fillRect(izq, -alto, ancho, alto);
+    x.fillRect(izq, -alto, ancho, alto + 12);
     x.fillStyle = TEJA;
     triangulo(x, izq - 2.5, izq + ancho + 2.5, -alto, tejado);
-  }
-  x.fillStyle = TINTA;
-  x.fillRect(11, -34, 4, 7);
-  x.restore();
+    if (i === torre) {
+      x.fillStyle = TINTA;
+      x.fillRect(izq + 4, -alto + 6, 4, 7);
+    }
+    x.restore();
+  });
 }
 
 /** Una iglesia de dos torres, para la llegada. */
@@ -213,7 +233,10 @@ export function dibujarCamino(x: Lienzo, W: number, H: number, p: number, datos:
   monte(0.15, 60, 0.17, `rgb(${c.map((v) => Math.round(v * 0.86))})`);
   monte(0.4, 26, 0.07, `rgb(${c.map((v, i) => Math.round(v * 0.5 + [52, 87, 112][i] * 0.5))})`);
 
-  for (const k of datos.pueblos.slice(1, -1)) if (X(k) > -80 && X(k) < W + 80) pueblo(x, X(k), Y(k), t * 0.95);
+  const suelo = (px: number) => Y(km + (px - ancla) / esc);
+  datos.pueblos.slice(1, -1).forEach((k, i) => {
+    if (X(k) > -130 && X(k) < W + 130) pueblo(x, X(k), suelo, t * 0.95, datos.habitantes[i + 1]);
+  });
   if (X(fin) < W + 260) catedral(x, X(fin) + (movil ? 64 : 120), Y(fin), movil ? 0.95 : 1.6);
 
   const k0 = km - ancla / esc - 2;
