@@ -6,6 +6,7 @@ import {
   type MotivoDenuncia,
   tr,
   localeApp,
+  type EnlaceMensaje,
 } from "@compostela/core";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, EllipsisVertical, Flag, HeartOff, Send, ShieldOff } from "lucide-react-native";
@@ -15,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Denunciar } from "@/components/Denunciar";
 import { Quedadas } from "@/components/Quedadas";
 import { SeparadorDia } from "@/components/SeparadorDia";
+import { AvisoEnlace, primerEnlace, pulsarEnlace, TextoMensaje } from "@/components/EnlacesMensaje";
 import { MenuMensaje } from "@/components/MenuMensaje";
 import { TraducirMensaje } from "@/components/TraducirMensaje";
 import { useTraducirSolo } from "@/lib/traducir-solo";
@@ -60,6 +62,7 @@ function ChatServidor() {
   const [aDenunciar, setADenunciar] = useState<Mensaje | null>(null);
   /** Mensaje que se ha dejado pulsado. */
   const [menuDe, setMenuDe] = useState<Mensaje | null>(null);
+  const [enlace, setEnlace] = useState<EnlaceMensaje | null>(null);
   const [sola, setSola] = useTraducirSolo();
   const [recarga, setRecarga] = useState(0);
   const { perfil, sesion } = usePerfilSeguro();
@@ -224,8 +227,15 @@ function ChatServidor() {
                 onLongPress={() => setMenuDe(item)}
                 accessibilityLabel={`${item.mio ? tr("Tú") : nombre}: ${item.texto}`}
                 accessibilityHint={tr("Mantén pulsado para traducir, copiar o denunciar")}
-                accessibilityActions={[{ name: "longpress", label: tr("Opciones del mensaje") }]}
-                onAccessibilityAction={() => setMenuDe(item)}
+                accessibilityActions={[
+                  { name: "longpress", label: tr("Opciones del mensaje") },
+                  ...(primerEnlace(item.texto) ? [{ name: "enlace", label: tr("Abrir enlace") }] : []),
+                ]}
+                onAccessibilityAction={(e) => {
+                  const suyo = e.nativeEvent.actionName === "enlace" && primerEnlace(item.texto);
+                  if (suyo) pulsarEnlace(suyo, setEnlace);
+                  else setMenuDe(item);
+                }}
                 style={{
                   alignSelf: item.mio ? "flex-end" : "flex-start",
                   maxWidth: "80%",
@@ -237,7 +247,7 @@ function ChatServidor() {
                   paddingVertical: 8,
                 }}
               >
-                <Text style={{ fontFamily: F.body, fontSize: 15, color: item.mio ? C.enMarca : C.text }}>{item.texto}</Text>
+                <TextoMensaje texto={item.texto} mio={item.mio} conMenu={menuDe !== null} onEnlace={setEnlace} onMantener={() => setMenuDe(item)} />
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} sola={sola} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}
@@ -277,6 +287,7 @@ function ChatServidor() {
         </View>
       </KeyboardAvoidingView>
 
+      <AvisoEnlace enlace={enlace} onCerrar={() => setEnlace(null)} />
       {menuDe && (
         <MenuMensaje
           mensaje={menuDe}

@@ -90,3 +90,55 @@ export function codigoDeInvitacion(url: string | null | undefined): string | nul
   const c = new URLSearchParams(url.slice(i + 1)).get("c");
   return esCodigoInvitacion(c) ? c : null;
 }
+
+/** Un enlace escrito en un mensaje. `dominio` es la web de verdad a la que lleva. */
+export type EnlaceMensaje = { url: string; dominio: string; propio: boolean };
+export type TrozoMensaje = { texto: string; enlace?: EnlaceMensaje };
+
+const ENLACE = /(?:https?:\/\/|www\.)[^\s<>"。、，！？；）」』】]+/gi;
+/** Solo letras normales: así no cuelan dominios que imitan a otro con letras de otro alfabeto. */
+const DOMINIO = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i;
+
+/** Caracteres que no se ven o dan la vuelta al texto: harían leer otra dirección. */
+// eslint-disable-next-line no-control-regex
+const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+
+/** Lo escrito → enlace, o null si no es fiable (usuario delante de «@», IP, letras raras…). */
+function enlaceDe(escrito: string): EnlaceMensaje | null {
+  const url = /^www\./i.test(escrito) ? `https://${escrito}` : escrito;
+  if (url.includes("\\") || INVISIBLE.test(url)) return null;
+  const [, sitio = "", puerto = ""] = /^https?:\/\/([^/?#:]+)(:\d{1,5})?(?=[/?#]|$)/i.exec(url.toLowerCase()) ?? [];
+  if (sitio.length > 253 || !DOMINIO.test(sitio)) return null;
+  const propio = /^https:/i.test(url) && !puerto && (sitio === "yagora.app" || sitio === "www.yagora.app");
+  return { url, dominio: sitio.replace(/^www\.(?=.*\.)/, "") + puerto, propio };
+}
+
+/** Quita la puntuación de la frase que queda pegada al final: «(mira https://a.com).» */
+function sinPuntuacion(escrito: string): string {
+  let fin = escrito.length;
+  let deMas = escrito.split(")").length - escrito.split("(").length;
+  for (; fin > 0; fin--) {
+    const ultimo = escrito[fin - 1];
+    if (ultimo === ")" && deMas > 0) deMas--;
+    else if (!/[.,;:!?'*_…»”’\]}]/.test(ultimo)) break;
+  }
+  return escrito.slice(0, fin);
+}
+
+/** Parte un mensaje en texto y enlaces, en orden y sin perder nada. */
+export function trozosMensaje(texto: string): TrozoMensaje[] {
+  const trozos: TrozoMensaje[] = [];
+  let desde = 0;
+  for (const m of texto.matchAll(ENLACE)) {
+    // «awww.que» no es un enlace.
+    if (/[a-z0-9à-ÿ@]/i.test(texto[m.index - 1] ?? "")) continue;
+    const escrito = sinPuntuacion(m[0]);
+    const enlace = enlaceDe(escrito);
+    if (!enlace) continue;
+    if (m.index > desde) trozos.push({ texto: texto.slice(desde, m.index) });
+    trozos.push({ texto: escrito, enlace });
+    desde = m.index + escrito.length;
+  }
+  if (desde < texto.length || trozos.length === 0) trozos.push({ texto: texto.slice(desde) });
+  return trozos;
+}
