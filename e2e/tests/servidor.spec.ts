@@ -392,12 +392,17 @@ test("gente cerca: solo sale del móvil la zona, y una cuenta recién creada aú
   // Que dos personas se encuentren (cuentas de más de un día) se prueba en cerca_y_estado.test.sql.
   const page = await browser.newPage({ geolocation: { latitude: 42.7806, longitude: -7.4144 }, permissions: ["geolocation"] });
   await entrar(page, emailUnico("lara"));
-  await completarBienvenida(page, { usuario: `lara_${Date.now() % 1_000_000}`, legal: true, salida: hoyEnEspana() });
+  await completarBienvenida(page, { usuario: `lara_${Date.now() % 1_000_000}`, legal: true });
   await irA(page, "descubre");
   await page.getByRole("button", { name: /^Filtros$/ }).click();
   await page.getByRole("button", { name: "Gente cerca ahora", exact: true }).click();
   const peticion = page.waitForRequest((r) => r.url().includes("/rpc/marcar_cerca") && r.method() === "POST");
-  const aviso = page.waitForEvent("dialog");
+  // Sale dentro de un mes: antes de buscar se ofrece empezar hoy.
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("¿Empiezas hoy?");
+    void d.accept();
+  });
+  const aviso = page.waitForEvent("dialog", (d) => !d.message().includes("¿Empiezas hoy?"));
   await page.getByRole("button", { name: "Ver resultados" }).click();
   const { p_ruta, p_zona, ...resto } = JSON.parse((await peticion).postData() ?? "{}");
   expect(p_ruta).toBe("frances");
@@ -406,6 +411,10 @@ test("gente cerca: solo sale del móvil la zona, y una cuenta recién creada aú
   const d = await aviso;
   expect(d.message()).toContain("Podrás buscar gente cerca un día después de crear tu cuenta.");
   await d.accept();
+  await page.reload();
+  await irA(page, "hoy");
+  await expect(page.getByText(/^DÍA 1 DE/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Estoy en esta etapa" })).toBeVisible();
   await page.close();
 });
 

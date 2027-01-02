@@ -1,6 +1,7 @@
 import {
   C,
   conexionesCerca,
+  marchaLibre,
   etapasDeRuta,
   formatFecha,
   formatNum,
@@ -25,6 +26,7 @@ import { useEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
 import { MapaRuta } from "@/components/MapaRuta";
 import { EstoyBien } from "@/components/EstoyBien";
+import { EmpezarHoy } from "@/components/EmpezarHoy";
 import { EtapaEnMarcha } from "@/components/EtapaEnMarcha";
 import { InvitarAmigos } from "@/components/InvitarAmigos";
 import { LlegadaSantiago } from "@/components/LlegadaSantiago";
@@ -280,11 +282,14 @@ export default function HoyTab() {
           ) : null}
           {deViaje ? <EstoyBien etapa={{ ...etapaHoy, orden: etapaHoy.numero }} llegado={sellos.includes(etapaHoy.orden)} /> : null}
           {deViaje && sb ? null : (
-            <Text style={{ fontFamily: F.body, fontSize: 13, color: C.textDim }}>
-              {perfil.fechaInicio
-                ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")
-                : tr("Pon tu fecha de salida en el perfil para ver tu día a día.")}
-            </Text>
+            <>
+              <Text style={{ fontFamily: F.body, fontSize: 13, color: C.textDim }}>
+                {perfil.fechaInicio
+                  ? tr("Cuando estés caminando podrás marcar tu etapa y sellar tu credencial.")
+                  : tr("Pon tu fecha de salida en el perfil para ver tu día a día.")}
+              </Text>
+              <EmpezarHoy />
+            </>
           )}
           <Pressable
             onPress={() => router.navigate("/ruta")}
@@ -297,8 +302,13 @@ export default function HoyTab() {
         </View>
       ) : null}
 
-      {/* Fuera del viaje: terminar lo que quedó en marcha, y ver o borrar las caminatas. */}
-      {deViaje && !resumen.terminado && (buscando || etapaHoy) ? null : <EtapaEnMarcha dueno={dueno} etapa={null} />}
+      {/* Fuera del viaje: medir una caminata y avisar a casa no dependen de las fechas. */}
+      {deViaje && (buscando || etapaHoy) ? null : (
+        <View style={{ gap: 12, marginBottom: 22 }}>
+          <EtapaEnMarcha dueno={dueno} etapa={marchaLibre(ruta.id, perfil.modo)} />
+          <EstoyBien etapa={null} llegado={false} />
+        </View>
+      )}
 
       {/* Quedadas a las que vas en los próximos días */}
       {quedadas.length > 0 && (

@@ -212,6 +212,9 @@ export function viajeEnCurso(fechaInicio: string, dias: number, hoy: string): bo
   return transcurridos >= 0 && transcurridos <= dias;
 }
 
+/** ¿Se ofrece «Empiezo hoy»? Sin fecha de salida o antes de ella. */
+export const puedeEmpezarHoy = (fechaInicio: string, hoy: string) => !fechaInicio || fechaInicio > hoy;
+
 /** Fecha local de hoy en ISO ("2026-09-12"), el formato que guardamos. */
 export function hoyISO(ahora: Date = new Date()): string {
   const y = ahora.getFullYear();
