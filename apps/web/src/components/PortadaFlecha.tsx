@@ -1,12 +1,15 @@
-import { URL_APP, WEB_PUBLICA } from "@compostela/core";
+import { URL_APP } from "@compostela/core";
 import { CaminoAnimado } from "@/components/CaminoAnimado";
 import css from "@/components/CaminoAnimado.module.css";
 import { Cookies, RUTA_COOKIES } from "@/components/Cookies";
+import { Ficha } from "@/components/Ficha";
 import { Simbolo } from "@/components/Simbolo";
 import Link from "next/link";
 import { EnlacesRutas, RUTA_COMPANEROS } from "@/vistas/Companeros";
+import { RUTA_QUE_ES, queEs } from "@/vistas/QueEs";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { enlace, traductor, type Idioma } from "@/i18n";
+import { fichaYagora } from "@/lib/fichas";
 import { datosCamino, lugaresCamino, pasos, seguridad } from "@/lib/portada";
 import { C, fontBody, fontDisplay, fontEditorial } from "@/lib/tokens";
 
@@ -79,13 +82,8 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
   return (
     <main style={{ ...fontBody, background: C.bg, color: C.text }} className="flex-1 overflow-x-clip">
       <Cookies idioma={idioma} />
-      {/* Para que Google muestre el nombre del sitio. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Yagora", url: WEB_PUBLICA }),
-        }}
-      />
+      {/* Explica a buscadores e IA qué es Yagora (y el nombre del sitio a Google). */}
+      <Ficha datos={fichaYagora(idioma, queEs(t))} />
       <div className="relative">
         <header className="absolute z-10 inset-x-0 top-0 max-w-6xl mx-auto px-6 py-4 flex gap-4 items-center justify-between">
           <span className="flex items-center gap-3" style={{ ...fontDisplay, fontSize: 22, letterSpacing: 1 }}>
@@ -247,6 +245,9 @@ export function PortadaFlecha({ idioma }: { idioma: Idioma }) {
         >
           <span>Yagora</span>
           <nav className="flex flex-wrap gap-5" aria-label={t("Información legal")}>
+            <Link href={a(RUTA_QUE_ES)} style={{ color: C.sky }}>
+              {t("Qué es Yagora")}
+            </Link>
             <Link href={a("/caminos")} style={{ color: C.sky }}>
               {t("Caminos y etapas")}
             </Link>
