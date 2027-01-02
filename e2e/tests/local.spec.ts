@@ -285,6 +285,29 @@ test("al terminar el viaje se puede preparar otro Camino", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Preparar otro Camino" })).toHaveCount(0);
 });
 
+test("sin estar de viaje se puede medir una caminata, y «Empiezo hoy» pone el viaje en marcha", async ({ page }) => {
+  await completarBienvenida(page, { usuario: "sale_antes", legal: false });
+  await irA(page, "hoy");
+  await expect(page.getByText(/FALTAN \d+ DÍAS/)).toBeVisible();
+  await expect(page.getByText("Mide tu caminata", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Etapa que mides/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Empezar a caminar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Avisar a casa: estoy bien" })).toBeVisible();
+  await page.screenshot({ path: "test-results/antes-de-salir.png", fullPage: true });
+
+  // Si dice que no, no cambia nada.
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Empiezo hoy" }).click();
+  await expect(page.getByText(/FALTAN \d+ DÍAS/)).toBeVisible();
+
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Empiezo hoy" }).click();
+  await expect(page.getByText(/^DÍA 1 DE/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Empiezo hoy" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Empezar a caminar" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Avisar a casa: estoy bien" })).toHaveCount(1);
+});
+
 const FONDO_OSCURO = "rgb(18, 23, 28)";
 const FONDO_CLARO = "rgb(243, 240, 232)";
 

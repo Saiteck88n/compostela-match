@@ -50,6 +50,7 @@ import { FiltrosPersonas } from "./FiltrosPersonas";
 import { FotoGrande } from "./FotoGrande";
 import { Globos } from "./Globos";
 import { InvitarAmigos } from "./InvitarAmigos";
+import { useEmpezarHoy } from "./EmpezarHoy";
 import { TarjetaDeslizable } from "./TarjetaDeslizable";
 import { Pantalla } from "./Pantalla";
 import { Boton, Etiqueta, Fila, ModoIcon, s } from "./ui";
@@ -178,6 +179,7 @@ export function DescubreServidor() {
     setRecarga((n) => n + 1);
   }
 
+  const { pedir: pedirViaje } = useEmpezarHoy();
   const [situando, setSituando] = useState(false);
   /** Hasta cuándo me pueden encontrar: lo dice el servidor, aunque se haya cerrado la app. */
   const [visibleHasta, setVisibleHasta] = useState<number | null>(null);
@@ -187,8 +189,10 @@ export function DescubreServidor() {
     }, [sb, yo]),
   );
 
-  async function aplicarFiltro(f: FiltroPersonas) {
+  async function aplicarFiltro(f: FiltroPersonas, enMarcha = !pedirViaje) {
     if (situando) return;
+    // Solo quien está de viaje busca gente cerca: si aún no ha salido, se ofrece empezar hoy.
+    if (f.cerca && !enMarcha && pedirViaje) return pedirViaje(() => void aplicarFiltro(f, true));
     let hasta: number | null = null;
     if (f.cerca || filtro.cerca || visibleHasta) {
       setSituando(true);

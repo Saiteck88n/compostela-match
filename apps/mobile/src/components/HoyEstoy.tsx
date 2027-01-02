@@ -15,6 +15,7 @@ import { F, t } from "@/lib/estilo";
 import { ErrorHoy, cambiarEtapaHoy, useEtapaHoy } from "@/lib/hoy-remoto";
 import { usePerfilSeguro } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
+import { EmpezarHoy } from "./EmpezarHoy";
 import { Boton, Selector, s } from "./ui";
 
 /**
@@ -58,11 +59,14 @@ export function HoyEstoy() {
 
   if (!viajeEnCurso(perfil.fechaInicio, perfil.dias, hoyISO())) {
     return (
-      <View style={[s.tarjeta, { gap: 6, marginBottom: 20, flexDirection: "row", alignItems: "center" }]}>
-        <Navigation size={18} color={C.textDim} />
-        <Text style={[t.ayuda, { flex: 1 }]}>
-          {tr("Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver qué conexiones caminan cerca de ti.")}
-        </Text>
+      <View style={[s.tarjeta, { gap: 12, marginBottom: 20 }]}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Navigation size={18} color={C.textDim} />
+          <Text style={[t.ayuda, { flex: 1 }]}>
+            {tr("Cuando estés haciendo el Camino podrás marcar en qué etapa estás y ver qué conexiones caminan cerca de ti.")}
+          </Text>
+        </View>
+        <EmpezarHoy />
       </View>
     );
   }

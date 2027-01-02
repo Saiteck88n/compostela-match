@@ -16,7 +16,7 @@ export function avisar(titulo: string, texto: string) {
   Alert.alert(titulo, texto);
 }
 
-/** Pide confirmación para una acción destructiva. */
+/** Pide confirmación antes de hacer algo. */
 export function confirmar(opciones: {
   titulo: string;
   texto: string;
@@ -24,8 +24,10 @@ export function confirmar(opciones: {
   alAceptar: () => void;
   /** Solo para la pantalla de bloqueo: permite aceptar con la app bloqueada. */
   conBloqueo?: boolean;
+  /** No borra nada: el botón no sale en rojo. */
+  tranquilo?: boolean;
 }) {
-  const { titulo, texto, boton, alAceptar, conBloqueo } = opciones;
+  const { titulo, texto, boton, alAceptar, conBloqueo, tranquilo } = opciones;
   if (Platform.OS === "web") {
     if (window.confirm(`${titulo}\n\n${texto}`)) alAceptar();
     return;
@@ -34,7 +36,7 @@ export function confirmar(opciones: {
     { text: tr("Cancelar"), style: "cancel" },
     {
       text: boton,
-      style: "destructive",
+      style: tranquilo ? "default" : "destructive",
       // En iPhone el diálogo puede seguir encima del bloqueo: sin identificarse no hace nada.
       onPress: () => {
         if (conBloqueo || sePuedeUsar()) alAceptar();

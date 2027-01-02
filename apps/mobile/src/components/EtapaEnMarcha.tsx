@@ -20,7 +20,7 @@ import { avisar, avisarConAjustes, confirmar } from "@/lib/dialogos";
 import { F, t } from "@/lib/estilo";
 import { useMarcha } from "@/lib/marcha";
 import { pedirPermisoUbicacion } from "@/lib/sello-automatico";
-import { Boton, Fila, s } from "./ui";
+import { Boton, Fila, Selector, s } from "./ui";
 
 /** Un número grande con su nombre debajo. */
 function Dato({ valor, nombre }: { valor: string; nombre: string }) {
@@ -54,22 +54,26 @@ function Parciales({ segundos }: { segundos: number[] }) {
   );
 }
 
+type EtapaMarcha = Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa">;
+
 /**
- * Cronómetro, distancia, lo que falta y ritmo de la etapa, con la app abierta.
- * Todo se queda en el móvil.
+ * Cronómetro, distancia, lo que falta y ritmo de la etapa. Todo se queda en el
+ * móvil, así que vale también fuera del viaje (para entrenar).
  */
 export function EtapaEnMarcha({
   dueno,
-  etapa,
+  etapas,
 }: {
   /** De quién son las caminatas de este móvil. */
   dueno: string;
-  /** Sin etapa (fuera del viaje) no se puede empezar, pero sí terminar, ver y borrar. */
-  etapa: Pick<Marcha, "rutaId" | "orden" | "desde" | "hasta" | "modo" | "kmEtapa"> | null;
+  /** Con una, es la de hoy; con varias (fuera del viaje), se elige; sin ninguna, solo terminar, ver y borrar. */
+  etapas: EtapaMarcha[];
 }) {
   const { marcha, historial, cargada, sinSenal, imprecisa, sinAviso, empezar, pausar, seguir, terminar, borrarHistorial } = useMarcha(dueno);
   const burbuja = useBurbuja();
   const [ahora, setAhora] = useState(() => Date.now());
+  const [elegida, setElegida] = useState<number | null>(null);
+  const etapa = etapas.find((e) => e.orden === elegida) ?? etapas[0];
   const [verHistorial, setVerHistorial] = useState(false);
   const corriendo = marcha !== null && marcha.corre !== null;
 
@@ -103,7 +107,7 @@ export function EtapaEnMarcha({
   const falta = marcha ? tiempoQueFalta(marcha, ahora) : null;
 
   return (
-    <View style={[s.tarjeta, { gap: 12, backgroundColor: C.cardSoft }]}>
+    <View style={[s.tarjeta, { gap: 12 }]}>
       {marcha ? (
         <>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -163,9 +167,28 @@ export function EtapaEnMarcha({
           </Fila>
         </>
       ) : etapa ? (
-        <Boton variante="suave" icon={Play} onPress={() => conPermiso(() => empezar(etapa))}>
-          {tr("Empezar a caminar")}
-        </Boton>
+        <>
+          {etapas.length > 1 && (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Timer size={18} color={C.sky} />
+                <Text style={{ fontFamily: F.display, fontSize: 18, color: C.text, flex: 1 }}>{tr("Mide tu caminata")}</Text>
+              </View>
+              <Text style={t.ayuda}>
+                {tr("Tiempo, distancia y ritmo, también para entrenar antes del viaje. No marca tu etapa ni sella tu credencial.")}
+              </Text>
+              <Selector
+                titulo={tr("Etapa que mides")}
+                valor={etapa.orden}
+                opciones={etapas.map((e) => ({ valor: e.orden, etiqueta: `${e.desde} → ${e.hasta}` }))}
+                onCambio={setElegida}
+              />
+            </>
+          )}
+          <Boton variante="suave" icon={Play} onPress={() => conPermiso(() => empezar(etapa))}>
+            {tr("Empezar a caminar")}
+          </Boton>
+        </>
       ) : null}
       <Text style={[t.ayuda, { fontSize: 12.5 }]}>
         {Platform.OS === "web"

@@ -18,6 +18,7 @@ import {
   MAX_USUARIO,
   NUEVO_GRUPO_VACIO,
   PASOS,
+  puedeEmpezarHoy,
   edadDesde,
   enumerar,
   edadValida,
@@ -163,6 +164,15 @@ describe("viajeEnCurso", () => {
     expect(viajeEnCurso("2026-09-10", 20, "2026-09-30")).toBe(true);
     expect(viajeEnCurso("2026-09-10", 20, "2026-10-01")).toBe(false);
     expect(viajeEnCurso("", 20, "2026-09-10")).toBe(false);
+  });
+});
+
+describe("puedeEmpezarHoy", () => {
+  it("sin fecha o antes de salir; con el viaje en curso o terminado, no", () => {
+    expect(puedeEmpezarHoy("", "2026-09-10")).toBe(true);
+    expect(puedeEmpezarHoy("2026-09-12", "2026-09-10")).toBe(true);
+    expect(puedeEmpezarHoy("2026-09-10", "2026-09-10")).toBe(false);
+    expect(puedeEmpezarHoy("2026-09-01", "2026-09-10")).toBe(false);
   });
 });
 
