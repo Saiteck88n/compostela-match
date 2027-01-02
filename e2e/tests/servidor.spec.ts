@@ -345,6 +345,31 @@ test("denunciar a alguien lo bloquea y no vuelve a aparecer", async ({ browser }
   await b.reload();
   await irA(b, "descubre");
   await expect(b.getByText(nombreA, { exact: true })).toHaveCount(0, { timeout: 20_000 });
+
+  // Quien denuncia ve cómo va, sin el nombre de la otra persona.
+  await b.goto("/perfil");
+  await abrirAjuste(b, "Privacidad y seguridad");
+  await expect(b.getByText("TUS DENUNCIAS")).toBeVisible();
+  await expect(b.getByText("Por revisar", { exact: true })).toBeVisible();
+
+  // Quien queda oculto sabe por qué y puede reclamar. La medida se simula: aquí
+  // ninguna cuenta tiene la antigüedad que hace falta para que se oculte sola.
+  const medida = { id: 1, tipo: "perfil", motivo: "spam", estado: "provisional", desde: "2027-01-02", recurso_estado: null as string | null, respuesta: null };
+  await a.route("**/rest/v1/rpc/mis_medidas", (r) => r.fulfill({ json: [medida] }));
+  await a.route("**/rest/v1/rpc/reclamar_medida", async (r) => {
+    expect(r.request().postDataJSON()).toEqual({ p_id: 1, p_texto: "No vendo nada." });
+    medida.recurso_estado = "pendiente";
+    await r.fulfill({ status: 204 });
+  });
+  await a.goto("/hoy");
+  await expect(a.getByText("Tu perfil está oculto mientras lo revisamos")).toBeVisible();
+  await expect(a.getByText(/Publicidad o estafa/)).toBeVisible();
+  await a.getByRole("button", { name: "No estoy de acuerdo" }).click();
+  await expect(a.getByRole("button", { name: "Enviar reclamación" })).toBeDisabled();
+  await a.getByLabel("Tu reclamación").fill("No vendo nada.");
+  await a.getByRole("button", { name: "Enviar reclamación" }).click();
+  await expect(a.getByText(/Hemos recibido tu reclamación/)).toBeVisible();
+  await expect(a.getByRole("button", { name: "No estoy de acuerdo" })).toHaveCount(0);
   await a.close();
   await b.close();
 });
