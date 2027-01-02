@@ -261,7 +261,7 @@ function ChatGrupoServidor() {
                 {!item.mio && (
                   <Text style={{ fontFamily: F.heavy, fontSize: 12, color: C.skyDark, marginBottom: 2 }}>{item.autor}</Text>
                 )}
-                <TextoMensaje texto={item.texto} mio={item.mio} onEnlace={setEnlace} onMantener={() => setMenuDe(item)} />
+                <TextoMensaje texto={item.texto} mio={item.mio} conMenu={menuDe !== null} onEnlace={setEnlace} onMantener={() => setMenuDe(item)} />
                 {!item.mio && <TraducirMensaje texto={item.texto} premium={premium} sola={sola} />}
                 <Text style={{ fontFamily: F.body, fontSize: 11, marginTop: 2, color: item.mio ? C.sobreMarca : C.textDim, alignSelf: "flex-end" }}>
                   {hora(item.creado_en)}

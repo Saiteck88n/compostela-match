@@ -26,11 +26,14 @@ export function pulsarEnlace(enlace: EnlaceMensaje, pedir: (e: EnlaceMensaje) =>
 export function TextoMensaje({
   texto,
   mio,
+  conMenu,
   onEnlace,
   onMantener,
 }: {
   texto: string;
   mio: boolean;
+  /** El menú del mensaje está abierto: en el navegador, soltar tras dejar pulsado también cuenta como toque. */
+  conMenu: boolean;
   onEnlace: (e: EnlaceMensaje) => void;
   /** Dejar pulsado un enlace abre el mismo menú que el resto del mensaje. */
   onMantener: () => void;
@@ -42,7 +45,9 @@ export function TextoMensaje({
           <Text
             key={i}
             accessibilityRole="link"
-            onPress={() => pulsarEnlace(enlace, onEnlace)}
+            onPress={() => {
+              if (!conMenu) pulsarEnlace(enlace, onEnlace);
+            }}
             onLongPress={onMantener}
             style={{ textDecorationLine: "underline", color: mio ? C.enMarca : C.skyDark }}
           >

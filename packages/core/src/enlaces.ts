@@ -99,25 +99,30 @@ const ENLACE = /(?:https?:\/\/|www\.)[^\s<>"。、，！？；）」』】]+/gi;
 /** Solo letras normales: así no cuelan dominios que imitan a otro con letras de otro alfabeto. */
 const DOMINIO = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i;
 
+/** Caracteres que no se ven o dan la vuelta al texto: harían leer otra dirección. */
+// eslint-disable-next-line no-control-regex
+const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+
 /** Lo escrito → enlace, o null si no es fiable (usuario delante de «@», IP, letras raras…). */
 function enlaceDe(escrito: string): EnlaceMensaje | null {
   const url = /^www\./i.test(escrito) ? `https://${escrito}` : escrito;
-  if (url.includes("\\")) return null;
-  const sitio = /^https?:\/\/([^/?#]+)/i.exec(url)?.[1].replace(/:\d{1,5}$/, "").toLowerCase();
-  if (!sitio || !DOMINIO.test(sitio)) return null;
-  const propio = /^https:/i.test(url) && (sitio === "yagora.app" || sitio === "www.yagora.app");
-  return { url, dominio: sitio.replace(/^www\./, ""), propio };
+  if (url.includes("\\") || INVISIBLE.test(url)) return null;
+  const [, sitio = "", puerto = ""] = /^https?:\/\/([^/?#:]+)(:\d{1,5})?(?=[/?#]|$)/i.exec(url.toLowerCase()) ?? [];
+  if (sitio.length > 253 || !DOMINIO.test(sitio)) return null;
+  const propio = /^https:/i.test(url) && !puerto && (sitio === "yagora.app" || sitio === "www.yagora.app");
+  return { url, dominio: sitio.replace(/^www\.(?=.*\.)/, "") + puerto, propio };
 }
 
 /** Quita la puntuación de la frase que queda pegada al final: «(mira https://a.com).» */
 function sinPuntuacion(escrito: string): string {
-  let e = escrito;
-  for (;;) {
-    const ultimo = e.at(-1) ?? "";
-    const sobra = /[.,;:!?'*_…»”’\]}]/.test(ultimo) || (ultimo === ")" && e.split(")").length > e.split("(").length);
-    if (!sobra) return e;
-    e = e.slice(0, -1);
+  let fin = escrito.length;
+  let deMas = escrito.split(")").length - escrito.split("(").length;
+  for (; fin > 0; fin--) {
+    const ultimo = escrito[fin - 1];
+    if (ultimo === ")" && deMas > 0) deMas--;
+    else if (!/[.,;:!?'*_…»”’\]}]/.test(ultimo)) break;
   }
+  return escrito.slice(0, fin);
 }
 
 /** Parte un mensaje en texto y enlaces, en orden y sin perder nada. */

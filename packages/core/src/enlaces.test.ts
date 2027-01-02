@@ -78,6 +78,8 @@ describe("trozosMensaje", () => {
       "https://іnstagram.com",
       "http://192.168.1.1/a",
       "https://localhost/a",
+      "https://a.com/\u202emoc.b",
+      `https://${"a.".repeat(200)}com`,
       "javascript:alert(1)",
       "yagora://perfil",
       "awww.que bien",
@@ -88,5 +90,14 @@ describe("trozosMensaje", () => {
     expect(enlaces("https://yagora.app.malo.com/x")[0]).toMatchObject({ dominio: "yagora.app.malo.com", propio: false });
     expect(enlaces("https://yagora.app/invitacion#c=1")[0].propio).toBe(true);
     expect(enlaces("http://yagora.app")[0].propio).toBe(false);
+    expect(enlaces("https://yagora.app:8443/")[0]).toMatchObject({ dominio: "yagora.app:8443", propio: false });
+    expect(enlaces("https://www.com/")[0].dominio).toBe("www.com");
+  });
+
+  it("no se atasca con miles de paréntesis", () => {
+    const x = `https://a.com/${")".repeat(20_000)}`;
+    const antes = performance.now();
+    expect(enlaces(x)[0].url).toBe("https://a.com/");
+    expect(performance.now() - antes).toBeLessThan(200);
   });
 });

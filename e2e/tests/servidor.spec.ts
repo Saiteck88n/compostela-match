@@ -250,7 +250,13 @@ test("dos peregrinos se descubren, conectan y uno bloquea al otro", async ({ bro
   await b.getByLabel("Mensaje", { exact: true }).fill("Mira https://www.example.com/albergue, está bien");
   await b.getByRole("button", { name: "Enviar" }).click();
   const enlace = a.getByRole("link", { name: "https://www.example.com/albergue", exact: true });
-  await enlace.click({ timeout: 15_000 });
+  // Dejarlo pulsado abre solo el menú del mensaje.
+  await enlace.click({ timeout: 15_000, delay: 900 });
+  await expect(a.getByRole("button", { name: "Copiar mensaje" })).toBeVisible();
+  await expect(a.getByRole("heading", { name: "Enlace externo" })).toHaveCount(0);
+  await a.getByRole("button", { name: "Cerrar", exact: true }).first().click({ position: { x: 20, y: 20 } });
+  await expect(a.getByRole("button", { name: "Copiar mensaje" })).toHaveCount(0);
+  await enlace.click();
   await expect(a.getByRole("heading", { name: "Enlace externo" })).toBeVisible();
   await expect(a.getByText("example.com", { exact: true })).toBeVisible();
   await a.getByRole("button", { name: "Cancelar", exact: true }).click();
