@@ -1,10 +1,14 @@
-// Correo a quien modera cuando entra una denuncia. No dice quién denuncia, a
+// Correo a quien modera cuando entra una denuncia o una reclamación. No dice quién denuncia, a
 // quién ni qué ha pasado: para eso hay que entrar en la app.
-const ASUNTO = "Yagora: hay una denuncia por revisar";
+export type Novedad = "denuncia" | "reclamacion";
+const ASUNTO: Record<Novedad, string> = {
+  denuncia: "Yagora: hay una denuncia por revisar",
+  reclamacion: "Yagora: hay una reclamación por revisar",
+};
 
-function textos() {
+function textos(que: Novedad) {
   const lineas = [
-    "Ha entrado una denuncia nueva en Yagora.",
+    que === "denuncia" ? "Ha entrado una denuncia nueva en Yagora." : "Alguien ha reclamado una decisión de moderación.",
     "Entra en la app y abre Perfil → Moderación para revisarla.",
   ];
   const pie = "Recibes este correo porque moderas Yagora. Puedes apagarlo en Perfil → Moderación.";
@@ -18,7 +22,8 @@ function textos() {
 }
 
 /** Uno por persona, para que nadie vea la dirección de otra. Devuelve cuántos han salido. */
-export async function correoDenuncia(
+export async function correoModeracion(
+  que: Novedad,
   destinos: string[],
   fallo: (e: unknown) => void,
 ): Promise<number> {
@@ -35,7 +40,7 @@ export async function correoDenuncia(
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: remitente, to: [to], subject: ASUNTO, ...textos() }),
+        body: JSON.stringify({ from: remitente, to: [to], subject: ASUNTO[que], ...textos(que) }),
         signal: AbortSignal.timeout(10_000),
       });
       if (r.ok) enviados++;

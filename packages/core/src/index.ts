@@ -28,5 +28,6 @@ export * from "./etapa-hoy";
 export * from "./revision";
 export * from "./bloqueo";
 export * from "./marcha";
+export * from "./medidas";
 export * from "./perfil-alturas";
 export * from "./gastos";

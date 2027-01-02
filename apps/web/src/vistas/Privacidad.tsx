@@ -46,7 +46,7 @@ export const SECCIONES: Seccion[] = [
           Tu credencial (etapas selladas y el día) y tus Caminos anteriores (ruta, fechas y etapas). Solo los ves tú. Los
           Caminos anteriores puedes borrarlos uno a uno; todo se borra con tu cuenta.
         </li>
-        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados.</li>
+        <li>Bloqueos y denuncias que hagas, y la copia de los mensajes o del nombre y la descripción del grupo denunciados. Si moderación oculta tu perfil o tus fotos: el motivo, la decisión y tu reclamación, hasta un año después de resolverse si se levanta; si no, mientras exista la cuenta (el texto de la reclamación, un año).</li>
         <li>
           Si pides verificar tu perfil: un selfie haciendo el gesto que te pedimos. Solo lo ves tú y las personas de
           moderación, que lo comparan a mano con tu foto (sin reconocimiento facial automático, así que no es un dato

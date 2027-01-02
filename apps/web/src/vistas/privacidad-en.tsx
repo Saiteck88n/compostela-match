@@ -41,7 +41,7 @@ export const SECCIONES_EN: Seccion[] = [
           Your credential (stamped stages and the day) and your previous Caminos (route, dates and stages). Only you see
           them. You can delete previous Caminos one by one; everything is deleted with your account.
         </li>
-        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported.</li>
+        <li>Any blocks and reports you make, and a copy of the messages, or the group name and description, reported. If moderation hides your profile or photos: the reason, the decision and your appeal, up to one year after it is resolved if it is lifted; otherwise, while the account exists (the text of the appeal, one year).</li>
         <li>
           If you ask to verify your profile: a selfie making the gesture we ask for. Only you and our moderators see it;
           they compare it with your photo by hand (with no automatic facial recognition, so it is not biometric data). It

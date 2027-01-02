@@ -9,6 +9,7 @@ import { ChevronLeft, RefreshCw, ShieldAlert } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ColaReclamaciones } from "@/components/ColaReclamaciones";
 import { ColaVerificaciones } from "@/components/ColaVerificaciones";
 import { FotoGrupo } from "@/components/FotoGrupo";
 import { fotosDeGrupos, galeriaDe } from "@/lib/descubrir-remoto";
@@ -46,6 +47,7 @@ function ModeracionServidor() {
   const [quedanFicheros, setQuedanFicheros] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const [reclamaciones, setReclamaciones] = useState(0);
   const [correo, setCorreo] = useState<boolean | null>(null);
   useEffect(() => {
     miAvisoCorreo(sb).then(setCorreo).catch(() => {});
@@ -89,7 +91,7 @@ function ModeracionServidor() {
   function decidir(d: DenunciaPendiente, estado: "confirmada" | "descartada", suspender: boolean) {
     const nombre = d.usuario ?? tr("esta cuenta");
     let titulo = tr("Confirmar la denuncia");
-    let texto = tr("Queda registrada como confirmada, sin ocultar el perfil.");
+    let texto = d.motivo === "menor" ? tr("Queda registrada como confirmada. Si su perfil está oculto, sigue oculto.") : tr("Queda registrada como confirmada, sin ocultar el perfil.");
     let boton = tr("Confirmar");
     if (d.fotos_denunciadas) {
       titulo = tr("Quitar las fotos");
@@ -117,6 +119,7 @@ function ModeracionServidor() {
         setOcupado(true);
         try {
           await moderar(sb, d.id, estado, suspender);
+          setReclamaciones((n) => n + 1);
           setCola((c) => c.filter((x) => x.id !== d.id));
           if (d.fotos_denunciadas && estado === "confirmada") setQuedanFicheros(!(await borrarFotosRetiradas(sb)));
         } catch (e) {
@@ -140,6 +143,7 @@ function ModeracionServidor() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}>
+        <ColaReclamaciones recarga={recarga + reclamaciones} />
         <ColaVerificaciones />
         {quedanFicheros ? <Text style={[t.ayuda, { color: C.coral }]}>{tr("Alguna foto retirada no se ha podido borrar. Pulsa «Recargar».")}</Text> : null}
         {cargando ? (
@@ -205,7 +209,7 @@ function ModeracionServidor() {
         {correo !== null ? (
           <OpcionCard
             titulo={tr("Avisarme por correo")}
-            descripcion={tr("Un correo cuando entre una denuncia, sin nombres ni detalles.")}
+            descripcion={tr("Un correo cuando entre una denuncia o una reclamación, sin nombres ni detalles.")}
             active={correo}
             onPress={() => cambiarCorreo(!correo)}
           />

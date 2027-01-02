@@ -153,6 +153,7 @@ insert into public.bloqueos (bloqueador_id, bloqueado_id) values (pg_temp.u(1), 
 insert into refs select 'mensaje', min(id) from public.mensajes where de_id = pg_temp.u(1);
 insert into refs select 'mensaje_grupo', m.id from public.grupo_mensajes m join refs r on r.id = m.grupo_id and r.clave = 'privado';
 update public.perfiles set oculto_por_moderacion = true where id = pg_temp.u(7);
+insert into refs select 'medida', max(id) from public.medidas_moderacion where usuario_id = pg_temp.u(7);
 grant select on refs to authenticated;
 
 -- ── 3. El ataque ────────────────────────────────────────────────────────────
@@ -176,7 +177,8 @@ begin
     select x.id into r from refs x where x.clave = case
       when nombre = 'p_gasto' then 'gasto' when nombre = 'p_paga' then 'cuenta'
       when f = 'denunciar_mensaje_grupo' then 'mensaje_grupo' when nombre = 'p_mensaje' then 'mensaje'
-      when f = 'moderar_denuncia' then 'denuncia' when f = 'resolver_verificacion' then 'verificacion' else 'quedada' end;
+      when f = 'moderar_denuncia' then 'denuncia' when f = 'resolver_verificacion' then 'verificacion'
+      when f in ('reclamar_medida', 'medida_entendida', 'resolver_medida') then 'medida' else 'quedada' end;
     return r::text;
   elsif tipo = 'boolean' then return si::text;
   elsif nombre in ('p_hasta', 'p_antes_de') and tipo = 'bigint' then return '9000000000';
@@ -206,7 +208,7 @@ begin
   elsif nombre = 'p_version' then return quote_literal(public.version_gastos(grupo));
   elsif nombre = 'p_codigo' then return quote_literal('adivinado');
   elsif nombre in ('p_genero', 'p_edades', 'p_idiomas', 'p_ritmos', 'p_desde') or (nombre = 'p_hasta' and tipo = 'date') then return 'null';
-  elsif nombre in ('p_texto', 'p_nombre', 'p_descripcion', 'p_detalle', 'p_concepto', 'p_lugar', 'p_nota', 'p_presentacion', 't', 'u') then
+  elsif nombre in ('p_texto', 'p_nombre', 'p_descripcion', 'p_detalle', 'p_concepto', 'p_lugar', 'p_nota', 'p_presentacion', 'p_respuesta', 't', 'u') then
     return quote_literal('ataque');
   elsif tipo = 'date' then return 'current_date';
   end if;

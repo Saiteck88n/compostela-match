@@ -37,9 +37,9 @@
 |---|---|
 | Finalidad | Atender denuncias, ocultar perfiles, evitar abusos y proteger a menores |
 | Base legal | Interés legítimo (art. 6.1.f) |
-| Datos | Denuncias, bloqueos, copia de los mensajes denunciados, decisiones de moderación. Aviso a quien modera (notificación y correo): solo cuántas hay, sin nombres ni contenido |
+| Datos | Denuncias, bloqueos, copia de los mensajes denunciados, decisiones de moderación y su motivo, reclamaciones y respuestas. Aviso a quien modera (notificación y correo): solo cuántas hay, sin nombres ni contenido |
 | Destinatarios | Personas moderadoras. Su correo lo usa Resend para enviarles el aviso; lo pueden apagar en Moderación |
-| Plazo | Copias de mensajes denunciados: un año tras resolver |
+| Plazo | Copias de mensajes denunciados: un año tras resolver. Medidas levantadas y texto de las reclamaciones: un año tras resolver; las demás, mientras exista la cuenta |
 
 ## 4. Verificación de perfil (voluntaria)
 
