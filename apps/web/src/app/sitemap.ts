@@ -4,6 +4,7 @@ import { IDIOMAS, IDIOMAS_LEGALES, enlace, type Idioma } from "@/i18n";
 import { rutasConEtapas, slugEtapa } from "@/lib/caminos";
 import { MESES, idiomasIndexables } from "@/lib/meses";
 import { RUTA_COMPANEROS } from "@/vistas/Companeros";
+import { RUTA_QUE_ES } from "@/vistas/QueEs";
 import { rutaMes } from "@/vistas/RutaMes";
 
 // Se genera al compilar (también con la exportación estática de Cloudflare Pages).
@@ -13,7 +14,7 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const todos = IDIOMAS.map((i) => i.k);
   const paginas: { r: string; idiomas: readonly Idioma[] }[] = [
-    ...["/", RUTA_COMPANEROS, "/caminos", "/planificar", "/normas", "/proteccion-menores", "/borrar-cuenta"].map((r) => ({ r, idiomas: todos })),
+    ...["/", RUTA_COMPANEROS, RUTA_QUE_ES, "/caminos", "/planificar", "/normas", "/proteccion-menores", "/borrar-cuenta"].map((r) => ({ r, idiomas: todos })),
     ...["/privacidad", "/terminos"].map((r) => ({ r, idiomas: IDIOMAS_LEGALES })),
   ];
   for (const { ruta, etapas } of rutasConEtapas()) {

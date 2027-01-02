@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Cta, CtaCorta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
 import { Migas } from "@/components/Migas";
+import { Preguntas } from "@/components/Preguntas";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { rutasConEtapas, textosRuta } from "@/lib/caminos";
 import { pasos } from "@/lib/portada";
@@ -89,6 +90,20 @@ export function Companeros({ idioma }: { idioma: Idioma }) {
         <Link href={enlace(idioma, "/normas")} className="inline-block mt-4 font-bold" style={{ color: C.sky }}>
           {t("Leer las normas de la comunidad")}
         </Link>
+
+        <Preguntas
+          idioma={idioma}
+          preguntas={[
+            {
+              titulo: t("¿Es seguro hacer el Camino solo o sola?"),
+              texto: t("Mucha gente lo hace por su cuenta, pero ningún viaje está libre de riesgos. Evita caminar de noche, cuéntale a alguien dónde empiezas y dónde acabas cada día y lleva el móvil cargado. En toda la Unión Europea, el teléfono de emergencias es el 112."),
+            },
+            {
+              titulo: t("¿Hay alguna app para encontrar compañeros del Camino?"),
+              texto: t("Sí. Yagora es una app gratuita para conocer a gente que hace tu misma ruta en tus mismas fechas. Se usa desde el navegador, en yagora.app."),
+            },
+          ]}
+        />
 
         <h2 style={h2}>{t("Elige tu ruta")}</h2>
         <EnlacesRutas idioma={idioma} />

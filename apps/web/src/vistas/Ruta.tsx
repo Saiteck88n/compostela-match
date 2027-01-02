@@ -5,9 +5,11 @@ import { Cta, CtaCorta } from "@/app/caminos/Cta";
 import { Cabecera } from "@/components/Cabecera";
 import { Migas } from "@/components/Migas";
 import { Perfil } from "@/components/Perfil";
+import { Preguntas } from "@/components/Preguntas";
 import { Datos } from "@/components/Datos";
 import { alternativas, enlace, traductor, type Idioma } from "@/i18n";
 import { buscarRuta, formatKm, slugEtapa, textosRuta } from "@/lib/caminos";
+import { preguntasRuta, resumenRuta } from "@/lib/fichas";
 import { MESES, nombreMes } from "@/lib/meses";
 import { C, fontBody, fontDisplay } from "@/lib/tokens";
 import { rutaMes } from "@/vistas/RutaMes";
@@ -57,6 +59,7 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
           ]}
         />
         <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 14 }}>{descripcion}</p>
+        <p style={{ fontSize: 17, lineHeight: 1.6, marginTop: 8 }}>{resumenRuta(t, idioma, ruta, etapas).join(" ")}</p>
         {ruta.cuota ? (
           <p style={{ color: C.textDim, fontSize: 14, marginTop: 6 }}>
             {t("Lo eligió el {cuota} % de los peregrinos en 2025 (Oficina del Peregrino).", {
@@ -109,6 +112,8 @@ export function PaginaRuta({ idioma, rutaId }: { idioma: Idioma; rutaId: string 
             </li>
           ))}
         </ul>
+
+        <Preguntas idioma={idioma} preguntas={preguntasRuta(t, idioma, nombre, ruta, etapas)} />
 
         <Cta
           idioma={idioma}
