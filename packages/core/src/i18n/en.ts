@@ -1153,7 +1153,7 @@ export const en: Diccionario = {
   "Sí, he llegado": "Yes, I've arrived",
   "Aún no he llegado": "I haven't arrived yet",
   "¿Aún no has llegado?": "Not there yet?",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "The last stage's stamp is removed and your Camino carries on. Your other stamps stay.",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "The last stage's stamp is removed. Your other stamps stay.",
   "Quitar el sello": "Remove the stamp",
   "Iniciar cronómetro": "Start timer",
   "Mide tu ritmo": "Track your pace",

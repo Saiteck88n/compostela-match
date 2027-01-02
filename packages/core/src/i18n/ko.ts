@@ -1153,7 +1153,7 @@ export const ko: Diccionario = {
   "Sí, he llegado": "네, 도착했어요",
   "Aún no he llegado": "아직 도착하지 않았어요",
   "¿Aún no has llegado?": "아직 도착하지 않았나요?",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "마지막 구간 도장을 지우고 순례길을 계속해요. 다른 도장은 그대로 남아요.",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "마지막 구간 도장을 지워요. 다른 도장은 그대로 남아요.",
   "Quitar el sello": "도장 지우기",
   "Iniciar cronómetro": "측정 시작",
   "Mide tu ritmo": "내 속도 측정하기",

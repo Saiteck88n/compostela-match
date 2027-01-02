@@ -1153,7 +1153,7 @@ export const pt: Diccionario = {
   "Sí, he llegado": "Sim, cheguei",
   "Aún no he llegado": "Ainda não cheguei",
   "¿Aún no has llegado?": "Ainda não chegaste?",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "O carimbo da última etapa é retirado e o teu Caminho continua. Os outros carimbos ficam.",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "O carimbo da última etapa é retirado. Os outros ficam.",
   "Quitar el sello": "Retirar o carimbo",
   "Iniciar cronómetro": "Iniciar cronómetro",
   "Mide tu ritmo": "Mede o teu ritmo",

@@ -1153,7 +1153,7 @@ export const it: Diccionario = {
   "Sí, he llegado": "Sì, ci sono",
   "Aún no he llegado": "Non ci sono ancora",
   "¿Aún no has llegado?": "Non ci sei ancora?",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "Il timbro dell’ultima tappa viene tolto e il tuo Cammino continua. Gli altri timbri restano.",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "Il timbro dell’ultima tappa viene tolto. Gli altri restano.",
   "Quitar el sello": "Togli il timbro",
   "Iniciar cronómetro": "Avvia il cronometro",
   "Mide tu ritmo": "Misura il tuo ritmo",

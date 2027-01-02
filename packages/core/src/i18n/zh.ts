@@ -1153,7 +1153,7 @@ export const zh: Diccionario = {
   "Sí, he llegado": "是的，我到了",
   "Aún no he llegado": "我还没到",
   "¿Aún no has llegado?": "还没到吗？",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "将移除最后一段的印章，你的朝圣之路继续进行。其他印章会保留。",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "将移除最后一段的印章。其他印章会保留。",
   "Quitar el sello": "移除印章",
   "Iniciar cronómetro": "开始计时",
   "Mide tu ritmo": "测测你的配速",

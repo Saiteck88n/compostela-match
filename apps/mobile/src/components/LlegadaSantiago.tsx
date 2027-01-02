@@ -80,7 +80,7 @@ export function LlegadaSantiago({
   function corregir() {
     confirmar({
       titulo: tr("¿Aún no has llegado?"),
-      texto: tr("Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan."),
+      texto: tr("Se quita el sello de la última etapa. Los demás se quedan."),
       boton: tr("Quitar el sello"),
       alAceptar: () => alCorregir?.(),
     });

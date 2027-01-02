@@ -420,7 +420,7 @@ export function DescubreServidor() {
         </View>
       ) : verGlobos && globos > 0 ? (
         <Globos cuantos={globos} ocupado={ocupado} onAbrir={abrir} onCerrar={() => setVerGlobos(false)} />
-      ) : !actual ? (
+      ) : !actual && !perfil.visible ? null : !actual ? (
         <View style={[s.tarjeta, { alignItems: "center", gap: 10, borderStyle: "dashed" }]}>
           <Sparkles color={C.gold} />
           <Text style={[t.cuerpo, { textAlign: "center" }]}>

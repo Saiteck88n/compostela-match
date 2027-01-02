@@ -1153,7 +1153,7 @@ export const ja: Diccionario = {
   "Sí, he llegado": "はい、到着しました",
   "Aún no he llegado": "まだ到着していません",
   "¿Aún no has llegado?": "まだ到着していませんか？",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "最後のステージのスタンプを取り消し、巡礼を続けます。ほかのスタンプは残ります。",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "最後のステージのスタンプを取り消します。ほかのスタンプは残ります。",
   "Quitar el sello": "スタンプを取り消す",
   "Iniciar cronómetro": "計測を始める",
   "Mide tu ritmo": "自分のペースを測る",

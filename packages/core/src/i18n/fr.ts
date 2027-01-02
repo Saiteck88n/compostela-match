@@ -1153,7 +1153,7 @@ export const fr: Diccionario = {
   "Sí, he llegado": "Oui, j’y suis",
   "Aún no he llegado": "Je n’y suis pas encore",
   "¿Aún no has llegado?": "Pas encore là ?",
-  "Se quita el sello de la última etapa y tu Camino sigue en marcha. Los demás sellos se quedan.": "Le tampon de la dernière étape est retiré et ton Chemin continue. Les autres tampons restent.",
+  "Se quita el sello de la última etapa. Los demás se quedan.": "Le tampon de la dernière étape est retiré. Les autres restent.",
   "Quitar el sello": "Retirer le tampon",
   "Iniciar cronómetro": "Démarrer le chronomètre",
   "Mide tu ritmo": "Mesure ton rythme",

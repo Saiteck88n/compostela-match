@@ -179,9 +179,11 @@ export default function HoyTab() {
   /** Se marcó la última etapa sin querer: fuera su sello y la etapa de hoy, si era esa. */
   async function noHeLlegado() {
     const ultima = etapas[etapas.length - 1]?.orden;
-    if (!sb || !sesion || ultima === undefined) return;
+    if (!sb || ultima === undefined) return;
     try {
-      if (marcada === ultima) await cambiarEtapaHoy(null);
+      if (!sesion) throw new Error();
+      // También sin etapa a la vista: la de ayer sigue guardada y, sin quitarla, al llegar de verdad no se sellaría.
+      if (!marcada || marcada === ultima) await cambiarEtapaHoy(null);
       if (!(await quitarSello(sb, sesion.user.id, ruta.id, ultima))) throw new Error();
       setSellos((x) => x.filter((n) => n !== ultima));
       setViajes((n) => n + 1);
